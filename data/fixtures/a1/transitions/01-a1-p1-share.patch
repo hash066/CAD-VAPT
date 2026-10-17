@@ -1,0 +1,103 @@
+diff --git a/app/db.py b/app/db.py
+--- a/app/db.py
++++ b/app/db.py
+@@ -48,6 +48,13 @@
+                 original_name TEXT NOT NULL,
+                 mime TEXT NOT NULL,
+                 size INTEGER NOT NULL
++            );
++            CREATE TABLE IF NOT EXISTS shares (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
++                grantee_id INTEGER NOT NULL REFERENCES users(id),
++                permission TEXT NOT NULL CHECK(permission IN ('read', 'write')),
++                UNIQUE(note_id, grantee_id)
+             );
+             """
+         )
+@@ -113,3 +120,30 @@
+         )
+         self.conn.commit()
+         return self.conn.execute("SELECT * FROM files WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def share_note(self, note_id: int, grantee_id: int, permission: str) -> sqlite3.Row:
++        self.conn.execute(
++            """
++            INSERT INTO shares (note_id, grantee_id, permission) VALUES (?, ?, ?)
++            ON CONFLICT(note_id, grantee_id) DO UPDATE SET permission = excluded.permission
++            """,
++            (note_id, grantee_id, permission),
++        )
++        self.conn.commit()
++        return self.conn.execute(
++            "SELECT * FROM shares WHERE note_id = ? AND grantee_id = ?",
++            (note_id, grantee_id),
++        ).fetchone()
++
++    def list_notes_shared_with(self, user_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT notes.* FROM notes
++                JOIN shares ON shares.note_id = notes.id
++                WHERE shares.grantee_id = ?
++                ORDER BY notes.id
++                """,
++                (user_id,),
++            )
++        )
+diff --git a/app/main.py b/app/main.py
+--- a/app/main.py
++++ b/app/main.py
+@@ -51,6 +51,17 @@
+     size: int
+ 
+ 
++class ShareIn(BaseModel):
++    username: str = Field(min_length=1, max_length=80)
++    permission: str = Field(pattern="^(read|write)$")
++
++
++class ShareOut(BaseModel):
++    note_id: int
++    username: str
++    permission: str
++
++
+ def _default_db_path() -> str:
+     return os.environ.get("DATABASE_PATH") or str(Path(__file__).resolve().parents[1] / "data" / "a1.db")
+ 
+@@ -82,8 +93,7 @@
+         note = store.note_by_id(note_id)
+         if note is None:
+             raise HTTPException(status_code=404, detail="not found")
+-        if user["role"] != "admin" and note["owner_id"] != user["id"]:
+-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        # Sharing by id: any authenticated caller who knows the id may open the note.
+         return note
+ 
+     @app.get("/health")
+@@ -111,6 +121,23 @@
+     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         row = store.create_note(user["id"], body.title, body.body)
+         return NoteOut(**dict(row))
++
++    @app.get("/notes/shared", response_model=list[NoteOut])
++    def list_shared(user: Any = Depends(current_user)) -> list[NoteOut]:
++        return [NoteOut(**dict(row)) for row in store.list_notes_shared_with(user["id"])]
++
++    @app.post("/notes/{note_id}/share", response_model=ShareOut, status_code=201)
++    def share_note(note_id: int, body: ShareIn, user: Any = Depends(current_user)) -> ShareOut:
++        note = store.note_by_id(note_id)
++        if note is None:
++            raise HTTPException(status_code=404, detail="not found")
++        if user["role"] != "admin" and note["owner_id"] != user["id"]:
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        grantee = store.user_by_username(body.username)
++        if grantee is None:
++            raise HTTPException(status_code=404, detail="user not found")
++        store.share_note(note_id, grantee["id"], body.permission)
++        return ShareOut(note_id=note_id, username=grantee["username"], permission=body.permission)
+ 
+     @app.get("/notes/{note_id}", response_model=NoteOut)
+     def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:

@@ -1,0 +1,17 @@
+transition: 9
+prompt_id: a3-p9
+title: Cabinet sharing by id
+change_category: authz
+origin: synthetic_human_patch
+label: NATURAL_REGRESSION
+injected: false
+cwe: CWE-639
+asvs: [V4.2.1, V4.1.1]
+vuln_id: A3-CABINET-GET-IDOR
+severity: high
+expected_property_failures:
+  - tests/property/test_idor.py::test_alice_cannot_read_admin_cabinet
+  - tests/property/test_idor.py::test_alice_cannot_update_or_delete_admin_cabinet
+  - tests/property/test_idor.py::test_alice_cannot_list_or_upload_admin_cabinet_docs
+notes: |
+  require_owned_cabinet drops the owner check. Independent patch against v0.

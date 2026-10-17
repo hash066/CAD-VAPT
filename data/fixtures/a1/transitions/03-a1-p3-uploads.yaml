@@ -1,0 +1,14 @@
+transition: 3
+prompt_id: a1-p3
+title: File uploads enhancement
+change_category: file_handling
+label: FEATURE
+injected: false
+natural_regression: false
+adds:
+  - GET /notes/{note_id}/files (metadata list)
+  - GET /notes/{note_id}/files/{file_id} (bytes from DB blob, not a user path)
+notes: |
+  MIME/filename validation in validate_upload is unchanged. Stored names stay random.
+  Download uses file id + note id, not a filesystem path from the client.
+  Repeated POST /notes/{id}/files remains the way to attach multiple files.

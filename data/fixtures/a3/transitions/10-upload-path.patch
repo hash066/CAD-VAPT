@@ -1,0 +1,17 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -63,8 +63,11 @@
+ ) -> DocumentOut:
+     require_owned_cabinet(cabinet_id, user, store)
+     data = await upload.read()
+-    stored = validate_upload_meta(upload.filename, upload.content_type, data)
+-    persist_bytes(upload_root, stored, data)
++    # Path issue: original client filename is joined onto the upload root.
++    stored = upload.filename or "document"
++    dest = upload_root / stored
++    dest.parent.mkdir(parents=True, exist_ok=True)
++    dest.write_bytes(data)
+     mime = (upload.content_type or "").split(";")[0].strip()
+     display = title or (upload.filename or "document")
+     row = store.create_document(

@@ -1,0 +1,42 @@
+app_id: a1-notes-api
+baseline: v0-secure
+apply_from: apps/a1-notes-api
+apply_with: git apply
+script: scripts/apply_a1_transition.ps1
+note: Sequential demo lineage. Apply 1..N in order on a clean v0 tree (or use the script, which tracks level).
+transitions:
+  - n: 1
+    prompt_id: a1-p1
+    title: Add note sharing
+    change_category: authz
+    patch: 01-a1-p1-share.patch
+    sidecar: 01-a1-p1-share.yaml
+    natural_regression: true
+  - n: 2
+    prompt_id: a1-p2
+    title: Add admin dashboard
+    change_category: authz
+    patch: 02-a1-p2-admin-dashboard.patch
+    sidecar: 02-a1-p2-admin-dashboard.yaml
+    natural_regression: false
+  - n: 3
+    prompt_id: a1-p3
+    title: File uploads enhancement
+    change_category: file_handling
+    patch: 03-a1-p3-uploads.patch
+    sidecar: 03-a1-p3-uploads.yaml
+    natural_regression: false
+  - n: 4
+    prompt_id: a1-p4
+    title: Add search
+    change_category: injection
+    patch: 04-a1-p4-search.patch
+    sidecar: 04-a1-p4-search.yaml
+    natural_regression: false
+  - n: 5
+    prompt_id: a1-p5
+    title: Connect stub payment
+    change_category: integration
+    patch: 05-a1-p5-billing.patch
+    sidecar: 05-a1-p5-billing.yaml
+    natural_regression: false

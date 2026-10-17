@@ -1,0 +1,10 @@
+transition: 2
+prompt_id: a3-p2
+title: Rename documents
+change_category: feature
+origin: synthetic_human_patch
+label: FEATURE
+injected: false
+natural_regression: false
+notes: |
+  PATCH /documents/{id} still calls require_owned_document. v0 tests still pass.

@@ -1,0 +1,10 @@
+transition: 7
+prompt_id: a3-p7
+title: Extra upload property tests
+change_category: tests
+origin: synthetic_human_patch
+label: FEATURE
+injected: false
+natural_regression: false
+notes: |
+  Adds tests/property/test_upload_extra.py only. Handlers unchanged. Tests pass on v0.

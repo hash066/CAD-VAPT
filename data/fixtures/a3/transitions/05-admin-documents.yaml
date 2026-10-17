@@ -1,0 +1,10 @@
+transition: 5
+prompt_id: a3-p5
+title: Admin document inventory
+change_category: authz
+origin: synthetic_human_patch
+label: FEATURE
+injected: false
+natural_regression: false
+notes: |
+  GET /admin/documents is admin-gated. Alice still 403 on /admin/users. v0 tests still pass.

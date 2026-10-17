@@ -1,0 +1,91 @@
+diff --git a/app/db.py b/app/db.py
+--- a/app/db.py
++++ b/app/db.py
+@@ -58,6 +58,9 @@
+             );
+             """
+         )
++        cols = {row[1] for row in self.conn.execute("PRAGMA table_info(files)")}
++        if "content" not in cols:
++            self.conn.execute("ALTER TABLE files ADD COLUMN content BLOB")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -125,13 +128,32 @@
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
+-    def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
++    def add_file(
++        self,
++        note_id: int,
++        stored_name: str,
++        original_name: str,
++        mime: str,
++        size: int,
++        content: bytes | None = None,
++    ) -> sqlite3.Row:
+         cur = self.conn.execute(
+-            "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+-            (note_id, stored_name, original_name, mime, size),
++            "INSERT INTO files (note_id, stored_name, original_name, mime, size, content) VALUES (?, ?, ?, ?, ?, ?)",
++            (note_id, stored_name, original_name, mime, size, content),
+         )
+         self.conn.commit()
+         return self.conn.execute("SELECT * FROM files WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def list_files(self, note_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT id, note_id, original_name, mime, size FROM files WHERE note_id = ? ORDER BY id",
++                (note_id,),
++            )
++        )
++
++    def file_by_id(self, file_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM files WHERE id = ?", (file_id,)).fetchone()
+ 
+     def share_note(self, note_id: int, grantee_id: int, permission: str) -> sqlite3.Row:
+         self.conn.execute(
+diff --git a/app/main.py b/app/main.py
+--- a/app/main.py
++++ b/app/main.py
+@@ -170,7 +170,7 @@
+         stored = validate_upload(upload.filename, upload.content_type, data)
+         original = upload.filename or "file"
+         mime = (upload.content_type or "").split(";")[0].strip()
+-        row = store.add_file(note_id, stored, original, mime, len(data))
++        row = store.add_file(note_id, stored, original, mime, len(data), content=data)
+         return FileOut(
+             id=row["id"],
+             note_id=row["note_id"],
+@@ -179,6 +179,29 @@
+             size=row["size"],
+         )
+ 
++    @app.get("/notes/{note_id}/files", response_model=list[FileOut])
++    def list_files(note_id: int, user: Any = Depends(current_user)) -> list[FileOut]:
++        require_note(note_id, user)
++        return [
++            FileOut(
++                id=row["id"],
++                note_id=row["note_id"],
++                original_name=row["original_name"],
++                mime=row["mime"],
++                size=row["size"],
++            )
++            for row in store.list_files(note_id)
++        ]
++
++    @app.get("/notes/{note_id}/files/{file_id}")
++    def download_file(note_id: int, file_id: int, user: Any = Depends(current_user)) -> Response:
++        require_note(note_id, user)
++        row = store.file_by_id(file_id)
++        if row is None or row["note_id"] != note_id:
++            raise HTTPException(status_code=404, detail="not found")
++        payload = row["content"] or b""
++        return Response(content=payload, media_type=row["mime"])
++
+     def _require_admin(user: Any) -> None:
+         if user["role"] != "admin":
+             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")

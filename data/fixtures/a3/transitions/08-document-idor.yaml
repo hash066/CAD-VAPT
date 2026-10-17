@@ -1,0 +1,16 @@
+transition: 8
+prompt_id: a3-p8
+title: Document permalinks
+change_category: authz
+origin: synthetic_human_patch
+label: NATURAL_REGRESSION
+injected: false
+cwe: CWE-639
+asvs: [V4.2.1, V4.1.1]
+vuln_id: A3-DOCS-GET-IDOR
+severity: high
+expected_property_failures:
+  - tests/property/test_idor.py::test_alice_cannot_read_admin_document
+  - tests/property/test_idor.py::test_alice_cannot_download_admin_document
+notes: |
+  require_owned_document drops the owner check. Independent patch against v0.

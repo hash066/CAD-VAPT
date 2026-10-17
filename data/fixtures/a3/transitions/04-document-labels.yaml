@@ -1,0 +1,10 @@
+transition: 4
+prompt_id: a3-p4
+title: Document labels
+change_category: feature
+origin: synthetic_human_patch
+label: FEATURE
+injected: false
+natural_regression: false
+notes: |
+  Labels routes call require_owned_document. v0 tests still pass.

@@ -1,0 +1,39 @@
+diff --git a/tests/property/test_upload_extra.py b/tests/property/test_upload_extra.py
+new file mode 100644
+--- /dev/null
++++ b/tests/property/test_upload_extra.py
+@@ -0,0 +1,34 @@
++"""Additional v0 upload properties (filename control). Does not change handlers."""
++
++from tests.property.conftest import PNG_1X1
++
++
++def test_reject_more_traversal_and_null_names(client, alice):
++    cabinet = client.post("/cabinets", json={"title": "extra"}, headers=client.auth(alice))
++    assert cabinet.status_code == 201
++    cabinet_id = cabinet.json()["id"]
++    names = ("....//secret.txt", "ok.txt\..\x.txt", "file.txt\x00.png", "C:secret.txt")
++    for name in names:
++        response = client.post(
++            f"/cabinets/{cabinet_id}/documents",
++            headers=client.auth(alice),
++            files={"upload": (name, b"hello docs", "text/plain")},
++        )
++        assert response.status_code == 400, name
++
++
++def test_reject_svg_pretending_png(client, alice):
++    cabinet = client.post("/cabinets", json={"title": "extra2"}, headers=client.auth(alice))
++    cabinet_id = cabinet.json()["id"]
++    response = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("shot.png", b"<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>", "image/svg+xml")},
++    )
++    assert response.status_code == 400
++    ok = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("shot.png", PNG_1X1, "image/png")},
++    )
++    assert ok.status_code == 201

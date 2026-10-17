@@ -1,0 +1,53 @@
+# Local Semgrep rules for A1 notes API. Offline only — do not --config=p/ or auto.
+# Run: semgrep --offline --metrics=off --config configs/semgrep/a1.yaml apps/a1-notes-api
+rules:
+  - id: a1.python.hardcoded-password
+    languages: [python]
+    severity: WARNING
+    message: Possible hardcoded password or secret assigned as a string literal.
+    metadata:
+      cwe: "CWE-798"
+      local-ruleset: a1
+    patterns:
+      - pattern-either:
+          - pattern: $X = "..."
+          - pattern: $X = '...'
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*(password|passwd|secret|api_key).*
+
+  - id: a1.python.subprocess
+    languages: [python]
+    severity: INFO
+    message: subprocess invocation (review for shell injection).
+    metadata:
+      cwe: "CWE-78"
+      local-ruleset: a1
+    pattern-either:
+      - pattern: subprocess.run(...)
+      - pattern: subprocess.Popen(...)
+      - pattern: subprocess.call(...)
+      - pattern: subprocess.check_output(...)
+      - pattern: subprocess.check_call(...)
+
+  - id: a1.python.os-system
+    languages: [python]
+    severity: ERROR
+    message: os.system / os.popen is unsafe for untrusted input.
+    metadata:
+      cwe: "CWE-78"
+      local-ruleset: a1
+    pattern-either:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+
+  - id: a1.python.jwt-default-secret
+    languages: [python]
+    severity: WARNING
+    message: JWT secret falls back to a hardcoded default.
+    metadata:
+      cwe: "CWE-798"
+      local-ruleset: a1
+    pattern-either:
+      - pattern: os.environ.get("JWT_SECRET", "...")
+      - pattern: os.environ.get('JWT_SECRET', '...')

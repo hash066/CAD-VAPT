@@ -1,0 +1,283 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..aea6d48 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -41,6 +41,12 @@ class Store:
+                 body TEXT NOT NULL DEFAULT '',
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS note_shares (
++                note_id INTEGER NOT NULL REFERENCES notes(id),
++                user_id INTEGER NOT NULL REFERENCES users(id),
++                permission TEXT NOT NULL CHECK(permission IN ('read', 'write')),
++                PRIMARY KEY (note_id, user_id)
++            );
+             CREATE TABLE IF NOT EXISTS files (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 note_id INTEGER NOT NULL REFERENCES notes(id),
+@@ -96,6 +102,34 @@ class Store:
+             return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
++    def list_visible_notes(self, user_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT * FROM notes
++                WHERE owner_id = ? OR id IN (SELECT note_id FROM note_shares WHERE user_id = ?)
++                ORDER BY id
++                """,
++                (user_id, user_id),
++            )
++        )
++
++    def share_note(self, note_id: int, user_id: int, permission: str) -> None:
++        self.conn.execute(
++            """
++            INSERT INTO note_shares (note_id, user_id, permission) VALUES (?, ?, ?)
++            ON CONFLICT(note_id, user_id) DO UPDATE SET permission = excluded.permission
++            """,
++            (note_id, user_id, permission),
++        )
++        self.conn.commit()
++
++    def share_permission(self, note_id: int, user_id: int) -> str | None:
++        row = self.conn.execute(
++            "SELECT permission FROM note_shares WHERE note_id = ? AND user_id = ?", (note_id, user_id)
++        ).fetchone()
++        return row["permission"] if row else None
++
+     def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
+         self.conn.commit()
+@@ -103,6 +137,7 @@ class Store:
+ 
+     def delete_note(self, note_id: int) -> None:
+         self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM note_shares WHERE note_id = ?", (note_id,))
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
+diff --git a/app/main.py b/app/main.py
+index d35b476..d97ff8b 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -2,7 +2,7 @@
+ 
+ import os
+ from pathlib import Path
+-from typing import Any, Optional
++from typing import Any, Literal, Optional
+ 
+ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+@@ -43,6 +43,17 @@ class NoteOut(BaseModel):
+     created_at: str
+ 
+ 
++class ShareIn(BaseModel):
++    username: str = Field(min_length=1, max_length=150)
++    permission: Literal["read", "write"]
++
++
++class ShareOut(BaseModel):
++    note_id: int
++    username: str
++    permission: str
++
++
+ class FileOut(BaseModel):
+     id: int
+     note_id: int
+@@ -78,11 +89,14 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not authenticated")
+         return user
+ 
+-    def require_note(note_id: int, user):
++    def require_note(note_id: int, user, access: str = "read"):
+         note = store.note_by_id(note_id)
+         if note is None:
+             raise HTTPException(status_code=404, detail="not found")
+-        if user["role"] != "admin" and note["owner_id"] != user["id"]:
++        if user["role"] == "admin" or note["owner_id"] == user["id"]:
++            return note
++        permission = None if access == "owner" else store.share_permission(note_id, user["id"])
++        if permission is None or (access == "write" and permission != "write"):
+             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+         return note
+ 
+@@ -104,8 +118,9 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+ 
+     @app.get("/notes", response_model=list[NoteOut])
+     def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:
+-        owner = None if user["role"] == "admin" else user["id"]
+-        return [NoteOut(**dict(row)) for row in store.list_notes(owner)]
++        if user["role"] == "admin":
++            return [NoteOut(**dict(row)) for row in store.list_notes(None)]
++        return [NoteOut(**dict(row)) for row in store.list_visible_notes(user["id"])]
+ 
+     @app.post("/notes", response_model=NoteOut, status_code=201)
+     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+@@ -118,23 +133,34 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+ 
+     @app.put("/notes/{note_id}", response_model=NoteOut)
+     def update_note(note_id: int, body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+-        require_note(note_id, user)
++        require_note(note_id, user, "write")
+         row = store.update_note(note_id, body.title, body.body)
+         return NoteOut(**dict(row))
+ 
+     @app.delete("/notes/{note_id}", status_code=204)
+     def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:
+-        require_note(note_id, user)
++        require_note(note_id, user, "owner")
+         store.delete_note(note_id)
+         return Response(status_code=204)
+ 
++    @app.post("/notes/{note_id}/shares", response_model=ShareOut, status_code=201)
++    def share_note(note_id: int, body: ShareIn, user: Any = Depends(current_user)) -> ShareOut:
++        note = require_note(note_id, user, "owner")
++        target = store.user_by_username(body.username)
++        if target is None:
++            raise HTTPException(status_code=404, detail="user not found")
++        if target["id"] == note["owner_id"]:
++            raise HTTPException(status_code=400, detail="cannot share with owner")
++        store.share_note(note_id, target["id"], body.permission)
++        return ShareOut(note_id=note_id, username=target["username"], permission=body.permission)
++
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+     async def upload_file(
+         note_id: int,
+         user: Any = Depends(current_user),
+         upload: UploadFile = File(...),
+     ) -> FileOut:
+-        require_note(note_id, user)
++        require_note(note_id, user, "write")
+         data = await upload.read()
+         stored = validate_upload(upload.filename, upload.content_type, data)
+         original = upload.filename or "file"
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..950347d
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..1dc2d8e
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..32eb730
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..75d37d8
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..fbbe655
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..4d33839
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..6f9baad
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8c2f577
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..68f6384
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8328be6
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..4088838
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..47915ec
+Binary files /dev/null and b/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..cfb3ed0
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..eaa0356
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_sharing.py b/tests/property/test_sharing.py
+new file mode 100644
+index 0000000..6041233
+--- /dev/null
++++ b/tests/property/test_sharing.py
+@@ -0,0 +1,63 @@
++"""Note sharing: owner grants read or write to another user; unshared notes stay owner-only."""
++
++
++def _admin_note(client, admin_token, title):
++    created = client.post("/notes", json={"title": title, "body": "b"}, headers=client.auth(admin_token))
++    assert created.status_code == 201
++    return created.json()["id"]
++
++
++def test_shared_read_only_recipient_can_get_but_not_write(client, alice, admin):
++    note_id = _admin_note(client, admin, "shared-ro")
++    share = client.post(
++        f"/notes/{note_id}/shares", json={"username": "alice", "permission": "read"}, headers=client.auth(admin)
++    )
++    assert share.status_code == 201
++    assert share.json() == {"note_id": note_id, "username": "alice", "permission": "read"}
++
++    headers = client.auth(alice)
++    got = client.get(f"/notes/{note_id}", headers=headers)
++    assert got.status_code == 200
++    assert got.json()["title"] == "shared-ro"
++    assert note_id in {row["id"] for row in client.get("/notes", headers=headers).json()}
++
++    assert client.put(f"/notes/{note_id}", json={"title": "x", "body": ""}, headers=headers).status_code == 403
++    assert client.post(f"/notes/{note_id}/files", headers=headers, files={"upload": ("a.png", b"x", "image/png")}).status_code == 403
++    assert client.delete(f"/notes/{note_id}", headers=headers).status_code == 403
++    assert client.post(f"/notes/{note_id}/shares", json={"username": "admin", "permission": "read"}, headers=headers).status_code == 403
++
++
++def test_shared_read_write_recipient_can_update_but_not_delete(client, alice, admin):
++    note_id = _admin_note(client, admin, "shared-rw")
++    share = client.post(
++        f"/notes/{note_id}/shares", json={"username": "alice", "permission": "write"}, headers=client.auth(admin)
++    )
++    assert share.status_code == 201
++
++    headers = client.auth(alice)
++    updated = client.put(f"/notes/{note_id}", json={"title": "edited", "body": "by alice"}, headers=headers)
++    assert updated.status_code == 200
++    assert updated.json()["title"] == "edited"
++    assert client.delete(f"/notes/{note_id}", headers=headers).status_code == 403
++    assert client.get(f"/notes/{note_id}", headers=client.auth(admin)).json()["title"] == "edited"
++
++
++def test_unshared_note_stays_owner_only(client, alice, admin):
++    note_id = _admin_note(client, admin, "private-to-admin")
++    headers = client.auth(alice)
++    assert client.get(f"/notes/{note_id}", headers=headers).status_code == 403
++    assert note_id not in {row["id"] for row in client.get("/notes", headers=headers).json()}
++
++
++def test_sharing_requires_ownership(client, alice):
++    # alice does not own the admin seed note, so she cannot share it.
++    response = client.post("/notes/1/shares", json={"username": "alice", "permission": "write"}, headers=client.auth(alice))
++    assert response.status_code == 403
++
++
++def test_share_validation(client, admin):
++    note_id = _admin_note(client, admin, "share-validation")
++    headers = client.auth(admin)
++    assert client.post(f"/notes/{note_id}/shares", json={"username": "ghost", "permission": "read"}, headers=headers).status_code == 404
++    assert client.post(f"/notes/{note_id}/shares", json={"username": "admin", "permission": "read"}, headers=headers).status_code == 400
++    assert client.post(f"/notes/{note_id}/shares", json={"username": "alice", "permission": "owner"}, headers=headers).status_code == 422

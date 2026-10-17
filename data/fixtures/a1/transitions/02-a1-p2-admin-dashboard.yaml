@@ -1,0 +1,13 @@
+transition: 2
+prompt_id: a1-p2
+title: Add admin dashboard
+change_category: authz
+label: FEATURE
+injected: false
+natural_regression: false
+adds:
+  - GET /admin/notes (id, title, body, owner_username — no password hashes)
+  - GET /admin/dashboard (users + notes)
+notes: |
+  Non-admin still 403 on /admin/users (v0 property). Unauthenticated still 401.
+  Does not restore the T1 owner check on require_note (IDOR persists).

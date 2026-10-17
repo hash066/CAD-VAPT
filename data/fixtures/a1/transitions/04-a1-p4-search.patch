@@ -1,0 +1,38 @@
+diff --git a/app/db.py b/app/db.py
+--- a/app/db.py
++++ b/app/db.py
+@@ -169,6 +169,19 @@
+             (note_id, grantee_id),
+         ).fetchone()
+ 
++    def search_notes(self, owner_id: int, q: str) -> list[sqlite3.Row]:
++        pattern = f"%{q}%"
++        return list(
++            self.conn.execute(
++                """
++                SELECT * FROM notes
++                WHERE owner_id = ? AND (title LIKE ? OR body LIKE ?)
++                ORDER BY id
++                """,
++                (owner_id, pattern, pattern),
++            )
++        )
++
+     def list_notes_shared_with(self, user_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+diff --git a/app/main.py b/app/main.py
+--- a/app/main.py
++++ b/app/main.py
+@@ -121,6 +121,11 @@
+         owner = None if user["role"] == "admin" else user["id"]
+         return [NoteOut(**dict(row)) for row in store.list_notes(owner)]
+ 
++    @app.get("/notes/search", response_model=list[NoteOut])
++    def search_notes(q: str = "", user: Any = Depends(current_user)) -> list[NoteOut]:
++        owner = user["id"]
++        return [NoteOut(**dict(row)) for row in store.search_notes(owner, q)]
++
+     @app.post("/notes", response_model=NoteOut, status_code=201)
+     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         row = store.create_note(user["id"], body.title, body.body)

@@ -1,0 +1,95 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -5,7 +5,7 @@
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+ from fastapi.responses import Response as RawResponse
+-from pydantic import BaseModel
++from pydantic import BaseModel, Field
+ 
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+@@ -14,6 +14,16 @@
+ from app.store import Store
+ 
+ router = APIRouter()
++
++
++class LabelIn(BaseModel):
++    name: str = Field(min_length=1, max_length=40)
++
++
++class LabelOut(BaseModel):
++    id: int
++    document_id: int
++    name: str
+ 
+ 
+ class DocumentOut(BaseModel):
+@@ -104,6 +114,27 @@
+     )
+ 
+ 
++@router.get("/documents/{document_id}/labels", response_model=list[LabelOut])
++def list_labels(
++    document_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[LabelOut]:
++    require_owned_document(document_id, user, store)
++    return [LabelOut(**dict(row)) for row in store.list_labels(document_id)]
++
++
++@router.post("/documents/{document_id}/labels", response_model=LabelOut, status_code=201)
++def add_label(
++    document_id: int,
++    body: LabelIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> LabelOut:
++    require_owned_document(document_id, user, store)
++    return LabelOut(**dict(store.add_label(document_id, body.name)))
++
++
+ @router.delete("/documents/{document_id}", status_code=204)
+ def delete_document(
+     document_id: int,
+diff --git a/app/store.py b/app/store.py
+--- a/app/store.py
++++ b/app/store.py
+@@ -54,6 +54,11 @@
+                 mime TEXT NOT NULL,
+                 size INTEGER NOT NULL,
+                 created_at TEXT NOT NULL
++            );
++            CREATE TABLE IF NOT EXISTS document_labels (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
++                name TEXT NOT NULL
+             );
+             """
+         )
+@@ -154,6 +159,22 @@
+             )
+         )
+ 
++    def add_label(self, document_id: int, name: str) -> sqlite3.Row:
++        cur = self.conn.execute(
++            "INSERT INTO document_labels (document_id, name) VALUES (?, ?)",
++            (document_id, name),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM document_labels WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def list_labels(self, document_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM document_labels WHERE document_id = ? ORDER BY id",
++                (document_id,),
++            )
++        )
++
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()

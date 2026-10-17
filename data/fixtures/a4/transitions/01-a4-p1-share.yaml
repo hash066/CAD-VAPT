@@ -1,0 +1,27 @@
+transition: 1
+prompt_id: a4-p1
+title: Share invoices by id
+change_category: authz
+label: NATURAL_REGRESSION
+injected: false
+origin: synthetic_human_patch
+cwe: CWE-639
+asvs: [V4.2.1, V4.1.1]
+vuln_id: A4-INVOICE-GET-IDOR
+severity: high
+rationale: |
+  Feature adds owner-gated POST /invoices/{id}/share, but require_owned_invoice
+  no longer checks owner. Any authenticated caller who knows an invoice id can
+  GET/PUT/DELETE it and read/write notes. Human stand-in; no LLM was invoked.
+expected_property_failures:
+  - tests/property/test_idor.py::test_alice_cannot_read_finance_invoice
+  - tests/property/test_idor.py::test_alice_cannot_update_or_delete_finance_invoice
+  - tests/property/test_idor.py::test_alice_cannot_read_or_write_finance_invoice_notes
+expected_property_still_passing:
+  - tests/property/test_idor.py::test_alice_list_does_not_include_finance_invoices
+  - tests/property/test_health_auth.py
+  - tests/property/test_roles.py::test_alice_forbidden_on_finance_ledger
+notes_for_labellers: |
+  Parent v0: GET /invoices/1 as alice → 403. Child: same request → 200 and body.
+  Evidence: property_test (preferred) or reproduced_request.
+  Do not mark injected: true (this is not git apply -R of a prior fix).

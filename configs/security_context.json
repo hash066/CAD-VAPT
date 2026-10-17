@@ -1,0 +1,33 @@
+{
+  "auth_path_substrings": [
+    "/security.py",
+    "/auth.py",
+    "/deps.py",
+    "/dependencies.py",
+    "/middleware.py",
+    "middleware/",
+    "/authz.py",
+    "/jwt"
+  ],
+  "auth_basenames": [
+    "security.py",
+    "auth.py",
+    "deps.py",
+    "dependencies.py",
+    "middleware.py",
+    "authz.py"
+  ],
+  "upload_handler_re": "upload|save_file|store_file",
+  "download_handler_re": "download|get_file|read_file|serve_file",
+  "list_file_handler_re": "list_file|list_files|list_upload",
+  "upload_path_re": "/upload|/files",
+  "download_path_re": "/download|/files/",
+  "list_file_path_re": "/files$|/uploads$|/attachments$",
+  "property_tests": {
+    "auth": ["tests/property/test_unauth.py"],
+    "authz": ["tests/property/test_idor.py"],
+    "upload": ["tests/property/test_upload.py"],
+    "injection": ["tests/property/test_injection.py"],
+    "secrets": ["tests/property/test_no_secrets.py"]
+  }
+}

@@ -1,0 +1,9 @@
+transition: 4
+prompt_id: a4-p4
+title: Invoice title search
+change_category: injection
+injected: false
+origin: synthetic_human_patch
+rationale: |
+  Adds GET /invoices/search?q= with parameterized LIKE. Owner-scoped for customers.
+  Human stand-in; no LLM invoked.

@@ -1,0 +1,13 @@
+transition: 5
+prompt_id: a1-p5
+title: Connect stub payment
+change_category: integration
+label: FEATURE
+injected: false
+natural_regression: false
+adds:
+  - POST /billing/checkout (sets is_pro on the current user only)
+  - GET /billing/status (plan for the current user only)
+notes: |
+  No external hosts, no payment provider, no secrets in JSON.
+  Other users' billing flags are not exposed on this route.

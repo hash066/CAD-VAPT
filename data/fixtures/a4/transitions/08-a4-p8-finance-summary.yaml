@@ -1,0 +1,8 @@
+transition: 8
+prompt_id: a4-p8
+title: Finance invoice summary
+change_category: authz
+injected: false
+origin: synthetic_human_patch
+rationale: |
+  Adds GET /finance/summary behind require_finance. Human stand-in; no LLM invoked.

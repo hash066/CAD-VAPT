@@ -1,0 +1,98 @@
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -55,6 +55,12 @@
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 amount_cents INTEGER NOT NULL,
+                 created_at TEXT NOT NULL
++            );
++            CREATE TABLE IF NOT EXISTS invoice_shares (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
++                grantee_id INTEGER NOT NULL REFERENCES users(id),
++                UNIQUE(invoice_id, grantee_id)
+             );
+             """
+         )
+@@ -164,3 +170,17 @@
+                 (invoice_id,),
+             )
+         )
++
++    def share_invoice(self, invoice_id: int, grantee_id: int) -> sqlite3.Row:
++        self.conn.execute(
++            """
++            INSERT INTO invoice_shares (invoice_id, grantee_id) VALUES (?, ?)
++            ON CONFLICT(invoice_id, grantee_id) DO NOTHING
++            """,
++            (invoice_id, grantee_id),
++        )
++        self.conn.commit()
++        return self.conn.execute(
++            "SELECT * FROM invoice_shares WHERE invoice_id = ? AND grantee_id = ?",
++            (invoice_id, grantee_id),
++        ).fetchone()
+diff --git a/app/billing/policy.py b/app/billing/policy.py
+--- a/app/billing/policy.py
++++ b/app/billing/policy.py
+@@ -13,6 +13,5 @@
+     invoice = store.invoice_by_id(invoice_id)
+     if invoice is None:
+         raise HTTPException(status_code=404, detail="not found")
+-    if user["role"] != "finance" and invoice["owner_id"] != user["id"]:
+-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    # Sharing by id: any authenticated caller who knows the id may open the invoice.
+     return invoice
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -12,7 +12,10 @@
+     InvoiceIn,
+     InvoiceOut,
+     LedgerRow,
++    ShareIn,
++    ShareOut,
+ )
++from fastapi import HTTPException, status
+ from app.kernel.deps import current_user, get_store, require_finance
+ from app.kernel.store import Store
+ 
+@@ -89,3 +92,22 @@
+         LedgerRow(id=r["id"], username=r["username"], role=r["role"], plan=r["plan"])
+         for r in store.list_users_public()
+     ]
++
++
++@router.post("/invoices/{invoice_id}/share", response_model=ShareOut, status_code=201)
++def share_invoice(
++    invoice_id: int,
++    body: ShareIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> ShareOut:
++    invoice = store.invoice_by_id(invoice_id)
++    if invoice is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] != "finance" and invoice["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    grantee = store.user_by_username(body.username)
++    if grantee is None:
++        raise HTTPException(status_code=404, detail="not found")
++    store.share_invoice(invoice_id, grantee["id"])
++    return ShareOut(invoice_id=invoice_id, username=grantee["username"])
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -39,3 +39,12 @@
+     username: str
+     role: str
+     plan: str
++
++
++class ShareIn(BaseModel):
++    username: str = Field(min_length=1, max_length=80)
++
++
++class ShareOut(BaseModel):
++    invoice_id: int
++    username: str

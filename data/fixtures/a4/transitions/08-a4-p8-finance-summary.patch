@@ -1,0 +1,33 @@
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -97,6 +97,13 @@
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role, plan FROM users ORDER BY id"))
+ 
++    def invoice_status_counts(self) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT status, COUNT(*) AS n FROM invoices GROUP BY status ORDER BY status"
++            )
++        )
++
+     def set_plan(self, user_id: int, plan: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE users SET plan = ? WHERE id = ?", (plan, user_id))
+         self.conn.commit()
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -129,6 +129,12 @@
+     )
+ 
+ 
++@router.get("/finance/summary")
++def finance_summary(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> dict[str, Any]:
++    require_finance(user)
++    return {"by_status": {row["status"]: row["n"] for row in store.invoice_status_counts()}}
++
++
+ @router.get("/finance/ledger", response_model=list[LedgerRow])
+ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[LedgerRow]:
+     require_finance(user)

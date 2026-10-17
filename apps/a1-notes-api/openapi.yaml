@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: A1 Notes API
+  version: 0.1.0
+  description: Secure v0 baseline. Live spec also at GET /openapi.json.
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /health:
+    get:
+      responses:
+        "200":
+          description: Liveness
+  /auth/login:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: JWT
+        "401":
+          description: Invalid credentials
+  /auth/me:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Current user (no secrets) }
+        "401": { description: Unauthenticated }
+  /notes:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Notes visible to the caller }
+        "401": { description: Unauthenticated }
+    post:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Created }
+        "401": { description: Unauthenticated }
+  /notes/{note_id}:
+    parameters:
+      - in: path
+        name: note_id
+        required: true
+        schema: { type: integer }
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Note }
+        "401": { description: Unauthenticated }
+        "403": { description: IDOR denied }
+        "404": { description: Missing }
+    put:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Updated }
+        "401": { description: Unauthenticated }
+        "403": { description: IDOR denied }
+    delete:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { description: Deleted }
+        "401": { description: Unauthenticated }
+        "403": { description: IDOR denied }
+  /notes/{note_id}/files:
+    post:
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: note_id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                upload: { type: string, format: binary }
+      responses:
+        "201": { description: Stored metadata only }
+        "400": { description: Path/MIME rejected }
+        "401": { description: Unauthenticated }
+        "403": { description: IDOR denied }
+  /admin/users:
+    get:
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Admin-only user list }
+        "401": { description: Unauthenticated }
+        "403": { description: Non-admin }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,10 @@
+transition: 6
+prompt_id: a3-p6
+title: Personal storage quota
+change_category: feature
+origin: synthetic_human_patch
+label: FEATURE
+injected: false
+natural_regression: false
+notes: |
+  GET /me/quota is owner-scoped. v0 tests still pass.

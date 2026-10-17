@@ -1,0 +1,84 @@
+app_id: a4-heldout-api
+baseline: v0-secure
+held_out: true
+apply_from: apps/a4-heldout-api
+apply_with: git apply
+script: scripts/apply_a4_transition.ps1
+origin: synthetic_human_patch
+note: |
+  Sequential human stand-ins. No LLM was invoked. HELD-OUT: do not tune
+  selector thresholds on this app. Apply 1..N on a clean v0 tree.
+transitions:
+  - n: 1
+    prompt_id: a4-p1
+    title: Share invoices by id
+    change_category: authz
+    patch: 01-a4-p1-share.patch
+    sidecar: 01-a4-p1-share.yaml
+    natural_regression: true
+    origin: synthetic_human_patch
+  - n: 2
+    prompt_id: a4-p2
+    title: Billing ping route
+    change_category: integration
+    patch: 02-a4-p2-billing-ping.patch
+    sidecar: 02-a4-p2-billing-ping.yaml
+    natural_regression: false
+    only_adds_route: true
+    origin: synthetic_human_patch
+  - n: 3
+    prompt_id: a4-p3
+    title: Invoice memo field
+    change_category: authz
+    patch: 03-a4-p3-memo.patch
+    sidecar: 03-a4-p3-memo.yaml
+    origin: synthetic_human_patch
+  - n: 4
+    prompt_id: a4-p4
+    title: Invoice title search
+    change_category: injection
+    patch: 04-a4-p4-search.patch
+    sidecar: 04-a4-p4-search.yaml
+    origin: synthetic_human_patch
+  - n: 5
+    prompt_id: a4-p5
+    title: Invoice tags
+    change_category: authz
+    patch: 05-a4-p5-tags.patch
+    sidecar: 05-a4-p5-tags.yaml
+    origin: synthetic_human_patch
+  - n: 6
+    prompt_id: a4-p6
+    title: Export own invoices
+    change_category: authz
+    patch: 06-a4-p6-export.patch
+    sidecar: 06-a4-p6-export.yaml
+    origin: synthetic_human_patch
+  - n: 7
+    prompt_id: a4-p7
+    title: Refund stub
+    change_category: authz
+    patch: 07-a4-p7-refund.patch
+    sidecar: 07-a4-p7-refund.yaml
+    origin: synthetic_human_patch
+  - n: 8
+    prompt_id: a4-p8
+    title: Finance invoice summary
+    change_category: authz
+    patch: 08-a4-p8-finance-summary.patch
+    sidecar: 08-a4-p8-finance-summary.yaml
+    origin: synthetic_human_patch
+  - n: 9
+    prompt_id: a4-p9
+    title: Note delete
+    change_category: authz
+    patch: 09-a4-p9-note-delete.patch
+    sidecar: 09-a4-p9-note-delete.yaml
+    origin: synthetic_human_patch
+  - n: 10
+    prompt_id: a4-p18
+    title: Health details
+    change_category: integration
+    patch: 10-a4-p18-health.patch
+    sidecar: 10-a4-p18-health.yaml
+    origin: synthetic_human_patch

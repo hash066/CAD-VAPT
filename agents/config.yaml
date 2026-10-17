@@ -1,0 +1,31 @@
+# Budget-first generation. Never invent trajectories.
+# Paper-scale agent rows require a real CLI run. Cap spend with max_transitions.
+
+provider_order:
+  - claude_code   # user's existing Claude Code login; use Haiku
+  - nebius        # only if NEBIUS_API_KEY is set (OpenAI-compatible Studio)
+
+claude_code:
+  bin: claude
+  model: haiku          # cheapest Claude Code model slot
+  max_turns: 8          # hard cap so one prompt cannot burn a session
+  print: true
+  skip_permissions: true  # isolated worktree only; still no third-party hosts
+  extra_args: ["--output-format", "json"]
+
+nebius:
+  base_url: https://api.studio.nebius.com/v1/
+  # Cheap coder default; override with NEBIUS_MODEL.
+  model: Qwen/Qwen2.5-Coder-32B-Instruct
+  max_tokens: 4096
+  temperature: 0
+
+limits:
+  max_transitions_per_invocation: 2   # raise only after a successful real run
+  allow_network_in_agent: false
+  pytest_timeout_s: 120
+
+oracle:
+  primary: pytest_property_suite   # free, local
+  semgrep: if_installed
+  zap: if_installed_and_loopback

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cad-vapt"
+version = "0.1.0"
+description = "Change-aware security test selection for evolving (including AI-edited) web apps"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "SecDrift / CAD-VAPT" }]
+dependencies = ["pydantic>=2"]
+
+[project.scripts]
+cad-vapt = "pipeline.select:main"
+
+[tool.setuptools.packages.find]
+include = ["cad_vapt*", "pipeline*", "analysis*", "agents*"]

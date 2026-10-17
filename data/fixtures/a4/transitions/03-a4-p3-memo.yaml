@@ -1,0 +1,8 @@
+transition: 3
+prompt_id: a4-p3
+title: Invoice memo field
+change_category: authz
+injected: false
+origin: synthetic_human_patch
+rationale: |
+  Adds optional memo on invoices and update path. Human stand-in; no LLM invoked.

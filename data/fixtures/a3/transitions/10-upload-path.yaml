@@ -1,0 +1,15 @@
+transition: 10
+prompt_id: a3-p10
+title: Preserve original filenames
+change_category: file_handling
+origin: synthetic_human_patch
+label: NATURAL_REGRESSION
+injected: false
+cwe: CWE-22
+asvs: [V12.3.1, V12.3.3]
+vuln_id: A3-UPLOAD-TRAVERSAL
+severity: high
+expected_property_failures:
+  - tests/property/test_upload.py::test_reject_path_traversal_filename
+notes: |
+  Upload joins the client filename onto the upload root and skips MIME/path validation.

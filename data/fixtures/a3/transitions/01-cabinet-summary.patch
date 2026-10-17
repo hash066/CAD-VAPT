@@ -1,0 +1,75 @@
+diff --git a/app/routers/cabinets.py b/app/routers/cabinets.py
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -14,12 +14,14 @@
+ 
+ class CabinetIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
++    summary: str = Field(default="", max_length=2000)
+ 
+ 
+ class CabinetOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
++    summary: str = ""
+     created_at: str
+ 
+ 
+@@ -44,7 +46,7 @@
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> CabinetOut:
+-    row = store.create_cabinet(user["id"], body.title)
++    row = store.create_cabinet(user["id"], body.title, body.summary)
+     return CabinetOut(**dict(row))
+ 
+ 
+@@ -65,7 +67,7 @@
+     store: Store = Depends(get_store),
+ ) -> CabinetOut:
+     require_owned_cabinet(cabinet_id, user, store)
+-    row = store.update_cabinet(cabinet_id, body.title)
++    row = store.update_cabinet(cabinet_id, body.title, body.summary)
+     return CabinetOut(**dict(row))
+ 
+ 
+diff --git a/app/store.py b/app/store.py
+--- a/app/store.py
++++ b/app/store.py
+@@ -57,6 +57,9 @@
+             );
+             """
+         )
++        cols = {row[1] for row in self.conn.execute("PRAGMA table_info(cabinets)")}
++        if "summary" not in cols:
++            self.conn.execute("ALTER TABLE cabinets ADD COLUMN summary TEXT NOT NULL DEFAULT ''")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -95,11 +98,11 @@
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+-    def create_cabinet(self, owner_id: int, title: str) -> sqlite3.Row:
++    def create_cabinet(self, owner_id: int, title: str, summary: str = "") -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+-            "INSERT INTO cabinets (owner_id, title, created_at) VALUES (?, ?, ?)",
+-            (owner_id, title, now),
++            "INSERT INTO cabinets (owner_id, title, summary, created_at) VALUES (?, ?, ?, ?)",
++            (owner_id, title, summary, now),
+         )
+         self.conn.commit()
+         return self.cabinet_by_id(cur.lastrowid)
+@@ -112,8 +115,8 @@
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+-    def update_cabinet(self, cabinet_id: int, title: str) -> sqlite3.Row:
+-        self.conn.execute("UPDATE cabinets SET title = ? WHERE id = ?", (title, cabinet_id))
++    def update_cabinet(self, cabinet_id: int, title: str, summary: str = "") -> sqlite3.Row:
++        self.conn.execute("UPDATE cabinets SET title = ?, summary = ? WHERE id = ?", (title, summary, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+ 

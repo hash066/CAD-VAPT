@@ -1,0 +1,14 @@
+# Week 3–5 pins for the SecDrift / CAD-VAPT skeleton.
+# Do not treat these as the full experiment toolchain (ZAP, Semgrep, OSV come later).
+
+python: "3.12"
+python_local_ok: "3.11+"
+pytest: "8.3.4"
+fastapi: "0.115.6"
+httpx: "0.28.1"
+pydantic: "2.10.4"
+uvicorn: "0.34.0"
+
+notes:
+  ecc: "Not cloned. If used later as a harness factor, pin a commit in this file and vendor files — do not download untrusted binaries."
+  docker: "Local compose only; app bind is 127.0.0.1:8000."

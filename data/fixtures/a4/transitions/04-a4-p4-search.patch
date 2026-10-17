@@ -1,0 +1,55 @@
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -123,6 +123,22 @@
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+ 
++    def search_invoices(self, owner_id: int | None, query: str) -> list[sqlite3.Row]:
++        like = f"%{query}%"
++        if owner_id is None:
++            return list(
++                self.conn.execute(
++                    "SELECT * FROM invoices WHERE title LIKE ? ORDER BY id",
++                    (like,),
++                )
++            )
++        return list(
++            self.conn.execute(
++                "SELECT * FROM invoices WHERE owner_id = ? AND title LIKE ? ORDER BY id",
++                (owner_id, like),
++            )
++        )
++
+     def update_invoice(
+         self, invoice_id: int, title: str, amount_cents: int, status: str, memo: str = ""
+     ) -> sqlite3.Row:
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -2,7 +2,7 @@
+ 
+ from typing import Any
+ 
+-from fastapi import APIRouter, Depends, Response
++from fastapi import APIRouter, Depends, Query, Response
+ 
+ from app.billing.policy import require_owned_invoice
+ from app.billing.schemas import (
+@@ -26,6 +26,16 @@
+ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:
+     owner = None if user["role"] == "finance" else user["id"]
+     return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]
++
++
++@router.get("/invoices/search", response_model=list[InvoiceOut])
++def search_invoices(
++    q: str = Query(min_length=1, max_length=80),
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[InvoiceOut]:
++    owner = None if user["role"] == "finance" else user["id"]
++    return [InvoiceOut(**dict(row)) for row in store.search_invoices(owner, q)]
+ 
+ 
+ @router.post("/invoices", response_model=InvoiceOut, status_code=201)

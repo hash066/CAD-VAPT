@@ -1,0 +1,3 @@
+# Keep FastAPI usable. Semgrep may try to pull Starlette 1.x; pin after any tool install.
+fastapi==0.115.6
+starlette==0.41.3

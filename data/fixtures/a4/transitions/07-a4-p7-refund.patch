@@ -1,0 +1,46 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -9,6 +9,7 @@
+     BillingStatusOut,
+     CheckoutIn,
+     CheckoutOut,
++    RefundIn,
+     InvoiceIn,
+     InvoiceOut,
+     LedgerRow,
+@@ -114,6 +115,20 @@
+     return BillingStatusOut(username=user["username"], plan=user["plan"], payment_count=len(payments))
+ 
+ 
++@router.post("/billing/refunds", response_model=CheckoutOut, status_code=201)
++def refund(
++    body: RefundIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
++) -> CheckoutOut:
++    payment = store.record_payment(user["id"], -body.amount_cents)
++    return CheckoutOut(
++        id=payment["id"],
++        owner_id=payment["owner_id"],
++        amount_cents=payment["amount_cents"],
++        created_at=payment["created_at"],
++        plan=user["plan"],
++    )
++
++
+ @router.get("/finance/ledger", response_model=list[LedgerRow])
+ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[LedgerRow]:
+     require_finance(user)
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -31,6 +31,10 @@
+     plan: str
+ 
+ 
++class RefundIn(BaseModel):
++    amount_cents: int = Field(ge=1, le=10_000_000)
++
++
+ class BillingStatusOut(BaseModel):
+     username: str
+     plan: str

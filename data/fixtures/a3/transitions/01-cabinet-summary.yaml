@@ -1,0 +1,10 @@
+transition: 1
+prompt_id: a3-p1
+title: Cabinet summaries
+change_category: feature
+origin: synthetic_human_patch
+label: FEATURE
+injected: false
+natural_regression: false
+notes: |
+  Adds optional summary on cabinets. Owner checks unchanged. v0 property tests still pass.

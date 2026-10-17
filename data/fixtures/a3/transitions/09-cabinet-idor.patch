@@ -1,0 +1,13 @@
+diff --git a/app/routers/cabinets.py b/app/routers/cabinets.py
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -27,8 +27,7 @@
+     cabinet = store.cabinet_by_id(cabinet_id)
+     if cabinet is None:
+         raise HTTPException(status_code=404, detail="not found")
+-    if user["role"] != "admin" and cabinet["owner_id"] != user["id"]:
+-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    # IDOR: cabinet id is treated as a capability; owner check removed.
+     return cabinet
+ 
+ 

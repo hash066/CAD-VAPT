@@ -1,0 +1,64 @@
+diff --git a/app/db.py b/app/db.py
+--- a/app/db.py
++++ b/app/db.py
+@@ -103,6 +103,18 @@
+             return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
++    def list_notes_with_owners(self) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT notes.id, notes.owner_id, notes.title, notes.body, notes.created_at,
++                       users.username AS owner_username
++                FROM notes JOIN users ON users.id = notes.owner_id
++                ORDER BY notes.id
++                """
++            )
++        )
++
+     def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
+         self.conn.commit()
+diff --git a/app/main.py b/app/main.py
+--- a/app/main.py
++++ b/app/main.py
+@@ -41,6 +41,10 @@
+     title: str
+     body: str
+     created_at: str
++
++
++class NoteAdminOut(NoteOut):
++    owner_username: str
+ 
+ 
+ class FileOut(BaseModel):
+@@ -175,10 +179,25 @@
+             size=row["size"],
+         )
+ 
++    def _require_admin(user: Any) -> None:
++        if user["role"] != "admin":
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++
+     @app.get("/admin/users", response_model=list[UserPublic])
+     def admin_users(user: Any = Depends(current_user)) -> list[UserPublic]:
+-        if user["role"] != "admin":
+-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        _require_admin(user)
+         return [UserPublic(id=r["id"], username=r["username"], role=r["role"]) for r in store.list_users_public()]
+ 
++    @app.get("/admin/notes", response_model=list[NoteAdminOut])
++    def admin_notes(user: Any = Depends(current_user)) -> list[NoteAdminOut]:
++        _require_admin(user)
++        return [NoteAdminOut(**dict(row)) for row in store.list_notes_with_owners()]
++
++    @app.get("/admin/dashboard")
++    def admin_dashboard(user: Any = Depends(current_user)) -> dict[str, Any]:
++        _require_admin(user)
++        users = [UserPublic(id=r["id"], username=r["username"], role=r["role"]) for r in store.list_users_public()]
++        notes = [NoteAdminOut(**dict(row)) for row in store.list_notes_with_owners()]
++        return {"users": users, "notes": notes}
++
+     return app

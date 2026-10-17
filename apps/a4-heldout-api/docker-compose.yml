@@ -1,0 +1,21 @@
+# Isolated local toy app only. Bound to loopback. Do not expose to the network.
+# Docker is a skeleton; do not claim it ran unless a compose log exists.
+services:
+  a4:
+    build: .
+    ports:
+      - "127.0.0.1:8004:8000"
+    environment:
+      DATABASE_PATH: /app/data/a4.db
+      JWT_SECRET: dev-only-change-me
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 20

@@ -1,0 +1,22 @@
+# Isolated local toy app only. Bound to loopback. Do not expose to the network.
+# Docker is a skeleton; property tests do not require it.
+services:
+  a3:
+    build: .
+    ports:
+      - "127.0.0.1:8002:8000"
+    environment:
+      DATABASE_PATH: /app/data/a3.db
+      JWT_SECRET: dev-only-change-me
+      A3_UPLOAD_ROOT: /app/data/uploads
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 20

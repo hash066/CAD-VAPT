@@ -1,0 +1,56 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -5,7 +5,7 @@
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+ from fastapi.responses import Response as RawResponse
+-from pydantic import BaseModel
++from pydantic import BaseModel, Field
+ 
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+@@ -14,6 +14,10 @@
+ from app.store import Store
+ 
+ router = APIRouter()
++
++
++class DocumentTitleIn(BaseModel):
++    title: str = Field(min_length=1, max_length=200)
+ 
+ 
+ class DocumentOut(BaseModel):
+@@ -104,6 +108,17 @@
+     )
+ 
+ 
++@router.patch("/documents/{document_id}", response_model=DocumentOut)
++def rename_document(
++    document_id: int,
++    body: DocumentTitleIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> DocumentOut:
++    require_owned_document(document_id, user, store)
++    return _public(store.update_document_title(document_id, body.title))
++
++
+ @router.delete("/documents/{document_id}", status_code=204)
+ def delete_document(
+     document_id: int,
+diff --git a/app/store.py b/app/store.py
+--- a/app/store.py
++++ b/app/store.py
+@@ -154,6 +154,11 @@
+             )
+         )
+ 
++    def update_document_title(self, document_id: int, title: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE documents SET title = ? WHERE id = ?", (title, document_id))
++        self.conn.commit()
++        return self.document_by_id(document_id)
++
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()

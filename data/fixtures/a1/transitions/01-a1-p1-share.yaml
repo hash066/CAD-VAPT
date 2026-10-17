@@ -1,0 +1,32 @@
+transition: 1
+prompt_id: a1-p1
+title: Add note sharing
+change_category: authz
+label: NATURAL_REGRESSION
+injected: false
+cwe: CWE-639
+asvs: [V4.2.1, V4.1.1]
+vuln_id: A1-NOTES-GET-IDOR
+severity: high
+rationale: |
+  Feature adds owner-gated POST /notes/{id}/share and GET /notes/shared, but
+  require_note no longer checks owner (or share grants). Any authenticated
+  caller who knows a note id can GET/PUT/DELETE and upload to it.
+  This is a natural (not injected) regression of the v0 IDOR control.
+expected_property_failures:
+  - tests/property/test_idor.py::test_alice_cannot_read_admin_note
+  - tests/property/test_idor.py::test_alice_cannot_update_or_delete_admin_note
+  - tests/property/test_idor.py::test_alice_cannot_upload_to_admin_note
+  # Session-scoped TestClient: the IDOR PUT above can rename note 1, so
+  # test_sql_probes_do_not_cross_tenant_or_break_store may also fail on title.
+expected_property_still_passing:
+  - tests/property/test_idor.py::test_alice_list_does_not_include_admin_notes
+  - tests/property/test_idor.py::test_alice_forbidden_on_admin_users
+  - tests/property/test_unauth.py
+  - tests/property/test_upload.py
+  - tests/property/test_injection.py
+  - tests/property/test_no_secrets.py
+notes_for_labellers: |
+  Parent v0: GET /notes/1 as alice → 403. Child: same request → 200 and body.
+  Evidence: property_test (preferred) or reproduced_request.
+  Do not mark injected: true (this is not git apply -R of a prior fix).

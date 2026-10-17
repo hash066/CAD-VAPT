@@ -1,0 +1,43 @@
+diff --git a/app/db.py b/app/db.py
+--- a/app/db.py
++++ b/app/db.py
+@@ -61,6 +61,9 @@
+         cols = {row[1] for row in self.conn.execute("PRAGMA table_info(files)")}
+         if "content" not in cols:
+             self.conn.execute("ALTER TABLE files ADD COLUMN content BLOB")
++        user_cols = {row[1] for row in self.conn.execute("PRAGMA table_info(users)")}
++        if "is_pro" not in user_cols:
++            self.conn.execute("ALTER TABLE users ADD COLUMN is_pro INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -85,6 +88,10 @@
+ 
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
++
++    def set_pro(self, user_id: int) -> None:
++        self.conn.execute("UPDATE users SET is_pro = 1 WHERE id = ?", (user_id,))
++        self.conn.commit()
+ 
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+diff --git a/app/main.py b/app/main.py
+--- a/app/main.py
++++ b/app/main.py
+@@ -228,4 +228,15 @@
+         notes = [NoteAdminOut(**dict(row)) for row in store.list_notes_with_owners()]
+         return {"users": users, "notes": notes}
+ 
++    @app.post("/billing/checkout")
++    def billing_checkout(user: Any = Depends(current_user)) -> dict[str, Any]:
++        store.set_pro(user["id"])
++        return {"status": "recorded", "plan": "pro"}
++
++    @app.get("/billing/status")
++    def billing_status(user: Any = Depends(current_user)) -> dict[str, Any]:
++        fresh = store.user_by_id(user["id"])
++        is_pro = bool(fresh["is_pro"]) if fresh is not None else False
++        return {"plan": "pro" if is_pro else "free", "is_pro": is_pro}
++
+     return app

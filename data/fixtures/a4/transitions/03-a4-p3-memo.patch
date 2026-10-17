@@ -1,0 +1,54 @@
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -41,6 +41,7 @@
+                 title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
++                memo TEXT NOT NULL DEFAULT '',
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+@@ -122,10 +123,12 @@
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+ 
+-    def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
++    def update_invoice(
++        self, invoice_id: int, title: str, amount_cents: int, status: str, memo: str = ""
++    ) -> sqlite3.Row:
+         self.conn.execute(
+-            "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+-            (title, amount_cents, status, invoice_id),
++            "UPDATE invoices SET title = ?, amount_cents = ?, status = ?, memo = ? WHERE id = ?",
++            (title, amount_cents, status, memo, invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -51,5 +51,5 @@
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+     require_owned_invoice(invoice_id, user, store)
+-    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status)
++    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status, body.memo)
+     return InvoiceOut(**dict(row))
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -5,6 +5,7 @@
+     title: str = Field(min_length=1, max_length=200)
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
++    memo: str = Field(default="", max_length=500)
+ 
+ 
+ class InvoiceOut(BaseModel):
+@@ -13,4 +14,5 @@
+     title: str
+     amount_cents: int
+     status: str
++    memo: str = ""
+     created_at: str

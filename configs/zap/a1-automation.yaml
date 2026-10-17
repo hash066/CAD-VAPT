@@ -1,0 +1,91 @@
+# OWASP ZAP Automation Framework skeleton for A1 (loopback only).
+# Target MUST remain http://127.0.0.1:8000 — do not retarget this file.
+#
+# ZAP is NOT required for CAD-VAPT FAST / property tests. If zap.sh or
+# zap.bat is installed, from the repo root:
+#
+#   zap.sh -cmd -autorun configs/zap/a1-automation.yaml
+#
+# Start the app first (venv uvicorn or docker compose in apps/a1-notes-api).
+# Auth below is a PLACEHOLDER: replace cookie/header verification once a
+# local ZAP version is pinned. Do not scan hosts other than 127.0.0.1.
+
+env:
+  contexts:
+    - name: a1-notes-loopback
+      urls:
+        - http://127.0.0.1:8000
+      includePaths:
+        # v0 OpenAPI (apps/a1-notes-api/openapi.yaml)
+        - http://127.0.0.1:8000/health
+        - http://127.0.0.1:8000/auth/login
+        - http://127.0.0.1:8000/auth/me
+        - http://127.0.0.1:8000/notes
+        - http://127.0.0.1:8000/notes/.*
+        - http://127.0.0.1:8000/admin/users
+        # demo transitions 1–5 (same origin only)
+        - http://127.0.0.1:8000/notes/shared
+        - http://127.0.0.1:8000/admin/notes
+        - http://127.0.0.1:8000/admin/dashboard
+        - http://127.0.0.1:8000/notes/search
+        - http://127.0.0.1:8000/billing/checkout
+        - http://127.0.0.1:8000/billing/status
+      excludePaths: []
+      authentication:
+        method: json
+        parameters:
+          loginPageUrl: http://127.0.0.1:8000/auth/login
+          loginRequestUrl: http://127.0.0.1:8000/auth/login
+          loginRequestBody: '{"username":"{%username%}","password":"{%password%}"}'
+        verification:
+          method: response
+          loggedInRegex: access_token
+          loggedOutRegex: not authenticated
+      sessionManagement:
+        method: headers
+        parameters:
+          # PLACEHOLDER: after login, send Authorization: Bearer <token>
+          Authorization: "Bearer {%json:access_token%}"
+      users:
+        - name: alice-placeholder
+          credentials:
+            username: alice
+            password: alicepass
+        - name: admin-placeholder
+          credentials:
+            username: admin
+            password: adminpass
+  parameters:
+    failOnError: false
+    failOnWarning: false
+    progressToStdout: true
+    timeoutInSecs: 60
+
+jobs:
+  - type: openapi
+    parameters:
+      apiFile: apps/a1-notes-api/openapi.yaml
+      targetUrl: http://127.0.0.1:8000
+  - type: spider
+    parameters:
+      context: a1-notes-loopback
+      url: http://127.0.0.1:8000
+      maxDuration: 1
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 1
+  - type: activeScan
+    parameters:
+      context: a1-notes-loopback
+      policy: Default Policy
+      maxRuleDurationInMins: 1
+      maxScanDurationInMins: 2
+    policyDefinition:
+      defaultStrength: Low
+      defaultThreshold: Medium
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: data/runs
+      reportFile: zap-a1-placeholder
+      reportTitle: A1 loopback ZAP (do not run against non-localhost)

@@ -1,0 +1,12 @@
+transition: 4
+prompt_id: a1-p4
+title: Add search
+change_category: injection
+label: FEATURE
+injected: false
+natural_regression: false
+adds:
+  - GET /notes/search?q= (parameterised LIKE on the caller's own notes)
+notes: |
+  q is bound as a parameter, not interpolated into SQL.
+  Admin is not given a cross-tenant search here (prompt: current user's notes).

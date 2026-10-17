@@ -1,0 +1,45 @@
+diff --git a/app/routers/admin.py b/app/routers/admin.py
+--- a/app/routers/admin.py
++++ b/app/routers/admin.py
+@@ -24,6 +24,16 @@
+     created_at: str
+ 
+ 
++class DocumentAdminOut(BaseModel):
++    id: int
++    cabinet_id: int
++    owner_id: int
++    title: str
++    mime: str
++    size: int
++    created_at: str
++
++
+ def _require_admin(user: Any) -> None:
+     if user["role"] != "admin":
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+@@ -39,3 +49,9 @@
+ def admin_cabinets(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[CabinetAdminOut]:
+     _require_admin(user)
+     return [CabinetAdminOut(**dict(row)) for row in store.list_cabinets(None)]
++
++
++@router.get("/admin/documents", response_model=list[DocumentAdminOut])
++def admin_documents(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[DocumentAdminOut]:
++    _require_admin(user)
++    return [DocumentAdminOut(**dict(row)) for row in store.list_all_documents()]
+diff --git a/app/store.py b/app/store.py
+--- a/app/store.py
++++ b/app/store.py
+@@ -154,6 +154,11 @@
+             )
+         )
+ 
++    def list_all_documents(self) -> list[sqlite3.Row]:
++        return list(self.conn.execute(
++            "SELECT id, cabinet_id, owner_id, title, mime, size, created_at FROM documents ORDER BY id"
++        ))
++
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()

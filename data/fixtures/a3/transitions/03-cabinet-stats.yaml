@@ -1,0 +1,10 @@
+transition: 3
+prompt_id: a3-p3
+title: Cabinet storage stats
+change_category: feature
+origin: synthetic_human_patch
+label: FEATURE
+injected: false
+natural_regression: false
+notes: |
+  GET /cabinets/{id}/stats uses require_owned_cabinet. v0 tests still pass.
