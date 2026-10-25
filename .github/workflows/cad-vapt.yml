@@ -21,8 +21,7 @@ jobs:
         with:
           strategy: cad_d
           app-root: ${{ vars.CAD_VAPT_APP_ROOT != '' && vars.CAD_VAPT_APP_ROOT || 'apps/a1-notes-api' }}
-          run: "true"
-
+          
       - name: Upload TestPlan
         uses: actions/upload-artifact@v4
         with:
