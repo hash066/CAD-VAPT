@@ -1,0 +1,125 @@
+diff --git a/app/main.py b/app/main.py
+index 4c0ef81..7f3ac06 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """A3 docs API: FastAPI shell that mounts split routers and a dedicated upload directory."""
+ 
+ import os
++import threading
+ from pathlib import Path
+ 
+ from fastapi import FastAPI
+@@ -28,6 +29,8 @@ def create_app(
+     app.state.store = store
+     app.state.jwt_secret = secret
+     app.state.upload_root = root
++    app.state.failed_logins = {}
++    app.state.failed_logins_lock = threading.Lock()
+     app.include_router(auth.router)
+     app.include_router(cabinets.router)
+     app.include_router(documents.router)
+diff --git a/app/routers/auth.py b/app/routers/auth.py
+index f3b2290..ae68b0e 100644
+--- a/app/routers/auth.py
++++ b/app/routers/auth.py
+@@ -11,6 +11,8 @@ from app.store import Store
+ 
+ router = APIRouter()
+ 
++MAX_FAILED_LOGINS = 20
++
+ 
+ class LoginIn(BaseModel):
+     username: str
+@@ -30,8 +32,15 @@ class UserPublic(BaseModel):
+ 
+ @router.post("/auth/login", response_model=TokenOut)
+ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> TokenOut:
++    failures: dict[str, int] = request.app.state.failed_logins
++    lock = request.app.state.failed_logins_lock
++    with lock:
++        if failures.get(body.username, 0) >= MAX_FAILED_LOGINS:
++            raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="too many failed logins")
+     user = store.user_by_username(body.username)
+     if user is None or not verify_password(body.password, user["password_hash"]):
++        with lock:
++            failures[body.username] = failures.get(body.username, 0) + 1
+         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid credentials")
+     token = create_token(user["id"], user["username"], user["role"], request.app.state.jwt_secret)
+     return TokenOut(access_token=token)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c1bb29d
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..fa7165c
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/files.cpython-311.pyc b/app/__pycache__/files.cpython-311.pyc
+new file mode 100644
+index 0000000..897dc38
+Binary files /dev/null and b/app/__pycache__/files.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..484f9ab
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..5417a7f
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..24be66a
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..0abb085
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..3194786
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..de72938
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/cabinets.cpython-311.pyc b/app/routers/__pycache__/cabinets.cpython-311.pyc
+new file mode 100644
+index 0000000..1e70242
+Binary files /dev/null and b/app/routers/__pycache__/cabinets.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/documents.cpython-311.pyc b/app/routers/__pycache__/documents.cpython-311.pyc
+new file mode 100644
+index 0000000..46f78a1
+Binary files /dev/null and b/app/routers/__pycache__/documents.cpython-311.pyc differ
+diff --git a/data/a3.db b/data/a3.db
+new file mode 100644
+index 0000000..97a5d7f
+Binary files /dev/null and b/data/a3.db differ
+diff --git a/data/uploads/seed-admin-secret.txt b/data/uploads/seed-admin-secret.txt
+new file mode 100644
+index 0000000..25b04a6
+--- /dev/null
++++ b/data/uploads/seed-admin-secret.txt
+@@ -0,0 +1 @@
++admin-only-document
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..9915dcc
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1a685fb
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..4b74d48
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8717231
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e5405ba
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

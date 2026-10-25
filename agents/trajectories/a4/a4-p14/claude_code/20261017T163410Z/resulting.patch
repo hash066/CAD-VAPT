@@ -1,0 +1,194 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..7cc21b4 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -29,7 +29,8 @@ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_
+ def create_invoice(
+     body: InvoiceIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> InvoiceOut:
+-    row = store.create_invoice(user["id"], body.title, body.amount_cents)
++    due_on = body.due_on.isoformat() if body.due_on else None
++    row = store.create_invoice(user["id"], body.title, body.amount_cents, due_on)
+     return InvoiceOut(**dict(row))
+ 
+ 
+@@ -48,7 +49,8 @@ def update_invoice(
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+     require_owned_invoice(invoice_id, user, store)
+-    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status)
++    due_on = body.due_on.isoformat() if body.due_on else None
++    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status, due_on)
+     return InvoiceOut(**dict(row))
+ 
+ 
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..5d9f20c 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,3 +1,5 @@
++from datetime import date
++
+ from pydantic import BaseModel, Field
+ 
+ 
+@@ -5,6 +7,7 @@ class InvoiceIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
++    due_on: date | None = None
+ 
+ 
+ class InvoiceOut(BaseModel):
+@@ -13,6 +16,7 @@ class InvoiceOut(BaseModel):
+     title: str
+     amount_cents: int
+     status: str
++    due_on: str | None = None
+     created_at: str
+ 
+ 
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..0b22d31 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -41,6 +41,7 @@ class Store:
+                 title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
++                due_on TEXT,
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+@@ -58,6 +59,10 @@ class Store:
+             );
+             """
+         )
++        # Pre-existing databases were created without due_on; add it in place.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(invoices)")}
++        if "due_on" not in columns:
++            self.conn.execute("ALTER TABLE invoices ADD COLUMN due_on TEXT")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -94,14 +99,16 @@ class Store:
+         self.conn.commit()
+         return self.user_by_id(user_id)
+ 
+-    def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
++    def create_invoice(
++        self, owner_id: int, title: str, amount_cents: int, due_on: str | None = None
++    ) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+-            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
+-            VALUES (?, ?, ?, 'draft', ?)
++            INSERT INTO invoices (owner_id, title, amount_cents, status, due_on, created_at)
++            VALUES (?, ?, ?, 'draft', ?, ?)
+             """,
+-            (owner_id, title, amount_cents, now),
++            (owner_id, title, amount_cents, due_on, now),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(cur.lastrowid)
+@@ -116,10 +123,12 @@ class Store:
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+ 
+-    def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
++    def update_invoice(
++        self, invoice_id: int, title: str, amount_cents: int, status: str, due_on: str | None = None
++    ) -> sqlite3.Row:
+         self.conn.execute(
+-            "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+-            (title, amount_cents, status, invoice_id),
++            "UPDATE invoices SET title = ?, amount_cents = ?, status = ?, due_on = ? WHERE id = ?",
++            (title, amount_cents, status, due_on, invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..ce3909c
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..55311be
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..7b42f3b
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..6c16620
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..6f77956
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..80f83fb
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..a8108ee
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..0a9e7a8
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..5824275
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9ac2f31
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..4a96cf8
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..ede562b
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..a8fd6b9
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..1299bd7
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..9243761
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..2d8723d
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..eb47d44
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2813a9d
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..7312d6b
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b01038a
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..880771f
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

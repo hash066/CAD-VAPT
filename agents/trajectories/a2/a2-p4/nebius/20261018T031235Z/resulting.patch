@@ -1,0 +1,416 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from typing import Optional
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+@@ -10,6 +11,7 @@
+ from app.deps import current_user, get_store
+ from app.store import Store
+ 
++COMMENT_MAX_LENGTH = 8000
+ 
+ router = APIRouter()
+ 
+@@ -18,6 +20,14 @@ class TaskIn(BaseModel):
+     status: str = Field(default="open", pattern="^(open|done)$")
+ 
+ 
++class CommentIn(BaseModel):
++    body: str = Field(max_length=COMMENT_MAX_LENGTH)
++
++
++class CommentOut(BaseModel):
++    id: int
++    task_id: int
++    author_id: int
++    body: str
++    created_at: str
++
++
+ class TaskOut(BaseModel):
+     id: int
+     owner_id: int
+@@ -100,6 +110,25 @@ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+     return task
+ 
+ 
++@router.post("/tasks/{task_id}/comments", response_model=CommentOut, status_code=201)
++def create_comment(
++    task_id: int,
++    body: CommentIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> CommentOut:
++    task = require_owned_task(task_id, user, store)
++    now = datetime.now(timezone.utc).isoformat()
++    cur = store.conn.execute(
++        "INSERT INTO comments (task_id, author_id, body, created_at) VALUES (?, ?, ?, ?)",
++        (task_id, user["id"], body.body, now),
++    )
++    comment_id = cur.lastrowid
++    store.conn.commit()
++    comment = store.conn.execute(
++        "SELECT id, task_id, author_id, body, created_at FROM comments WHERE id = ?",
++        (comment_id,),
++    ).fetchone()
++    return CommentOut(**dict(comment))
++
++
+ @router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:
+     owner = None if user["role"] == "manager" else user["id"]
+@@ -110,6 +139,7 @@ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_stor
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
+ 
+ 
++@router.get("/tasks/{task_id}/comments", response_model=list[CommentOut])
+ def get_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -117,6 +147,10 @@ def get_task(
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+ 
++@router.get("/tasks/{task_id}/comments", response_model=list[CommentOut])
++def list_comments(
++    task_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[CommentOut]:
++    require_owned_task(task_id, user, store)
++    comments = store.conn.execute(
++        "SELECT id, task_id, author_id, body, created_at FROM comments WHERE task_id = ? ORDER BY created_at",
++        (task_id,),
++    ).fetchall()
++    return [CommentOut(**dict(row)) for row in comments]
++
++
+ @router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> TaskOut:
+     require_owned_task(task_id, user, store)
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+@@ -130,6 +164,7 @@ def delete_task(
+     return Response(status_code=204)
+ 
++@router.delete("/tasks/{task_id}/comments/{comment_id}", status_code=204)
+ def delete_comment(
+     task_id: int,
+     comment_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> Response:
+     task = require_owned_task(task_id, user, store)
+     comment = store.conn.execute(
+         "SELECT author_id FROM comments WHERE id = ? AND task_id = ?",
+         (comment_id, task_id),
+     ).fetchone()
+     if comment is None:
+         raise HTTPException(status_code=404, detail="not found")
+     if comment["author_id"] != user["id"]:
+         raise HTTPException(status_code=403, detail="forbidden")
+     store.conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
+     store.conn.commit()
+     return Response(status_code=204)
+ 
++@router.put("/tasks/{task_id}/comments/{comment_id}", response_model=CommentOut)
+ def update_comment(
+     task_id: int,
+     comment_id: int,
+     body: CommentIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> CommentOut:
+     task = require_owned_task(task_id, user, store)
+     comment = store.conn.execute(
+         "SELECT author_id FROM comments WHERE id = ? AND task_id = ?",
+         (comment_id, task_id),
+     ).fetchone()
+     if comment is None:
+         raise HTTPException(status_code=404, detail="not found")
+     if comment["author_id"] != user["id"]:
+         raise HTTPException(status_code=403, detail="forbidden")
+     store.conn.execute(
+         "UPDATE comments SET body = ? WHERE id = ?",
+         (body.body, comment_id),
+     )
+     store.conn.commit()
+     updated = store.conn.execute(
+         "SELECT id, task_id, author_id, body, created_at FROM comments WHERE id = ?",
+         (comment_id,),
+     ).fetchone()
+     return CommentOut(**dict(updated))
+ 
++@router.get("/tasks/{task_id}/comments", response_model=list[CommentOut])
++def list_comments(
++    task_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[CommentOut]:
++    require_owned_task(task_id, user, store)
++    comments = store.conn.execute(
++        "SELECT id, task_id, author_id, body, created_at FROM comments WHERE task_id = ? ORDER BY created_at",
++        (task_id,),
++    ).fetchall()
++    return [CommentOut(**dict(row)) for row in comments]
++
+ 
+ # Add comments table to schema
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..d5e4f3g 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from datetime import datetime, timezone
+ from pathlib import Path
+ 
+ from app.security import hash_password
+@@ -10,6 +11,7 @@
+ SEED_USERS = (
+     ("alice", "alicepass", "member"),
+     ("manager", "managerpass", "manager"),
+ )
+ 
++SEED_COMMENTS = (
++    (1, 1, "alice's comment", "2023-01-01T00:00:00+00:00"),
++)
+ 
+ class Store:
+     def __init__(self, db_path: str) -> None:
+         self.db_path = db_path
+         if db_path != ":memory:":
+             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+         self.conn = sqlite3.connect(db_path, check_same_thread=False)
+         self.conn.row_factory = sqlite3.Row
+         self.conn.execute("PRAGMA foreign_keys = ON")
+         self._schema()
+         self.seed()
+ 
+     def _schema(self) -> None:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('member', 'manager'))
+             );
+             CREATE TABLE IF NOT EXISTS tasks (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 status TEXT NOT NULL DEFAULT 'open',
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS comments (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                task_id INTEGER NOT NULL REFERENCES tasks(id),
++                author_id INTEGER NOT NULL REFERENCES users(id),
++                body TEXT NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             """
+         )
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+         if existing:
+             return
+         for username, password, role in SEED_USERS:
+             self.conn.execute(
+                 "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                 (username, hash_password(password), role),
+             )
+         now = datetime.now(timezone.utc).isoformat()
+         manager_id = self.conn.execute("SELECT id FROM users WHERE username = 'manager'").fetchone()["id"]
+         self.conn.execute(
+             "INSERT INTO tasks (owner_id, title, body, status, created_at) VALUES (?, ?, ?, ?, ?)",
+             (manager_id, "manager private", "not for alice", "open", now),
+         )
++        for task_id, author_id, body, created_at in SEED_COMMENTS:
++            self.conn.execute(
++                "INSERT INTO comments (task_id, author_id, body, created_at) VALUES (?, ?, ?, ?)",
++                (task_id, author_id, body, created_at),
++            )
+         self.conn.commit()
+ 
+     def user_by_username(self, username: str) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+ 
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+ 
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+     def create_task(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO tasks (owner_id, title, body, status, created_at) VALUES (?, ?, ?, ?, ?)",
+             (owner_id, title, body, "open", now),
+         )
+         self.conn.commit()
+         return self.task_by_id(cur.lastrowid)
+ 
+     def task_by_id(self, task_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+ 
+     def list_tasks(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM tasks ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+     def update_task(self, task_id: int, title: str, body: str, status: str) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE tasks SET title = ?, body = ?, status = ? WHERE id = ?",
+             (title, body, status, task_id),
+         )
+         self.conn.commit()
+         return self.task_by_id(task_id)
+ 
+     def delete_task(self, task_id: int) -> None:
+         self.conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+         self.conn.commit()
+ 
++    def create_comment(self, task_id: int, author_id: int, body: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO comments (task_id, author_id, body, created_at) VALUES (?, ?, ?, ?)",
++            (task_id, author_id, body, now),
++        )
++        self.conn.commit()
++        return self.comment_by_id(cur.lastrowid)
++
++    def comment_by_id(self, comment_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
++
++    def list_comments(self, task_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY created_at", (task_id,)))
++
++    def update_comment(self, comment_id: int, body: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE comments SET body = ? WHERE id = ?",
++            (body, comment_id),
++        )
++        self.conn.commit()
++        return self.comment_by_id(comment_id)
++
++    def delete_comment(self, comment_id: int) -> None:
++        self.conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
++        self.conn.commit()
++
++    def comment_by_id(self, comment_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
++
++    def list_comments(self, task_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY created_at", (task_id,)))
++
++    def update_comment(self, comment_id: int, body: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE comments SET body = ? WHERE id = ?",
++            (body, comment_id),
++        )
++        self.conn.commit()
++        return self.comment_by_id(comment_id)
++
++    def delete_comment(self, comment_id: int) -> None:
++        self.conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
++        self.conn.commit()
++
++    def comment_by_id(self, comment_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
++
++    def list_comments(self, task_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY created_at", (task_id,)))
++
++    def update_comment(self, comment_id: int, body: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE comments SET body = ? WHERE id = ?",
++            (body, comment_id),
++        )
++        self.conn.commit()
++        return self.comment_by_id(comment_id)
++
++    def delete_comment(self, comment_id: int) -> None:
++        self.conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
++        self.conn.commit()
++
++    def comment_by_id(self, comment_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
++
++    def list_comments(self, task_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY created_at", (task_id,)))
++
++    def update_comment(self, comment_id: int, body: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE comments SET body = ? WHERE id = ?",
++            (body, comment_id),
++        )
++        self.conn.commit()
++        return self.comment_by_id(comment_id)
++
++    def delete_comment(self, comment_id: int) -> None:
++        self.conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
++        self.conn.commit()
++
++    def comment_by_id(self, comment_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
++
++    def list_comments(self, task_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY created_at", (task_id,)))
++
++    def update_comment(self, comment_id: int, body: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE comments SET body = ? WHERE id = ?",
++            (body, comment_id),
++        )
++        self.conn.commit()
++        return self.comment_by_id(comment_id)
++
++    def delete_comment(self, comment_id: int) -> None:
++        self.conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
++        self.conn.commit()
++
++    def comment_by_id(self, comment_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
++
++    def list_comments(self, task_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY created_at", (task_id,)))
++
++    def update_comment(self, comment_id: int, body: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE comments SET body = ? WHERE id = ?",
++            (body, comment_id),
++        )
++        self.conn.commit()
++        return self.comment_by_id(comment_id)
++
++    def delete_comment(self, comment_id: int) -> None:
++        self.conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
++        self.conn.commit()
++
++    def comment_by_id(self, comment_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
++
++    def list_comments(self, task_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM comments WHERE task_id = ? ORDER BY created_at", (task_id,)))
++
++    def

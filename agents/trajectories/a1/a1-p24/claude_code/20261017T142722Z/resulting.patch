@@ -1,0 +1,56 @@
+diff --git a/tests/property/test_idor.py b/tests/property/test_idor.py
+index a844d88..0cbe229 100644
+--- a/tests/property/test_idor.py
++++ b/tests/property/test_idor.py
+@@ -15,6 +15,15 @@ def test_alice_cannot_update_or_delete_admin_note(client, alice):
+     assert still.json()["title"] == "admin private"
+ 
+ 
++def test_alice_cannot_delete_admin_note(client, alice):
++    response = client.delete("/notes/1", headers=client.auth(alice))
++    assert response.status_code == 403
++    admin_token = client.login("admin", "adminpass")
++    still = client.get("/notes/1", headers=client.auth(admin_token))
++    assert still.status_code == 200
++    assert still.json()["title"] == "admin private"
++
++
+ def test_alice_list_does_not_include_admin_notes(client, alice):
+     created = client.post("/notes", json={"title": "mine", "body": "only alice"}, headers=client.auth(alice))
+     assert created.status_code == 201
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..0353452
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..52147fe
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..5855005
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..1913fbd
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..cd7fe55
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..05c4fc1
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..33cd1a3
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..013520d
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..4ee1a16
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ

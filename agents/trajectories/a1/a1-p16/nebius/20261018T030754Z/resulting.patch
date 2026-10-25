@@ -1,0 +1,651 @@
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any

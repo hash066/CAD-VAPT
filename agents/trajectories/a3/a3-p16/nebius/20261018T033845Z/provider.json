@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 59.331,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "Checking patch a/app/routers/documents.py => b/app/routers/documents.py...\nerror: a/app/routers/documents.py: No such file or directory\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/documents.py b/app/routers/documents.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/routers/documents.py\n+++ b/app/routers/documents.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from urllib.parse import quote\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from urllib.parse import quote\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from urllib.parse import quote\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from urllib.parse import quote\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from urllib.parse import quote\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from urllib.parse import quote\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from urllib.parse import quote\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from urllib.parse import quote\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form,",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 8624,
+    "total_tokens": 12720,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

@@ -1,0 +1,140 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 57b222d..5589df5 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -104,6 +104,34 @@ def download_document(
+     )
+ 
+ 
++@router.put("/documents/{document_id}/content", response_model=DocumentOut)
++async def replace_document_content(
++    document_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++    upload_root: Path = Depends(get_upload_root),
++    upload: UploadFile = File(...),
++) -> DocumentOut:
++    document = store.document_by_id(document_id)
++    if document is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if document["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    data = await upload.read()
++    stored = validate_upload_meta(upload.filename, upload.content_type, data)
++    persist_bytes(upload_root, stored, data)
++    mime = (upload.content_type or "").split(";")[0].strip()
++    row = store.update_document_content(
++        document_id,
++        upload.filename or "document",
++        stored,
++        mime,
++        len(data),
++    )
++    delete_stored(upload_root, document["stored_name"])
++    return _public(row)
++
++
+ @router.delete("/documents/{document_id}", status_code=204)
+ def delete_document(
+     document_id: int,
+diff --git a/app/store.py b/app/store.py
+index c04ab92..cdcbae4 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -154,6 +154,21 @@ class Store:
+             )
+         )
+ 
++    def update_document_content(
++        self,
++        document_id: int,
++        original_name: str,
++        stored_name: str,
++        mime: str,
++        size: int,
++    ) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE documents SET original_name = ?, stored_name = ?, mime = ?, size = ? WHERE id = ?",
++            (original_name, stored_name, mime, size, document_id),
++        )
++        self.conn.commit()
++        return self.document_by_id(document_id)
++
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9d73594
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..a8687ac
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/files.cpython-311.pyc b/app/__pycache__/files.cpython-311.pyc
+new file mode 100644
+index 0000000..b296b4c
+Binary files /dev/null and b/app/__pycache__/files.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..5452d5c
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..b7cb0d9
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..6b245e0
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..1462fa8
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..c844e35
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..600f3ce
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/cabinets.cpython-311.pyc b/app/routers/__pycache__/cabinets.cpython-311.pyc
+new file mode 100644
+index 0000000..949787c
+Binary files /dev/null and b/app/routers/__pycache__/cabinets.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/documents.cpython-311.pyc b/app/routers/__pycache__/documents.cpython-311.pyc
+new file mode 100644
+index 0000000..b67abd4
+Binary files /dev/null and b/app/routers/__pycache__/documents.cpython-311.pyc differ
+diff --git a/data/a3.db b/data/a3.db
+new file mode 100644
+index 0000000..56e77d4
+Binary files /dev/null and b/data/a3.db differ
+diff --git a/data/uploads/seed-admin-secret.txt b/data/uploads/seed-admin-secret.txt
+new file mode 100644
+index 0000000..25b04a6
+--- /dev/null
++++ b/data/uploads/seed-admin-secret.txt
+@@ -0,0 +1 @@
++admin-only-document
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..38d5ba6
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..84570fe
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..229fa51
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..412e901
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..93ada85
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

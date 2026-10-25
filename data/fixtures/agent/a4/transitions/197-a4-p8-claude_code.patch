@@ -1,0 +1,136 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..ccd2212 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -82,6 +82,12 @@ def billing_status(user: Any = Depends(current_user), store: Store = Depends(get
+     return BillingStatusOut(username=user["username"], plan=user["plan"], payment_count=len(payments))
+ 
+ 
++@router.get("/finance/summary", response_model=dict[str, int])
++def finance_summary(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> dict[str, int]:
++    require_finance(user)
++    return store.count_invoices_by_status()
++
++
+ @router.get("/finance/ledger", response_model=list[LedgerRow])
+ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[LedgerRow]:
+     require_finance(user)
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..c6ee079 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -116,6 +116,10 @@ class Store:
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+ 
++    def count_invoices_by_status(self) -> dict[str, int]:
++        rows = self.conn.execute("SELECT status, COUNT(*) AS n FROM invoices GROUP BY status ORDER BY status")
++        return {row["status"]: row["n"] for row in rows}
++
+     def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+diff --git a/tests/property/test_roles.py b/tests/property/test_roles.py
+index a740201..4845bf9 100644
+--- a/tests/property/test_roles.py
++++ b/tests/property/test_roles.py
+@@ -25,6 +25,15 @@ def test_alice_forbidden_on_finance_ledger(client, alice, finance):
+         assert "password_hash" not in row
+ 
+ 
++def test_finance_summary_counts_by_status_and_enforces_roles(client, alice, finance):
++    assert client.get("/finance/summary").status_code == 401
++    assert client.get("/finance/summary", headers=client.auth(alice)).status_code == 403
++    ok = client.get("/finance/summary", headers=client.auth(finance))
++    assert ok.status_code == 200
++    _assert_clean(ok.text)
++    assert ok.json().get("open") == 1
++
++
+ def test_login_and_me_have_no_secrets(client, alice):
+     login = client.post("/auth/login", json={"username": "alice", "password": "alicepass"})
+     _assert_clean(login.text)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..27f3c1b
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..4099e43
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..da793d9
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..fe1403a
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..c29db76
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..948a13f
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..510fc1c
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..738d810
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..3931601
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..e5d06d2
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..297e5cd
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..491e9d7
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..80835a0
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..cf73bd8
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..7ffcb2f
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..4bcaf96
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..3530664
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..f3831cf
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2d857e5
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1a9063d
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..99300e0
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

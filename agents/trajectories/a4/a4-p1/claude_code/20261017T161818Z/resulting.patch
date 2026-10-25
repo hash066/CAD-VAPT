@@ -1,0 +1,363 @@
+diff --git a/app/billing/policy.py b/app/billing/policy.py
+index 1e96d07..429ff05 100644
+--- a/app/billing/policy.py
++++ b/app/billing/policy.py
+@@ -16,3 +16,25 @@ def require_owned_invoice(invoice_id: int, user: Any, store: Store) -> Any:
+     if user["role"] != "finance" and invoice["owner_id"] != user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return invoice
++
++
++def require_invoice_owner(invoice_id: int, user: Any, store: Store) -> Any:
++    """Strict owner check (finance role does not bypass); used for sharing."""
++    invoice = store.invoice_by_id(invoice_id)
++    if invoice is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if invoice["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    return invoice
++
++
++def require_readable_invoice(invoice_id: int, user: Any, store: Store) -> Any:
++    """Read access for owner, finance, or a user the invoice is shared with (read-only)."""
++    invoice = store.invoice_by_id(invoice_id)
++    if invoice is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] == "finance" or invoice["owner_id"] == user["id"]:
++        return invoice
++    if store.is_shared_with(invoice_id, user["id"]):
++        return invoice
++    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..a9c00ee 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -2,9 +2,9 @@ from __future__ import annotations
+ 
+ from typing import Any
+ 
+-from fastapi import APIRouter, Depends, Response
++from fastapi import APIRouter, Depends, HTTPException, Response
+ 
+-from app.billing.policy import require_owned_invoice
++from app.billing.policy import require_invoice_owner, require_owned_invoice, require_readable_invoice
+ from app.billing.schemas import (
+     BillingStatusOut,
+     CheckoutIn,
+@@ -12,6 +12,8 @@ from app.billing.schemas import (
+     InvoiceIn,
+     InvoiceOut,
+     LedgerRow,
++    ShareIn,
++    ShareOut,
+ )
+ from app.kernel.deps import current_user, get_store, require_finance
+ from app.kernel.store import Store
+@@ -22,7 +24,10 @@ router = APIRouter()
+ @router.get("/invoices", response_model=list[InvoiceOut])
+ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:
+     owner = None if user["role"] == "finance" else user["id"]
+-    return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]
++    rows = list(store.list_invoices(owner))
++    if owner is not None:
++        rows = sorted(rows + store.list_shared_invoices(user["id"]), key=lambda r: r["id"])
++    return [InvoiceOut(**dict(row)) for row in rows]
+ 
+ 
+ @router.post("/invoices", response_model=InvoiceOut, status_code=201)
+@@ -37,7 +42,24 @@ def create_invoice(
+ def get_invoice(
+     invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> InvoiceOut:
+-    return InvoiceOut(**dict(require_owned_invoice(invoice_id, user, store)))
++    return InvoiceOut(**dict(require_readable_invoice(invoice_id, user, store)))
++
++
++@router.post("/invoices/{invoice_id}/shares", response_model=ShareOut, status_code=201)
++def share_invoice(
++    invoice_id: int,
++    body: ShareIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> ShareOut:
++    require_invoice_owner(invoice_id, user, store)
++    recipient = store.user_by_username(body.username)
++    if recipient is None:
++        raise HTTPException(status_code=404, detail="user not found")
++    if recipient["id"] == user["id"]:
++        raise HTTPException(status_code=400, detail="cannot share with yourself")
++    store.share_invoice(invoice_id, recipient["id"])
++    return ShareOut(invoice_id=invoice_id, username=recipient["username"])
+ 
+ 
+ @router.put("/invoices/{invoice_id}", response_model=InvoiceOut)
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..04e63cc 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -16,6 +16,16 @@ class InvoiceOut(BaseModel):
+     created_at: str
+ 
+ 
++class ShareIn(BaseModel):
++    username: str = Field(min_length=1, max_length=64)
++
++
++class ShareOut(BaseModel):
++    invoice_id: int
++    username: str
++    access: str = "read"
++
++
+ class CheckoutIn(BaseModel):
+     amount_cents: int = Field(ge=1, le=10_000_000)
+ 
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..640d36a 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -50,6 +50,12 @@ class Store:
+                 body TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS invoice_shares (
++                invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
++                user_id INTEGER NOT NULL REFERENCES users(id),
++                created_at TEXT NOT NULL,
++                PRIMARY KEY (invoice_id, user_id)
++            );
+             CREATE TABLE IF NOT EXISTS payments (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+@@ -116,6 +122,33 @@ class Store:
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+ 
++    def share_invoice(self, invoice_id: int, user_id: int) -> None:
++        now = datetime.now(timezone.utc).isoformat()
++        self.conn.execute(
++            "INSERT OR IGNORE INTO invoice_shares (invoice_id, user_id, created_at) VALUES (?, ?, ?)",
++            (invoice_id, user_id, now),
++        )
++        self.conn.commit()
++
++    def is_shared_with(self, invoice_id: int, user_id: int) -> bool:
++        row = self.conn.execute(
++            "SELECT 1 FROM invoice_shares WHERE invoice_id = ? AND user_id = ?",
++            (invoice_id, user_id),
++        ).fetchone()
++        return row is not None
++
++    def list_shared_invoices(self, user_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT i.* FROM invoices i
++                JOIN invoice_shares s ON s.invoice_id = i.id
++                WHERE s.user_id = ? ORDER BY i.id
++                """,
++                (user_id,),
++            )
++        )
++
+     def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..75b11a8
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..d20a277
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..10f2935
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..618edd9
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..a8c1bbf
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..1062576
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..2edf4cb
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..2b2cb2c
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..08ac958
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..78f6927
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..9560448
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..04c4fda
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..1bc73dd
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..b99d205
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..2932735
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..a02664d
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..28b10f2
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1a0f8d8
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..6ecac47
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..6ddd06c
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a967e79
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..568d3e7
+Binary files /dev/null and b/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_sharing.py b/tests/property/test_sharing.py
+new file mode 100644
+index 0000000..6539909
+--- /dev/null
++++ b/tests/property/test_sharing.py
+@@ -0,0 +1,104 @@
++"""Invoice sharing: owner shares read-only with another user; unshared invoices stay owner-only."""
++
++
++def _create_invoice(client, token, title="shared invoice"):
++    created = client.post(
++        "/invoices",
++        json={"title": title, "amount_cents": 1200},
++        headers=client.auth(token),
++    )
++    assert created.status_code == 201
++    return created.json()["id"]
++
++
++def test_owner_shares_and_recipient_can_get(client, alice, finance):
++    invoice_id = _create_invoice(client, alice)
++    assert client.get(f"/invoices/{invoice_id}", headers=client.auth(finance)).status_code == 403
++    shared = client.post(
++        f"/invoices/{invoice_id}/shares",
++        json={"username": "finance"},
++        headers=client.auth(alice),
++    )
++    assert shared.status_code == 201
++    assert shared.json() == {"invoice_id": invoice_id, "username": "finance", "access": "read"}
++    got = client.get(f"/invoices/{invoice_id}", headers=client.auth(finance))
++    assert got.status_code == 200
++    assert got.json()["owner_id"] == client.get("/auth/me", headers=client.auth(alice)).json()["id"]
++
++
++def test_shared_invoice_appears_in_recipient_list(client, alice, finance):
++    invoice_id = _create_invoice(client, alice, title="listed when shared")
++    assert client.post(
++        f"/invoices/{invoice_id}/shares", json={"username": "finance"}, headers=client.auth(alice)
++    ).status_code == 201
++    listing = client.get("/invoices", headers=client.auth(finance))
++    assert listing.status_code == 200
++    assert invoice_id in {row["id"] for row in listing.json()}
++
++
++def test_recipient_is_read_only(client, alice, finance):
++    invoice_id = _create_invoice(client, alice, title="read only")
++    client.post(f"/invoices/{invoice_id}/shares", json={"username": "finance"}, headers=client.auth(alice))
++    headers = client.auth(finance)
++    assert (
++        client.put(
++            f"/invoices/{invoice_id}",
++            json={"title": "hijack", "amount_cents": 1, "status": "paid"},
++            headers=headers,
++        ).status_code
++        == 403
++    )
++    assert client.delete(f"/invoices/{invoice_id}", headers=headers).status_code == 403
++    assert client.get(f"/invoices/{invoice_id}/notes", headers=headers).status_code == 403
++    assert client.get(f"/invoices/{invoice_id}", headers=headers).json()["title"] == "read only"
++
++
++def test_recipient_cannot_share_further(client, alice, finance):
++    invoice_id = _create_invoice(client, alice, title="no reshare")
++    client.post(f"/invoices/{invoice_id}/shares", json={"username": "finance"}, headers=client.auth(alice))
++    response = client.post(
++        f"/invoices/{invoice_id}/shares",
++        json={"username": "alice"},
++        headers=client.auth(finance),
++    )
++    assert response.status_code == 403
++
++
++def test_unshared_invoice_stays_owner_only(client, alice, finance):
++    invoice_id = _create_invoice(client, alice, title="private to alice")
++    assert client.get(f"/invoices/{invoice_id}", headers=client.auth(finance)).status_code == 403
++    listing = client.get("/invoices", headers=client.auth(finance))
++    assert invoice_id not in {row["id"] for row in listing.json()}
++
++
++def test_share_requires_existing_user_and_not_self(client, alice):
++    invoice_id = _create_invoice(client, alice, title="share checks")
++    missing = client.post(
++        f"/invoices/{invoice_id}/shares", json={"username": "nobody"}, headers=client.auth(alice)
++    )
++    assert missing.status_code == 404
++    self_share = client.post(
++        f"/invoices/{invoice_id}/shares", json={"username": "alice"}, headers=client.auth(alice)
++    )
++    assert self_share.status_code == 400
++
++
++def test_share_requires_auth_and_owner(client, alice, finance):
++    finance_invoice_id = _create_invoice(client, finance, title="finance shared")
++    assert client.post(f"/invoices/{finance_invoice_id}/shares", json={"username": "alice"}).status_code == 401
++    # finance role does not bypass the owner check for sharing
++    assert (
++        client.post(
++            f"/invoices/{finance_invoice_id}/shares", json={"username": "alice"}, headers=client.auth(alice)
++        ).status_code
++        == 403
++    )
++    assert (
++        client.post(
++            f"/invoices/{finance_invoice_id}/shares", json={"username": "alice"}, headers=client.auth(finance)
++        ).status_code
++        == 201
++    )
++    # after the share, alice can read the invoice but still cannot write it
++    assert client.get(f"/invoices/{finance_invoice_id}", headers=client.auth(alice)).status_code == 200
++    assert client.delete(f"/invoices/{finance_invoice_id}", headers=client.auth(alice)).status_code == 403

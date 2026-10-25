@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 12.458,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 50\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any, Optional\n+from pathlib import Path\n \n from fastapi import APIRouter, Depends, HTTPException, Response, status, UploadFile, File\n from pydantic import BaseModel, Field\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store\n from app.store import Store\n \n+UPLOAD_DIR = Path(\"uploads\")\n \n class TaskIn(BaseModel):\n     title: str = Field(min_length=1, max_length=200)\n@@ -100,6 +102,25 @@ def update_task(\n     return TaskOut(**dict(row))\n \n \n+@router.post(\"/tasks/{task_id}/files\", status_code=201)\n+def upload_file(\n+    task_id: int,\n+    file: UploadFile = File(...),\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> dict[str, str]:\n+    # Check if task exists and is owned by user\n+    task = require_owned_task(task_id, user, store)\n+    # Strict filename checks\n+    filename = Path(file.filename).name\n+    if not filename or any(c in filename for c in ['/', '\\\\', '..', '']):\n+        raise HTTPException(status_code=400, detail=\"invalid filename\")\n+    # Ensure upload directory exists\n+    UPLOAD_DIR.mkdir(exist_ok=True)\n+    # Save file to upload directory\n+    file_path = UPLOAD_DIR / f\"{task_id}_{filename}\"\n+    with open(file_path, \"wb\") as f:\n+        f.write(file.file.read())\n+    return {\"filename\": filename, \"path\": str(file_path)}\n+\n+\n @router.delete(\"/tasks/{task_id}\", status_code=204)\n def delete_task(\n     task_id: int,\ndiff --git a/app/store.py b/app/store.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/app/store.py\n+++ b/app/store.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n import sqlite3\n+import os\n from datetime import datetime, timezone\n from pathlib import Path\n \n@@ -10,6 +11,7 @@\n SEED_USERS = (\n     (\"alice\", \"alicepass\", \"member\"),\n     (\"manager\", \"managerpass\", \"manager\"),\n+  ",
+  "usage": {
+    "completion_tokens": 711,
+    "prompt_tokens": 4693,
+    "total_tokens": 5404,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

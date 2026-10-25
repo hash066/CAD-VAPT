@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 20.709,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 53\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from urllib.parse import quote_plus\n \n from fastapi import APIRouter, Depends, Response, Query\n \n@@ -10,6 +11,7 @@ from app.billing.policy import require_owned_invoice\n from app.billing.schemas import (\n     BillingStatusOut,\n     CheckoutIn,\n+    InvoiceOut,\n     CheckoutOut,\n     InvoiceIn,\n     InvoiceOut,\n@@ -100,3 +102,15 @@ def billing_status(user: Any = Depends(current_user), store: Store = Depends(get\n     payments = store.payments_for(user[\"id\"])\n     return BillingStatusOut(username=user[\"username\"], plan=user[\"plan\"], payment_count=len(payments))\n \n+@router.get(\"/invoices/search\", response_model=list[InvoiceOut])\n+def search_invoices(\n+    q: str = Query(..., min_length=1, max_length=200),\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> list[InvoiceOut]:\n+    owner = None if user[\"role\"] == \"finance\" else user[\"id\"]\n+    # Use parameterized query with LIKE for safe search\n+    query = f\"%{quote_plus(q)}%\"\n+    return [\n+        InvoiceOut(**dict(row))\n+        for row in store.conn.execute(\n+            \"SELECT * FROM invoices WHERE owner_id = ? AND title LIKE ? ORDER BY id\",\n+            (owner, query),\n+        )\n+    ]\ndiff --git a/tests/property/test_idor.py b/tests/property/test_idor.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/tests/property/test_idor.py\n+++ b/tests/property/test_idor.py\n@@ -1,6 +1,7 @@\n \"\"\"Object-level authorization: alice (customer) must not access finance-owned invoice id=1.\"\"\"\n \n+from typing import List\n+\n def test_alice_cannot_read_finance_invoice(client, alice):\n     response = client.get(\"/invoices/1\", headers=client.auth(alice))\n     assert response.status_code == 403\n@@ -10,6 +11,10 @@ def test_alice_cannot_read_finance_invoice(client, alice):\n def test_alice_canno",
+  "usage": {
+    "completion_tokens": 676,
+    "prompt_tokens": 6794,
+    "total_tokens": 7470,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

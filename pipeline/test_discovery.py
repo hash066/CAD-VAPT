@@ -39,6 +39,10 @@ def discover_property_tests_from_map(files: dict[str, str], root_alias: str = ""
         name = p.rsplit("/", 1)[-1]
         if name.startswith("test_") and name.endswith(".py") and "/property/" in f"/{p}":
             found.append(p)
+        if name.endswith((".test.js", ".test.ts", ".spec.js", ".spec.ts")):
+            found.append(p)
+        if name.endswith("_test.go") or (name.endswith(".java") and "Test" in name):
+            found.append(p)
     return sorted(found)
 
 

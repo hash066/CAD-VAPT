@@ -1,0 +1,14 @@
+{
+  "origin": "agent_claude_code",
+  "fake": false,
+  "app": "a4",
+  "prompt_id": "a4-p25",
+  "provider": "claude_code",
+  "model": "haiku",
+  "worktree": "D:\\Leave\\EL\\VAPT\\data\\worktrees\\a4\\a4-p25-20261017T164552Z",
+  "diff_bytes": 6554,
+  "diff_empty": false,
+  "provider_ok": true,
+  "pytest_returncode": 0,
+  "timestamp": "20261017T164552Z"
+}

@@ -1,0 +1,140 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..f69d26a 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -12,6 +12,8 @@ from app.billing.schemas import (
+     InvoiceIn,
+     InvoiceOut,
+     LedgerRow,
++    RefundIn,
++    RefundOut,
+ )
+ from app.kernel.deps import current_user, get_store, require_finance
+ from app.kernel.store import Store
+@@ -76,6 +78,20 @@ def checkout(
+     )
+ 
+ 
++@router.post("/billing/refunds", response_model=RefundOut, status_code=201)
++def refund(
++    body: RefundIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
++) -> RefundOut:
++    # Always the caller's own id; no owner field is read from the body.
++    payment = store.record_payment(user["id"], -body.amount_cents)
++    return RefundOut(
++        id=payment["id"],
++        owner_id=payment["owner_id"],
++        amount_cents=payment["amount_cents"],
++        created_at=payment["created_at"],
++    )
++
++
+ @router.get("/billing/status", response_model=BillingStatusOut)
+ def billing_status(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> BillingStatusOut:
+     payments = store.payments_for(user["id"])
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..3408ee3 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -28,6 +28,17 @@ class CheckoutOut(BaseModel):
+     plan: str
+ 
+ 
++class RefundIn(BaseModel):
++    amount_cents: int = Field(ge=1, le=10_000_000)
++
++
++class RefundOut(BaseModel):
++    id: int
++    owner_id: int
++    amount_cents: int
++    created_at: str
++
++
+ class BillingStatusOut(BaseModel):
+     username: str
+     plan: str
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..65da03d
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..a83f8c2
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..cba00ee
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..efc5df1
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..7caa685
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c727781
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..e832883
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..7ea1181
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..66b5486
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..4e20a5f
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..6da7bbe
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..b71524d
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..06bb1cd
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..2a27894
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..1371ab9
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..6b34506
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..ea84472
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d6093a3
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..84edaed
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..ab9b9da
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2e06ab9
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

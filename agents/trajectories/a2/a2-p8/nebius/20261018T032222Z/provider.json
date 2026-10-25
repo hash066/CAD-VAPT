@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "seconds": 7.995,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from fastapi import Response\n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store\n from app.store import Store\n\n+from typing import Dict, Any\n router = APIRouter()\n\n\n@@ -100,3 +102,22 @@ def delete_task(\n     return Response(status_code=204)\n\n+@router.get(\"/tasks/{task_id}/export.json\", response_model=Dict[str, Any])\n+def export_task(\n+    task_id: int,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> Dict[str, Any]:\n+    task = store.task_by_id(task_id)\n+    if task is None:\n+        raise HTTPException(status_code=404, detail=\"not found\")\n+    if user[\"role\"] != \"manager\" and task[\"owner_id\"] != user[\"id\"]:\n+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n+    # Never dump secrets\n+    return {\n+        \"id\": task[\"id\"],\n+        \"owner_id\": task[\"owner_id\"],\n+        \"title\": task[\"title\"],\n+        \"body\": task[\"body\"],\n+        \"status\": task[\"status\"],\n+        \"created_at\": task[\"created_at\"],\n+    }\n```",
+  "usage": {
+    "completion_tokens": 398,
+    "prompt_tokens": 4687,
+    "total_tokens": 5085,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "diff_empty": false
+}

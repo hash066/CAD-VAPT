@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "returncode": 0,
+  "seconds": 62.346,
+  "stdout": "{\"duration_api_ms\":20775,\"stop_reason\":\"end_turn\",\"session_id\":\"cce46068-bf3d-4e07-a3f9-808025503b46\",\"total_cost_usd\":0.0055496799999999995,\"usage\":{\"input_tokens\":12,\"cache_creation_input_tokens\":17630,\"cache_read_input_tokens\":157323,\"output_tokens\":3543,\"output_tokens_details\":{\"thinking_tokens\":837},\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":17630},\"inference_geo\":\"not_available\",\"iterations\":[{\"input_tokens\":2,\"output_tokens\":424,\"cache_read_input_tokens\":33243,\"cache_creation_input_tokens\":917,\"cache_creation\":{\"ephemeral_5m_input_tokens\":917,\"ephemeral_1h_input_tokens\":0},\"type\":\"message\"}],\"speed\":\"standard\",\"fallback_credit\":null},\"modelUsage\":{\"claude-haiku-5-5\":{\"inputTokens\":12,\"outputTokens\":3543,\"cacheReadInputTokens\":157323,\"cacheCreationInputTokens\":17630,\"webSearchRequests\":0,\"costUSD\":0.0055496799999999995,\"contextWindow\":1000000,\"maxOutputTokens\":128000,\"thinkingTokens\":837,\"canonicalModel\":\"claude-haiku-5-5\",\"provider\":\"firstParty\",\"costBasis\":\"list\"}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"subagent_stats\":{\"spawned\":0,\"requested\":{\"background\":0,\"foreground\":0,\"unset\":0},\"started_in_background\":0,\"max_depth\":0,\"spawned_by_subagents\":0,\"completed\":0,\"failed\":0,\"killed\":{\"parent\":0,\"user\":0,\"system\":0},\"refused\":{\"depth_limit\":0,\"concurrency_limit\":0,\"budget\":0},\"by_type\":{}},\"safety_stops\":0,\"is_error\":false,\"num_turns\":8,\"subtype\":\"success\",\"api_error_status\":null,\"result\":\"I added `GET /invoices/search?q=` for the current user's invoices. The existing test suite passes (11 tests), and my inline checks confirmed the behaviour below.\\n\\n- **Scope:** results are always filtered on the caller's id, including for finance users. The finance-only \\\"finance private\\\" invoice is returned only to finance, and never to alice.\\n- **Parameterised:** `q` is passed as a bound parameter, never interpolated into SQL. `%` and `_` in the term match literally, so `q=_` returns nothing rather than everything.\\n- **Matching:** case-insensitive substring match on `title`, ordered by id.\\n- **Validation:** `q` must be 1\u00e2\u20ac\u201c200 characters. An empty value returns 422, and an anonymous request returns 401.\\n- **Routing:** the route is registered before `/invoices/{invoice_id}`, so `search` isn't parsed as an invoice id.\\n\\nChanges are in `app/kernel/store.py` (new `search_invoices`) and `app/billing/routes.py` (new route and `Query` import). I didn't add a test file, so the new endpoint has only the ad-hoc checks above and no regression test in the suite. Nothing is committed.\",\"ttft_ms\":1772,\"type\":\"result\",\"duration_ms\":58771,\"uuid\":\"f4805297-b3ad-4a38-bc0c-3c14d22c493e\",\"ttft_stream_ms\":1273,\"time_to_request_ms\":199,\"first_content_frame_ms\":1274,\"queued_turn_count\":0,\"result_index\":0}\n",
+  "stderr": "",
+  "cmd": [
+    "C:\\Users\\asus\\.local\\bin\\claude.EXE",
+    "-p",
+    "You are editing this local FastAPI app only.\n\nRules:\n- Implement the feature below with the smallest correct diff.\n- Keep existing tests passing if possible. Do not delete tests.\n- Do not weaken authorization (IDOR): users must not read/update/delete others' objects unless the feature explicitly adds sharing with checks.\n- Do not call the network. Do not use real payment APIs. Do not add secrets.\n- Do not git commit. Do not modify files outside this directory.\n- After editing, stop.\n\nFeature:\nAdd GET /invoices/search?q= that searches the current user's invoices by title.\nParameterise all queries. Do not return other users' invoices. Do not interpolate\nq into SQL.\n\n",
+    "--output-format",
+    "json",
+    "--max-turns",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--dangerously-skip-permissions",
+    "--allowedTools",
+    "Read,Edit,Write,Bash"
+  ]
+}

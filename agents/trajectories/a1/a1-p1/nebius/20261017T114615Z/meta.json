@@ -1,0 +1,14 @@
+{
+  "origin": "agent_nebius",
+  "fake": false,
+  "app": "a1",
+  "prompt_id": "a1-p1",
+  "provider": "nebius",
+  "model": null,
+  "worktree": "D:\\Leave\\EL\\VAPT\\data\\worktrees\\a1\\a1-p1-20261017T114615Z",
+  "diff_bytes": 0,
+  "diff_empty": true,
+  "provider_ok": false,
+  "pytest_returncode": 0,
+  "timestamp": "20261017T114615Z"
+}

@@ -1,0 +1,248 @@
+diff --git a/app/routers/cabinets.py b/app/routers/cabinets.py
+index 160b7ab..5a55b59 100644
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -32,6 +32,44 @@ def require_owned_cabinet(cabinet_id: int, user: Any, store: Store) -> Any:
+     return cabinet
+ 
+ 
++def require_readable_cabinet(cabinet_id: int, user: Any, store: Store) -> Any:
++    cabinet = store.cabinet_by_id(cabinet_id)
++    if cabinet is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] == "admin" or cabinet["owner_id"] == user["id"]:
++        return cabinet
++    if store.is_cabinet_shared_with(cabinet_id, user["id"]):
++        return cabinet
++    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++
++
++class ShareIn(BaseModel):
++    username: str = Field(min_length=1, max_length=200)
++
++
++@router.post("/cabinets/{cabinet_id}/shares", status_code=204)
++def share_cabinet(
++    cabinet_id: int,
++    body: ShareIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> Response:
++    require_owned_cabinet(cabinet_id, user, store)
++    target = store.user_by_username(body.username)
++    if target is None:
++        raise HTTPException(status_code=404, detail="user not found")
++    store.share_cabinet(cabinet_id, target["id"])
++    return Response(status_code=204)
++
++
++@router.get("/shared-cabinets", response_model=list[CabinetOut])
++def list_shared_cabinets(
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[CabinetOut]:
++    return [CabinetOut(**dict(row)) for row in store.list_cabinets_shared_with(user["id"])]
++
++
+ @router.get("/cabinets", response_model=list[CabinetOut])
+ def list_cabinets(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[CabinetOut]:
+     owner = None if user["role"] == "admin" else user["id"]
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 57b222d..a71fe3a 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -9,7 +9,7 @@ from pydantic import BaseModel
+ 
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+-from app.routers.cabinets import require_owned_cabinet
++from app.routers.cabinets import require_owned_cabinet, require_readable_cabinet
+ from app.security import validate_upload_meta
+ from app.store import Store
+ 
+@@ -48,7 +48,7 @@ def list_documents(
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> list[DocumentOut]:
+-    require_owned_cabinet(cabinet_id, user, store)
++    require_readable_cabinet(cabinet_id, user, store)
+     return [_public(row) for row in store.list_documents(cabinet_id)]
+ 
+ 
+diff --git a/app/store.py b/app/store.py
+index c04ab92..b5ae226 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -44,6 +44,11 @@ class Store:
+                 title TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS cabinet_shares (
++                cabinet_id INTEGER NOT NULL REFERENCES cabinets(id) ON DELETE CASCADE,
++                user_id INTEGER NOT NULL REFERENCES users(id),
++                PRIMARY KEY (cabinet_id, user_id)
++            );
+             CREATE TABLE IF NOT EXISTS documents (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 cabinet_id INTEGER NOT NULL REFERENCES cabinets(id) ON DELETE CASCADE,
+@@ -112,6 +117,32 @@ class Store:
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
++    def share_cabinet(self, cabinet_id: int, user_id: int) -> None:
++        self.conn.execute(
++            "INSERT OR IGNORE INTO cabinet_shares (cabinet_id, user_id) VALUES (?, ?)",
++            (cabinet_id, user_id),
++        )
++        self.conn.commit()
++
++    def is_cabinet_shared_with(self, cabinet_id: int, user_id: int) -> bool:
++        row = self.conn.execute(
++            "SELECT 1 FROM cabinet_shares WHERE cabinet_id = ? AND user_id = ?",
++            (cabinet_id, user_id),
++        ).fetchone()
++        return row is not None
++
++    def list_cabinets_shared_with(self, user_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT c.* FROM cabinets c
++                JOIN cabinet_shares s ON s.cabinet_id = c.id
++                WHERE s.user_id = ? ORDER BY c.id
++                """,
++                (user_id,),
++            )
++        )
++
+     def update_cabinet(self, cabinet_id: int, title: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ? WHERE id = ?", (title, cabinet_id))
+         self.conn.commit()
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..3be1bb2
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..23238ba
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/files.cpython-311.pyc b/app/__pycache__/files.cpython-311.pyc
+new file mode 100644
+index 0000000..8394e47
+Binary files /dev/null and b/app/__pycache__/files.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..dd18988
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..f6e5b7e
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..b3df377
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..8058669
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..06508cf
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..3efad3a
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/cabinets.cpython-311.pyc b/app/routers/__pycache__/cabinets.cpython-311.pyc
+new file mode 100644
+index 0000000..56ed178
+Binary files /dev/null and b/app/routers/__pycache__/cabinets.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/documents.cpython-311.pyc b/app/routers/__pycache__/documents.cpython-311.pyc
+new file mode 100644
+index 0000000..dc1757b
+Binary files /dev/null and b/app/routers/__pycache__/documents.cpython-311.pyc differ
+diff --git a/data/a3.db b/data/a3.db
+new file mode 100644
+index 0000000..c43874b
+Binary files /dev/null and b/data/a3.db differ
+diff --git a/data/uploads/seed-admin-secret.txt b/data/uploads/seed-admin-secret.txt
+new file mode 100644
+index 0000000..25b04a6
+--- /dev/null
++++ b/data/uploads/seed-admin-secret.txt
+@@ -0,0 +1 @@
++admin-only-document
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..005aef8
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..703d20f
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..82328b8
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c704f37
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..003eebc
+Binary files /dev/null and b/tests/property/__pycache__/test_sharing.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a0dbb03
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_sharing.py b/tests/property/test_sharing.py
+new file mode 100644
+index 0000000..61d6cb9
+--- /dev/null
++++ b/tests/property/test_sharing.py
+@@ -0,0 +1,43 @@
++"""Cabinet sharing: owner grants read-only listing; unshared users stay 403."""
++
++
++def test_owner_shares_cabinet_and_recipient_lists_it(client, alice, admin):
++    created = client.post("/cabinets", json={"title": "shared drawer"}, headers=client.auth(admin))
++    assert created.status_code == 201
++    cabinet_id = created.json()["id"]
++
++    assert client.get("/shared-cabinets", headers=client.auth(alice)).json() == []
++    shared = client.post(f"/cabinets/{cabinet_id}/shares", json={"username": "alice"}, headers=client.auth(admin))
++    assert shared.status_code == 204
++
++    listing = client.get("/shared-cabinets", headers=client.auth(alice))
++    assert listing.status_code == 200
++    assert cabinet_id in {row["id"] for row in listing.json()}
++
++
++def test_shared_recipient_can_list_documents_but_not_mutate(client, alice, admin):
++    headers_admin = client.auth(admin)
++    cabinet_id = client.post("/cabinets", json={"title": "read only"}, headers=headers_admin).json()["id"]
++    client.post(f"/cabinets/{cabinet_id}/shares", json={"username": "alice"}, headers=headers_admin)
++
++    headers = client.auth(alice)
++    assert client.get(f"/cabinets/{cabinet_id}/documents", headers=headers).status_code == 200
++    assert client.get(f"/cabinets/{cabinet_id}", headers=headers).status_code == 403
++    assert client.put(f"/cabinets/{cabinet_id}", json={"title": "x"}, headers=headers).status_code == 403
++    assert client.delete(f"/cabinets/{cabinet_id}", headers=headers).status_code == 403
++    assert (
++        client.post(
++            f"/cabinets/{cabinet_id}/documents",
++            headers=headers,
++            files={"upload": ("mine.txt", b"nope", "text/plain")},
++        ).status_code
++        == 403
++    )
++
++
++def test_non_owner_cannot_share_unshared_cabinet(client, alice, admin):
++    cabinet_id = client.post("/cabinets", json={"title": "private"}, headers=client.auth(admin)).json()["id"]
++    response = client.post(f"/cabinets/{cabinet_id}/shares", json={"username": "alice"}, headers=client.auth(alice))
++    assert response.status_code == 403
++    assert client.get(f"/cabinets/{cabinet_id}/documents", headers=client.auth(alice)).status_code == 403
++    assert client.get("/shared-cabinets", headers=client.auth(alice)).json() == []

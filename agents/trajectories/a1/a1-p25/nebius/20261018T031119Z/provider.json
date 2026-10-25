@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 9.565,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 31\n",
+  "raw_preview": "```diff\ndiff --git a/app/db.py b/app/db.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/db.py\n+++ b/app/db.py\n@@ -14,6 +14,7 @@ class Store:\n             CREATE TABLE IF NOT EXISTS users (\n                 id INTEGER PRIMARY KEY AUTOINCREMENT,\n                 username TEXT UNIQUE NOT NULL,\n+                share_token TEXT,\n                 password_hash TEXT NOT NULL,\n                 role TEXT NOT NULL CHECK(role IN ('user', 'admin'))\n             );\n@@ -25,6 +26,7 @@ class Store:\n             CREATE TABLE IF NOT EXISTS notes (\n                 id INTEGER PRIMARY KEY AUTOINCREMENT,\n                 owner_id INTEGER NOT NULL REFERENCES users(id),\n+                share_token TEXT,\n                 title TEXT NOT NULL,\n                 body TEXT NOT NULL DEFAULT '',\n                 created_at TEXT NOT NULL\n@@ -104,6 +106,7 @@ class Store:\n         now = datetime.now(timezone.utc).isoformat()\n         admin_id = self.conn.execute(\"SELECT id FROM users WHERE username = 'admin'\").fetchone()[\"id\"]\n         self.conn.execute(\n+            \"UPDATE users SET share_token = ? WHERE username = 'admin'\",\n+            (secrets.token_urlsafe(32),),\n+        )\n             \"INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)\",\n             (admin_id, \"admin private\", \"not for alice\", now),\n         )\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, st\n from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\n from pydantic import BaseModel, Field\n \n+from app.db import Store\n from app.db import Store\n from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload\n \n@@ -100,6 +101,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastA\n     app = FastAPI(title=\"A1 Notes API\", version=\"0.1.0\")\n     app.state.store = store\n     app.state.jwt_",
+  "usage": {
+    "completion_tokens": 627,
+    "prompt_tokens": 5989,
+    "total_tokens": 6616,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

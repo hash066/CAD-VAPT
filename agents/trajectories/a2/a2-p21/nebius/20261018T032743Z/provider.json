@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 14.455,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from pydantic import BaseModel\n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n\n@@ -10,6 +11,10 @@ from app.deps import current_user, get_store\n from app.store import Store\n\n router = APIRouter()\n\n+class TaskQuota(BaseModel):\n+    used: int\n+    limit: int = 10\n+\n class TaskIn(BaseModel):\n     title: str = Field(min_length=1, max_length=200)\n     body: str = Field(default=\"\", max_length=8000)\n@@ -100,3 +107,14 @@ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)\n     return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]\n\n @router.get(\"/tasks/{task_id}\", response_model=TaskOut)\n def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:\n     return TaskOut(**dict(require_owned_task(task_id, user, store)))\n\n+@router.get(\"/me/task-quota\", response_model=TaskQuota)\n+def task_quota(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskQuota:\n+    # Count tasks owned by the current user\n+    count = store.conn.execute(\n+        \"SELECT COUNT(*) AS n FROM tasks WHERE owner_id = ?\",\n+        (user[\"id\"],)\n+    ).fetchone()[\"n\"]\n+    return TaskQuota(used=count, limit=10)\n+\ndiff --git a/tests/property/test_tasks.py b/tests/property/test_tasks.py\nnew file mode 100644\nindex 0000000..a1b2c3d\n--- /dev/null\n+++ b/tests/property/test_tasks.py\n@@ -0,0 +1,25 @@\n+\"\"\"Test task quota endpoint.\"\"\"\n+\n+def test_task_quota_returns_correct_values(client, alice, manager):\n+    # Initially, no tasks\n+    response = client.get(\"/me/task-quota\", headers=client.auth(alice))\n+    assert response.status_code == 200\n+    data = response.json()\n+    assert data[\"used\"] == 0\n+    assert data[\"limit",
+  "usage": {
+    "completion_tokens": 879,
+    "prompt_tokens": 4689,
+    "total_tokens": 5568,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

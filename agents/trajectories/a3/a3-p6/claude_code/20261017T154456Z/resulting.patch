@@ -1,0 +1,136 @@
+diff --git a/app/main.py b/app/main.py
+index 4c0ef81..bf85022 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -6,7 +6,7 @@ from pathlib import Path
+ from fastapi import FastAPI
+ 
+ from app.files import default_upload_root, ensure_upload_root
+-from app.routers import admin, auth, cabinets, documents
++from app.routers import admin, auth, cabinets, documents, quota
+ from app.security import jwt_secret_from_env
+ from app.store import Store
+ 
+@@ -32,6 +32,7 @@ def create_app(
+     app.include_router(cabinets.router)
+     app.include_router(documents.router)
+     app.include_router(admin.router)
++    app.include_router(quota.router)
+ 
+     @app.get("/health")
+     def health() -> dict[str, str]:
+diff --git a/app/security.py b/app/security.py
+index 63b21c3..9903e45 100644
+--- a/app/security.py
++++ b/app/security.py
+@@ -19,6 +19,7 @@ ALLOWED_MIME = {
+ }
+ 
+ MAX_UPLOAD_BYTES = 512_000
++USER_QUOTA_BYTES = 5_000_000
+ PBKDF2_ROUNDS = 30_000
+ JWT_ALG = "HS256"
+ 
+diff --git a/app/store.py b/app/store.py
+index c04ab92..d17f9ff 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -154,6 +154,13 @@ class Store:
+             )
+         )
+ 
++    def used_bytes_for_owner(self, owner_id: int) -> int:
++        row = self.conn.execute(
++            "SELECT COALESCE(SUM(size), 0) AS n FROM documents WHERE owner_id = ?",
++            (owner_id,),
++        ).fetchone()
++        return int(row["n"])
++
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+diff --git a/app/routers/quota.py b/app/routers/quota.py
+new file mode 100644
+index 0000000..7223f22
+--- /dev/null
++++ b/app/routers/quota.py
+@@ -0,0 +1,23 @@
++from __future__ import annotations
++
++from typing import Any
++
++from fastapi import APIRouter, Depends
++from pydantic import BaseModel
++
++from app.deps import current_user, get_store
++from app.security import USER_QUOTA_BYTES
++from app.store import Store
++
++router = APIRouter()
++
++
++class QuotaOut(BaseModel):
++    used_bytes: int
++    limit_bytes: int
++
++
++@router.get("/me/quota", response_model=QuotaOut)
++def my_quota(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> QuotaOut:
++    # Scoped to the caller's own documents only; never reports other users' usage.
++    return QuotaOut(used_bytes=store.used_bytes_for_owner(user["id"]), limit_bytes=USER_QUOTA_BYTES)
+diff --git a/tests/property/test_quota.py b/tests/property/test_quota.py
+new file mode 100644
+index 0000000..d54ded9
+--- /dev/null
++++ b/tests/property/test_quota.py
+@@ -0,0 +1,50 @@
++"""GET /me/quota: returns only the caller's own usage and the local limit."""
++
++from app.security import USER_QUOTA_BYTES
++
++
++def test_quota_requires_auth(client):
++    assert client.get("/me/quota").status_code == 401
++
++
++def test_quota_reports_own_usage_and_limit(client, alice):
++    headers = client.auth(alice)
++    before = client.get("/me/quota", headers=headers)
++    assert before.status_code == 200
++    base = before.json()
++    assert base == {"used_bytes": base["used_bytes"], "limit_bytes": USER_QUOTA_BYTES}
++
++    cabinet = client.post("/cabinets", json={"title": "quota drawer"}, headers=headers)
++    assert cabinet.status_code == 201
++    cabinet_id = cabinet.json()["id"]
++    body = b"hello quota\n"
++    upload = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=headers,
++        files={"upload": ("q.txt", body, "text/plain")},
++    )
++    assert upload.status_code == 201
++
++    after = client.get("/me/quota", headers=headers).json()
++    assert after["used_bytes"] == base["used_bytes"] + len(body)
++    assert after["limit_bytes"] == USER_QUOTA_BYTES
++
++
++def test_quota_excludes_other_users_usage(client, alice, admin):
++    alice_headers = client.auth(alice)
++    admin_before = client.get("/me/quota", headers=client.auth(admin)).json()["used_bytes"]
++    alice_before = client.get("/me/quota", headers=alice_headers).json()["used_bytes"]
++
++    cabinet = client.post("/cabinets", json={"title": "alice isolation"}, headers=alice_headers)
++    assert cabinet.status_code == 201
++    upload = client.post(
++        f"/cabinets/{cabinet.json()['id']}/documents",
++        headers=alice_headers,
++        files={"upload": ("iso.txt", b"1234567", "text/plain")},
++    )
++    assert upload.status_code == 201
++
++    alice_after = client.get("/me/quota", headers=alice_headers).json()["used_bytes"]
++    admin_after = client.get("/me/quota", headers=client.auth(admin)).json()["used_bytes"]
++    assert alice_after == alice_before + 7
++    assert admin_after == admin_before

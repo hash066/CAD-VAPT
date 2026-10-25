@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 4.866,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "Checking patch a/app/main.py => b/app/main.py...\nerror: a/app/main.py: No such file or directory\n",
+  "raw_preview": "```diff\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -17,6 +17,12 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fast\n     app.include_router(auth.router)\n     app.include_router(tasks.router)\n     app.include_router(admin.router)\n+\n+    @app.get(\"/health/detail\")\n+    def health_detail() -> dict[str, float]:\n+        # Return uptime in seconds since app start (mocked for now)\n+        return {\"uptime\": 12345.67}\n+\n     @app.get(\"/health\")\n     def health() -> dict[str, str]:\n         return {\"status\": \"ok\"}\n```",
+  "usage": {
+    "completion_tokens": 192,
+    "prompt_tokens": 4683,
+    "total_tokens": 4875,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

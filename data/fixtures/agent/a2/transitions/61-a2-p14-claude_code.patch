@@ -1,0 +1,82 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..2cbb39b 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -64,6 +64,21 @@ def update_task(
+     return TaskOut(**dict(row))
+ 
+ 
++@router.post("/tasks/{task_id}/duplicate", response_model=TaskOut, status_code=201)
++def duplicate_task(
++    task_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> TaskOut:
++    task = store.task_by_id(task_id)
++    if task is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if task["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    row = store.create_task(user["id"], task["title"], task["body"])
++    return TaskOut(**dict(row))
++
++
+ @router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9be5dbb
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..4d4470f
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..43b5154
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..c7781fc
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..584fde2
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..eb03387
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..e6f57ee
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..55fc138
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..e5a8a65
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..5ddfd62
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..34f6677
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..dcd6b37
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a5b44bc
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..61906c2
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

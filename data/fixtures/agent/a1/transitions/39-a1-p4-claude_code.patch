@@ -1,0 +1,102 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..23459d8 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -96,6 +96,15 @@ class Store:
+             return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
++    def search_notes(self, owner_id: int, pattern: str) -> list[sqlite3.Row]:
++        # pattern is a pre-escaped LIKE pattern; values are bound, never interpolated.
++        return list(
++            self.conn.execute(
++                "SELECT * FROM notes WHERE owner_id = ? AND (title LIKE ? ESCAPE '\\' OR body LIKE ? ESCAPE '\\') ORDER BY id",
++                (owner_id, pattern, pattern),
++            )
++        )
++
+     def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
+         self.conn.commit()
+diff --git a/app/main.py b/app/main.py
+index d35b476..0e59ae6 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -4,7 +4,7 @@ import os
+ from pathlib import Path
+ from typing import Any, Optional
+ 
+-from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
++from fastapi import Depends, FastAPI, File, HTTPException, Query, Response, UploadFile, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+ 
+@@ -112,6 +112,16 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         row = store.create_note(user["id"], body.title, body.body)
+         return NoteOut(**dict(row))
+ 
++    @app.get("/notes/search", response_model=list[NoteOut])
++    def search_notes(
++        q: str = Query(..., min_length=1, max_length=200),
++        user: Any = Depends(current_user),
++    ) -> list[NoteOut]:
++        # Escape LIKE wildcards so q is matched literally; always scoped to the caller's own notes.
++        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
++        rows = store.search_notes(user["id"], f"%{escaped}%")
++        return [NoteOut(**dict(row)) for row in rows]
++
+     @app.get("/notes/{note_id}", response_model=NoteOut)
+     def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
+         return NoteOut(**dict(require_note(note_id, user)))
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..25d4bc4
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..21bbc94
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..a5e0df8
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..9afd724
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..8482dcd
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..41f04de
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..fe0facc
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..6b0b52f
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..87bc455
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..71f5782
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..78ae0cb
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..4ad4c8f
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..00f6ec5
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

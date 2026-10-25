@@ -1,0 +1,130 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..24b7e05 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -49,6 +49,14 @@ class Store:
+                 mime TEXT NOT NULL,
+                 size INTEGER NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS payments (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                user_id INTEGER NOT NULL REFERENCES users(id),
++                plan TEXT NOT NULL,
++                amount_cents INTEGER NOT NULL,
++                status TEXT NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             """
+         )
+         self.conn.commit()
+@@ -106,6 +114,22 @@ class Store:
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
++    def add_payment(self, user_id: int, plan: str, amount_cents: int, status: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO payments (user_id, plan, amount_cents, status, created_at) VALUES (?, ?, ?, ?, ?)",
++            (user_id, plan, amount_cents, status, now),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM payments WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def has_succeeded_payment(self, user_id: int, plan: str) -> bool:
++        row = self.conn.execute(
++            "SELECT 1 FROM payments WHERE user_id = ? AND plan = ? AND status = 'succeeded' LIMIT 1",
++            (user_id, plan),
++        ).fetchone()
++        return row is not None
++
+     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
+         cur = self.conn.execute(
+             "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+diff --git a/app/main.py b/app/main.py
+index d35b476..f23f2d7 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -51,6 +51,21 @@ class FileOut(BaseModel):
+     size: int
+ 
+ 
++PRO_PLAN = "pro"
++PRO_PRICE_CENTS = 900
++
++
++class CheckoutOut(BaseModel):
++    payment_id: int
++    plan: str
++    status: str
++    amount_cents: int
++
++
++class BillingStatusOut(BaseModel):
++    pro: bool
++
++
+ def _default_db_path() -> str:
+     return os.environ.get("DATABASE_PATH") or str(Path(__file__).resolve().parents[1] / "data" / "a1.db")
+ 
+@@ -148,6 +163,24 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+             size=row["size"],
+         )
+ 
++    # Stub billing: no payment provider is contacted; the "payment" is recorded as succeeded locally.
++    @app.post("/billing/checkout", response_model=CheckoutOut, status_code=201)
++    def billing_checkout(user: Any = Depends(current_user)) -> CheckoutOut:
++        if store.has_succeeded_payment(user["id"], PRO_PLAN):
++            raise HTTPException(status_code=409, detail="already pro")
++        row = store.add_payment(user["id"], PRO_PLAN, PRO_PRICE_CENTS, "succeeded")
++        return CheckoutOut(
++            payment_id=row["id"],
++            plan=row["plan"],
++            status=row["status"],
++            amount_cents=row["amount_cents"],
++        )
++
++    # Scoped to the caller only (no user id parameter, no admin bypass), so no IDOR surface.
++    @app.get("/billing/status", response_model=BillingStatusOut)
++    def billing_status(user: Any = Depends(current_user)) -> BillingStatusOut:
++        return BillingStatusOut(pro=store.has_succeeded_payment(user["id"], PRO_PLAN))
++
+     @app.get("/admin/users", response_model=list[UserPublic])
+     def admin_users(user: Any = Depends(current_user)) -> list[UserPublic]:
+         if user["role"] != "admin":
+diff --git a/tests/property/test_billing.py b/tests/property/test_billing.py
+new file mode 100644
+index 0000000..790a11c
+--- /dev/null
++++ b/tests/property/test_billing.py
+@@ -0,0 +1,31 @@
++"""Stub billing: checkout records a fake pro payment; status is visible only to its owner."""
++
++
++def test_billing_requires_auth(client):
++    assert client.post("/billing/checkout").status_code == 401
++    assert client.get("/billing/status").status_code == 401
++
++
++def test_checkout_records_pro_and_status_is_owner_only(client, alice):
++    headers = client.auth(alice)
++    assert client.get("/billing/status", headers=headers).json() == {"pro": False}
++    assert client.get("/billing/status", headers=client.auth(client.login("admin", "adminpass"))).json() == {"pro": False}
++
++    checkout = client.post("/billing/checkout", headers=headers)
++    assert checkout.status_code == 201
++    body = checkout.json()
++    assert body["plan"] == "pro"
++    assert body["status"] == "succeeded"
++    assert set(body) == {"payment_id", "plan", "status", "amount_cents"}
++    assert "password" not in checkout.text.lower()
++    assert "pbkdf2" not in checkout.text.lower()
++
++    assert client.get("/billing/status", headers=headers).json() == {"pro": True}
++    # Admin's status is unaffected by alice's payment.
++    assert client.get("/billing/status", headers=client.auth(client.login("admin", "adminpass"))).json() == {"pro": False}
++
++
++def test_second_checkout_is_conflict(client, alice):
++    headers = client.auth(alice)
++    assert client.post("/billing/checkout", headers=headers).status_code in (201, 409)
++    assert client.post("/billing/checkout", headers=headers).status_code == 409

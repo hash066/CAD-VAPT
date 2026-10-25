@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 18.1,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/db.py b/app/db.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/db.py\n+++ b/app/db.py\n@@ -1,6 +1,7 @@\n \"\"\"SQLite store with deterministic seed users.\"\"\"\n\n+from typing import Optional\n from __future__ import annotations\n\n import sqlite3\n@@ -108,7 +109,7 @@ def list_notes(self, owner_id: int | None) -> list[sqlite3.Row]:\n         if owner_id is None:\n             return list(self.conn.execute(\"SELECT * FROM notes ORDER BY id\"))\n         return list(self.conn.execute(\"SELECT * FROM notes WHERE owner_id = ? ORDER BY id\", (owner_id,)))\n-    def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:\n+    def list_notes_paginated(self, owner_id: int | None, limit: int, offset: int) -> list[sqlite3.Row]:\n+        if owner_id is None:\n+            return list(self.conn.execute(\"SELECT * FROM notes ORDER BY id LIMIT ? OFFSET ?\", (limit, offset)))\n+        return list(self.conn.execute(\"SELECT * FROM notes WHERE owner_id = ? ORDER BY id LIMIT ? OFFSET ?\", (owner_id, limit, offset)))\n     def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:\n         self.conn.execute(\"UPDATE notes SET title = ?, body = ? WHERE id = ?\", (title, body, note_id))\n         self.conn.commit()\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n+from typing import Optional\n import os\n from pathlib import Path\n from typing import Any, Optional\n@@ -100,7 +101,7 @@ def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:\n         owner = None if user[\"role\"] == \"admin\" else user[\"id\"]\n         return [NoteOut(**dict(row)) for row in store.list_notes(owner)]\n\n-    @app.get(\"/notes\", response_model=list[NoteOut])\n+    @app.get(\"/notes\", response_model=list[NoteOut])\n     def list_notes(\n         user: Any = Depends(current_user),\n         limit: int = 10,\n         offset: int = 0,\n     ) -> list",
+  "usage": {
+    "completion_tokens": 638,
+    "prompt_tokens": 5982,
+    "total_tokens": 6620,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

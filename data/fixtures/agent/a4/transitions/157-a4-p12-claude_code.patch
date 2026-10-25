@@ -1,0 +1,198 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..b6d88d2 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -29,7 +29,7 @@ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_
+ def create_invoice(
+     body: InvoiceIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> InvoiceOut:
+-    row = store.create_invoice(user["id"], body.title, body.amount_cents)
++    row = store.create_invoice(user["id"], body.title, body.amount_cents, body.currency)
+     return InvoiceOut(**dict(row))
+ 
+ 
+@@ -48,7 +48,7 @@ def update_invoice(
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+     require_owned_invoice(invoice_id, user, store)
+-    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status)
++    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status, body.currency)
+     return InvoiceOut(**dict(row))
+ 
+ 
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..b12cafd 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,10 +1,20 @@
+-from pydantic import BaseModel, Field
++from pydantic import BaseModel, Field, field_validator
++
++SUPPORTED_CURRENCIES = frozenset({"INR", "USD", "EUR", "GBP"})
+ 
+ 
+ class InvoiceIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
++    currency: str = Field(default="INR", pattern="^[A-Z]{3}$")
++
++    @field_validator("currency")
++    @classmethod
++    def _supported_currency(cls, value: str) -> str:
++        if value not in SUPPORTED_CURRENCIES:
++            raise ValueError("unsupported currency")
++        return value
+ 
+ 
+ class InvoiceOut(BaseModel):
+@@ -13,6 +23,7 @@ class InvoiceOut(BaseModel):
+     title: str
+     amount_cents: int
+     status: str
++    currency: str
+     created_at: str
+ 
+ 
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..bcf59c1 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -41,6 +41,7 @@ class Store:
+                 title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
++                currency TEXT NOT NULL DEFAULT 'INR',
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+@@ -58,6 +59,10 @@ class Store:
+             );
+             """
+         )
++        # Databases created before the currency column existed keep their old invoices table.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(invoices)")}
++        if "currency" not in columns:
++            self.conn.execute("ALTER TABLE invoices ADD COLUMN currency TEXT NOT NULL DEFAULT 'INR'")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -94,14 +99,14 @@ class Store:
+         self.conn.commit()
+         return self.user_by_id(user_id)
+ 
+-    def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
++    def create_invoice(self, owner_id: int, title: str, amount_cents: int, currency: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+-            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
+-            VALUES (?, ?, ?, 'draft', ?)
++            INSERT INTO invoices (owner_id, title, amount_cents, status, currency, created_at)
++            VALUES (?, ?, ?, 'draft', ?, ?)
+             """,
+-            (owner_id, title, amount_cents, now),
++            (owner_id, title, amount_cents, currency, now),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(cur.lastrowid)
+@@ -116,10 +121,12 @@ class Store:
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+ 
+-    def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
++    def update_invoice(
++        self, invoice_id: int, title: str, amount_cents: int, status: str, currency: str
++    ) -> sqlite3.Row:
+         self.conn.execute(
+-            "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+-            (title, amount_cents, status, invoice_id),
++            "UPDATE invoices SET title = ?, amount_cents = ?, status = ?, currency = ? WHERE id = ?",
++            (title, amount_cents, status, currency, invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c52b8fd
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..eb1f14b
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..566454a
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..0f1b3e4
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..c69f0e5
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..1fbf457
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..33363b0
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..7a5b48d
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..350a211
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..b4eee49
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..60fcf7c
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..da45f4d
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..55bbdd9
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..7616034
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..6618f3a
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..fc25de6
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..713d6c3
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a617907
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..5faaeda
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..4a5b756
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..ead81aa
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

@@ -1,0 +1,264 @@
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,6 +1,7 @@
+ from pydantic import BaseModel, Field
++from typing import Literal
+ 
+ 
+ class InvoiceIn(BaseModel):
+@@ -8,7 +9,10 @@ class InvoiceIn(BaseModel):
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
+ 
++    currency: Literal["INR"] = "INR"
++
+ 
+ class InvoiceOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     amount_cents: int
+     status: str
+     created_at: str
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 9a8b7c6..8d7e6f5 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from typing import Literal
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -25,6 +26,7 @@ router = APIRouter()
+ 
+ @router.post("/invoices", response_model=InvoiceOut, status_code=201)
+ def create_invoice(
++    body: InvoiceIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+@@ -32,7 +34,7 @@ def create_invoice(
+     row = store.create_invoice(user["id"], body.title, body.amount_cents)
+     return InvoiceOut(**dict(row))
+ 
+-@router.get("/invoices/{invoice_id}", response_model=InvoiceOut)
++@router.get("/invoices/{invoice_id}", response_model=InvoiceOut)
+ def get_invoice(
+     invoice_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+     return InvoiceOut(**dict(require_owned_invoice(invoice_id, user, store)))
+ 
+-@router.put("/invoices/{invoice_id}", response_model=InvoiceOut)
++@router.put("/invoices/{invoice_id}", response_model=InvoiceOut)
+ def update_invoice(
+     invoice_id: int,
+     body: InvoiceIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+     require_owned_invoice(invoice_id, user, store)
+     row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status)
+     return InvoiceOut(**dict(row))
+ 
+-@router.delete("/invoices/{invoice_id}", status_code=204)
++@router.delete("/invoices/{invoice_id}", status_code=204)
+ def delete_invoice(
+     invoice_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> Response:
+     require_owned_invoice(invoice_id, user, store)
+     store.delete_invoice(invoice_id)
+     return Response(status_code=204)
+ 
+-@router.post("/billing/checkout", response_model=CheckoutOut, status_code=201)
++@router.post("/billing/checkout", response_model=CheckoutOut, status_code=201)
+ def checkout(
+     body: CheckoutIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> CheckoutOut:
+     payment = store.record_payment(user["id"], body.amount_cents)
+     updated = store.set_plan(user["id"], "pro")
+     return CheckoutOut(
+         id=payment["id"],
+         owner_id=payment["owner_id"],
+         amount_cents=payment["amount_cents"],
+         created_at=payment["created_at"],
+         plan=updated["plan"],
+     )
+ 
+-@router.get("/billing/status", response_model=BillingStatusOut)
++@router.get("/billing/status", response_model=BillingStatusOut)
+ def billing_status(
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> BillingStatusOut:
+     payments = store.payments_for(user["id"])
+     return BillingStatusOut(username=user["username"], plan=user["plan"], payment_count=len(payments))
+ 
+-@router.get("/finance/ledger", response_model=list[LedgerRow])
++@router.get("/finance/ledger", response_model=list[LedgerRow])
+ def finance_ledger(
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> list[LedgerRow]:
+     require_finance(user)
+     return [
+         LedgerRow(id=r["id"], username=r["username"], role=r["role"], plan=r["plan"])
+         for r in store.list_users_public()
+     ]
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 3f4g5h6..7i8j9k0 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from typing import Literal
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -10,6 +11,7 @@
+ 
+ SEED_USERS = (
+     ("alice", "alicepass", "customer"),
+     ("finance", "financepass", "finance"),
+ )
+ 
++VALID_CURRENCIES: set[Literal["INR"]] = {"INR"}
+ 
+ class Store:
+     def __init__(self, db_path: str) -> None:
+@@ -100,7 +102,7 @@ def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+-            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
++            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at, currency)
+             VALUES (?, ?, ?, 'draft', ?, ?)
+             """,
+             (owner_id, title, amount_cents, now, "INR"),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(cur.lastrowid)
+ 
+@@ -110,7 +112,7 @@ def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status:
+         self.conn.execute(
+             "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+             (title, amount_cents, status, invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+ 
+@@ -120,7 +122,7 @@ def invoice_by_id(self, invoice_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+ 
+     def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
+-        if owner_id is None:
++        if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM invoices ORDER BY id"))
+         return list(
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+ 
+@@ -130,7 +132,7 @@ def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
+     def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+             (title, amount_cents, status, invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+ 
+@@ -140,7 +142,7 @@ def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status:
+     def delete_invoice(self, invoice_id: int) -> None:
+         self.conn.execute("DELETE FROM invoices WHERE id = ?", (invoice_id,))
+         self.conn.commit()
+ 
+@@ -150,7 +152,7 @@ def delete_invoice(self, invoice_id: int) -> None:
+     def record_payment(self, owner_id: int, amount_cents: int) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO payments (owner_id, amount_cents, created_at) VALUES (?, ?, ?)",
+             (owner_id, amount_cents, now),
+         )
+         self.conn.commit()
+         return self.conn.execute("SELECT * FROM payments WHERE id = ?", (cur.lastrowid,)).fetchone()
+ 
+@@ -160,7 +162,7 @@ def record_payment(self, owner_id: int, amount_cents: int) -> sqlite3.Row:
+     def payments_for(self, owner_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM payments WHERE owner_id = ? ORDER BY id",
+                 (owner_id,),
+             )
+         )
+ 
+@@ -170,7 +172,7 @@ def payments_for(self, owner_id: int) -> list[sqlite3.Row]:
+     def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO invoice_notes (invoice_id, owner_id, body, created_at) VALUES (?, ?, ?, ?)",
+             (invoice_id, owner_id, body, now),
+         )
+         self.conn.commit()
+         return self.note_by_id(cur.lastrowid)
+ 
+@@ -180,7 +182,7 @@ def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
+     def note_by_id(self, note_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoice_notes WHERE id = ?", (note_id,)).fetchone()
+ 
+@@ -190,7 +192,7 @@ def note_by_id(self, note_id: int) -> sqlite3.Row | None:
+     def list_notes(self, invoice_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM invoice_notes WHERE invoice_id = ? ORDER BY id",
+                 (invoice_id,),
+             )
+         )
+ 
+@@ -200,7 +202,7 @@ def list_notes(self, invoice_id: int) -> list[sqlite3.Row]:
+     def _schema(self) -> None:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('customer', 'finance')),
+                 plan TEXT NOT NULL DEFAULT 'free'
+             );
+             CREATE TABLE IF NOT EXISTS invoices (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
+                 created_at TEXT NOT NULL,
++                currency TEXT NOT NULL DEFAULT 'INR' CHECK(currency IN ('INR'))
+             );
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 body TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS payments (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 amount_cents INTEGER NOT NULL,
+                 created_at TEXT NOT NULL
+             );
+             """
+         )
+         self.conn.commit()

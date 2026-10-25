@@ -1,0 +1,17 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..f79af4f 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -41,6 +41,12 @@ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_sto
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
+ 
+ 
++@router.get("/me/task-audit")
++def my_task_audit(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> dict[str, list[int]]:
++    # Always scoped to the caller, even for managers, so this never widens access.
++    return {"task_ids": [row["id"] for row in store.list_tasks(user["id"])]}
++
++
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     row = store.create_task(user["id"], body.title, body.body)

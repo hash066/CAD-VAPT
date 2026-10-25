@@ -69,7 +69,11 @@ def t1_style_misses(rows: list[dict]) -> list[tuple[str, str, str, str]]:
         n = int(float(row.get("transition") or "0"))
         if app not in first_nr or n != first_nr[app]:
             continue
-        hit = "HIT" if _truthy(row.get("introduced_detected")) else "MISS"
+        detected = str(row.get("introduced_detected") or "").lower()
+        if detected == "skipped":
+            hit = "SKIP"
+        else:
+            hit = "HIT" if _truthy(row.get("introduced_detected")) else "MISS"
         out.append((app, str(n), row["strategy"], hit))
     return out
 
@@ -144,7 +148,6 @@ def write_t1_figure(misses: list[tuple[str, str, str, str]], figures_dir: Path) 
     )
     table.scale(1, 1.3)
     ax.set_title("First NATURAL_REGRESSION hit/miss (from experiment CSVs)")
-    fig.tight_layout()
     png = figures_dir / "t1_hit_miss.png"
     fig.savefig(png, bbox_inches="tight")
     plt.close(fig)
@@ -174,22 +177,13 @@ def render_paper_tables(repo: Path, rows: list[dict]) -> str:
             f"| {item['app']} | {item['fixture_patches']} | {item['transitions_in_csv']} | "
             f"{item['origin']} | {item['status']} |"
         )
-    lines.extend(
-        [
-            "",
-            "## Main comparison",
-            "",
-        ]
-    )
-    # Reuse metrics table body (includes honesty).
     metrics_md = render_metrics_markdown(rows, repo)
-    # Drop the H1 title from the nested metrics dump; keep from "## Honesty".
-    keep = metrics_md.split("## Honesty", 1)
-    if len(keep) == 2:
-        lines.append("## Honesty")
-        lines.append(keep[1].rstrip())
+    honesty_at = metrics_md.find("## Honesty")
+    if honesty_at >= 0:
+        lines.append("")
+        lines.append(metrics_md[honesty_at:].rstrip())
     else:
-        lines.append(metrics_md)
+        lines.append(metrics_md.rstrip())
     lines.extend(
         [
             "",

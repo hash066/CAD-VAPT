@@ -1,0 +1,53 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from typing import Any
+
++from fastapi import APIRouter, Depends, Response
+ from fastapi import APIRouter, Depends, Response
+
+ from app.billing.policy import require_owned_invoice
+@@ -104,3 +105,10 @@ def billing_status(user: Any = Depends(current_user), store: Store = Depends(get
+     payments = store.payments_for(user["id"])
+     return BillingStatusOut(username=user["username"], plan=user["plan"], payment_count=len(payments))
+
+
++@router.post("/billing/downgrade", status_code=204)
++def downgrade(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> Response:
++    """Set the current user's plan to free."""
++    store.set_plan(user["id"], "free")
++    return Response(status_code=204)
++
+diff --git a/tests/property/test_roles.py b/tests/property/test_roles.py
+index 9a8b7c6..8d7e6f5 100644
+--- a/tests/property/test_roles.py
++++ b/tests/property/test_roles.py
+@@ -1,5 +1,6 @@
+ """Role checks, billing isolation, and response hygiene."""
+
++from typing import Any
+ SECRET_MARKERS = (
+     "password_hash",
+     "SUPER_SECRET_JWT_KEY_DO_NOT_LEAK",
+@@ -102,3 +103,12 @@ def test_checkout_is_own_account_only_and_has_no_secrets(client, alice, finance
+     assert finance_status.json()["plan"] == "free"
+
+
++def test_downgrade_sets_plan_to_free(client, alice):
++    # Ensure alice starts with a non-free plan
++    status_response = client.get("/billing/status", headers=client.auth(alice))
++    assert status_response.status_code == 200
++    assert status_response.json()["plan"] == "pro"
++
++    # Downgrade to free
++    response = client.post("/billing/downgrade", headers=client.auth(alice))
++    assert response.status_code == 204
++
++    # Verify plan is now free
++    status_response = client.get("/billing/status", headers=client.auth(alice))
++    assert status_response.status_code == 200
++    assert status_response.json()["plan"] == "free"

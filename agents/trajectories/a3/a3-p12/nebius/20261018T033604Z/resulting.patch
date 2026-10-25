@@ -1,0 +1,185 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from typing import Optional
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -14,6 +15,7 @@ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+ from app.routers.cabinets import require_owned_cabinet
+ from app.security import validate_upload_meta
++from app.store import Store
+ from app.store import Store
+ 
+ router = APIRouter()
+@@ -25,6 +27,10 @@ class DocumentOut(BaseModel):
+     size: int
+     created_at: str
+ 
++class DocumentSoftDelete(BaseModel):
++    deleted_at: Optional[str] = None
++
++
+ def require_owned_document(document_id: int, user: Any, store: Store) -> Any:
+     document = store.document_by_id(document_id)
+     if document is None:
+@@ -32,6 +38,10 @@ def require_owned_document(document_id: int, user: Any, store: Store) -> Any:
+     if user["role"] != "admin" and document["owner_id"] != user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return document
++
++def require_owned_document_or_deleted(document_id: int, user: Any, store: Store) -> Any:
++    document = store.document_by_id(document_id)
++    if document is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] != "admin" and document["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    return document
+ 
+ 
+ def _public(row: Any) -> DocumentOut:
+@@ -100,6 +110,10 @@ def list_documents(
+     return [_public(row) for row in store.list_documents(cabinet_id)]
+ 
+ 
++@router.get("/documents/{document_id}/restore", status_code=200)
++def restore_document(
++    document_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> DocumentOut:
++    document = require_owned_document_or_deleted(document_id, user, store)
++    if not document["deleted_at"]:
++        raise HTTPException(status_code=400, detail="document not deleted")
++    store.restore_document(document_id)
++    return _public(store.document_by_id(document_id))
++
++
+ @router.post("/cabinets/{cabinet_id}/documents", response_model=DocumentOut, status_code=201)
+ async def upload_document(
+     cabinet_id: int,
+@@ -110,6 +124,7 @@ async def upload_document(
+     upload_root: Path = Depends(get_upload_root),
+     upload: UploadFile = File(...),
+     title: str | None = Form(default=None),
++) -> DocumentOut:
+     require_owned_cabinet(cabinet_id, user, store)
+     data = await upload.read()
+     stored = validate_upload_meta(upload.filename, upload.content_type, data)
+@@ -120,6 +135,7 @@ async def upload_document(
+     row = store.create_document(
+         cabinet_id,
+         user["id"],
++        display,
+         upload.filename or "document",
+         stored,
+         mime,
+@@ -130,6 +146,7 @@ async def upload_document(
+     return _public(row)
+ 
+ 
++@router.delete("/documents/{document_id}", status_code=204)
+ def delete_document(
+     document_id: int,
+     user: Any = Depends(current_user),
+@@ -137,6 +154,10 @@ def delete_document(
+     upload_root: Path = Depends(get_upload_root),
+ ) -> Response:
+     document = require_owned_document(document_id, user, store)
++    store.soft_delete_document(document_id)
++    delete_stored(upload_root, document["stored_name"])
++    return Response(status_code=204)
++
+ 
+ @router.get("/documents/{document_id}", response_model=DocumentOut)
+ def get_document(
+@@ -144,6 +165,10 @@ def get_document(
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> DocumentOut:
++    document = require_owned_document_or_deleted(document_id, user, store)
++    if document["deleted_at"]:
++        raise HTTPException(status_code=404, detail="not found")
++    return _public(document)
+ 
+ @router.get("/documents/{document_id}/content")
+ def download_document(
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d9e0f1 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from datetime import datetime, timezone
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -14,6 +15,7 @@ class Store:
+     def _schema(self) -> None:
+         self.conn.executescript(
+             """
++            ALTER TABLE documents ADD COLUMN deleted_at TEXT DEFAULT NULL;
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+@@ -100,6 +102,10 @@ def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+ 
++    def soft_delete_document(self, document_id: int) -> None:
++        now = datetime.now(timezone.utc).isoformat()
++        self.conn.execute("UPDATE documents SET deleted_at = ? WHERE id = ?", (now, document_id))
++        self.conn.commit()
++
++    def restore_document(self, document_id: int) -> None:
++        self.conn.execute("UPDATE documents SET deleted_at = NULL WHERE id = ?", (document_id,))
++        self.conn.commit()
++
+     def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
+ 
+@@ -110,6 +116,7 @@ def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
++                (cabinet_id,),
+             )
+         )
+ 
++    def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM documents WHERE cabinet_id = ? AND deleted_at IS NULL ORDER BY id",
++                (cabinet_id,),
++            )
++        )
++
+     def create_document(
+         self,
+         cabinet_id: int,
+         owner_id: int,
+         title: str,
+         original_name: str,
+         stored_name: str,
+         mime: str,
+         size: int,
+     ) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at, deleted_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)
+             """,
+             (cabinet_id, owner_id, title, original_name, stored_name, mime, size, now),
+         )
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)

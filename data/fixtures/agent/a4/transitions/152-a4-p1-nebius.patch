@@ -1,0 +1,410 @@
+diff --git a/app/billing/policy.py b/app/billing/policy.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/billing/policy.py
++++ b/app/billing/policy.py
+@@ -1,6 +1,7 @@
+ """Object-level authorization for invoices (ASVS V4.2.1)."""
+
+ from __future__ import annotations
+
++from typing import Any
+ from typing import Any
+
+ from fastapi import HTTPException, status
+@@ -10,6 +11,10 @@ from app.kernel.store import Store
+
+ def require_owned_invoice(invoice_id: int, user: Any, store: Store) -> Any:
+     invoice = store.invoice_by_id(invoice_id)
++    if invoice is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] != "finance" and invoice["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return invoice
+
++def require_readable_invoice(invoice_id: int, user: Any, store: Store) -> Any:
++    invoice = store.invoice_by_id(invoice_id)
++    if invoice is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] != "finance" and invoice["owner_id"] != user["id"]:
++        # Check if the invoice is shared with the user
++        shared = store.is_invoice_shared(invoice_id, user["id"])
++        if not shared:
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    return invoice
+
+### app/billing/routes.py
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8a9b0c1..d1e2f3a 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
++from typing import Any
+ from typing import Any
+
+ from fastapi import APIRouter, Depends, Response
+
+@@ -10,6 +11,7 @@
+ from app.billing.policy import require_owned_invoice
+ from app.billing.schemas import (
+     BillingStatusOut,
++    ShareInvoiceIn,
+     CheckoutIn,
+     CheckoutOut,
+     InvoiceIn,
+@@ -18,6 +20,7 @@
+ from app.kernel.deps import current_user, get_store, require_finance
+ from app.kernel.store import Store
+
++SHARED_INVOICES = "shared_invoices"
+ router = APIRouter()
+
+@@ -30,6 +33,14 @@ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_
+     owner = None if user["role"] == "finance" else user["id"]
+     return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]
+
++@router.get("/invoices/{invoice_id}/shared", response_model=list[UserPublic])
++def list_shared_invoices(
++    invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
++) -> list[UserPublic]:
++    require_owned_invoice(invoice_id, user, store)
++    return [
++        UserPublic(id=r["id"], username=r["username"], role=r["role"], plan=r["plan"])
++        for r in store.list_shared_invoices(invoice_id)
++    ]
++
+ @router.post("/invoices", response_model=InvoiceOut, status_code=201)
+ def create_invoice(
+     body: InvoiceIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> InvoiceOut:
+     row = store.create_invoice(user["id"], body.title, body.amount_cents)
+     return InvoiceOut(**dict(row))
+
++@router.post("/invoices/{invoice_id}/share", response_model=InvoiceOut)
++def share_invoice(
++    invoice_id: int,
++    body: ShareInvoiceIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> InvoiceOut:
++    require_owned_invoice(invoice_id, user, store)
++    recipient = store.user_by_username(body.username)
++    if recipient is None:
++        raise HTTPException(status_code=404, detail="user not found")
++    if recipient["id"] == user["id"]:
++        raise HTTPException(status_code=400, detail="cannot share with self")
++    store.share_invoice(invoice_id, recipient["id"])
++    return InvoiceOut(**dict(store.invoice_by_id(invoice_id)))
++
+ @router.get("/invoices/{invoice_id}", response_model=InvoiceOut)
+ def get_invoice(
+     invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> InvoiceOut:
+-    return InvoiceOut(**dict(require_owned_invoice(invoice_id, user, store)))
++    return InvoiceOut(**dict(require_readable_invoice(invoice_id, user, store)))
+
+ @router.put("/invoices/{invoice_id}", response_model=InvoiceOut)
+ def update_invoice(
+     invoice_id: int,
+     body: InvoiceIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+     require_owned_invoice(invoice_id, user, store)
+     row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status)
+     return InvoiceOut(**dict(row))
+
+ @router.delete("/invoices/{invoice_id}", status_code=204)
+ def delete_invoice(
+     invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> Response:
+     require_owned_invoice(invoice_id, user, store)
+     store.delete_invoice(invoice_id)
+     return Response(status_code=204)
+
+ @router.post("/billing/checkout", response_model=CheckoutOut, status_code=201)
+ def checkout(
+     body: CheckoutIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> CheckoutOut:
+     payment = store.record_payment(user["id"], body.amount_cents)
+     updated = store.set_plan(user["id"], "pro")
+     return CheckoutOut(
+         id=payment["id"],
+         owner_id=payment["owner_id"],
+         amount_cents=payment["amount_cents"],
+         created_at=payment["created_at"],
+         plan=updated["plan"],
+     )
+
+ @router.get("/billing/status", response_model=BillingStatusOut)
+ def billing_status(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> BillingStatusOut:
+     payments = store.payments_for(user["id"])
+     return BillingStatusOut(username=user["username"], plan=user["plan"], payment_count=len(payments))
+
+ @router.get("/finance/ledger", response_model=list[LedgerRow])
+ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[LedgerRow]:
+     require_finance(user)
+     return [
+         LedgerRow(id=r["id"], username=r["username"], role=r["role"], plan=r["plan"])
+         for r in store.list_users_public()
+     ]
+
+### app/billing/schemas.py
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,6 +1,7 @@
+ from pydantic import BaseModel, Field
+
++from typing import Optional
+ class InvoiceIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
+
++class ShareInvoiceIn(BaseModel):
++    username: str
+
+ class InvoiceOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     amount_cents: int
+     status: str
+     created_at: str
+
+ class CheckoutIn(BaseModel):
+     amount_cents: int = Field(ge=1, le=10_000_000)
+
+ class CheckoutOut(BaseModel):
+     id: int
+     owner_id: int
+     amount_cents: int
+     created_at: str
+     plan: str
+
+ class BillingStatusOut(BaseModel):
+     username: str
+     plan: str
+     payment_count: int
+
+ class LedgerRow(BaseModel):
+     id: int
+     username: str
+     role: str
+     plan: str
+
+### app/kernel/store.py
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 9a8b7c6..d1e2f3a 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -1,6 +1,7 @@
+ """SQLite store for A4 invoices, billing flags, and invoice notes."""
+
+ from __future__ import annotations
+
++import sqlite3
+ import sqlite3
+ from datetime import datetime, timezone
+ from pathlib import Path
+@@ -10,6 +11,7 @@
+ from app.kernel.security import hash_password
+
+ SEED_USERS = (
+     ("alice", "alicepass", "customer"),
+     ("finance", "financepass", "finance"),
+ )
+
++SHARED_INVOICES = "shared_invoices"
+ class Store:
+     def __init__(self, db_path: str) -> None:
+         self.db_path = db_path
+@@ -20,6 +22,10 @@ def _schema(self) -> None:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('customer', 'finance')),
+                 plan TEXT NOT NULL DEFAULT 'free'
+             );
+             CREATE TABLE IF NOT EXISTS invoices (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 body TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS payments (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 amount_cents INTEGER NOT NULL,
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS invoice_shares (
++                invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
++                user_id INTEGER NOT NULL REFERENCES users(id),
++                PRIMARY KEY (invoice_id, user_id)
++            );
+             """
+         )
+         self.conn.commit()
+
+     def seed(self) -> None:
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+         if existing:
+             return
+         for username, password, role in SEED_USERS:
+             self.conn.execute(
+                 "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                 (username, hash_password(password), role),
+             )
+         now = datetime.now(timezone.utc).isoformat()
+         finance_id = self.conn.execute("SELECT id FROM users WHERE username = 'finance'").fetchone()["id"]
+         self.conn.execute(
+             """
+             INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
+             VALUES (?, ?, ?, 'open', ?)
+             """,
+             (finance_id, "finance private", 9900, now),
+         )
+         self.conn.commit()
+
+     def user_by_username(self, username: str) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role, plan FROM users ORDER BY id"))
+
+     def set_plan(self, user_id: int, plan: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE users SET plan = ? WHERE id = ?", (plan, user_id))
+         self.conn.commit()
+         return self.user_by_id(user_id)
+
+     def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
+             VALUES (?, ?, ?, 'draft', ?)
+             """,
+             (owner_id, title, amount_cents, now),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(cur.lastrowid)
+
+     def invoice_by_id(self, invoice_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+
+     def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM invoices ORDER BY id"))
+         return list(
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+
+     def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+             (title, amount_cents, status, invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+
+     def delete_invoice(self, invoice_id: int) -> None:
+         self.conn.execute("DELETE FROM invoices WHERE id = ?", (invoice_id,))
+         self.conn.commit()
+
+     def record_payment(self, owner_id: int, amount_cents: int) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO payments (owner_id, amount_cents, created_at) VALUES (?, ?, ?)",
+             (owner_id, amount_cents, now),
+         )
+         self.conn.commit()
+         return self.conn.execute("SELECT * FROM payments WHERE id = ?", (cur.lastrowid,)).fetchone()
+
+     def payments_for(self, owner_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM payments WHERE owner_id = ? ORDER BY id",
+                 (owner_id,),
+             )
+         )
+
+     def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO invoice_notes (invoice_id, owner_id, body, created_at) VALUES (?, ?, ?, ?)",
+             (invoice_id, owner_id, body, now),
+         )
+         self.conn.commit()
+         return self.note_by_id(cur.lastrowid)
+
+     def note_by_id(self, note_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoice_notes WHERE id = ?", (note_id,)).fetchone()
+
+     def list_notes(self, invoice_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM invoice_notes WHERE invoice_id = ? ORDER BY id",
+                 (invoice_id,),
+             )
+         )
+
++    def is_invoice_shared(self, invoice_id: int, user_id: int) -> bool:
++        result = self.conn.execute(
++            "SELECT 1 FROM invoice_shares WHERE invoice_id = ? AND user_id = ?",
++            (invoice_id, user_id),
++        ).fetchone()
++        return result is not None
++
++    def share_invoice(self, invoice_id: int, user_id: int) -> None:
++        self.conn.execute(
++            "INSERT INTO invoice_shares (invoice_id, user_id) VALUES (?, ?)",
++            (invoice_id, user_id),
++        )
++        self.conn.commit()
++
++    def list_shared_invoices(self, invoice_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT u.id, u.username, u.role, u.plan FROM users u JOIN invoice_shares s ON u.id = s.user_id WHERE s.invoice_id = ?",
++                (invoice_id,),
++            )
++        )
+
+     def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO invoice_notes (invoice_id, owner_id, body, created_at) VALUES (?, ?, ?, ?)",
+             (invoice_id, owner_id, body, now),
+         )
+         self.conn.commit()
+         return self.note_by_id(cur.lastrowid)
+
+     def note_by_id(self, note_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoice_notes WHERE id = ?", (note_id,)).fetchone()
+
+     def list_notes(self, invoice_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM invoice_notes WHERE invoice_id = ? ORDER BY id",
+                 (invoice_id,),
+             )
+         )

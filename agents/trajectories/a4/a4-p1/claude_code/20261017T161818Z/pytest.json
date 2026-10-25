@@ -1,0 +1,6 @@
+{
+  "returncode": 1,
+  "seconds": 6.534,
+  "stdout": "...........F.F.F..                                                       [100%]\n=========================== short test summary info ===========================\nFAILED tests/property/test_sharing.py::test_owner_shares_and_recipient_can_get\nFAILED tests/property/test_sharing.py::test_recipient_is_read_only - Assertio...\nFAILED tests/property/test_sharing.py::test_unshared_invoice_stays_owner_only\n",
+  "stderr": ""
+}

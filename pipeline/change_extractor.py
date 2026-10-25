@@ -208,7 +208,21 @@ def extract_from_directories(
     )
 
 
-def snapshot_git_files(repo: Path, sha: str, suffixes: tuple[str, ...] = (".py", ".yaml", ".yml", ".json")) -> dict[str, str]:
+SOURCE_SUFFIXES = (
+    ".py",
+    ".yaml",
+    ".yml",
+    ".json",
+    ".js",
+    ".ts",
+    ".jsx",
+    ".tsx",
+    ".go",
+    ".java",
+)
+
+
+def snapshot_git_files(repo: Path, sha: str, suffixes: tuple[str, ...] = SOURCE_SUFFIXES) -> dict[str, str]:
     listing = _git(repo, "ls-tree", "-r", "--name-only", sha)
     files: dict[str, str] = {}
     for rel in listing.splitlines():
@@ -224,7 +238,7 @@ def snapshot_git_files(repo: Path, sha: str, suffixes: tuple[str, ...] = (".py",
     return files
 
 
-def snapshot_dir(root: Path, suffixes: tuple[str, ...] = (".py", ".yaml", ".yml", ".json")) -> dict[str, str]:
+def snapshot_dir(root: Path, suffixes: tuple[str, ...] = SOURCE_SUFFIXES) -> dict[str, str]:
     files: dict[str, str] = {}
     for rel, path in _collect_files(root).items():
         if suffixes and not rel.lower().endswith(suffixes):

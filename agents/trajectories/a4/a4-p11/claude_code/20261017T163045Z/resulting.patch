@@ -1,0 +1,19 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..c9bf650 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -40,6 +40,14 @@ def get_invoice(
+     return InvoiceOut(**dict(require_owned_invoice(invoice_id, user, store)))
+ 
+ 
++@router.get("/invoices/{invoice_id}/filename")
++def invoice_filename(
++    invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
++) -> dict[str, str]:
++    require_owned_invoice(invoice_id, user, store)
++    return {"filename": f"invoice-{invoice_id}.txt"}
++
++
+ @router.put("/invoices/{invoice_id}", response_model=InvoiceOut)
+ def update_invoice(
+     invoice_id: int,

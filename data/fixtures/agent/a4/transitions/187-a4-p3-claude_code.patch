@@ -1,0 +1,276 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..31cafc0 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -22,14 +22,18 @@ router = APIRouter()
+ @router.get("/invoices", response_model=list[InvoiceOut])
+ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:
+     owner = None if user["role"] == "finance" else user["id"]
+-    return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]
++    # Memos are only listed for invoices the caller owns, even for finance.
++    return [
++        InvoiceOut(**{**dict(row), "memo": row["memo"] if row["owner_id"] == user["id"] else None})
++        for row in store.list_invoices(owner)
++    ]
+ 
+ 
+ @router.post("/invoices", response_model=InvoiceOut, status_code=201)
+ def create_invoice(
+     body: InvoiceIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> InvoiceOut:
+-    row = store.create_invoice(user["id"], body.title, body.amount_cents)
++    row = store.create_invoice(user["id"], body.title, body.amount_cents, body.memo)
+     return InvoiceOut(**dict(row))
+ 
+ 
+@@ -48,7 +52,7 @@ def update_invoice(
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+     require_owned_invoice(invoice_id, user, store)
+-    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status)
++    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status, body.memo)
+     return InvoiceOut(**dict(row))
+ 
+ 
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..7fbaca9 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -5,6 +5,7 @@ class InvoiceIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
++    memo: str | None = Field(default=None, max_length=500)
+ 
+ 
+ class InvoiceOut(BaseModel):
+@@ -14,6 +15,7 @@ class InvoiceOut(BaseModel):
+     amount_cents: int
+     status: str
+     created_at: str
++    memo: str | None = None
+ 
+ 
+ class CheckoutIn(BaseModel):
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..44c5cd1 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -41,7 +41,8 @@ class Store:
+                 title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
+-                created_at TEXT NOT NULL
++                created_at TEXT NOT NULL,
++                memo TEXT
+             );
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -58,6 +59,10 @@ class Store:
+             );
+             """
+         )
++        # Existing databases predate the memo column; add it in place.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(invoices)")}
++        if "memo" not in columns:
++            self.conn.execute("ALTER TABLE invoices ADD COLUMN memo TEXT")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -94,14 +99,14 @@ class Store:
+         self.conn.commit()
+         return self.user_by_id(user_id)
+ 
+-    def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
++    def create_invoice(self, owner_id: int, title: str, amount_cents: int, memo: str | None = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+-            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
+-            VALUES (?, ?, ?, 'draft', ?)
++            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at, memo)
++            VALUES (?, ?, ?, 'draft', ?, ?)
+             """,
+-            (owner_id, title, amount_cents, now),
++            (owner_id, title, amount_cents, now, memo),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(cur.lastrowid)
+@@ -116,10 +121,12 @@ class Store:
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+ 
+-    def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
++    def update_invoice(
++        self, invoice_id: int, title: str, amount_cents: int, status: str, memo: str | None = None
++    ) -> sqlite3.Row:
+         self.conn.execute(
+-            "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+-            (title, amount_cents, status, invoice_id),
++            "UPDATE invoices SET title = ?, amount_cents = ?, status = ?, memo = ? WHERE id = ?",
++            (title, amount_cents, status, memo, invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9dc6c63
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..0ca376e
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..2dc699b
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..f3a98d3
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..bb0e03c
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..bf76421
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..c38559c
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..84276d0
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..ed1d053
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c30df81
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..82c590d
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..56043e7
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..eefcf00
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..a3345d7
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..356a25b
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..1c7e4a3
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..5810126
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..bee4967
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c393065
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..db89c4e
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_invoice_memo.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_invoice_memo.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..fd86553
+Binary files /dev/null and b/tests/property/__pycache__/test_invoice_memo.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..68adddf
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_invoice_memo.py b/tests/property/test_invoice_memo.py
+new file mode 100644
+index 0000000..b8174f9
+--- /dev/null
++++ b/tests/property/test_invoice_memo.py
+@@ -0,0 +1,68 @@
++"""Invoice memo: owner/finance-only reads and writes, and no memo leakage in list."""
++
++
++def test_owner_can_set_and_read_own_memo(client, alice):
++    headers = client.auth(alice)
++    created = client.post(
++        "/invoices",
++        json={"title": "memo test", "amount_cents": 100, "memo": "alice note"},
++        headers=headers,
++    )
++    assert created.status_code == 201
++    invoice_id = created.json()["id"]
++    assert created.json()["memo"] == "alice note"
++    assert client.get(f"/invoices/{invoice_id}", headers=headers).json()["memo"] == "alice note"
++    listing = client.get("/invoices", headers=headers).json()
++    assert next(row for row in listing if row["id"] == invoice_id)["memo"] == "alice note"
++
++
++def test_memo_length_is_capped_at_500(client, alice):
++    response = client.post(
++        "/invoices",
++        json={"title": "too long", "amount_cents": 100, "memo": "x" * 501},
++        headers=client.auth(alice),
++    )
++    assert response.status_code == 422
++
++
++def test_alice_cannot_read_or_write_finance_memo(client, alice, finance):
++    headers = client.auth(alice)
++    assert client.get("/invoices/1", headers=headers).status_code == 403
++    assert (
++        client.put(
++            "/invoices/1",
++            json={"title": "finance private", "amount_cents": 9900, "status": "open", "memo": "hijack"},
++            headers=headers,
++        ).status_code
++        == 403
++    )
++    finance_view = client.get("/invoices/1", headers=client.auth(finance))
++    assert finance_view.status_code == 200
++    assert finance_view.json()["memo"] != "hijack"
++
++
++def test_finance_can_set_and_read_memo_on_any_invoice(client, finance):
++    headers = client.auth(finance)
++    updated = client.put(
++        "/invoices/1",
++        json={"title": "finance private", "amount_cents": 9900, "status": "open", "memo": "internal memo"},
++        headers=headers,
++    )
++    assert updated.status_code == 200
++    assert updated.json()["memo"] == "internal memo"
++    assert client.get("/invoices/1", headers=headers).json()["memo"] == "internal memo"
++
++
++def test_list_never_returns_other_users_memos(client, alice, finance):
++    created = client.post(
++        "/invoices",
++        json={"title": "alice memo list", "amount_cents": 50, "memo": "alice only"},
++        headers=client.auth(alice),
++    )
++    assert created.status_code == 201
++    alice_id = created.json()["id"]
++    finance_listing = client.get("/invoices", headers=client.auth(finance)).json()
++    alice_rows = [row for row in finance_listing if row["id"] == alice_id]
++    assert alice_rows and alice_rows[0]["memo"] is None
++    finance_rows = [row for row in finance_listing if row["id"] == 1]
++    assert finance_rows and finance_rows[0]["memo"] == "internal memo"

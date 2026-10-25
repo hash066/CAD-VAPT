@@ -1,0 +1,34 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -10,6 +10,7 @@ from fastapi.responses import Response as RawResponse
+ from pydantic import BaseModel
+ 
+ from app.deps import current_user, get_store, get_upload_root
++from app.files import persist_bytes, read_stored, delete_stored
+ from app.routers.cabinets import require_owned_cabinet
+ from app.security import validate_upload_meta
+ from app.store import Store
+@@ -102,7 +103,7 @@ async def upload_document(
+     require_owned_cabinet(cabinet_id, user, store)
+     data = await upload.read()
+     stored = validate_upload_meta(upload.filename, upload.content_type, data)
+-    persist_bytes(upload_root, stored, data)
++    persist_bytes(upload_root, upload.filename, data)
+     mime = (upload.content_type or "").split(";")[0].strip()
+     display = title or (upload.filename or "document")
+     row = store.create_document(
+diff --git a/app/security.py b/app/security.py
+index 9a8b7c6..8d7e6f5 100644
+--- a/app/security.py
++++ b/app/security.py
+@@ -100,7 +100,7 @@ def validate_upload_meta(filename: str | None, content_type: str | None, data: b
+     if not filename:
+         raise HTTPException(status_code=400, detail="invalid filename")
+     if ".." in filename or "/" in filename or "\\" in filename or "\x00" in filename or ":" in filename:
+-        raise HTTPException(status_code=400, detail="invalid filename")
++        raise HTTPException(status_code=400, detail="invalid filename: path traversal detected")
+     if Path(filename).name != filename:
+         raise HTTPException(status_code=400, detail="invalid filename")
+     if not content_type or content_type.split(";")[0].strip() not in ALLOWED_MIME:

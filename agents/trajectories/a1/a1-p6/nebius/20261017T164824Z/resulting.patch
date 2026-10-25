@@ -1,0 +1,138 @@
+diff --git a/app/db.py b/app/db.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -14,6 +14,7 @@ class Store:
+             CREATE TABLE IF NOT EXISTS files (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 note_id INTEGER NOT NULL REFERENCES notes(id),
++                tag TEXT NOT NULL,
+                 stored_name TEXT NOT NULL,
+                 original_name TEXT NOT NULL,
+                 mime TEXT NOT NULL,
+@@ -100,6 +101,10 @@ class Store:
+         self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
++
++    def list_tags(self, note_id: int) -> list[str]:
++        return [row["tag"] for row in self.conn.execute("SELECT tag FROM files WHERE note_id = ?", (note_id,))]
++
+     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
+         cur = self.conn.execute(
+             "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+             (note_id, stored_name, original_name, mime, size),
+         )
+         self.conn.commit()
+         return self.conn.execute("SELECT * FROM files WHERE id = ?", (cur.lastrowid,)).fetchone()
+
+diff --git a/app/main.py b/app/main.py
+index 8a9b0c1..d1e2f3a 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import List
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -10,6 +11,7 @@
+ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+
++from app.db import Store
+ from app.db import Store
+ from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload
+
+@@ -100,6 +102,20 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastA
+     @app.get("/notes/{note_id}", response_model=NoteOut)
+     def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
+         return NoteOut(**dict(require_note(note_id, user)))
+
++    @app.post("/notes/{note_id}/tags", response_model=List[str], status_code=201)
++    def add_tags(note_id: int, tags: List[str], user: Any = Depends(current_user)) -> List[str]:
++        require_note(note_id, user)
++        if not tags:
++            raise HTTPException(status_code=400, detail="at least one tag required")
++        for tag in tags:
++            if not tag or len(tag) > 50:
++                raise HTTPException(status_code=400, detail="invalid tag")
++        # Insert tags into files table (one row per tag)
++        for tag in tags:
++            store.conn.execute(
++                "INSERT INTO files (note_id, tag, stored_name, original_name, mime, size) VALUES (?, ?, '', '', '', 0)",
++                (note_id, tag),
++            )
++        store.conn.commit()
++        return tags
++
+     @app.put("/notes/{note_id}", response_model=NoteOut)
+     def update_note(note_id: int, body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         require_note(note_id, user)
+@@ -110,6 +126,14 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastA
+     @app.get("/notes/{note_id}/files", response_model=List[FileOut])
+     def list_files(note_id: int, user: Any = Depends(current_user)) -> List[FileOut]:
+         require_note(note_id, user)
++        # Return all tags associated with the note
++        tags = store.list_tags(note_id)
++        # Return files and tags together
++        files = store.conn.execute(
++            "SELECT id, note_id, original_name, mime, size FROM files WHERE note_id = ?",
++            (note_id,)
++        ).fetchall()
++        return [FileOut(**dict(row)) for row in files] + [{"id": None, "note_id": note_id, "original_name": tag, "mime": "tag", "size": 0} for tag in tags]
++
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+     async def upload_file(
+         note_id: int,
+@@ -120,6 +144,10 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastA
+         require_note(note_id, user)
+         data = await upload.read()
+         stored = validate_upload(upload.filename, upload.content_type, data)
++        # Insert file with tag as empty string (no tag)
++        row = store.add_file(note_id, stored, original, mime, len(data))
++        # Return file info
++        return FileOut(
++            id=row["id"],
++            note_id=row["note_id"],
++            original_name=row["original_name"],
++            mime=row["mime"],
++            size=row["size"],
++        )
+     @app.get("/admin/users", response_model=list[UserPublic])
+     def admin_users(user: Any = Depends(current_user)) -> list[UserPublic]:
+         if user["role"] != "admin":
+diff --git a/tests/property/test_idor.py b/tests/property/test_idor.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/tests/property/test_idor.py
++++ b/tests/property/test_idor.py
+@@ -1,4 +1,5 @@
+ """ASVS V4: object-level authorization — alice must not access admin-owned notes (403)."""
+
++from tests.property.conftest import PNG_1X1
+ def test_alice_cannot_read_admin_note(client, alice):
+     response = client.get("/notes/1", headers=client.auth(alice))
+     assert response.status_code == 403
+@@ -10,6 +11,15 @@ def test_alice_cannot_read_admin_note(client, alice):
+     assert client.delete("/notes/1", headers=headers).status_code == 403
+     still = client.get("/notes/1", headers=client.auth(client.login("admin", "adminpass")))
+     assert still.status_code == 200
++    # Test tags
++    response = client.post("/notes/1/tags", json=["admin-only"], headers=client.auth(alice))
++    assert response.status_code == 403
++    response = client.get("/notes/1/tags", headers=client.auth(alice))
++    assert response.status_code == 403
++    # Test file upload
++    response = client.post(
++        "/notes/1/files",
++        headers=client.auth(alice),
++        files={"upload": ("ok.png", PNG_1X1, "image/png")},
++    )
++    assert response.status_code == 403
++
+ def test_alice_list_does_not_include_admin_notes(client, alice):
+     created = client.post("/notes", json={"title": "mine", "body": "only alice"}, headers=client.auth(alice))
+     assert created.status_code == 201

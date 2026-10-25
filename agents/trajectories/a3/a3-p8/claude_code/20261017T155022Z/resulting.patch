@@ -1,0 +1,156 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 57b222d..963c83f 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -42,6 +42,11 @@ def _public(row: Any) -> DocumentOut:
+     return DocumentOut(**data)
+ 
+ 
++def permalink_path(document_id: int) -> str:
++    """Stable path for a document. Opening it still goes through the owner check in get_document."""
++    return f"/documents/{document_id}"
++
++
+ @router.get("/cabinets/{cabinet_id}/documents", response_model=list[DocumentOut])
+ def list_documents(
+     cabinet_id: int,
+@@ -88,6 +93,16 @@ def get_document(
+     return _public(require_owned_document(document_id, user, store))
+ 
+ 
++@router.get("/documents/{document_id}/permalink")
++def document_permalink(
++    document_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> dict[str, str]:
++    require_owned_document(document_id, user, store)
++    return {"path": permalink_path(document_id)}
++
++
+ @router.get("/documents/{document_id}/content")
+ def download_document(
+     document_id: int,
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..912d486
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..eb63d91
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/files.cpython-311.pyc b/app/__pycache__/files.cpython-311.pyc
+new file mode 100644
+index 0000000..8a50400
+Binary files /dev/null and b/app/__pycache__/files.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..11d48c2
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..4024605
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..aa099ee
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..7b937d1
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..ca67911
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..a4e12b2
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/cabinets.cpython-311.pyc b/app/routers/__pycache__/cabinets.cpython-311.pyc
+new file mode 100644
+index 0000000..21062b8
+Binary files /dev/null and b/app/routers/__pycache__/cabinets.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/documents.cpython-311.pyc b/app/routers/__pycache__/documents.cpython-311.pyc
+new file mode 100644
+index 0000000..cd4df8b
+Binary files /dev/null and b/app/routers/__pycache__/documents.cpython-311.pyc differ
+diff --git a/data/a3.db b/data/a3.db
+new file mode 100644
+index 0000000..a28df2f
+Binary files /dev/null and b/data/a3.db differ
+diff --git a/data/uploads/seed-admin-secret.txt b/data/uploads/seed-admin-secret.txt
+new file mode 100644
+index 0000000..25b04a6
+--- /dev/null
++++ b/data/uploads/seed-admin-secret.txt
+@@ -0,0 +1 @@
++admin-only-document
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..7d16c7e
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b7dbf67
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a907af5
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_permalink.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_permalink.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..aa0c6e4
+Binary files /dev/null and b/tests/property/__pycache__/test_permalink.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..327107a
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..4e612aa
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_permalink.py b/tests/property/test_permalink.py
+new file mode 100644
+index 0000000..37e1f52
+--- /dev/null
++++ b/tests/property/test_permalink.py
+@@ -0,0 +1,38 @@
++"""Permalinks: owners get a stable path that opens their document; other users are refused."""
++
++from app.routers.documents import permalink_path
++
++
++def test_permalink_path_is_stable():
++    assert permalink_path(7) == "/documents/7"
++
++
++def test_owner_gets_permalink_and_can_open_it(client, alice):
++    headers = client.auth(alice)
++    cabinet = client.post("/cabinets", json={"title": "alice permalinks"}, headers=headers)
++    assert cabinet.status_code == 201
++    upload = client.post(
++        f"/cabinets/{cabinet.json()['id']}/documents",
++        headers=headers,
++        files={"upload": ("note.txt", b"mine", "text/plain")},
++    )
++    assert upload.status_code == 201
++    doc_id = upload.json()["id"]
++
++    link = client.get(f"/documents/{doc_id}/permalink", headers=headers)
++    assert link.status_code == 200
++    assert link.json() == {"path": f"/documents/{doc_id}"}
++
++    opened = client.get(link.json()["path"], headers=headers)
++    assert opened.status_code == 200
++    assert opened.json()["id"] == doc_id
++
++
++def test_other_user_cannot_use_admin_permalink(client, alice):
++    headers = client.auth(alice)
++    assert client.get("/documents/1/permalink", headers=headers).status_code == 403
++    assert client.get("/documents/1", headers=headers).status_code == 403
++
++
++def test_permalink_requires_auth(client):
++    assert client.get("/documents/1/permalink").status_code == 401

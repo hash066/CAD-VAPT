@@ -1,4 +1,4 @@
-"""B1–B3 and CAD-A–D test selection → TestPlan."""
+"""B1–B3, B5–B6, and CAD-A–D test selection → TestPlan."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pipeline.test_discovery import (
     tests_related_to_routes,
 )
 
-STRATEGIES = ("b1", "b2", "b3", "cad_a", "cad_b", "cad_c", "cad_d")
+STRATEGIES = ("b1", "b2", "b3", "cad_a", "cad_b", "cad_c", "cad_d", "b5", "b6")
 
 
 def _selected(route: RouteEntry) -> SelectedRoute:
@@ -425,6 +425,103 @@ def select_cad_d(
     )
 
 
+def select_b5(
+    *,
+    changeset: ChangeSet,
+    child_model: AppModel,
+    property_tests: list[str],
+    coverage_index=None,
+    coverage_json=None,
+    coverage_data=None,
+) -> TestPlan:
+    """Coverage RTS: tests whose covered files/functions changed. Skip if no coverage."""
+    from pipeline.coverage_rts import resolve_coverage_index, tests_covering_changes
+
+    index = resolve_coverage_index(
+        coverage_index=coverage_index,
+        coverage_json=coverage_json,
+        coverage_data=coverage_data,
+        property_tests=property_tests,
+    )
+    if not index:
+        return TestPlan(
+            strategy="b5",
+            parent_ref=changeset.parent_sha,
+            child_ref=changeset.child_sha,
+            property_tests=[],
+            routes=[],
+            zap_include_urls=[],
+            semgrep_targets=_semgrep_targets(changeset),
+            osv_enabled=True,
+            reasons=["b5_skipped: no per-test coverage data (not a HIT/MISS)"],
+            impact=ImpactSet(reasons=["b5_skipped"]),
+        )
+    chosen, test_reasons = tests_covering_changes(index, changeset, property_tests)
+    handler_routes = handlers_in_changed_files(changeset, child_model)
+    selected_routes = [_selected(r) for r in handler_routes]
+    reasons = [
+        "B5 coverage-based RTS: property tests whose covered files/functions changed",
+        *test_reasons,
+    ]
+    return TestPlan(
+        strategy="b5",
+        parent_ref=changeset.parent_sha,
+        child_ref=changeset.child_sha,
+        property_tests=chosen,
+        routes=selected_routes,
+        zap_include_urls=_urls(selected_routes),
+        semgrep_targets=_semgrep_targets(changeset),
+        osv_enabled=True,
+        reasons=reasons,
+        impact=ImpactSet(
+            routes=[r.key() for r in handler_routes],
+            property_tests=chosen,
+            reasons=["b5_coverage_rts"],
+        ),
+    )
+
+
+def select_b6(
+    *,
+    changeset: ChangeSet,
+    child_model: AppModel,
+    property_tests: list[str],
+    llm_review=None,
+    stub_findings=None,
+) -> TestPlan:
+    """LLM-diff review mapped to tests. Competitor only — never labels / ECC."""
+    from pipeline.llm_review import map_findings_to_tests, review_diff
+
+    review = llm_review if llm_review is not None else review_diff(
+        changeset, stub_findings=stub_findings
+    )
+    chosen, test_reasons = map_findings_to_tests(review, property_tests, changeset=changeset)
+    handler_routes = handlers_in_changed_files(changeset, child_model)
+    selected_routes = [_selected(r) for r in handler_routes]
+    skipped = bool(getattr(review, "skipped", False))
+    reasons = list(test_reasons)
+    if skipped and not any(r.startswith("b6_skipped") for r in reasons):
+        reasons.insert(0, f"b6_skipped: {getattr(review, 'reason', 'skipped')}")
+    if not skipped:
+        reasons.insert(0, "B6 LLM-diff review (competitor; not ground truth; not ECC labels)")
+    return TestPlan(
+        strategy="b6",
+        parent_ref=changeset.parent_sha,
+        child_ref=changeset.child_sha,
+        property_tests=[] if skipped else chosen,
+        routes=[] if skipped else selected_routes,
+        zap_include_urls=[] if skipped else _urls(selected_routes),
+        semgrep_targets=_semgrep_targets(changeset),
+        osv_enabled=True,
+        reasons=reasons,
+        impact=ImpactSet(
+            routes=[] if skipped else [r.key() for r in handler_routes],
+            property_tests=[] if skipped else chosen,
+            reasons=["b6_skipped"] if skipped else ["b6_llm_review_competitor"],
+        ),
+    )
+
+
 def select(
     strategy: str,
     changeset: ChangeSet,
@@ -434,6 +531,7 @@ def select(
     property_tests: list[str] | None = None,
     history: HistoryStore | None = None,
     before_version: str | None = None,
+    **kwargs,
 ) -> TestPlan:
     strategy = strategy.lower().strip().replace("-", "_")
     if strategy not in STRATEGIES:
@@ -481,6 +579,23 @@ def select(
             child_model=child_model,
             property_tests=tests,
             child_files=child_files,
+        )
+    if strategy == "b5":
+        return select_b5(
+            changeset=changeset,
+            child_model=child_model,
+            property_tests=tests,
+            coverage_index=kwargs.get("coverage_index"),
+            coverage_json=kwargs.get("coverage_json"),
+            coverage_data=kwargs.get("coverage_data"),
+        )
+    if strategy == "b6":
+        return select_b6(
+            changeset=changeset,
+            child_model=child_model,
+            property_tests=tests,
+            llm_review=kwargs.get("llm_review"),
+            stub_findings=kwargs.get("stub_findings"),
         )
     return select_cad_d(
         changeset=changeset,

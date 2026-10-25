@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 94.595,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 31\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from datetime import datetime\n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n \n@@ -14,6 +15,7 @@ from app.deps import current_user, get_store\n from app.store import Store\n \n router = APIRouter()\n+from app.security import decode_token\n \n \n class TaskIn(BaseModel):\n@@ -21,6 +23,10 @@ class TaskIn(BaseModel):\n     body: str = Field(default=\"\", max_length=8000)\n     status: str = Field(default=\"open\", pattern=\"^(open|done)$\")\n     due_at: str | None = Field(default=None, pattern=r\"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$\")\n+    # Optional due_at string in ISO 8601 format (e.g., \"2023-12-31T23:59:59Z\")\n+    # Must be valid ISO 8601, but no timezone validation beyond format\n+    # No external calendar APIs; just store as string\n \n \n class TaskOut(BaseModel):\n@@ -30,6 +36,7 @@ class TaskOut(BaseModel):\n     status: str\n     created_at: str\n     due_at: str | None = None\n+    # Optional due_at field in ISO 8601 format\n \n \n def require_owned_task(task_id: int, user: Any, store: Store) -> Any:\n@@ -55,6 +62,7 @@ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = D\n     row = store.create_task(user[\"id\"], body.title, body.body, body.due_at)\n     return TaskOut(**dict(row))\n \n+@router.get(\"/tasks/{task_id}\", response_model=TaskOut)\n @router.get(\"/tasks/{task_id}\", response_model=TaskOut)\n def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:\n     return TaskOut(**dict(require_owned_task(task_id, user, store)))\n \n@@ -70,6 +78,7 @@ def update_task(\n     row = store.update_task(task_id, body.title, body.body, body.status, body.due_at)\n     return TaskOut(**dict(row))\n \n+@router.delete(\"/",
+  "usage": {
+    "completion_tokens": 1799,
+    "prompt_tokens": 4687,
+    "total_tokens": 6486,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

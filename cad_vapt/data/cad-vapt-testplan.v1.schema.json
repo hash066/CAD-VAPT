@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hash066/CAD-VAPT/blob/master/docs/schema/cad-vapt-testplan.v1.schema.json",
+  "title": "CAD-VAPT TestPlan",
+  "description": "Stable selector output. Bump schema_version when fields are removed or renamed; additive fields are allowed on the same major.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "strategy",
+    "parent_ref",
+    "child_ref",
+    "property_tests",
+    "routes"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "schema_id": {
+      "type": "string"
+    },
+    "strategy": {
+      "type": "string",
+      "enum": ["b1", "b2", "b3", "cad_a", "cad_b", "cad_c", "cad_d", "b5", "b6"]
+    },
+    "parent_ref": { "type": "string" },
+    "child_ref": { "type": "string" },
+    "property_tests": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["method", "path"],
+        "properties": {
+          "method": { "type": "string" },
+          "path": { "type": "string" },
+          "handler": { "type": ["string", "null"] },
+          "file": { "type": ["string", "null"] },
+          "auth_hint": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "zap_include_urls": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "semgrep_targets": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "osv_enabled": { "type": "boolean" },
+    "reasons": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "impact": { "type": ["object", "null"] }
+  }
+}

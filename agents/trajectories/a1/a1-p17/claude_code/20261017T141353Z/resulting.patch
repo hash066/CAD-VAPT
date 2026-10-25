@@ -1,0 +1,90 @@
+diff --git a/app/main.py b/app/main.py
+index d35b476..4e6abe3 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -5,6 +5,7 @@ from pathlib import Path
+ from typing import Any, Optional
+ 
+ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
++from fastapi.middleware.cors import CORSMiddleware
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+ 
+@@ -13,6 +14,9 @@ from app.security import create_token, decode_token, jwt_secret_from_env, valida
+ 
+ bearer = HTTPBearer(auto_error=False)
+ 
++# Localhost only (any port). No wildcard origin, and no credentialed cross-origin requests.
++LOCALHOST_ORIGIN_REGEX = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
++
+ 
+ class LoginIn(BaseModel):
+     username: str
+@@ -63,6 +67,15 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     app.state.store = store
+     app.state.jwt_secret = secret
+ 
++    app.add_middleware(
++        CORSMiddleware,
++        allow_origins=[],
++        allow_origin_regex=LOCALHOST_ORIGIN_REGEX,
++        allow_credentials=False,
++        allow_methods=["GET", "POST", "PUT", "DELETE"],
++        allow_headers=["Authorization", "Content-Type"],
++    )
++
+     def current_user(
+         creds: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
+     ) -> Any:
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..d7cdd54
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..f3e4c91
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..ac04bfb
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..22ae35d
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..3481ea6
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..b7dad40
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..5b9e560
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..dfccdee
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..efb696a
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1982692
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e6afae8
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..05b9911
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..07713ba
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

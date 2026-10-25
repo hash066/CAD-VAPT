@@ -1,0 +1,104 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..d834076 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -39,7 +39,8 @@ class Store:
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+-                created_at TEXT NOT NULL
++                created_at TEXT NOT NULL,
++                share_token TEXT
+             );
+             CREATE TABLE IF NOT EXISTS files (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -51,6 +52,10 @@ class Store:
+             );
+             """
+         )
++        # Older databases predate share_token; add the column in place.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(notes)")}
++        if "share_token" not in columns:
++            self.conn.execute("ALTER TABLE notes ADD COLUMN share_token TEXT")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+diff --git a/app/main.py b/app/main.py
+index d35b476..fe8eebb 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -41,6 +41,7 @@ class NoteOut(BaseModel):
+     title: str
+     body: str
+     created_at: str
++    share_token: Optional[str] = None  # stub: only ever returned to the owner; grants no access
+ 
+ 
+ class FileOut(BaseModel):
+@@ -86,6 +87,12 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+         return note
+ 
++    def note_out(row, user) -> NoteOut:
++        data = dict(row)
++        if data["owner_id"] != user["id"]:
++            data["share_token"] = None
++        return NoteOut(**data)
++
+     @app.get("/health")
+     def health() -> dict[str, str]:
+         return {"status": "ok"}
+@@ -105,22 +112,22 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     @app.get("/notes", response_model=list[NoteOut])
+     def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:
+         owner = None if user["role"] == "admin" else user["id"]
+-        return [NoteOut(**dict(row)) for row in store.list_notes(owner)]
++        return [note_out(row, user) for row in store.list_notes(owner)]
+ 
+     @app.post("/notes", response_model=NoteOut, status_code=201)
+     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         row = store.create_note(user["id"], body.title, body.body)
+-        return NoteOut(**dict(row))
++        return note_out(row, user)
+ 
+     @app.get("/notes/{note_id}", response_model=NoteOut)
+     def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
+-        return NoteOut(**dict(require_note(note_id, user)))
++        return note_out(require_note(note_id, user), user)
+ 
+     @app.put("/notes/{note_id}", response_model=NoteOut)
+     def update_note(note_id: int, body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         require_note(note_id, user)
+         row = store.update_note(note_id, body.title, body.body)
+-        return NoteOut(**dict(row))
++        return note_out(row, user)
+ 
+     @app.delete("/notes/{note_id}", status_code=204)
+     def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:
+diff --git a/tests/property/test_idor.py b/tests/property/test_idor.py
+index a844d88..b616ca1 100644
+--- a/tests/property/test_idor.py
++++ b/tests/property/test_idor.py
+@@ -36,6 +36,22 @@ def test_alice_forbidden_on_admin_users(client, alice, admin):
+         assert "password_hash" not in row
+ 
+ 
++def test_share_token_guess_does_not_bypass_owner_check(client, alice):
++    headers = client.auth(alice)
++    for guess in ("guess", "0" * 32, "admin private"):
++        assert client.get(f"/notes/1?share_token={guess}", headers=headers).status_code == 403
++        assert client.get("/notes/1", headers={**headers, "X-Share-Token": guess}).status_code == 403
++
++
++def test_share_token_only_visible_to_owner(client, alice, admin):
++    mine = client.post("/notes", json={"title": "shared?", "body": ""}, headers=client.auth(alice)).json()
++    assert mine["share_token"] is None
++    own = client.get(f"/notes/{mine['id']}", headers=client.auth(alice)).json()
++    assert "share_token" in own
++    seen_by_admin = client.get(f"/notes/{mine['id']}", headers=client.auth(admin)).json()
++    assert seen_by_admin["share_token"] is None
++
++
+ def test_alice_cannot_upload_to_admin_note(client, alice):
+     from tests.property.conftest import PNG_1X1
+ 

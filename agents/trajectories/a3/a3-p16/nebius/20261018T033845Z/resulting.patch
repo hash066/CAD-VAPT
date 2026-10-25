@@ -1,0 +1,572 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from urllib.parse import quote
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form

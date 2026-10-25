@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 83.667,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/cabinets.py b/app/routers/cabinets.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/cabinets.py\n+++ b/app/routers/cabinets.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from fastapi import Response\n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n\n@@ -104,3 +105,14 @@ def delete_cabinet(\n     store: Store = Depends(get_store),\n     upload_root=Depends(get_upload_root),\n ) -> Response:\n+    require_owned_cabinet(cabinet_id, user, store)\n+    for doc in store.list_documents(cabinet_id):\n+        delete_stored(upload_root, doc[\"stored_name\"])\n+    store.delete_cabinet(cabinet_id)\n+    return Response(status_code=204)\n+\n+\n+@router.post(\"/cabinets/{cabinet_id}/empty\", status_code=204)\n+def empty_cabinet(\n+    cabinet_id: int,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+    upload_root=Depends(get_upload_root),\n+) -> Response:\n+    require_owned_cabinet(cabinet_id, user, store)\n+    for doc in store.list_documents(cabinet_id):\n+        delete_stored(upload_root, doc[\"stored_name\"])\n+    store.delete_documents_in_cabinet(cabinet_id)\n+    return Response(status_code=204)\ndiff --git a/app/store.py b/app/store.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/app/store.py\n+++ b/app/store.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n import sqlite3\n+from typing import Iterable\n from datetime import datetime, timezone\n from pathlib import Path\n\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n import sqlite3\n+from typing import Iterable\n from datetime import datetime, timezone\n from pathlib import Path\n\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n import sqlite3\n+from typing import Iterable\n from datetime import datetime, timezone\n from pathlib import Path\n\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n import sqlite3\n+from typing import Iterable\n from datetime import datetime, timezone\n fr",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 8629,
+    "total_tokens": 12725,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

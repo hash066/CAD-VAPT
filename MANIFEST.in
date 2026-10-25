@@ -1,0 +1,12 @@
+include LICENSE
+include docs/PYPI.md
+include docs/schema/*.json
+graft cad_vapt/data
+global-exclude .env .env.* *.pem *.key *.pyc
+global-exclude */__pycache__/*
+prune data/worktrees
+prune data/runs
+prune agents/trajectories
+prune .venv
+prune dist
+prune build

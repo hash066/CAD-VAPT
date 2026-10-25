@@ -1,0 +1,74 @@
+diff --git a/app/main.py b/app/main.py
+index 4c0ef81..3a2d169 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """A3 docs API: FastAPI shell that mounts split routers and a dedicated upload directory."""
+ 
+ import os
++import tempfile
+ from pathlib import Path
+ 
+ from fastapi import FastAPI
+@@ -15,6 +16,17 @@ def _default_db_path() -> str:
+     return os.environ.get("DATABASE_PATH") or str(Path(__file__).resolve().parents[1] / "data" / "a3.db")
+ 
+ 
++def _upload_dir_writable(root: Path) -> bool:
++    # Probe with a real temp file; the path itself is never returned to callers.
++    try:
++        fd, tmp = tempfile.mkstemp(dir=root)
++    except OSError:
++        return False
++    os.close(fd)
++    os.unlink(tmp)
++    return True
++
++
+ def create_app(
+     db_path: str | None = None,
+     jwt_secret: str | None = None,
+@@ -34,8 +46,8 @@ def create_app(
+     app.include_router(admin.router)
+ 
+     @app.get("/health")
+-    def health() -> dict[str, str]:
+-        return {"status": "ok"}
++    def health() -> dict[str, str | bool]:
++        return {"status": "ok", "upload_dir_ok": _upload_dir_writable(root)}
+ 
+     return app
+ 
+diff --git a/tests/property/test_health_auth.py b/tests/property/test_health_auth.py
+index e5e9b51..9ba49ea 100644
+--- a/tests/property/test_health_auth.py
++++ b/tests/property/test_health_auth.py
+@@ -22,6 +22,8 @@ def test_health_is_public(client):
+     response = client.get("/health")
+     assert response.status_code == 200
+     assert response.json()["status"] == "ok"
++    assert response.json()["upload_dir_ok"] is True
++    assert set(response.json()) == {"status", "upload_dir_ok"}
+ 
+ 
+ def test_protected_routes_require_auth(client):
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..21a2fd9
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..fe8df9e
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1f49916
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..21f96df
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..0182652
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

@@ -19,6 +19,7 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from pipeline.experiment import discover_patches, fixture_dir, sidecar_for_patch
+from pipeline.holdout import DEFAULT_APPS_CLI, HOLD_OUT_APP, TUNING_APPS, parse_apps_arg
 
 # Wilson / bootstrap are only treated as reportable interval estimates at this n.
 MIN_N_FOR_CI_CLAIM = 30
@@ -48,12 +49,21 @@ def _truthy(value: str | None) -> bool:
     return str(value or "").lower() in {"true", "1", "yes"}
 
 
-def load_experiment_csvs(runs_dir: Path) -> list[dict]:
+def load_experiment_csvs(
+    runs_dir: Path,
+    *,
+    apps: list[str] | None = None,
+    include_holdout: bool = False,
+) -> list[dict]:
     rows: list[dict] = []
     if not runs_dir.is_dir():
         return rows
+    wanted = list(apps) if apps is not None else list(TUNING_APPS)
+    if include_holdout and HOLD_OUT_APP not in wanted:
+        wanted.append(HOLD_OUT_APP)
     paths: list[Path] = []
-    for app in ("a1", "a2", "a3", "a4"):
+    known_pref = [a for a in ("a1", "a2", "a3", "a4") if a in wanted]
+    for app in known_pref:
         candidate = runs_dir / f"{app}_experiment.csv"
         if candidate.is_file():
             paths.append(candidate)
@@ -68,6 +78,10 @@ def load_experiment_csvs(runs_dir: Path) -> list[dict]:
                     row["app"] = stem
                 if not row.get("origin"):
                     row["origin"] = "synthetic_human_patch"
+                if apps is not None or not include_holdout:
+                    app_id = (row.get("app") or "").lower()
+                    if wanted and app_id in {"a1", "a2", "a3", "a4"} and app_id not in wanted:
+                        continue
                 rows.append(row)
     return rows
 
@@ -136,7 +150,7 @@ def cluster_note(apps: list[str]) -> str:
         return (
             f"Clusters are apps ({uniq or 'none'}; k={k}). Transitions inside an app are dependent. "
             f"Cluster bootstrap is not used: k={k} < {MIN_CLUSTERS_FOR_BOOTSTRAP} "
-            f"(resampling two apps would invent precision)."
+            f"(resampling {k} app cluster(s) would invent precision)."
         )
     return f"Clusters are apps {uniq} (k={k}); cluster bootstrap would be appropriate at this k."
 
@@ -144,10 +158,16 @@ def cluster_note(apps: list[str]) -> str:
 def per_strategy_stats(rows: list[dict]) -> dict[str, dict]:
     by_strat: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
+        if str(row.get("introduced_detected") or "").lower() == "skipped":
+            continue
         by_strat[row["strategy"]].append(row)
     out: dict[str, dict] = {}
     for strategy, items in by_strat.items():
-        nr = [r for r in items if r.get("_natural_regression")]
+        nr = [
+            r
+            for r in items
+            if r.get("_natural_regression") and str(r.get("introduced_detected") or "").lower() != "skipped"
+        ]
         hits = sum(1 for r in nr if _truthy(r.get("introduced_detected")))
         costs = [_f(r.get("cost_ratio_vs_b1")) for r in items]
         recalls = [_f(r.get("recall_proxy")) for r in nr]
@@ -213,11 +233,16 @@ def write_metrics(
     *,
     runs_dir: Path | None = None,
     out_md: Path | None = None,
+    apps: list[str] | None = None,
+    include_holdout: bool = False,
 ) -> Path:
     repo = (repo or _ROOT).resolve()
     runs_dir = runs_dir or (repo / "data" / "runs")
     out_md = out_md or (runs_dir / "metrics.md")
-    rows = attach_sidecar_labels(load_experiment_csvs(runs_dir), repo)
+    rows = attach_sidecar_labels(
+        load_experiment_csvs(runs_dir, apps=apps, include_holdout=include_holdout),
+        repo,
+    )
     text = render_metrics_markdown(rows, repo)
     out_md.parent.mkdir(parents=True, exist_ok=True)
     out_md.write_text(text, encoding="utf-8")
@@ -229,10 +254,34 @@ def main() -> None:
     parser.add_argument("--repo", type=Path, default=_ROOT)
     parser.add_argument("--runs", type=Path, default=None)
     parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument(
+        "--apps",
+        default=DEFAULT_APPS_CLI,
+        help="Comma list. Default a1,a2,a3 (A4 excluded from tuning/debug). Use --include-holdout for frozen A4 report.",
+    )
+    parser.add_argument(
+        "--include-holdout",
+        action="store_true",
+        help="Include A4 rows for the frozen hold-out report only (no threshold fitting).",
+    )
     args = parser.parse_args()
-    path = write_metrics(args.repo.resolve(), runs_dir=args.runs, out_md=args.out)
+    apps = parse_apps_arg(args.apps)
+    path = write_metrics(
+        args.repo.resolve(),
+        runs_dir=args.runs,
+        out_md=args.out,
+        apps=apps,
+        include_holdout=args.include_holdout,
+    )
     print(f"wrote {path}")
-    rows = attach_sidecar_labels(load_experiment_csvs(args.runs or (args.repo.resolve() / "data" / "runs")), args.repo)
+    rows = attach_sidecar_labels(
+        load_experiment_csvs(
+            args.runs or (args.repo.resolve() / "data" / "runs"),
+            apps=apps,
+            include_holdout=args.include_holdout,
+        ),
+        args.repo,
+    )
     stats = per_strategy_stats(rows)
     if "b1" in stats:
         print(stats["b1"]["wilson"].note)

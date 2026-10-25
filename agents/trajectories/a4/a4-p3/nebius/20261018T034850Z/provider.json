@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 59.798,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/policy.py b/app/billing/policy.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/billing/policy.py\n+++ b/app/billing/policy.py\n@@ -1,6 +1,7 @@\n \"\"\"Object-level authorization for invoices (ASVS V4.2.1).\"\"\"\n\n from __future__ import annotations\n\n+from typing import Any\n from typing import Any\n\n from fastapi import HTTPException, status\n\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 8a9b0c1..d1e2f3a 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n+from typing import Any\n from typing import Any\n\n from fastapi import APIRouter, Depends, Response\n\ndiff --git a/app/billing/schemas.py b/app/billing/schemas.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/billing/schemas.py\n+++ b/app/billing/schemas.py\n@@ -1,6 +1,7 @@\n from pydantic import BaseModel, Field\n\n+from typing import Annotated\n from typing import Any\n\n class InvoiceIn(BaseModel):\n@@ -10,6 +11,8 @@ class InvoiceIn(BaseModel):\n     amount_cents: int = Field(ge=0, le=10_000_000)\n     status: str = Field(default=\"draft\", pattern=\"^(draft|open|paid)$\")\n\n+class InvoiceOut(BaseModel):\n+    id: int\n+    owner_id: int\n+    title: str\n+    amount_cents: int\n+    status: str\n+    created_at: str\n+    memo: Annotated[str | None, Field(max_length=500)] = None\n+\n class InvoiceOut(BaseModel):\n     id: int\n     owner_id: int\n     title: str\n     amount_cents: int\n     status: str\n     created_at: str\n\ndiff --git a/app/kernel/store.py b/app/kernel/store.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/kernel/store.py\n+++ b/app/kernel/store.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n+import sqlite3\n from datetime import datetime, timezone\n from pathlib import Path\n\n@@ -12,6 +13,7 @@\n             CREATE TABLE IF NOT EXISTS users (\n                 id INTEGER PRIMARY KEY AUTOINCREMENT,\n                 username TEXT UNIQUE NOT NULL,\n+                password_hash TEXT NOT NULL,\n                 role TEXT NOT NULL CHECK(role",
+  "usage": {
+    "completion_tokens": 2182,
+    "prompt_tokens": 6796,
+    "total_tokens": 8978,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

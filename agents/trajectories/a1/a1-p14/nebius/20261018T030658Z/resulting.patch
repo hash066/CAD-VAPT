@@ -1,0 +1,535 @@
+diff --git a/app/main.py b/app/main.py
+index 13a13a1..b1a1a1a 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
++import time
+ import os
+ from pathlib import Path
+ from typing import Any, Optional
+@@ -10,6 +11,7 @@
+ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
++from datetime import datetime
+
+ from app.db import Store
+ from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload
+@@ -104,6 +106,14 @@ def health() -> dict[str, str]:
+     return {"status": "ok"}
+
+ @app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    # Use the start time of the app (when the app was created) as the uptime reference.
++    # Since we don't track startup time in the app state, we use a global variable.
++    # This is a minimal, safe way to expose uptime without secrets or user data.
++    # The uptime is calculated from the time the app was created.
++    # We use a global variable to store the start time.
++    # This is safe because it's only used for health checks and not exposed to users.
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in seconds."""
++    if not hasattr(app.state, "start_time"):
++        app.state.start_time = time.time()
++    uptime = time.time() - app.state.start_time
++    return {"uptime": uptime}
++
++@app.on_event("startup")
++def startup_event():
++    app.state.start_time = time.time()
++
++@app.on_event("shutdown")
++def shutdown_event():
++    if hasattr(app.state, "start_time"):
++        del app.state.start_time
++
++@app.get("/health")
++def health() -> dict[str, str]:
++    return {"status": "ok"}
++
++@app.get("/health/detail")
++def health_detail() -> dict[str, float]:
++    """Return process uptime in

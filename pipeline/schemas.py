@@ -76,7 +76,7 @@ class RouteEntry(BaseModel):
 
 class AppModel(BaseModel):
     app_id: str = "unknown"
-    source: Literal["ast", "import", "openapi", "mixed"] = "ast"
+    source: Literal["ast", "import", "openapi", "mixed", "express", "gin", "spring"] = "ast"
     routes: list[RouteEntry] = Field(default_factory=list)
 
     def by_key(self) -> dict[str, RouteEntry]:
@@ -99,12 +99,18 @@ class SelectedRoute(BaseModel):
     auth_hint: str | None = None
 
 
-StrategyName = Literal["b1", "b2", "b3", "cad_a", "cad_b", "cad_c", "cad_d"]
+StrategyName = Literal["b1", "b2", "b3", "cad_a", "cad_b", "cad_c", "cad_d", "b5", "b6"]
+
+SCHEMA_VERSION = "1.0.0"
+SCHEMA_ID = "https://github.com/hash066/CAD-VAPT/blob/master/docs/schema/cad-vapt-testplan.v1.schema.json"
 
 
 class TestPlan(BaseModel):
-    """Strategy plug-in output (B1–B3 and CAD-A–D)."""
+    """Strategy plug-in output (B1–B3, B5–B6, CAD-A–D). Versioned for CI consumers."""
 
+    __test__ = False
+    schema_version: str = SCHEMA_VERSION
+    schema_id: str = SCHEMA_ID
     strategy: StrategyName
     parent_ref: str
     child_ref: str

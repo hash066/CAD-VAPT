@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 7.177,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+import re\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -104,6 +105,14 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastAPI:\n     @app.get(\"/notes/{note_id}/files\", response_model=list[FileOut])\n     def list_files(note_id: int, user: Any = Depends(current_user)) -> list[FileOut]:\n         require_note(note_id, user)\n+        # Reject path traversal in file names\n+        files = store.conn.execute(\n+            \"SELECT * FROM files WHERE note_id = ?\", (note_id,)\n+        ).fetchall()\n+        # Validate each file's original_name to prevent path traversal\n+        for file in files:\n+            if re.search(r\"(\\.\\.|[/\\\\])\", file[\"original_name\"]):\n+                raise HTTPException(status_code=400, detail=\"invalid filename\")\n         return [FileOut(**dict(row)) for row in files]\n \n     @app.post(\"/notes/{note_id}/files\", response_model=FileOut, status_code=201)\n```",
+  "usage": {
+    "completion_tokens": 330,
+    "prompt_tokens": 5976,
+    "total_tokens": 6306,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 49.991,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 36\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from typing import Optional\n \n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n@@ -14,6 +15,7 @@ from app.deps import current_user, get_store\n from app.store import Store\n \n router = APIRouter()\n+MARKDOWN_DEFAULT = False\n \n \n class TaskIn(BaseModel):\n@@ -21,6 +23,7 @@ class TaskIn(BaseModel):\n     body: str = Field(default=\"\", max_length=8000)\n     status: str = Field(default=\"open\", pattern=\"^(open|done)$\")\n     markdown: bool = Field(default=MARKDOWN_DEFAULT)\n+    # TODO: render markdown safely, not untrusted HTML\n \n \n class TaskOut(BaseModel):\n@@ -28,6 +31,7 @@ class TaskOut(BaseModel):\n     owner_id: int\n     title: str\n     body: str\n+    body_html: Optional[str] = None\n     status: str\n     created_at: str\n```\n\n```diff\ndiff --git a/app/store.py b/app/store.py\nindex 8a9b0c1..d1e2f3g 100644\n--- a/app/store.py\n+++ b/app/store.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n import sqlite3\n+import html\n from datetime import datetime, timezone\n from pathlib import Path\n \n@@ -10,6 +11,7 @@ from app.security import hash_password\n SEED_USERS = (\n     (\"alice\", \"alicepass\", \"member\"),\n     (\"manager\", \"managerpass\", \"manager\"),\n+    (\"manager\", \"managerpass\", \"manager\", \"manager private\", \"not for alice\"),\n )\n \n+def _render_body(body: str, markdown: bool) -> str:\n+    if not markdown:\n+        return html.escape(body)\n+    # Simplified markdown: only support headers and bold/italic\n+    # This is not a full markdown parser, just a safe subset\n+    body = body.replace(\"**\", \"<strong>\", 1)\n+    body = body.replace(\"**\", \"</strong>\", 1)\n+    body = body.replace(\"__\", \"<em>\", 1)\n+    body = body.replace(\"__\", \"</em>\", 1)\n+    body = body.replace(\"# \", \"<h1>\", 1)\n+    body = body",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 4682,
+    "total_tokens": 8778,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

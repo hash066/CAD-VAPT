@@ -1,0 +1,180 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..57d6d7d 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -47,6 +47,35 @@ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store =
+     return TaskOut(**dict(row))
+ 
+ 
++class CommentIn(BaseModel):
++    body: str = Field(min_length=1, max_length=2000)
++
++
++class CommentOut(BaseModel):
++    id: int
++    task_id: int
++    author_id: int
++    body: str
++    created_at: str
++
++
++@router.post("/tasks/{task_id}/comments", response_model=CommentOut, status_code=201)
++def create_comment(
++    task_id: int,
++    body: CommentIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> CommentOut:
++    task = store.task_by_id(task_id)
++    if task is None:
++        raise HTTPException(status_code=404, detail="not found")
++    # Only the task owner may comment; managers' read access does not extend to writing comments.
++    if task["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    row = store.create_comment(task_id, user["id"], body.body)
++    return CommentOut(**dict(row))
++
++
+ @router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+diff --git a/app/store.py b/app/store.py
+index a910708..ad6672d 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -42,6 +42,13 @@ class Store:
+                 status TEXT NOT NULL DEFAULT 'open',
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS comments (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                task_id INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
++                author_id INTEGER NOT NULL REFERENCES users(id),
++                body TEXT NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             """
+         )
+         self.conn.commit()
+@@ -97,6 +104,15 @@ class Store:
+         self.conn.commit()
+         return self.task_by_id(task_id)
+ 
++    def create_comment(self, task_id: int, author_id: int, body: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO comments (task_id, author_id, body, created_at) VALUES (?, ?, ?, ?)",
++            (task_id, author_id, body, now),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (cur.lastrowid,)).fetchone()
++
+     def delete_task(self, task_id: int) -> None:
+         self.conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+         self.conn.commit()
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..dab6800
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..e1b2469
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..5cac019
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..79d69e7
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..1d153ad
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c817983
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..729a6b3
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..dc40dc1
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..01d3a45
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..fce8151
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..f1f8ec2
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_comments.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_comments.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b3e13de
+Binary files /dev/null and b/tests/property/__pycache__/test_comments.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8d9a512
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..720a289
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..bd212a1
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_comments.py b/tests/property/test_comments.py
+new file mode 100644
+index 0000000..d45867f
+--- /dev/null
++++ b/tests/property/test_comments.py
+@@ -0,0 +1,40 @@
++"""Comments: owners may comment on their own tasks; others (including manager on alice's task) may not."""
++
++
++def test_owner_can_comment_on_own_task(client, alice):
++    headers = client.auth(alice)
++    task = client.post("/tasks", json={"title": "alice task"}, headers=headers).json()
++    response = client.post(f"/tasks/{task['id']}/comments", json={"body": "hello"}, headers=headers)
++    assert response.status_code == 201
++    created = response.json()
++    assert created["task_id"] == task["id"]
++    assert created["author_id"] == task["owner_id"]
++    assert created["body"] == "hello"
++
++
++def test_alice_cannot_comment_on_manager_task(client, alice):
++    response = client.post("/tasks/1/comments", json={"body": "sneaky"}, headers=client.auth(alice))
++    assert response.status_code == 403
++
++
++def test_manager_cannot_comment_on_alice_task(client, alice, manager):
++    task = client.post("/tasks", json={"title": "alice again"}, headers=client.auth(alice)).json()
++    response = client.post(f"/tasks/{task['id']}/comments", json={"body": "boss"}, headers=client.auth(manager))
++    assert response.status_code == 403
++
++
++def test_comment_on_missing_task_is_404(client, alice):
++    response = client.post("/tasks/999999/comments", json={"body": "x"}, headers=client.auth(alice))
++    assert response.status_code == 404
++
++
++def test_comment_requires_auth(client):
++    response = client.post("/tasks/1/comments", json={"body": "x"})
++    assert response.status_code == 401
++
++
++def test_empty_comment_rejected(client, alice):
++    headers = client.auth(alice)
++    task = client.post("/tasks", json={"title": "empty check"}, headers=headers).json()
++    response = client.post(f"/tasks/{task['id']}/comments", json={"body": ""}, headers=headers)
++    assert response.status_code == 422

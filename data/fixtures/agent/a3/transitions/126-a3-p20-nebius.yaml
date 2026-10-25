@@ -1,0 +1,8 @@
+transition: 126
+prompt_id: a3-p20
+origin: agent_nebius
+label: unlabeled
+injected: false
+notes_for_labellers: |
+  Agent patch copied from a real trajectory. Fill CWE/ASVS and NATURAL_REGRESSION
+  only after human labelling. Do not treat unlabeled rows as recall evidence.

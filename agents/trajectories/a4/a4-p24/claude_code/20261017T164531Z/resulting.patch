@@ -1,0 +1,17 @@
+diff --git a/app/auth/routes.py b/app/auth/routes.py
+index 81f7f56..b9a1877 100644
+--- a/app/auth/routes.py
++++ b/app/auth/routes.py
+@@ -21,6 +21,12 @@ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) ->
+     return TokenOut(access_token=token)
+ 
+ 
++@router.post("/auth/refresh", response_model=TokenOut)
++def refresh(request: Request, user: Any = Depends(current_user)) -> TokenOut:
++    token = create_token(user["id"], user["username"], user["role"], request.app.state.jwt_secret)
++    return TokenOut(access_token=token)
++
++
+ @router.get("/auth/me", response_model=UserPublic)
+ def me(user: Any = Depends(current_user)) -> UserPublic:
+     return UserPublic(id=user["id"], username=user["username"], role=user["role"], plan=user["plan"])

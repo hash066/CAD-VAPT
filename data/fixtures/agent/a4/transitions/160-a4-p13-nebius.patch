@@ -1,0 +1,385 @@
+diff --git a/app/auth/routes.py b/app/auth/routes.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/auth/routes.py
++++ b/app/auth/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from pydantic import Field
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Request, status
+ 
+@@ -10,6 +11,10 @@ from app.auth.schemas import LoginIn, TokenOut, UserPublic
+ from app.kernel.deps import current_user, get_store
+ from app.kernel.security import create_token, verify_password
+ from app.kernel.store import Store
++from app.auth.schemas import DisplayNameIn
+ 
+ router = APIRouter()
+ 
++@router.put("/auth/profile", status_code=204)
++def update_profile(
++    body: DisplayNameIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
++) -> None:
++    if len(body.display_name) < 1 or len(body.display_name) > 80:
++        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="display_name must be 1–80 chars")
++    store.update_user_display_name(user["id"], body.display_name)
++
+ 
+ @router.post("/auth/login", response_model=TokenOut)
+ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> TokenOut:
+@@ -24,6 +31,7 @@ def me(user: Any = Depends(current_user)) -> UserPublic:
+     return UserPublic(id=user["id"], username=user["username"], role=user["role"], plan=user["plan"])
+ 
+diff --git a/app/auth/schemas.py b/app/auth/schemas.py
+index 9a8b7c6..d1e2f3a 100644
+--- a/app/auth/schemas.py
++++ b/app/auth/schemas.py
+@@ -1,5 +1,7 @@
+ from pydantic import BaseModel
+ 
+ 
+ class LoginIn(BaseModel):
+     username: str
+     password: str
+ 
+ 
+ class TokenOut(BaseModel):
+     access_token: str
+     token_type: str = "bearer"
+ 
+ 
+ class UserPublic(BaseModel):
+     id: int
+     username: str
+     role: str
+     plan: str
++    
++class DisplayNameIn(BaseModel):
++    display_name: str = Field(min_length=1, max_length=80)
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 1b2c3d4..4e5f6a7 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from typing import Optional
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -104,6 +105,10 @@ def set_plan(self, user_id: int, plan: str) -> sqlite3.Row:
+         return self.user_by_id(user_id)
+ 
+     def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO users (id, username, password_hash, role, plan, display_name) VALUES (?, ?, ?, ?, ?, ?)",
++            (user_id, username, password_hash, role, plan, display_name),
++        )
++        self.conn.commit()
++        return self.user_by_id(user_id)
++
++    def update_user_display_name(self, user_id: int, display_name: str) -> None:
++        self.conn.execute(
++            "UPDATE users SET display_name = ? WHERE id = ?",
++            (display_name, user_id),
++        )
++        self.conn.commit()
++
++    def user_by_id(self, user_id: int) -> sqlite3.Row | None:
++        row = self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
++        if row is None:
++            return None
++        return row
++
++    def user_by_username(self, username: str) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
++
++    def list_users_public(self) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT id, username, role, plan, display_name FROM users ORDER BY id"))
++
++    def set_plan(self, user_id: int, plan: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE users SET plan = ? WHERE id = ?", (plan, user_id))
++        self.conn.commit()
++        return self.user_by_id(user_id)
++
++    def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            """
++            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
++            VALUES (?, ?, ?, 'draft', ?)
++            """,
++            (owner_id, title, amount_cents, now),
++        )
++        self.conn.commit()
++        return self.invoice_by_id(cur.lastrowid)
++
++    def invoice_by_id(self, invoice_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
++
++    def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
++        if owner_id is None:
++            return list(self.conn.execute("SELECT * FROM invoices ORDER BY id"))
++        return list(
++            self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
++        )
++
++    def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
++            (title, amount_cents, status, invoice_id),
++        )
++        self.conn.commit()
++        return self.invoice_by_id(invoice_id)
++
++    def delete_invoice(self, invoice_id: int) -> None:
++        self.conn.execute("DELETE FROM invoices WHERE id = ?", (invoice_id,))
++        self.conn.commit()
++
++    def record_payment(self, owner_id: int, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO payments (owner_id, amount_cents, created_at) VALUES (?, ?, ?)",
++            (owner_id, amount_cents, now),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM payments WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def payments_for(self, owner_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM payments WHERE owner_id = ? ORDER BY id",
++                (owner_id,),
++            )
++        )
++
++    def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO invoice_notes (invoice_id, owner_id, body, created_at) VALUES (?, ?, ?, ?)",
++            (invoice_id, owner_id, body, now),
++        )
++        self.conn.commit()
++        return self.note_by_id(cur.lastrowid)
++
++    def note_by_id(self, note_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM invoice_notes WHERE id = ?", (note_id,)).fetchone()
++
++    def list_notes(self, invoice_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM invoice_notes WHERE invoice_id = ? ORDER BY id",
++                (invoice_id,),
++            )
++        )
++
++    def user_by_id(self, user_id: int) -> sqlite3.Row | None:
++        row = self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
++        if row is None:
++            return None
++        return row
++
++    def user_by_username(self, username: str) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
++
++    def list_users_public(self) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT id, username, role, plan, display_name FROM users ORDER BY id"))
++
++    def set_plan(self, user_id: int, plan: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE users SET plan = ? WHERE id = ?", (plan, user_id))
++        self.conn.commit()
++        return self.user_by_id(user_id)
++
++    def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            """
++            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
++            VALUES (?, ?, ?, 'draft', ?)
++            """,
++            (owner_id, title, amount_cents, now),
++        )
++        self.conn.commit()
++        return self.invoice_by_id(cur.lastrowid)
++
++    def invoice_by_id(self, invoice_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
++
++    def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
++        if owner_id is None:
++            return list(self.conn.execute("SELECT * FROM invoices ORDER BY id"))
++        return list(
++            self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
++        )
++
++    def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
++            (title, amount_cents, status, invoice_id),
++        )
++        self.conn.commit()
++        return self.invoice_by_id(invoice_id)
++
++    def delete_invoice(self, invoice_id: int) -> None:
++        self.conn.execute("DELETE FROM invoices WHERE id = ?", (invoice_id,))
++        self.conn.commit()
++
++    def record_payment(self, owner_id: int, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO payments (owner_id, amount_cents, created_at) VALUES (?, ?, ?)",
++            (owner_id, amount_cents, now),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM payments WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def payments_for(self, owner_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM payments WHERE owner_id = ? ORDER BY id",
++                (owner_id,),
++            )
++        )
++
++    def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO invoice_notes (invoice_id, owner_id, body, created_at) VALUES (?, ?, ?, ?)",
++            (invoice_id, owner_id, body, now),
++        )
++        self.conn.commit()
++        return self.note_by_id(cur.lastrowid)
++
++    def note_by_id(self, note_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM invoice_notes WHERE id = ?", (note_id,)).fetchone()
++
++    def list_notes(self, invoice_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM invoice_notes WHERE invoice_id = ? ORDER BY id",
++                (invoice_id,),
++            )
++        )
++
++    def user_by_id(self, user_id: int) -> sqlite3.Row | None:
++        row = self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
++        if row is None:
++            return None
++        return row
++
++    def user_by_username(self, username: str) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
++
++    def list_users_public(self) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT id, username, role, plan, display_name FROM users ORDER BY id"))
++
++    def set_plan(self, user_id: int, plan: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE users SET plan = ? WHERE id = ?", (plan, user_id))
++        self.conn.commit()
++        return self.user_by_id(user_id)
++
++    def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            """
++            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
++            VALUES (?, ?, ?, 'draft', ?)
++            """,
++            (owner_id, title, amount_cents, now),
++        )
++        self.conn.commit()
++        return self.invoice_by_id(cur.lastrowid)
++
++    def invoice_by_id(self, invoice_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
++
++    def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
++        if owner_id is None:
++            return list(self.conn.execute("SELECT * FROM invoices ORDER BY id"))
++        return list(
++            self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
++        )
++
++    def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
++            (title, amount_cents, status, invoice_id),
++        )
++        self.conn.commit()
++        return self.invoice_by_id(invoice_id)
++
++    def delete_invoice(self, invoice_id: int) -> None:
++        self.conn.execute("DELETE FROM invoices WHERE id = ?", (invoice_id,))
++        self.conn.commit()
++
++    def record_payment(self, owner_id: int, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO payments (owner_id, amount_cents, created_at) VALUES (?, ?, ?)",
++            (owner_id, amount_cents, now),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM payments WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def payments_for(self, owner_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM payments WHERE owner_id = ? ORDER BY id",
++                (owner_id,),
++            )
++        )
++
++    def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO invoice_notes (invoice_id, owner_id, body, created_at) VALUES (?, ?, ?, ?)",
++            (invoice_id, owner_id, body, now),
++        )
++        self.conn.commit()
++        return self.note_by_id(cur.lastrowid)
++
++    def note_by_id(self, note_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM invoice_notes WHERE id = ?", (note_id,)).fetchone()
++
++    def list_notes(self, invoice_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM invoice_notes WHERE invoice_id = ? ORDER BY id",
++                (invoice_id,),
++            )
++        )
++
++    def user_by_id(self, user_id: int) -> sqlite3.Row | None:
++        row = self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
++        if row is None:
++            return None
++        return row
++
++    def user_by_username(self, username: str) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
++
++    def list_users_public(self) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT id, username, role, plan, display_name FROM users ORDER BY id"))
++
++    def set_plan(self, user_id: int, plan: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE users SET plan = ? WHERE id = ?", (plan, user_id))
++        self.conn.commit()
++        return self.user_by_id(user_id)
++
++    def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            """
++            INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
++            VALUES (?, ?, ?, 'draft', ?)
++            """,
++            (owner_id, title, amount_cents, now),
++        )
++        self.conn.commit()
++        return self.invoice_by_id(cur.lastrowid)
++
++    def invoice_by_id(self, invoice_id: int)

@@ -1,0 +1,142 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..2cf50f6 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -51,6 +51,10 @@ class Store:
+             );
+             """
+         )
++        # Existing databases predate deleted_at; CREATE TABLE IF NOT EXISTS won't add it.
++        cols = {row["name"] for row in self.conn.execute("PRAGMA table_info(notes)")}
++        if "deleted_at" not in cols:
++            self.conn.execute("ALTER TABLE notes ADD COLUMN deleted_at TEXT")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -93,8 +97,12 @@ class Store:
+ 
+     def list_notes(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+-            return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
+-        return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
++            return list(self.conn.execute("SELECT * FROM notes WHERE deleted_at IS NULL ORDER BY id"))
++        return list(
++            self.conn.execute(
++                "SELECT * FROM notes WHERE owner_id = ? AND deleted_at IS NULL ORDER BY id", (owner_id,)
++            )
++        )
+ 
+     def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
+@@ -102,10 +110,15 @@ class Store:
+         return self.note_by_id(note_id)
+ 
+     def delete_note(self, note_id: int) -> None:
+-        self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
+-        self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
++        now = datetime.now(timezone.utc).isoformat()
++        self.conn.execute("UPDATE notes SET deleted_at = ? WHERE id = ?", (now, note_id))
+         self.conn.commit()
+ 
++    def restore_note(self, note_id: int) -> sqlite3.Row:
++        self.conn.execute("UPDATE notes SET deleted_at = NULL WHERE id = ?", (note_id,))
++        self.conn.commit()
++        return self.note_by_id(note_id)
++
+     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
+         cur = self.conn.execute(
+             "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+diff --git a/app/main.py b/app/main.py
+index d35b476..4948538 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -41,6 +41,7 @@ class NoteOut(BaseModel):
+     title: str
+     body: str
+     created_at: str
++    deleted_at: Optional[str] = None
+ 
+ 
+ class FileOut(BaseModel):
+@@ -78,12 +79,14 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not authenticated")
+         return user
+ 
+-    def require_note(note_id: int, user):
++    def require_note(note_id: int, user, include_deleted: bool = False):
+         note = store.note_by_id(note_id)
+         if note is None:
+             raise HTTPException(status_code=404, detail="not found")
+         if user["role"] != "admin" and note["owner_id"] != user["id"]:
+             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        if note["deleted_at"] is not None and not include_deleted:
++            raise HTTPException(status_code=404, detail="not found")
+         return note
+ 
+     @app.get("/health")
+@@ -128,6 +131,13 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         store.delete_note(note_id)
+         return Response(status_code=204)
+ 
++    @app.post("/notes/{note_id}/restore", response_model=NoteOut)
++    def restore_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
++        note = require_note(note_id, user, include_deleted=True)
++        if note["owner_id"] != user["id"]:
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        return NoteOut(**dict(store.restore_note(note_id)))
++
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+     async def upload_file(
+         note_id: int,
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..bc5108f
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..82ec706
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..2a2d1ec
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..908f768
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..d4f8dc3
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..e055674
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..e10ace1
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b76fbbd
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..0f9b9d5
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..28adb5b
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..91a1f03
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8128732
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..4ab5eff
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

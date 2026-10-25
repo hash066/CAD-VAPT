@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 25.876,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 47\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/documents.py b/app/routers/documents.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/documents.py\n+++ b/app/routers/documents.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from typing import Optional\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -14,6 +15,7 @@ from app.deps import current_user, get_store, get_upload_root\n from app.files import delete_stored, persist_bytes, read_stored\n from app.routers.cabinets import require_owned_cabinet\n from app.security import validate_upload_meta\n+from app.store import Store\n from app.store import Store\n \n router = APIRouter()\n@@ -25,6 +27,10 @@ class DocumentOut(BaseModel):\n     size: int\n     created_at: str\n \n+class DocumentSoftDelete(BaseModel):\n+    deleted_at: Optional[str] = None\n+\n+\n def require_owned_document(document_id: int, user: Any, store: Store) -> Any:\n     document = store.document_by_id(document_id)\n     if document is None:\n@@ -32,6 +38,10 @@ def require_owned_document(document_id: int, user: Any, store: Store) -> Any:\n     if user[\"role\"] != \"admin\" and document[\"owner_id\"] != user[\"id\"]:\n         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n     return document\n+\n+def require_owned_document_or_deleted(document_id: int, user: Any, store: Store) -> Any:\n+    document = store.document_by_id(document_id)\n+    if document is None:\n+        raise HTTPException(status_code=404, detail=\"not found\")\n+    if user[\"role\"] != \"admin\" and document[\"owner_id\"] != user[\"id\"]:\n+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n+    return document\n \n \n def _public(row: Any) -> DocumentOut:\n@@ -100,6 +110,10 @@ def list_documents(\n     return [_public(row) for row in store.list_documents(cabinet_id)]\n \n \n+@router.get(\"/documents/{document_id}/restore\", status_code=200)\n+def restore_document(\n+    docum",
+  "usage": {
+    "completion_tokens": 1739,
+    "prompt_tokens": 8626,
+    "total_tokens": 10365,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

@@ -34,7 +34,7 @@ def _filter_app_files(files: dict[str, str], app_prefix: str) -> dict[str, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Select security tests for a parent→child transition (B1/B2/B3/CAD-A–D)."
+        description="Select security tests for a parent→child transition (B1/B2/B3/B5/B6/CAD-A–D)."
     )
     parser.add_argument(
         "--strategy",
@@ -54,6 +54,12 @@ def main() -> None:
     )
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--history", type=Path, default=None, help="JSON HistoryStore for CAD-D.")
+    parser.add_argument("--validate", action="store_true", help="Validate TestPlan against schema_version 1.x.")
+    parser.add_argument(
+        "--run",
+        action="store_true",
+        help="After writing the plan, run selected pytest files that exist on disk.",
+    )
     args = parser.parse_args()
     strategy = args.strategy.lower().replace("-", "_")
     repo = args.repo.resolve()
@@ -106,11 +112,23 @@ def main() -> None:
     # Keep refs aligned with CLI even if extractor used absolute dirs.
     plan = plan.model_copy(update={"parent_ref": parent_ref, "child_ref": child_ref})
     payload = plan.model_dump()
+    if args.validate:
+        from cad_vapt.api import validate_testplan
+
+        validate_testplan(payload)
     text = json.dumps(payload, indent=2)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
     print(text)
+    if args.run:
+        from cad_vapt.api import run_selected
+
+        cwd = args.child_dir.resolve() if args.child_dir else (args.app_root or repo)
+        result = run_selected(plan, cwd=cwd)
+        print(json.dumps({"run_selected": {k: result[k] for k in ("ok", "ran", "skipped", "returncode")}}, indent=2))
+        if not result.get("ok"):
+            raise SystemExit(result.get("returncode") or 1)
 
 
 if __name__ == "__main__":

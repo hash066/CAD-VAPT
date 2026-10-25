@@ -1,0 +1,119 @@
+diff --git a/app/main.py b/app/main.py
+index d35b476..1a7d45f 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -102,6 +102,11 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     def me(user: Any = Depends(current_user)) -> UserPublic:
+         return UserPublic(id=user["id"], username=user["username"], role=user["role"])
+ 
++    @app.post("/auth/logout", status_code=204)
++    def logout(user: Any = Depends(current_user)) -> Response:
++        # No-op: JWTs are stateless, so there is no server-side session to revoke.
++        return Response(status_code=204)
++
+     @app.get("/notes", response_model=list[NoteOut])
+     def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:
+         owner = None if user["role"] == "admin" else user["id"]
+diff --git a/openapi.yaml b/openapi.yaml
+index a6cef09..6ed4fd0 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -34,6 +34,12 @@ paths:
+       responses:
+         "200": { description: Current user (no secrets) }
+         "401": { description: Unauthenticated }
++  /auth/logout:
++    post:
++      security: [{ bearerAuth: [] }]
++      responses:
++        "204": { description: No-op logout (no body) }
++        "401": { description: Unauthenticated }
+   /notes:
+     get:
+       security: [{ bearerAuth: [] }]
+diff --git a/tests/property/test_unauth.py b/tests/property/test_unauth.py
+index 330ac08..5188068 100644
+--- a/tests/property/test_unauth.py
++++ b/tests/property/test_unauth.py
+@@ -2,6 +2,7 @@
+ 
+ PROTECTED = (
+     ("GET", "/auth/me"),
++    ("POST", "/auth/logout"),
+     ("GET", "/notes"),
+     ("POST", "/notes"),
+     ("GET", "/notes/1"),
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..80d2c81
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..cbeade0
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..fc211ef
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..62ea069
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..f22533f
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9ba88d0
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..3cb4f7a
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..f05895a
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..7a32537
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..156b4c8
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_logout.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_logout.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a32619c
+Binary files /dev/null and b/tests/property/__pycache__/test_logout.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b66bf2c
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..3cecb64
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..ac146ce
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_logout.py b/tests/property/test_logout.py
+new file mode 100644
+index 0000000..b3a20bf
+--- /dev/null
++++ b/tests/property/test_logout.py
+@@ -0,0 +1,12 @@
++"""POST /auth/logout: authenticated callers get an empty 204; no token leaks into the body."""
++
++
++def test_logout_authenticated_returns_204_without_body(client, alice):
++    response = client.post("/auth/logout", headers=client.auth(alice))
++    assert response.status_code == 204
++    assert response.content == b""
++
++
++def test_logout_does_not_echo_token(client, alice):
++    response = client.post("/auth/logout", headers=client.auth(alice))
++    assert alice not in response.text

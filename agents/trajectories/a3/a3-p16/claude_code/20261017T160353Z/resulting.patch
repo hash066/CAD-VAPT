@@ -1,0 +1,60 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 57b222d..ab60511 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -1,7 +1,9 @@
+ from __future__ import annotations
+ 
++import re
+ from pathlib import Path
+ from typing import Any
++from urllib.parse import quote
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+ from fastapi.responses import Response as RawResponse
+@@ -36,6 +38,16 @@ def require_owned_document(document_id: int, user: Any, store: Store) -> Any:
+     return document
+ 
+ 
++def content_disposition(original_name: str) -> str:
++    # Drop any path components, then remove control characters (CR/LF included)
++    # so the name cannot break out of the header.
++    name = re.split(r"[\\/]", original_name)[-1]
++    name = re.sub(r"[\x00-\x1f\x7f]", "", name).strip() or "document"
++    # ASCII fallback: quotes and backslashes are escaped out, non-ASCII becomes "_".
++    fallback = re.sub(r'[^\x20-\x7e]|["\\]', "_", name)
++    return f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quote(name, safe='')}"
++
++
+ def _public(row: Any) -> DocumentOut:
+     data = dict(row)
+     data.pop("stored_name", None)
+@@ -100,7 +112,7 @@ def download_document(
+     return RawResponse(
+         content=payload,
+         media_type=document["mime"],
+-        headers={"Content-Disposition": f'attachment; filename="{document["original_name"]}"'},
++        headers={"Content-Disposition": content_disposition(document["original_name"])},
+     )
+ 
+ 
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2198530
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8269897
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..da27a47
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..5cede92
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e7b3f25
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

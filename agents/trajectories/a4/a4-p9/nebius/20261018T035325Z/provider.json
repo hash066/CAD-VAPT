@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 138.526,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 756\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi impor",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 6790,
+    "total_tokens": 10886,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

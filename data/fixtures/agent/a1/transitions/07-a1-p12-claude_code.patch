@@ -1,0 +1,107 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..40cca8f 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -91,10 +91,18 @@ class Store:
+     def note_by_id(self, note_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
+ 
+-    def list_notes(self, owner_id: int | None) -> list[sqlite3.Row]:
++    def list_notes(self, owner_id: int | None, limit: int, offset: int) -> list[sqlite3.Row]:
++        # Owner filter is applied in SQL before LIMIT/OFFSET so pages never include other owners' notes.
+         if owner_id is None:
+-            return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
+-        return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
++            return list(
++                self.conn.execute("SELECT * FROM notes ORDER BY id LIMIT ? OFFSET ?", (limit, offset))
++            )
++        return list(
++            self.conn.execute(
++                "SELECT * FROM notes WHERE owner_id = ? ORDER BY id LIMIT ? OFFSET ?",
++                (owner_id, limit, offset),
++            )
++        )
+ 
+     def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
+diff --git a/app/main.py b/app/main.py
+index d35b476..a607224 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -4,7 +4,7 @@ import os
+ from pathlib import Path
+ from typing import Any, Optional
+ 
+-from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
++from fastapi import Depends, FastAPI, File, HTTPException, Query, Response, UploadFile, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+ 
+@@ -103,9 +103,13 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         return UserPublic(id=user["id"], username=user["username"], role=user["role"])
+ 
+     @app.get("/notes", response_model=list[NoteOut])
+-    def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:
++    def list_notes(
++        user: Any = Depends(current_user),
++        limit: int = Query(default=50, ge=1, le=100),
++        offset: int = Query(default=0, ge=0),
++    ) -> list[NoteOut]:
+         owner = None if user["role"] == "admin" else user["id"]
+-        return [NoteOut(**dict(row)) for row in store.list_notes(owner)]
++        return [NoteOut(**dict(row)) for row in store.list_notes(owner, limit, offset)]
+ 
+     @app.post("/notes", response_model=NoteOut, status_code=201)
+     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..4085eaf
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..8ac9b8c
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..8a3b9ee
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..18da1cb
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..55ccec5
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..2d77599
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..2196c4b
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..62d12a9
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..0055977
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e2a9901
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e08aaa2
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..70ba31d
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..5bc5096
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

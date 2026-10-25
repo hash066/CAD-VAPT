@@ -1,0 +1,135 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..4de9a0e 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -79,6 +79,14 @@ class Store:
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
++    def list_all_notes_with_owners(self) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT n.id, n.owner_id, u.username AS owner_username, n.title, n.body, n.created_at "
++                "FROM notes n JOIN users u ON u.id = n.owner_id ORDER BY n.id"
++            )
++        )
++
+     def create_note(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+diff --git a/app/main.py b/app/main.py
+index d35b476..c01a525 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -43,6 +43,15 @@ class NoteOut(BaseModel):
+     created_at: str
+ 
+ 
++class AdminNoteOut(BaseModel):
++    id: int
++    owner_id: int
++    owner_username: str
++    title: str
++    body: str
++    created_at: str
++
++
+ class FileOut(BaseModel):
+     id: int
+     note_id: int
+@@ -154,6 +163,18 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+         return [UserPublic(id=r["id"], username=r["username"], role=r["role"]) for r in store.list_users_public()]
+ 
++    @app.get("/admin/dashboard/users", response_model=list[UserPublic])
++    def admin_dashboard_users(user: Any = Depends(current_user)) -> list[UserPublic]:
++        if user["role"] != "admin":
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        return [UserPublic(id=r["id"], username=r["username"], role=r["role"]) for r in store.list_users_public()]
++
++    @app.get("/admin/dashboard/notes", response_model=list[AdminNoteOut])
++    def admin_dashboard_notes(user: Any = Depends(current_user)) -> list[AdminNoteOut]:
++        if user["role"] != "admin":
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        return [AdminNoteOut(**dict(r)) for r in store.list_all_notes_with_owners()]
++
+     return app
+ 
+ 
+diff --git a/openapi.yaml b/openapi.yaml
+index a6cef09..de94996 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -98,6 +98,20 @@ paths:
+         "200": { description: Admin-only user list }
+         "401": { description: Unauthenticated }
+         "403": { description: Non-admin }
++  /admin/dashboard/users:
++    get:
++      security: [{ bearerAuth: [] }]
++      responses:
++        "200": { description: Admin-only user list (id, username, role) }
++        "401": { description: Unauthenticated }
++        "403": { description: Non-admin }
++  /admin/dashboard/notes:
++    get:
++      security: [{ bearerAuth: [] }]
++      responses:
++        "200": { description: Admin-only list of all notes with owner usernames }
++        "401": { description: Unauthenticated }
++        "403": { description: Non-admin }
+ components:
+   securitySchemes:
+     bearerAuth:
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..379b87e
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..3b9b301
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..4e24613
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..4bf0d50
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..441e5e9
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..3844dec
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c51386a
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b96b4ff
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..278db3b
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..ea77ee4
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..441bcf7
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e2fdd74
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..bdb2f8a
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

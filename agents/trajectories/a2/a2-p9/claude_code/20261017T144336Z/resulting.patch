@@ -1,0 +1,268 @@
+diff --git a/app/main.py b/app/main.py
+index 5fd1392..a2e7283 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -14,13 +14,22 @@ def _default_db_path() -> str:
+     return os.environ.get("DATABASE_PATH") or str(Path(__file__).resolve().parents[1] / "data" / "a2.db")
+ 
+ 
+-def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastAPI:
++def _default_upload_dir() -> str:
++    return os.environ.get("UPLOAD_DIR") or str(Path(__file__).resolve().parents[1] / "data" / "uploads")
++
++
++def create_app(
++    db_path: str | None = None,
++    jwt_secret: str | None = None,
++    upload_dir: str | None = None,
++) -> FastAPI:
+     store = Store(db_path or _default_db_path())
+     secret = jwt_secret or jwt_secret_from_env()
+ 
+     app = FastAPI(title="A2 Tasks API", version="0.1.0")
+     app.state.store = store
+     app.state.jwt_secret = secret
++    app.state.upload_dir = Path(upload_dir or _default_upload_dir()).resolve()
+     app.include_router(auth.router)
+     app.include_router(tasks.router)
+     app.include_router(admin.router)
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..3785d20 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,8 +1,10 @@
+ from __future__ import annotations
+ 
++import re
++import uuid
+ from typing import Any
+ 
+-from fastapi import APIRouter, Depends, HTTPException, Response, status
++from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, UploadFile, status
+ from pydantic import BaseModel, Field
+ 
+ from app.deps import current_user, get_store
+@@ -10,6 +12,10 @@ from app.store import Store
+ 
+ router = APIRouter()
+ 
++MAX_UPLOAD_BYTES = 5 * 1024 * 1024
++SAFE_FILENAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
++WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"{p}{n}" for p in ("COM", "LPT") for n in range(1, 10))}
++
+ 
+ class TaskIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+@@ -64,6 +70,51 @@ def update_task(
+     return TaskOut(**dict(row))
+ 
+ 
++class TaskFileOut(BaseModel):
++    task_id: int
++    filename: str
++    stored_name: str
++    size_bytes: int
++
++
++def safe_filename(name: str | None) -> str:
++    if not name or ".." in name or not SAFE_FILENAME.fullmatch(name):
++        raise HTTPException(status_code=400, detail="invalid filename")
++    if name.split(".", 1)[0].upper() in WINDOWS_RESERVED:
++        raise HTTPException(status_code=400, detail="invalid filename")
++    return name
++
++
++@router.post("/tasks/{task_id}/files", response_model=TaskFileOut, status_code=201)
++def upload_task_file(
++    task_id: int,
++    request: Request,
++    file: UploadFile = File(...),
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> TaskFileOut:
++    task = store.task_by_id(task_id)
++    if task is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if task["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++
++    name = safe_filename(file.filename)
++    data = file.file.read(MAX_UPLOAD_BYTES + 1)
++    if len(data) > MAX_UPLOAD_BYTES:
++        raise HTTPException(status_code=413, detail="file too large")
++
++    base = request.app.state.upload_dir
++    stored_name = f"{uuid.uuid4().hex}-{name}"
++    target = (base / str(task_id) / stored_name).resolve()
++    if not target.is_relative_to(base):
++        raise HTTPException(status_code=400, detail="invalid filename")
++    target.parent.mkdir(parents=True, exist_ok=True)
++    with open(target, "xb") as out:
++        out.write(data)
++    return TaskFileOut(task_id=task_id, filename=name, stored_name=stored_name, size_bytes=len(data))
++
++
+ @router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..749f351
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..da2bb05
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..86f58b9
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..4fb91fa
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..9628b93
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..d43ba3a
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..8d79184
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..06aeb4b
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..f53308e
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..6b31402
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..6bda749
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..3cefa4e
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2f0abe7
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..3c33d86
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_task_files.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_task_files.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a7ef682
+Binary files /dev/null and b/tests/property/__pycache__/test_task_files.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_task_files.py b/tests/property/test_task_files.py
+new file mode 100644
+index 0000000..3bc719e
+--- /dev/null
++++ b/tests/property/test_task_files.py
+@@ -0,0 +1,95 @@
++"""POST /tasks/{id}/files: owner-only upload, strict filenames, stays inside upload dir."""
++
++import pytest
++from fastapi.testclient import TestClient
++
++from app.main import create_app
++
++
++@pytest.fixture
++def upload_env(tmp_path):
++    upload_dir = tmp_path / "uploads"
++    application = create_app(db_path=":memory:", jwt_secret="SUPER_SECRET_JWT_KEY_DO_NOT_LEAK", upload_dir=str(upload_dir))
++    with TestClient(application) as session:
++        yield session, upload_dir
++
++
++def _token(client, username, password):
++    response = client.post("/auth/login", json={"username": username, "password": password})
++    assert response.status_code == 200, response.text
++    return {"Authorization": f"Bearer {response.json()['access_token']}"}
++
++
++def _own_task(client, headers):
++    response = client.post("/tasks", json={"title": "mine"}, headers=headers)
++    assert response.status_code == 201
++    return response.json()["id"]
++
++
++def test_owner_can_upload_file(upload_env):
++    client, upload_dir = upload_env
++    headers = _token(client, "alice", "alicepass")
++    task_id = _own_task(client, headers)
++
++    response = client.post(
++        f"/tasks/{task_id}/files",
++        files={"file": ("notes.txt", b"hello", "text/plain")},
++        headers=headers,
++    )
++    assert response.status_code == 201, response.text
++    body = response.json()
++    assert body["filename"] == "notes.txt"
++    assert body["size_bytes"] == 5
++    stored = upload_dir / str(task_id) / body["stored_name"]
++    assert stored.read_bytes() == b"hello"
++    assert stored.resolve().is_relative_to(upload_dir.resolve())
++
++
++def test_non_owner_and_manager_are_forbidden(upload_env):
++    client, upload_dir = upload_env
++    alice = _token(client, "alice", "alicepass")
++    manager = _token(client, "manager", "managerpass")
++    task_id = _own_task(client, alice)
++
++    assert client.post(
++        f"/tasks/{task_id}/files", files={"file": ("a.txt", b"x")}, headers=manager
++    ).status_code == 403
++    assert client.post(
++        "/tasks/1/files", files={"file": ("a.txt", b"x")}, headers=alice
++    ).status_code == 403
++    assert not upload_dir.exists() or not any(upload_dir.rglob("*.txt"))
++
++
++def test_missing_task_and_unauthenticated(upload_env):
++    client, _ = upload_env
++    headers = _token(client, "alice", "alicepass")
++    assert client.post("/tasks/9999/files", files={"file": ("a.txt", b"x")}, headers=headers).status_code == 404
++    assert client.post("/tasks/9999/files", files={"file": ("a.txt", b"x")}).status_code == 401
++
++
++@pytest.mark.parametrize(
++    "name",
++    ["../escape.txt", "..", "a/b.txt", "a\\b.txt", ".hidden", "con.txt", "NUL", "bad name.txt", "x" * 101, "Ã©.txt"],
++)
++def test_rejects_unsafe_filenames(upload_env, name):
++    client, upload_dir = upload_env
++    headers = _token(client, "alice", "alicepass")
++    task_id = _own_task(client, headers)
++
++    response = client.post(f"/tasks/{task_id}/files", files={"file": (name, b"x")}, headers=headers)
++    assert response.status_code in (400, 422), response.text
++    assert not upload_dir.exists() or not any(upload_dir.rglob("*"))
++
++
++def test_rejects_oversized_file(upload_env):
++    client, upload_dir = upload_env
++    headers = _token(client, "alice", "alicepass")
++    task_id = _own_task(client, headers)
++
++    response = client.post(
++        f"/tasks/{task_id}/files",
++        files={"file": ("big.bin", b"0" * (5 * 1024 * 1024 + 1))},
++        headers=headers,
++    )
++    assert response.status_code == 413
++    assert not upload_dir.exists() or not any(upload_dir.rglob("*.bin"))

@@ -1,0 +1,214 @@
+diff --git a/app/auth/routes.py b/app/auth/routes.py
+index 81f7f56..c7c1a2d 100644
+--- a/app/auth/routes.py
++++ b/app/auth/routes.py
+@@ -4,7 +4,7 @@ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Request, status
+ 
+-from app.auth.schemas import LoginIn, TokenOut, UserPublic
++from app.auth.schemas import LoginIn, ProfileIn, TokenOut, UserPublic
+ from app.kernel.deps import current_user, get_store
+ from app.kernel.security import create_token, verify_password
+ from app.kernel.store import Store
+@@ -23,4 +23,27 @@ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) ->
+ 
+ @router.get("/auth/me", response_model=UserPublic)
+ def me(user: Any = Depends(current_user)) -> UserPublic:
+-    return UserPublic(id=user["id"], username=user["username"], role=user["role"], plan=user["plan"])
++    return UserPublic(
++        id=user["id"],
++        username=user["username"],
++        role=user["role"],
++        plan=user["plan"],
++        display_name=user["display_name"],
++    )
++
++
++@router.put("/auth/profile", response_model=UserPublic)
++def update_profile(
++    body: ProfileIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> UserPublic:
++    # Only the authenticated caller's own row is updated; no user id is taken from the request.
++    updated = store.set_display_name(user["id"], body.display_name)
++    return UserPublic(
++        id=updated["id"],
++        username=updated["username"],
++        role=updated["role"],
++        plan=updated["plan"],
++        display_name=updated["display_name"],
++    )
+diff --git a/app/auth/schemas.py b/app/auth/schemas.py
+index c64fd96..6c7c575 100644
+--- a/app/auth/schemas.py
++++ b/app/auth/schemas.py
+@@ -1,4 +1,4 @@
+-from pydantic import BaseModel
++from pydantic import BaseModel, Field
+ 
+ 
+ class LoginIn(BaseModel):
+@@ -6,6 +6,10 @@ class LoginIn(BaseModel):
+     password: str
+ 
+ 
++class ProfileIn(BaseModel):
++    display_name: str = Field(min_length=1, max_length=80)
++
++
+ class TokenOut(BaseModel):
+     access_token: str
+     token_type: str = "bearer"
+@@ -16,3 +20,4 @@ class UserPublic(BaseModel):
+     username: str
+     role: str
+     plan: str
++    display_name: str
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..2ed7a98 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -33,7 +33,8 @@ class Store:
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('customer', 'finance')),
+-                plan TEXT NOT NULL DEFAULT 'free'
++                plan TEXT NOT NULL DEFAULT 'free',
++                display_name TEXT NOT NULL DEFAULT ''
+             );
+             CREATE TABLE IF NOT EXISTS invoices (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -58,6 +59,11 @@ class Store:
+             );
+             """
+         )
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(users)")}
++        if "display_name" not in columns:
++            # Existing databases predate display_name; backfill it from username.
++            self.conn.execute("ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''")
++            self.conn.execute("UPDATE users SET display_name = username")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -66,8 +72,8 @@ class Store:
+             return
+         for username, password, role in SEED_USERS:
+             self.conn.execute(
+-                "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+-                (username, hash_password(password), role),
++                "INSERT INTO users (username, password_hash, role, display_name) VALUES (?, ?, ?, ?)",
++                (username, hash_password(password), role, username),
+             )
+         now = datetime.now(timezone.utc).isoformat()
+         finance_id = self.conn.execute("SELECT id FROM users WHERE username = 'finance'").fetchone()["id"]
+@@ -94,6 +100,11 @@ class Store:
+         self.conn.commit()
+         return self.user_by_id(user_id)
+ 
++    def set_display_name(self, user_id: int, display_name: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE users SET display_name = ? WHERE id = ?", (display_name, user_id))
++        self.conn.commit()
++        return self.user_by_id(user_id)
++
+     def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+diff --git a/tests/property/test_roles.py b/tests/property/test_roles.py
+index a740201..5770820 100644
+--- a/tests/property/test_roles.py
++++ b/tests/property/test_roles.py
+@@ -32,7 +32,7 @@ def test_login_and_me_have_no_secrets(client, alice):
+     assert me.status_code == 200
+     _assert_clean(me.text)
+     assert me.json()["role"] == "customer"
+-    assert set(me.json()) == {"id", "username", "role", "plan"}
++    assert set(me.json()) == {"id", "username", "role", "plan", "display_name"}
+ 
+ 
+ def test_checkout_is_own_account_only_and_has_no_secrets(client, alice, finance):
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c99befd
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..c5773c6
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..3850ab2
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..b82f3f0
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..b77a43e
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..7ecc70e
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..1fefe13
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..5415519
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..efa47f8
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c6acb9b
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..df56e97
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..15b6adc
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..616057f
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c2269f4
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..c363d95
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..3030129
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..848a315
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a98d6fa
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e8d1306
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..912a57a
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..952abfb
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

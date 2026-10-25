@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 12.062,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/security.py b/app/security.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/security.py\n+++ b/app/security.py\n@@ -1,6 +1,7 @@\n \"\"\"Auth helpers and strict upload validation (ASVS-style v0 controls).\"\"\"\n\n from __future__ import annotations\n\n+MAX_FILE_SIZE = 1_000_000\n import hashlib\n import hmac\n import os\n@@ -45,7 +46,7 @@ def validate_upload(filename: str | None, content_type: str | None, data: bytes)\n     if not content_type or content_type.split(\";\")[0].strip() not in ALLOWED_MIME:\n         raise HTTPException(status_code=400, detail=\"disallowed MIME type\")\n     mime = content_type.split(\";\")[0].strip()\n-    ext = Path(filename).suffix.lower()\n+    ext = Path(filename).suffix.lower()\n     if ext not in ALLOWED_MIME[mime]:\n         raise HTTPException(status_code=400, detail=\"MIME/extension mismatch\")\n     if not data:\n-        raise HTTPException(status_code=400, detail=\"empty file\")\n-    if len(data) > 1_000_000:\n-        raise HTTPException(status_code=400, detail=\"file too large\")\n+        raise HTTPException(status_code=400, detail=\"empty file\")\n+    if len(data) > MAX_FILE_SIZE:\n+        raise HTTPException(status_code=400, detail=\"file too large\")\n     return f\"{secrets.token_hex(16)}{ext}\"\n```",
+  "usage": {
+    "completion_tokens": 366,
+    "prompt_tokens": 5977,
+    "total_tokens": 6343,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

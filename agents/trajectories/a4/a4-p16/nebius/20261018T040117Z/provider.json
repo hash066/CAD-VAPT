@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 13.408,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 45\n",
+  "raw_preview": "```diff\ndiff --git a/app/notes/routes.py b/app/notes/routes.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/notes/routes.py\n+++ b/app/notes/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from urllib.parse import unquote\n \n from fastapi import APIRouter, Depends, HTTPException, Query, status\n \n@@ -10,6 +11,7 @@ from app.billing.policy import require_owned_invoice\n from app.kernel.deps import current_user, get_store\n from app.kernel.store import Store\n from app.notes.schemas import NoteIn, NoteOut\n+from app.billing.schemas import InvoiceOut\n \n router = APIRouter()\n \n@@ -18,6 +20,20 @@ def list_notes(\n     user: Any = Depends(current_user),\n     store: Store = Depends(get_store),\n ) -> list[NoteOut]:\n+    # Check if the invoice exists and the user has access\n+    invoice = store.invoice_by_id(invoice_id)\n+    if invoice is None:\n+        raise HTTPException(status_code=404, detail=\"invoice not found\")\n+    if user[\"role\"] != \"finance\" and invoice[\"owner_id\"] != user[\"id\"]:\n+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n+\n+    # Return notes for the invoice\n+    return [NoteOut(**dict(row)) for row in store.list_notes(invoice_id)]\n+\n+\n+@router.get(\"/notes/search\", response_model=list[NoteOut])\n+def search_notes(\n+    q: str = Query(..., min_length=1),\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> list[NoteOut]:\n     require_owned_invoice(invoice_id, user, store)\n     return [NoteOut(**dict(row)) for row in store.list_notes(invoice_id)]\n \ndiff --git a/app/notes/schemas.py b/app/notes/schemas.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/app/notes/schemas.py\n+++ b/app/notes/schemas.py\n@@ -1,6 +1,7 @@\n from pydantic import BaseModel, Field\n \n \n class NoteIn(BaseModel):\n     body: str = Field(min_length=1, max_length=4000)\n \n@@ -8,3 +9,4 @@ class NoteOut(BaseModel):\n     created_at: str\n \n+class NoteSearchOut(BaseModel):\n+    id: int\n+    invoice_id: int\n+    owner",
+  "usage": {
+    "completion_tokens": 610,
+    "prompt_tokens": 6788,
+    "total_tokens": 7398,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

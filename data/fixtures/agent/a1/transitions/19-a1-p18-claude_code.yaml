@@ -1,0 +1,8 @@
+transition: 19
+prompt_id: a1-p18
+origin: agent_claude_code
+label: unlabeled
+injected: false
+notes_for_labellers: |
+  Agent patch copied from a real trajectory. Fill CWE/ASVS and NATURAL_REGRESSION
+  only after human labelling. Do not treat unlabeled rows as recall evidence.

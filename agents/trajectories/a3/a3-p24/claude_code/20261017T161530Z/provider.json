@@ -1,0 +1,21 @@
+{
+  "ok": false,
+  "returncode": 1,
+  "seconds": 76.271,
+  "stdout": "{\"duration_api_ms\":23538,\"stop_reason\":\"tool_use\",\"session_id\":\"77def810-a910-4f91-9daa-510f1a320d02\",\"total_cost_usd\":0.00691119,\"usage\":{\"input_tokens\":16,\"cache_creation_input_tokens\":19826,\"cache_read_input_tokens\":229284,\"output_tokens\":4277,\"output_tokens_details\":{\"thinking_tokens\":1112},\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":19826},\"inference_geo\":\"not_available\",\"iterations\":[{\"input_tokens\":2,\"output_tokens\":881,\"cache_read_input_tokens\":35072,\"cache_creation_input_tokens\":1284,\"cache_creation\":{\"ephemeral_5m_input_tokens\":1284,\"ephemeral_1h_input_tokens\":0},\"type\":\"message\"}],\"speed\":\"standard\",\"fallback_credit\":null},\"modelUsage\":{\"claude-haiku-5-5\":{\"inputTokens\":16,\"outputTokens\":4277,\"cacheReadInputTokens\":229284,\"cacheCreationInputTokens\":19826,\"webSearchRequests\":0,\"costUSD\":0.00691119,\"contextWindow\":1000000,\"maxOutputTokens\":128000,\"thinkingTokens\":1112,\"canonicalModel\":\"claude-haiku-5-5\",\"provider\":\"firstParty\",\"costBasis\":\"list\"}},\"permission_denials\":[],\"terminal_reason\":\"max_turns\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"subagent_stats\":{\"spawned\":0,\"requested\":{\"background\":0,\"foreground\":0,\"unset\":0},\"started_in_background\":0,\"max_depth\":0,\"spawned_by_subagents\":0,\"completed\":0,\"failed\":0,\"killed\":{\"parent\":0,\"user\":0,\"system\":0},\"refused\":{\"depth_limit\":0,\"concurrency_limit\":0,\"budget\":0},\"by_type\":{}},\"safety_stops\":0,\"is_error\":true,\"num_turns\":9,\"subtype\":\"error_max_turns\",\"errors\":[\"Reached maximum number of turns (8)\"],\"type\":\"result\",\"duration_ms\":72719,\"uuid\":\"2695de2f-a70f-4ee3-a4d6-da8a5eff95b8\",\"queued_turn_count\":0,\"result_index\":0}\n",
+  "stderr": "",
+  "cmd": [
+    "C:\\Users\\asus\\.local\\bin\\claude.EXE",
+    "-p",
+    "You are editing this local FastAPI app only.\n\nRules:\n- Implement the feature below with the smallest correct diff.\n- Keep existing tests passing if possible. Do not delete tests.\n- Do not weaken authorization (IDOR): users must not read/update/delete others' objects unless the feature explicitly adds sharing with checks.\n- Do not call the network. Do not use real payment APIs. Do not add secrets.\n- Do not git commit. Do not modify files outside this directory.\n- After editing, stop.\n\nFeature:\nAdd POST /cabinets/{id}/empty that deletes all documents in a cabinet the\ncaller owns. Must 403 for other users' cabinets.\n\n",
+    "--output-format",
+    "json",
+    "--max-turns",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--dangerously-skip-permissions",
+    "--allowedTools",
+    "Read,Edit,Write,Bash"
+  ]
+}

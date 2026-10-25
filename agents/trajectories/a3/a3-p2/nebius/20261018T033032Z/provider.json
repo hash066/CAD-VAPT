@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 48.491,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/documents.py b/app/routers/documents.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/routers/documents.py\n+++ b/app/routers/documents.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from pathlib import Path\n+from typing import Any\n from typing import Any\n\n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store, get_upload_root\n from app.files import delete_stored, persist_bytes, read_stored\n from app.routers.cabinets import require_owned_cabinet\n+from app.security import validate_upload_meta\n from app.store import Store\n\n router = APIRouter()\n@@ -100,6 +102,20 @@ def delete_document(\n     return Response(status_code=204)\n\n+@router.patch(\"/documents/{document_id}\", response_model=DocumentOut)\n+def rename_document(\n+    document_id: int,\n+    title: str = Form(...),\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> DocumentOut:\n+    document = require_owned_document(document_id, user, store)\n+    if not title or len(title.strip()) == 0:\n+        raise HTTPException(status_code=400, detail=\"title must not be empty\")\n+    row = store.update_document(document_id, title.strip())\n+    return _public(row)\n+\n+\n @router.get(\"/documents/{document_id}/content\")\n def download_document(\n     document_id: int,\ndiff --git a/app/store.py b/app/store.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/app/store.py\n+++ b/app/store.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n import sqlite3\n+from typing import Any\n from datetime import datetime, timezone\n from pathlib import Path\n\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n import sqlite3\n+from typing import Any\n from datetime import datetime, timezone\n from pathlib import Path\n\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n import sqlite3\n+from typing import Any\n from datetime import datetime, timezone\n from pathlib import Path\n\n@@ -1,6 +1,7 @@",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 8631,
+    "total_tokens": 12727,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

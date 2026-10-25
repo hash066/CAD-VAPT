@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 5.199,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: patch fragment without header at line 12: @@ -10,6 +11,10 @@ def test_alice_cannot_read_admin_note(client, alice):?\n",
+  "raw_preview": "```diff\ndiff --git a/tests/property/test_idor.py b/tests/property/test_idor.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/tests/property/test_idor.py\n+++ b/tests/property/test_idor.py\n@@ -1,3 +1,4 @@\n \"\"\"ASVS V4: object-level authorization \u2014 alice must not access admin-owned notes (403).\"\"\"\n \n+from tests.property.conftest import PNG_1X1\n from tests.property.conftest import ApiClient\n from tests.property.conftest import client\n from tests.property.conftest import alice\n@@ -10,6 +11,10 @@ def test_alice_cannot_read_admin_note(client, alice):\n     assert response.status_code == 403\n \n \n+def test_alice_cannot_delete_admin_note(client, alice):\n+    response = client.delete(\"/notes/1\", headers=client.auth(alice))\n+    assert response.status_code == 403\n+\n \n def test_alice_cannot_update_or_delete_admin_note(client, alice):\n     headers = client.auth(alice)\n```",
+  "usage": {
+    "completion_tokens": 253,
+    "prompt_tokens": 5976,
+    "total_tokens": 6229,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

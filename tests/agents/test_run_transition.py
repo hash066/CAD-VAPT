@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from agents.run_transition import _load_yaml_prompts, agent_prompt
+from agents.run_transition import _extract_unified_diff, _load_yaml_prompts, agent_prompt
 
 
 def test_load_a1_roadmap():
@@ -15,3 +15,10 @@ def test_agent_prompt_forbids_network():
     text = agent_prompt("Add search")
     assert "Do not call the network" in text
     assert "Add search" in text
+
+
+def test_extract_nebius_fenced_diff():
+    raw = "```diff\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1 +1 @@\n-a\n+b\n```"
+    out = _extract_unified_diff(raw)
+    assert out.startswith("--- a/app/main.py")
+    assert "+b" in out

@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 7.322,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/admin.py b/app/routers/admin.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/admin.py\n+++ b/app/routers/admin.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from pydantic import BaseModel\n from fastapi import APIRouter, Depends, HTTPException, status\n from pydantic import BaseModel\n\n@@ -10,6 +11,11 @@ from app.deps import current_user, get_store\n from app.store import Store\n\n router = APIRouter()\n\n+class DocumentAdminOut(BaseModel):\n+    id: int\n+    owner_id: int\n+    title: str\n+    mime: str\n+    size: int\n\n class UserPublic(BaseModel):\n     id: int\n@@ -25,6 +31,14 @@ def admin_cabinets(user: Any = Depends(current_user), store: Store = Depends(get\n     return [CabinetAdminOut(**dict(row)) for row in store.list_cabinets(None)]\n\n\n+@router.get(\"/admin/documents\", response_model=list[DocumentAdminOut])\n+def admin_documents(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[DocumentAdminOut]:\n+    _require_admin(user)\n+    return [\n+        DocumentAdminOut(\n+            id=row[\"id\"],\n+            owner_id=row[\"owner_id\"],\n+            title=row[\"title\"],\n+            mime=row[\"mime\"],\n+            size=row[\"size\"],\n+        )\n+        for row in store.list_documents(None)\n+    ]\n+\n```",
+  "usage": {
+    "completion_tokens": 367,
+    "prompt_tokens": 8637,
+    "total_tokens": 9004,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

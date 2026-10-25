@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "seconds": 46.465,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 44\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from datetime import date\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -24,6 +25,7 @@ from app.billing.schemas import (\n     CheckoutOut,\n     InvoiceIn,\n     InvoiceOut,\n+    InvoiceInWithDue,\n     LedgerRow,\n )\n from app.kernel.deps import current_user, get_store, require_finance\n@@ -45,7 +47,7 @@ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_s\n     owner = None if user[\"role\"] == \"finance\" else user[\"id\"]\n     return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]\n \n-@router.post(\"/invoices\", response_model=InvoiceOut, status_code=201)\n+@router.post(\"/invoices\", response_model=InvoiceOut, status_code=201)\n def create_invoice(\n     body: InvoiceIn, user: Any = Depends(current_user), store: Store = Depends(get_store)\n ) -> InvoiceOut:\n@@ -53,6 +55,10 @@ def create_invoice(\n     row = store.create_invoice(user[\"id\"], body.title, body.amount_cents)\n     return InvoiceOut(**dict(row))\n \n+@router.post(\"/invoices\", response_model=InvoiceOut, status_code=201)\n+def create_invoice_with_due(\n+    body: InvoiceInWithDue, user: Any = Depends(current_user), store: Store = Depends(get_store)\n+) -> InvoiceOut:\n+    row = store.create_invoice(user[\"id\"], body.title, body.amount_cents, body.due_on)\n+    return InvoiceOut(**dict(row))\n+\n @router.get(\"/invoices/{invoice_id}\", response_model=InvoiceOut)\n def get_invoice(\n     invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)\n@@ -61,6 +67,7 @@ def get_invoice(\n     return InvoiceOut(**dict(require_owned_invoice(invoice_id, user, store)))\n \n @router.put(\"/invoices/{invoice_id}\", response_model=InvoiceOut)\n+def update_invoice_with_due(\n     invoice_id: int,\n     body: InvoiceIn,\n     user: Any = Depends(current_u",
+  "usage": {
+    "completion_tokens": 1912,
+    "prompt_tokens": 6785,
+    "total_tokens": 8697,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "diff_empty": false
+}

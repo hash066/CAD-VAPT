@@ -1,0 +1,123 @@
+diff --git a/app/routers/cabinets.py b/app/routers/cabinets.py
+index 160b7ab..3209015 100644
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -16,11 +16,16 @@ class CabinetIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+ 
+ 
++class ArchiveIn(BaseModel):
++    archived: bool
++
++
+ class CabinetOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     created_at: str
++    archived: bool
+ 
+ 
+ def require_owned_cabinet(cabinet_id: int, user: Any, store: Store) -> Any:
+@@ -33,9 +38,13 @@ def require_owned_cabinet(cabinet_id: int, user: Any, store: Store) -> Any:
+ 
+ 
+ @router.get("/cabinets", response_model=list[CabinetOut])
+-def list_cabinets(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[CabinetOut]:
++def list_cabinets(
++    archived: bool = False,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[CabinetOut]:
+     owner = None if user["role"] == "admin" else user["id"]
+-    return [CabinetOut(**dict(row)) for row in store.list_cabinets(owner)]
++    return [CabinetOut(**dict(row)) for row in store.list_cabinets(owner, archived=archived)]
+ 
+ 
+ @router.post("/cabinets", response_model=CabinetOut, status_code=201)
+@@ -69,6 +78,18 @@ def update_cabinet(
+     return CabinetOut(**dict(row))
+ 
+ 
++@router.patch("/cabinets/{cabinet_id}/archived", response_model=CabinetOut)
++def set_cabinet_archived(
++    cabinet_id: int,
++    body: ArchiveIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> CabinetOut:
++    require_owned_cabinet(cabinet_id, user, store)
++    row = store.set_cabinet_archived(cabinet_id, body.archived)
++    return CabinetOut(**dict(row))
++
++
+ @router.delete("/cabinets/{cabinet_id}", status_code=204)
+ def delete_cabinet(
+     cabinet_id: int,
+diff --git a/app/store.py b/app/store.py
+index c04ab92..5555e98 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -57,6 +57,10 @@ class Store:
+             );
+             """
+         )
++        # Migrate databases created before cabinets had an archived flag.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(cabinets)")}
++        if "archived" not in columns:
++            self.conn.execute("ALTER TABLE cabinets ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -107,16 +111,27 @@ class Store:
+     def cabinet_by_id(self, cabinet_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+ 
+-    def list_cabinets(self, owner_id: int | None) -> list[sqlite3.Row]:
+-        if owner_id is None:
+-            return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+-        return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
++    def list_cabinets(self, owner_id: int | None, archived: bool | None = None) -> list[sqlite3.Row]:
++        clauses, params = [], []
++        if owner_id is not None:
++            clauses.append("owner_id = ?")
++            params.append(owner_id)
++        if archived is not None:
++            clauses.append("archived = ?")
++            params.append(int(archived))
++        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
++        return list(self.conn.execute(f"SELECT * FROM cabinets{where} ORDER BY id", params))
+ 
+     def update_cabinet(self, cabinet_id: int, title: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ? WHERE id = ?", (title, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+ 
++    def set_cabinet_archived(self, cabinet_id: int, archived: bool) -> sqlite3.Row:
++        self.conn.execute("UPDATE cabinets SET archived = ? WHERE id = ?", (int(archived), cabinet_id))
++        self.conn.commit()
++        return self.cabinet_by_id(cabinet_id)
++
+     def delete_cabinet(self, cabinet_id: int) -> None:
+         self.conn.execute("DELETE FROM cabinets WHERE id = ?", (cabinet_id,))
+         self.conn.commit()
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..f982bbd
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8ef17bd
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b9e7ee7
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d8b632f
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e0469d9
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

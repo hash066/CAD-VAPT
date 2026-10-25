@@ -1,0 +1,73 @@
+diff --git a/app/routers/cabinets.py b/app/routers/cabinets.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from typing import Any
+
++from pydantic import BaseModel
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+
+@@ -10,6 +11,10 @@
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored
+ from app.store import Store
+
++class CabinetStats(BaseModel):
++    document_count: int
++    used_bytes: int
++
+ router = APIRouter()
+
+
+@@ -100,3 +107,17 @@ def get_cabinet(
+     return CabinetOut(**dict(require_owned_cabinet(cabinet_id, user, store)))
+
+
++@router.get("/cabinets/{cabinet_id}/stats", response_model=CabinetStats)
++def get_cabinet_stats(
++    cabinet_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> CabinetStats:
++    require_owned_cabinet(cabinet_id, user, store)
++    documents = store.list_documents(cabinet_id)
++    document_count = len(documents)
++    used_bytes = sum(doc["size"] for doc in documents)
++    return CabinetStats(
++        document_count=document_count,
++        used_bytes=used_bytes,
++    )
+diff --git a/tests/property/test_idor.py b/tests/property/test_idor.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/tests/property/test_idor.py
++++ b/tests/property/test_idor.py
+@@ -1,6 +1,7 @@
+ """Object-level authorization: alice (user) must not access admin-owned cabinet/document id=1."""
+
++from typing import Any
+ from tests.property.conftest import PNG_1X1
+
+ PROTECTED = (
+@@ -10,6 +11,7 @@
+     ("GET", "/cabinets/1/documents"),
+     ("GET", "/documents/1"),
+     ("GET", "/documents/1/content"),
++    ("GET", "/cabinets/1/stats"),
+     ("DELETE", "/documents/1"),
+     ("GET", "/admin/users"),
+     ("GET", "/admin/cabinets"),
+@@ -20,6 +22,10 @@
+     assert response.status_code == 403
+
+
++def test_alice_cannot_read_admin_cabinet_stats(client, alice):
++    response = client.get("/cabinets/1/stats", headers=client.auth(alice))
++    assert response.status_code == 403
++
+ def test_alice_cannot_update_or_delete_admin_cabinet(client, alice, admin):
+     headers = client.auth(alice)
+     assert client.put("/cabinets/1", json={"title": "hijack"}, headers=headers).status_code == 403

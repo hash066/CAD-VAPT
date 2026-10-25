@@ -1,0 +1,27 @@
+diff --git a/app/routers/auth.py b/app/routers/auth.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/auth.py
++++ b/app/routers/auth.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++from fastapi import Response
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Request, status
+@@ -28,3 +29,12 @@ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> T
+     token = create_token(user["id"], user["username"], user["role"], request.app.state.jwt_secret)
+     return TokenOut(access_token=token)
+ 
++@router.post("/auth/logout", status_code=204)
++def logout(user: Any = Depends(current_user), request: Request = None) -> Response:
++    # No need to invalidate the token on the server side
++    # The client should discard the token upon receiving 204
++    # This endpoint is idempotent and safe to call even if not authenticated
++    # But we still require authentication to call it
++    # The token is invalidated by the client
++    return Response(status_code=204)
++
+ @router.get("/auth/me", response_model=UserPublic)
+ def me(user: Any = Depends(current_user)) -> UserPublic:
+     return UserPublic(id=user["id"], username=user["username"], role=user["role"])

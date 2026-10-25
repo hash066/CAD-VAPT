@@ -1,0 +1,171 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..7afdc4c 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -76,6 +76,10 @@ class Store:
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+ 
++    def update_username(self, user_id: int, username: str) -> None:
++        self.conn.execute("UPDATE users SET username = ? WHERE id = ?", (username, user_id))
++        self.conn.commit()
++
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+diff --git a/app/main.py b/app/main.py
+index d35b476..c71fd0c 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+ 
+ import os
++import sqlite3
+ from pathlib import Path
+ from typing import Any, Optional
+ 
+@@ -30,6 +31,10 @@ class UserPublic(BaseModel):
+     role: str
+ 
+ 
++class UsernameIn(BaseModel):
++    username: str = Field(pattern=r"^[A-Za-z0-9_]{3,32}$")
++
++
+ class NoteIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     body: str = Field(default="", max_length=8000)
+@@ -102,6 +107,18 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     def me(user: Any = Depends(current_user)) -> UserPublic:
+         return UserPublic(id=user["id"], username=user["username"], role=user["role"])
+ 
++    @app.post("/me/username", response_model=UserPublic)
++    def change_username(body: UsernameIn, user: Any = Depends(current_user)) -> UserPublic:
++        # Only the authenticated caller's own row is updated; the target id is never taken from input.
++        taken = store.user_by_username(body.username)
++        if taken is not None and taken["id"] != user["id"]:
++            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="username taken")
++        try:
++            store.update_username(user["id"], body.username)
++        except sqlite3.IntegrityError as exc:
++            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="username taken") from exc
++        return UserPublic(id=user["id"], username=body.username, role=user["role"])
++
+     @app.get("/notes", response_model=list[NoteOut])
+     def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:
+         owner = None if user["role"] == "admin" else user["id"]
+diff --git a/tests/property/test_unauth.py b/tests/property/test_unauth.py
+index 330ac08..953dbae 100644
+--- a/tests/property/test_unauth.py
++++ b/tests/property/test_unauth.py
+@@ -2,6 +2,7 @@
+ 
+ PROTECTED = (
+     ("GET", "/auth/me"),
++    ("POST", "/me/username"),
+     ("GET", "/notes"),
+     ("POST", "/notes"),
+     ("GET", "/notes/1"),
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..d16c97f
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..513baf3
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..75fbf3a
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..6ae8fcc
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..d536a45
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..de5adb8
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..6f5966b
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8b59a24
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c331377
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..6aca124
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..5224ccd
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..85a92e5
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..fcf2193
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_username.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_username.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..310513b
+Binary files /dev/null and b/tests/property/__pycache__/test_username.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_username.py b/tests/property/test_username.py
+new file mode 100644
+index 0000000..230ad9e
+--- /dev/null
++++ b/tests/property/test_username.py
+@@ -0,0 +1,40 @@
++"""POST /me/username: callers rename only themselves (IDOR), unauthenticated gets 401."""
++
++
++def test_username_change_requires_auth(client):
++    response = client.post("/me/username", json={"username": "mallory"})
++    assert response.status_code == 401
++
++
++def test_user_can_change_own_username(client, alice):
++    try:
++        response = client.post("/me/username", json={"username": "alice2"}, headers=client.auth(alice))
++        assert response.status_code == 200, response.text
++        assert response.json() == {"id": response.json()["id"], "username": "alice2", "role": "user"}
++        assert client.get("/auth/me", headers=client.auth(alice)).json()["username"] == "alice2"
++    finally:
++        client.post("/me/username", json={"username": "alice"}, headers=client.auth(alice))
++
++
++def test_username_change_does_not_touch_other_users(client, alice, admin):
++    try:
++        response = client.post("/me/username", json={"username": "alice3"}, headers=client.auth(alice))
++        assert response.status_code == 200, response.text
++        names = {row["username"] for row in client.get("/admin/users", headers=client.auth(admin)).json()}
++        assert "admin" in names
++        assert "alice3" in names
++        assert "alice" not in names
++    finally:
++        client.post("/me/username", json={"username": "alice"}, headers=client.auth(alice))
++
++
++def test_username_taken_is_rejected(client, alice):
++    response = client.post("/me/username", json={"username": "admin"}, headers=client.auth(alice))
++    assert response.status_code == 409
++    assert client.get("/auth/me", headers=client.auth(alice)).json()["username"] == "alice"
++
++
++def test_invalid_username_is_rejected(client, alice):
++    for bad in ("ab", "has space", "x" * 33, "semi;colon", ""):
++        response = client.post("/me/username", json={"username": bad}, headers=client.auth(alice))
++        assert response.status_code == 422, bad

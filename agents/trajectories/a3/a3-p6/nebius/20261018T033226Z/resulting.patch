@@ -1,0 +1,81 @@
+diff --git a/app/routers/__init__.py b/app/routers/__init__.py
+index 0000000..1111111 100644
+--- /dev/null
++++ b/app/routers/__init__.py
+@@ -0,0 +1,1 @@
++from app.routers import auth, cabinets, documents, admin
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 0000000..1111111 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from pathlib import Path
++from typing import Any
+ from typing import Any
+
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, status
+@@ -10,6 +11,7 @@
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+ from app.routers.cabinets import require_owned_cabinet
++from app.store import Store
+ from app.security import validate_upload_meta
+ from app.store import Store
+
+@@ -100,3 +102,20 @@ def delete_document(
+     return Response(status_code=204)
+
++@router.get("/me/quota", response_model=dict)
++def get_user_quota(
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> dict:
++    """Return used_bytes and limit_bytes for the current user only."""
++    # Local limit: 100 MB
++    limit_bytes = 100 * 1024 * 1024
++    # Calculate used bytes from all documents owned by the user
++    total_used = 0
++    for row in store.list_documents(None):
++        if row["owner_id"] == user["id"]:
++            total_used += row["size"]
++    return {
++        "used_bytes": total_used,
++        "limit_bytes": limit_bytes,
++    }
+diff --git a/tests/property/test_quota.py b/tests/property/test_quota.py
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/tests/property/test_quota.py
+@@ -0,0 +1,20 @@
++"""Test the /me/quota endpoint."""
++
++def test_quota_requires_auth(client):
++    response = client.get("/me/quota")
++    assert response.status_code == 401
++
++
++def test_quota_returns_user_usage(client, alice):
++    response = client.get("/me/quota", headers=client.auth(alice))
++    assert response.status_code == 200
++    data = response.json()
++    assert "used_bytes" in data
++    assert "limit_bytes" in data
++    assert data["limit_bytes"] == 100 * 1024 * 1024
++    assert data["used_bytes"] >= 0
++
++
++def test_quota_only_includes_own_documents(client, alice):
++    # Create a document in a cabinet owned by admin
++    cabinet_id = client.post("/cabinets", json={"title": "admin-only"}, headers=client.auth("admin")).json()["id"]
++    client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth("admin"),
++        files={"upload": ("test.txt", b"admin data", "text/plain")},
++    )
++    # Alice should not see admin's usage
++    response = client.get("/me/quota", headers=client.auth(alice))
++    assert response.status_code == 200
++    assert response.json()["used_bytes"] == 0

@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "seconds": 68.986,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "diff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import ",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 5979,
+    "total_tokens": 10075,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "diff_empty": false
+}

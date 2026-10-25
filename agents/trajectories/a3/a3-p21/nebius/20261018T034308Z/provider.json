@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 6.91,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"A3 docs API: FastAPI shell that mounts split routers and a dedicated upload directory.\"\"\"\n\n import os\n+from pathlib import Path\n from pathlib import Path\n\n from fastapi import FastAPI\n\n@@ -38,6 +39,12 @@ def create_app(\n     @app.get(\"/health\")\n     def health() -> dict[str, str]:\n         return {\"status\": \"ok\"}\n+    \n+    @app.get(\"/health\")\n+    def health_with_upload() -> dict[str, Any]:\n+        upload_dir_ok = (app.state.upload_root / \"test-write\").write_text(\"test\") is not None\n+        return {\"status\": \"ok\", \"upload_dir_ok\": upload_dir_ok}\n+\n     return app\n```",
+  "usage": {
+    "completion_tokens": 217,
+    "prompt_tokens": 8632,
+    "total_tokens": 8849,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

@@ -1,0 +1,48 @@
+diff --git a/app/db.py b/app/db.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -1,6 +1,7 @@
+ """SQLite store with deterministic seed users."""
+
++from typing import Optional
+ from __future__ import annotations
+
+ import sqlite3
+@@ -108,7 +109,7 @@ def list_notes(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
+-    def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
++    def list_notes_paginated(self, owner_id: int | None, limit: int, offset: int) -> list[sqlite3.Row]:
++        if owner_id is None:
++            return list(self.conn.execute("SELECT * FROM notes ORDER BY id LIMIT ? OFFSET ?", (limit, offset)))
++        return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id LIMIT ? OFFSET ?", (owner_id, limit, offset)))
+     def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
+         self.conn.commit()
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
++from typing import Optional
+ import os
+ from pathlib import Path
+ from typing import Any, Optional
+@@ -100,7 +101,7 @@ def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:
+         owner = None if user["role"] == "admin" else user["id"]
+         return [NoteOut(**dict(row)) for row in store.list_notes(owner)]
+
+-    @app.get("/notes", response_model=list[NoteOut])
++    @app.get("/notes", response_model=list[NoteOut])
+     def list_notes(
+         user: Any = Depends(current_user),
+         limit: int = 10,
+         offset: int = 0,
+     ) -> list[NoteOut]:
+         owner = None if user["role"] == "admin" else user["id"]
+-        return [NoteOut(**dict(row)) for row in store.list_notes(owner)]
++        return [NoteOut(**dict(row)) for row in store.list_notes_paginated(owner, limit, offset)]

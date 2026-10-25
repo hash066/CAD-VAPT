@@ -1,0 +1,37 @@
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
++from typing import List
+ import os
+ from pathlib import Path
+ from typing import Any, Optional
+@@ -10,6 +11,7 @@
+ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
++from sqlalchemy import or_
+
+ from app.db import Store
+ from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload
+@@ -100,6 +102,18 @@ def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:
+     return [NoteOut(**dict(row)) for row in store.list_notes(owner)]
+
++@app.get("/notes/search", response_model=List[NoteOut])
++def search_notes(q: str, user: Any = Depends(current_user)) -> List[NoteOut]:
++    if not q:
++        return []
++    owner = None if user["role"] == "admin" else user["id"]
++    query = f"%{q}%"
++    rows = store.conn.execute(
++        "SELECT * FROM notes WHERE owner_id = ? AND (title LIKE ? OR body LIKE ?) ORDER BY id",
++        (owner, query, query),
++    ).fetchall()
++    return [NoteOut(**dict(row)) for row in rows]
++
+ @app.post("/notes", response_model=NoteOut, status_code=201)
+ def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+     row = store.create_note(user["id"], body.title, body.body)

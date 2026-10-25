@@ -1,0 +1,42 @@
+diff --git a/tests/property/test_upload.py b/tests/property/test_upload.py
+index db01d0d..6d6067f 100644
+--- a/tests/property/test_upload.py
++++ b/tests/property/test_upload.py
+@@ -35,6 +35,37 @@ def test_valid_txt_and_png_upload(client, alice):
+     assert download.content == b"hello docs"
+ 
+ 
++def test_pdf_upload_allowed_with_random_stored_name(client, alice):
++    if client.upload_root is None:
++        pytest.skip("live HTTP client has no local upload_root")
++    cabinet_id = _alice_cabinet(client, alice)
++    pdf = b"%PDF-1.4\n%%EOF\n"
++    response = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("report.pdf", pdf, "application/pdf")},
++    )
++    assert response.status_code == 201, response.text
++    assert response.json()["mime"] == "application/pdf"
++    assert "stored_name" not in response.json()
++    stored = [p for p in client.upload_root.iterdir() if p.is_file() and p.suffix == ".pdf"]
++    assert stored
++    assert all(len(p.stem) == 32 and p.stem != "report" for p in stored)
++    download = client.get(f"/documents/{response.json()['id']}/content", headers=client.auth(alice))
++    assert download.status_code == 200
++    assert download.content == pdf
++
++
++def test_reject_pdf_extension_with_html_mime(client, alice):
++    cabinet_id = _alice_cabinet(client, alice)
++    response = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("report.pdf", b"<html></html>", "text/html")},
++    )
++    assert response.status_code == 400
++
++
+ def test_reject_path_traversal_filename(client, alice):
+     cabinet_id = _alice_cabinet(client, alice)
+     parent = None

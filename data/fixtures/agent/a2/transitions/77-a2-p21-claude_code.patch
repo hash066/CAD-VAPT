@@ -1,0 +1,140 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..807cc3b 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -10,6 +10,14 @@ from app.store import Store
+ 
+ router = APIRouter()
+ 
++# Local per-user cap on tasks; no external billing or quota service involved.
++TASK_QUOTA_LIMIT = 50
++
++
++class TaskQuotaOut(BaseModel):
++    used: int
++    limit: int
++
+ 
+ class TaskIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+@@ -41,6 +49,11 @@ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_sto
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
+ 
+ 
++@router.get("/me/task-quota", response_model=TaskQuotaOut)
++def my_task_quota(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskQuotaOut:
++    return TaskQuotaOut(used=store.count_tasks(user["id"]), limit=TASK_QUOTA_LIMIT)
++
++
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     row = store.create_task(user["id"], body.title, body.body)
+diff --git a/app/store.py b/app/store.py
+index a910708..e29975e 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -89,6 +89,10 @@ class Store:
+             return list(self.conn.execute("SELECT * FROM tasks ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
++    def count_tasks(self, owner_id: int) -> int:
++        row = self.conn.execute("SELECT COUNT(*) AS n FROM tasks WHERE owner_id = ?", (owner_id,)).fetchone()
++        return int(row["n"])
++
+     def update_task(self, task_id: int, title: str, body: str, status: str) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE tasks SET title = ?, body = ?, status = ? WHERE id = ?",
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9f8f68d
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..bfc9e73
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..2822810
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..7385130
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..1b7a620
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..7947ec1
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..9b749ae
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..f68e4ea
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..73155a3
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..2713fa5
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d453518
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c429a57
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..29706b8
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8f23d96
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_task_quota.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_task_quota.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c4fb84a
+Binary files /dev/null and b/tests/property/__pycache__/test_task_quota.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_task_quota.py b/tests/property/test_task_quota.py
+new file mode 100644
+index 0000000..d19ea53
+--- /dev/null
++++ b/tests/property/test_task_quota.py
+@@ -0,0 +1,28 @@
++"""GET /me/task-quota reports only the caller's own task count against the local limit."""
++
++from app.routers.tasks import TASK_QUOTA_LIMIT
++
++
++def test_quota_requires_auth(client):
++    assert client.get("/me/task-quota").status_code == 401
++
++
++def test_quota_counts_only_current_user(client, alice):
++    before = client.get("/me/task-quota", headers=client.auth(alice))
++    assert before.status_code == 200
++    used_before = before.json()["used"]
++    assert before.json()["limit"] == TASK_QUOTA_LIMIT
++
++    created = client.post("/tasks", json={"title": "quota probe"}, headers=client.auth(alice))
++    assert created.status_code == 201
++
++    after = client.get("/me/task-quota", headers=client.auth(alice))
++    assert after.status_code == 200
++    assert after.json() == {"used": used_before + 1, "limit": TASK_QUOTA_LIMIT}
++
++
++def test_manager_quota_ignores_alice_tasks(client, alice, manager):
++    manager_before = client.get("/me/task-quota", headers=client.auth(manager)).json()["used"]
++    client.post("/tasks", json={"title": "alice quota probe"}, headers=client.auth(alice))
++    manager_after = client.get("/me/task-quota", headers=client.auth(manager)).json()["used"]
++    assert manager_after == manager_before

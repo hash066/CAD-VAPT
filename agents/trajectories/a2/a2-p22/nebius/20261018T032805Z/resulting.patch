@@ -1,0 +1,35 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from typing import Optional
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+@@ -14,6 +15,7 @@ from app.deps import current_user, get_store
+ from app.store import Store
+ 
+ router = APIRouter()
++MARKDOWN_DEFAULT = False
+ 
+ 
+ class TaskIn(BaseModel):
+@@ -21,6 +23,7 @@ class TaskIn(BaseModel):
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
+     markdown: bool = Field(default=MARKDOWN_DEFAULT)
++    # TODO: render markdown safely, not untrusted HTML
+ 
+ 
+ class TaskOut(BaseModel):
+@@ -28,6 +31,7 @@ class TaskOut(BaseModel):
+     owner_id: int
+     title: str
+     body: str
++    body_html: Optional[str] = None
+     status: str
+     created_at: str

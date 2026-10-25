@@ -1,0 +1,29 @@
+# Manual publish. Requires a PyPI trusted-publisher or API token in secrets.
+# Do not put tokens in the repo. Never upload .env.
+
+name: Publish cad-vapt to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type publish to upload dist/ built on this runner
+        required: true
+
+jobs:
+  build-publish:
+    if: github.event.inputs.confirm == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build
+      - run: python scripts/check_sdist.py
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

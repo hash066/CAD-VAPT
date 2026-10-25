@@ -1,0 +1,54 @@
+diff --git a/app/notes/routes.py b/app/notes/routes.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/notes/routes.py
++++ b/app/notes/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from typing import Any
+
++from fastapi import APIRouter, Depends, HTTPException, status
+ from fastapi import APIRouter, Depends, HTTPException, status
+
+ from app.billing.policy import require_owned_invoice
+@@ -10,6 +11,7 @@ from app.kernel.deps import current_user, get_store
+ from app.kernel.store import Store
+ from app.notes.schemas import NoteIn, NoteOut
+
++router = APIRouter()
+ 
+ @router.get("/invoices/{invoice_id}/notes", response_model=list[NoteOut])
+ def list_notes(
+@@ -45,3 +47,14 @@ def get_note(
+     return NoteOut(**dict(row))
+ 
++@router.get("/invoices/{invoice_id}/notes/{note_id}/stats", response_model=dict)
++def get_note_stats(
++    invoice_id: int,
++    note_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> dict:
++    require_owned_invoice(invoice_id, user, store)
++    row = store.note_by_id(note_id)
++    if row is None or row["invoice_id"] != invoice_id:
++        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not found")
++    return {"chars": len(row["body"])}
+diff --git a/app/notes/schemas.py b/app/notes/schemas.py
+index 8a9b0c1..d1e2f3g 100644
+--- a/app/notes/schemas.py
++++ b/app/notes/schemas.py
+@@ -1,5 +1,6 @@
+ from pydantic import BaseModel, Field
+
+
+ class NoteIn(BaseModel):
+     body: str = Field(min_length=1, max_length=4000)
+
+
+ class NoteOut(BaseModel):
+     id: int
+     invoice_id: int
+     owner_id: int
+     body: str
+     created_at: str

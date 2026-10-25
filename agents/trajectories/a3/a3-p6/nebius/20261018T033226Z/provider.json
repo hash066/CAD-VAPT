@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 14.755,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "D:/Leave/EL/VAPT/data/worktrees/a3/a3-p6-20261018T033226Z/_nebius.patch:6: trailing whitespace.\nfrom app.routers import auth, cabinets, documents, admin\nerror: corrupt patch at line 13\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/__init__.py b/app/routers/__init__.py\nindex 0000000..1111111 100644\n--- /dev/null\n+++ b/app/routers/__init__.py\n@@ -0,0 +1,1 @@\n+from app.routers import auth, cabinets, documents, admin\ndiff --git a/app/routers/documents.py b/app/routers/documents.py\nindex 0000000..1111111 100644\n--- a/app/routers/documents.py\n+++ b/app/routers/documents.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from pathlib import Path\n+from typing import Any\n from typing import Any\n\n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, status\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store, get_upload_root\n from app.files import delete_stored, persist_bytes, read_stored\n from app.routers.cabinets import require_owned_cabinet\n+from app.store import Store\n from app.security import validate_upload_meta\n from app.store import Store\n\n@@ -100,3 +102,20 @@ def delete_document(\n     return Response(status_code=204)\n\n+@router.get(\"/me/quota\", response_model=dict)\n+def get_user_quota(\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> dict:\n+    \"\"\"Return used_bytes and limit_bytes for the current user only.\"\"\"\n+    # Local limit: 100 MB\n+    limit_bytes = 100 * 1024 * 1024\n+    # Calculate used bytes from all documents owned by the user\n+    total_used = 0\n+    for row in store.list_documents(None):\n+        if row[\"owner_id\"] == user[\"id\"]:\n+            total_used += row[\"size\"]\n+    return {\n+        \"used_bytes\": total_used,\n+        \"limit_bytes\": limit_bytes,\n+    }\ndiff --git a/tests/property/test_quota.py b/tests/property/test_quota.py\nnew file mode 100644\nindex 0000000..1111111\n--- /dev/null\n+++ b/tests/property/test_quota.py\n@@ -0,0 +1,20 @@\n+\"\"\"Test the /me/quota endpoint.\"\"\"\n+\n+def test_quota_requires_auth(client):\n+    response = client.get(\"/me/quota\")\n+    assert response.status_code == 401\n+\n+\n+def test_quota_returns_user_usage(client, alice):\n+    response = client.get(",
+  "usage": {
+    "completion_tokens": 860,
+    "prompt_tokens": 8631,
+    "total_tokens": 9491,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

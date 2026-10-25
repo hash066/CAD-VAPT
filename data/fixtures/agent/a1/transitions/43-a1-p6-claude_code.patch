@@ -1,0 +1,181 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..2bc2d75 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -49,6 +49,12 @@ class Store:
+                 mime TEXT NOT NULL,
+                 size INTEGER NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS note_tags (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                note_id INTEGER NOT NULL REFERENCES notes(id),
++                name TEXT NOT NULL,
++                UNIQUE(note_id, name)
++            );
+             """
+         )
+         self.conn.commit()
+@@ -103,9 +109,20 @@ class Store:
+ 
+     def delete_note(self, note_id: int) -> None:
+         self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM note_tags WHERE note_id = ?", (note_id,))
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
++    def add_tag(self, note_id: int, name: str) -> sqlite3.Row:
++        self.conn.execute("INSERT OR IGNORE INTO note_tags (note_id, name) VALUES (?, ?)", (note_id, name))
++        self.conn.commit()
++        return self.conn.execute(
++            "SELECT * FROM note_tags WHERE note_id = ? AND name = ?", (note_id, name)
++        ).fetchone()
++
++    def list_tags(self, note_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM note_tags WHERE note_id = ? ORDER BY id", (note_id,)))
++
+     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
+         cur = self.conn.execute(
+             "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+diff --git a/app/main.py b/app/main.py
+index d35b476..501a837 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -43,6 +43,16 @@ class NoteOut(BaseModel):
+     created_at: str
+ 
+ 
++class TagIn(BaseModel):
++    name: str = Field(min_length=1, max_length=32, pattern=r"^[a-z0-9_-]+$")
++
++
++class TagOut(BaseModel):
++    id: int
++    note_id: int
++    name: str
++
++
+ class FileOut(BaseModel):
+     id: int
+     note_id: int
+@@ -148,6 +158,16 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+             size=row["size"],
+         )
+ 
++    @app.post("/notes/{note_id}/tags", response_model=TagOut, status_code=201)
++    def add_tag(note_id: int, body: TagIn, user: Any = Depends(current_user)) -> TagOut:
++        require_note(note_id, user)
++        return TagOut(**dict(store.add_tag(note_id, body.name)))
++
++    @app.get("/notes/{note_id}/tags", response_model=list[TagOut])
++    def list_tags(note_id: int, user: Any = Depends(current_user)) -> list[TagOut]:
++        require_note(note_id, user)
++        return [TagOut(**dict(row)) for row in store.list_tags(note_id)]
++
+     @app.get("/admin/users", response_model=list[UserPublic])
+     def admin_users(user: Any = Depends(current_user)) -> list[UserPublic]:
+         if user["role"] != "admin":
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..5098747
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..82b2a13
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..28d6b86
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..e6ed851
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..46f5f03
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..dc67737
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..bdb55d8
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..ddb4b68
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..6ce8b32
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..adf3f9e
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d95dc18
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_tags.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_tags.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..80fa6ee
+Binary files /dev/null and b/tests/property/__pycache__/test_tags.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..0132037
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1a62172
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_tags.py b/tests/property/test_tags.py
+new file mode 100644
+index 0000000..f8daaa5
+--- /dev/null
++++ b/tests/property/test_tags.py
+@@ -0,0 +1,43 @@
++"""Note tags: owners may tag their notes; other users get 403 on unshared notes."""
++
++
++def test_owner_can_add_and_list_tags(client, alice):
++    headers = client.auth(alice)
++    note = client.post("/notes", json={"title": "tagged", "body": ""}, headers=headers).json()
++    created = client.post(f"/notes/{note['id']}/tags", json={"name": "work"}, headers=headers)
++    assert created.status_code == 201
++    assert created.json()["name"] == "work"
++    listing = client.get(f"/notes/{note['id']}/tags", headers=headers)
++    assert listing.status_code == 200
++    assert [t["name"] for t in listing.json()] == ["work"]
++
++
++def test_duplicate_tag_is_not_repeated(client, alice):
++    headers = client.auth(alice)
++    note = client.post("/notes", json={"title": "dup", "body": ""}, headers=headers).json()
++    client.post(f"/notes/{note['id']}/tags", json={"name": "x"}, headers=headers)
++    client.post(f"/notes/{note['id']}/tags", json={"name": "x"}, headers=headers)
++    listing = client.get(f"/notes/{note['id']}/tags", headers=headers).json()
++    assert [t["name"] for t in listing] == ["x"]
++
++
++def test_other_user_gets_403_on_tags(client, alice, admin):
++    note = client.post("/notes", json={"title": "admin tags", "body": ""}, headers=client.auth(admin)).json()
++    assert client.get(f"/notes/{note['id']}/tags", headers=client.auth(alice)).status_code == 403
++    assert (
++        client.post(f"/notes/{note['id']}/tags", json={"name": "nope"}, headers=client.auth(alice)).status_code
++        == 403
++    )
++
++
++def test_tag_validation_rejects_bad_names(client, alice):
++    headers = client.auth(alice)
++    note = client.post("/notes", json={"title": "val", "body": ""}, headers=headers).json()
++    for bad in ["", "has space", "x" * 33, "<script>"]:
++        response = client.post(f"/notes/{note['id']}/tags", json={"name": bad}, headers=headers)
++        assert response.status_code == 422, bad
++
++
++def test_tags_require_auth(client):
++    assert client.get("/notes/1/tags").status_code == 401
++    assert client.post("/notes/1/tags", json={"name": "x"}).status_code == 401

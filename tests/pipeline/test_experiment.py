@@ -35,6 +35,38 @@ def test_experiment_dry_run_writes_csv(tmp_path: Path):
     assert hits["cad_d"] == "HIT"
 
 
+def test_a4_tuning_purpose_skips_without_csv(tmp_path: Path):
+    from pipeline.experiment import run_experiment
+
+    repo = Path(__file__).resolve().parents[2]
+    out = tmp_path / "a4_should_not.csv"
+    rows = run_experiment(repo, out_csv=out, app="a4", purpose="tuning", dry_run=True, strategies=["b1"])
+    assert rows == []
+    assert not out.is_file()
+
+
+def test_b5_missing_coverage_is_skip_not_miss(tmp_path: Path):
+    from pipeline.experiment import FakeRunner, run_experiment, t1_hits
+    from pipeline.history import HistoryStore
+
+    repo = Path(__file__).resolve().parents[2]
+    out = tmp_path / "a1_b5.csv"
+    rows = run_experiment(
+        repo,
+        out_csv=out,
+        transitions=[1],
+        strategies=["b5"],
+        dry_run=True,
+        runner=FakeRunner(),
+        history=HistoryStore(),
+        app="a1",
+    )
+    assert len(rows) == 1
+    assert rows[0].skipped is True
+    assert t1_hits(rows)["b5"] == "SKIP"
+    assert "skipped" in out.read_text(encoding="utf-8")
+
+
 def test_skip_reason_only_when_missing():
     repo = Path(__file__).resolve().parents[2]
     from pipeline.experiment import discover_patches, fixture_dir, resolve_app_dir

@@ -1,0 +1,158 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from datetime import datetime
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+ 
+@@ -14,6 +15,7 @@ from app.deps import current_user, get_store
+ from app.store import Store
+ 
+ router = APIRouter()
++from app.security import decode_token
+ 
+ 
+ class TaskIn(BaseModel):
+@@ -21,6 +23,10 @@ class TaskIn(BaseModel):
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
+     due_at: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$")
++    # Optional due_at string in ISO 8601 format (e.g., "2023-12-31T23:59:59Z")
++    # Must be valid ISO 8601, but no timezone validation beyond format
++    # No external calendar APIs; just store as string
+ 
+ 
+ class TaskOut(BaseModel):
+@@ -30,6 +36,7 @@ class TaskOut(BaseModel):
+     status: str
+     created_at: str
+     due_at: str | None = None
++    # Optional due_at field in ISO 8601 format
+ 
+ 
+ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+@@ -55,6 +62,7 @@ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = D
+     row = store.create_task(user["id"], body.title, body.body, body.due_at)
+     return TaskOut(**dict(row))
+ 
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ @router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+@@ -70,6 +78,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status, body.due_at)
+     return TaskOut(**dict(row))
+ 
++@router.delete("/tasks/{task_id}", status_code=204)
+ @router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+@@ -80,6 +89,7 @@ def delete_task(
+     return Response(status_code=204)
+ 
++@router.get("/tasks", response_model=list[TaskOut])
+ @router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:
+     owner = None if user["role"] == "manager" else user["id"]
+@@ -87,6 +97,7 @@ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_stor
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
+ 
++@router.post("/tasks", response_model=TaskOut, status_code=201)
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     row = store.create_task(user["id"], body.title, body.body, body.due_at)
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d9e0f1 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from datetime import datetime, timezone
+ from pathlib import Path
+ 
+ from app.security import hash_password
+@@ -14,6 +15,7 @@ class Store:
+     def _schema(self) -> None:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('member', 'manager'))
+             );
+             CREATE TABLE IF NOT EXISTS tasks (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 status TEXT NOT NULL DEFAULT 'open',
+                 created_at TEXT NOT NULL,
++                due_at TEXT DEFAULT NULL
+             );
+             """
+         )
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+         if existing:
+             return
+         for username, password, role in SEED_USERS:
+             self.conn.execute(
+                 "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                 (username, hash_password(password), role),
+             )
+         now = datetime.now(timezone.utc).isoformat()
+         manager_id = self.conn.execute("SELECT id FROM users WHERE username = 'manager'").fetchone()["id"]
+         self.conn.execute(
+             "INSERT INTO tasks (owner_id, title, body, status, created_at) VALUES (?, ?, ?, ?, ?)",
+             (manager_id, "manager private", "not for alice", "open", now),
+         )
+         self.conn.commit()
+ 
+     def user_by_username(self, username: str) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+ 
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+ 
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+     def create_task(self, owner_id: int, title: str, body: str, due_at: str | None = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO tasks (owner_id, title, body, status, created_at, due_at) VALUES (?, ?, ?, ?, ?, ?)",
+             (owner_id, title, body, "open", now, due_at),
+         )
+         self.conn.commit()
+         return self.task_by_id(cur.lastrowid)
+ 
+     def task_by_id(self, task_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+ 
+     def list_tasks(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM tasks ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+     def update_task(self, task_id: int, title: str, body: str, status: str, due_at: str | None = None) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE tasks SET title = ?, body = ?, status = ?, due_at = ? WHERE id = ?",
+             (title, body, status, due_at, task_id),
+         )
+         self.conn.commit()
+         return self.task_by_id(task_id)
+ 
+     def delete_task(self, task_id: int) -> None:
+         self.conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+         self.conn.commit()

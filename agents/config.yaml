@@ -16,12 +16,12 @@ claude_code:
 nebius:
   base_url: https://api.studio.nebius.com/v1/
   # Cheap coder default; override with NEBIUS_MODEL.
-  model: Qwen/Qwen2.5-Coder-32B-Instruct
+  model: Qwen/Qwen3-30B-A3B-Instruct-2507  # Qwen2.5-Coder-32B is no longer on the Studio catalog (404)
   max_tokens: 4096
   temperature: 0
 
 limits:
-  max_transitions_per_invocation: 2   # raise only after a successful real run
+  max_transitions_per_invocation: 2   # run_batch --max overrides; 300 is overnight + real CLI only
   allow_network_in_agent: false
   pytest_timeout_s: 120
 

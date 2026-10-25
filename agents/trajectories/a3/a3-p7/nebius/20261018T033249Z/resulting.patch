@@ -1,0 +1,146 @@
+diff --git a/tests/property/test_upload.py b/tests/property/test_upload.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/tests/property/test_upload.py
++++ b/tests/property/test_upload.py
+@@ -1,6 +1,7 @@
+ """ASVS V12: reject path traversal, oversize, and disallowed MIME; store only under the upload root."""
+
++import pytest
+ import pytest
+
+ from tests.property.conftest import PNG_1X1
+
+
+@@ -10,6 +11,10 @@ def _alice_cabinet(client, alice) -> int:
+     return response.json()["id"]
+
+
++def test_reject_invalid_stored_name(client, alice):
++    cabinet_id = _alice_cabinet(client, alice)
++    for name in ("..", ".", "a/..", "a/../b", "a/./b", "a\\b", "a\\..\\b"):
++        response = client.post(
++            f"/cabinets/{cabinet_id}/documents",
++            headers=client.auth(alice),
++            files={"upload": (name, b"hello", "text/plain")},
++        )
++        assert response.status_code == 400, name
++
++
+ def test_valid_txt_and_png_upload(client, alice):
+     cabinet_id = _alice_cabinet(client, alice)
+     txt = client.post(
+@@ -20,6 +25,10 @@ def test_valid_txt_and_png_upload(client, alice):
+     assert txt.status_code == 201, txt.text
+     body = txt.json()
+     assert body["mime"] == "text/plain"
++    assert ".." not in body["stored_name"]
++    assert "/" not in body["stored_name"]
++    assert "\\" not in body["stored_name"]
++    assert "x" in body["stored_name"]
+     assert body["original_name"] == "notes.txt"
+     assert "stored_name" not in body
+     assert ".." not in str(body)
+@@ -30,6 +39,10 @@ def test_valid_txt_and_png_upload(client, alice):
+     assert png.status_code == 201
+     download = client.get(f"/documents/{txt.json()['id']}/content", headers=client.auth(alice))
+     assert download.status_code == 200
++    assert "stored_name" not in download.json()
++    assert "stored_name" not in download.headers
++    assert "stored_name" not in download.text
++    assert "stored_name" not in download.content.decode()
+     assert download.content == b"hello docs"
+
+
+ def test_reject_path_traversal_filename(client, alice):
+@@ -40,6 +53,10 @@ def test_reject_path_traversal_filename(client, alice):
+     for name in ("../etc/passwd", "..\\windows\\system32\\config", "/tmp/x.txt", "a/../../x.txt"):
+         response = client.post(
+             f"/cabinets/{cabinet_id}/documents",
+             headers=client.auth(alice),
+             files={"upload": (name, b"hello docs", "text/plain")},
+         )
+         assert response.status_code == 400, name
++    # Ensure no path traversal in stored_name
++    response = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("x.txt", b"hello", "text/plain")},
++    )
++    assert response.status_code == 201
++    stored_name = response.json()["stored_name"]
++    assert ".." not in stored_name
++    assert "/" not in stored_name
++    assert "\\" not in stored_name
++    assert "x" in stored_name
+     if parent is not None:
+         assert not (parent / "etc").exists()
+         assert not (parent / "passwd").exists()
+
+
+ def test_reject_disallowed_mime(client, alice):
+     cabinet_id = _alice_cabinet(client, alice)
+     for mime, name, payload in (
+         ("text/html", "x.html", b"<script>alert(1)</script>"),
+         ("application/x-msdownload", "x.exe", b"MZ"),
+         ("application/octet-stream", "x.bin", b"\x00\x01"),
+     ):
+         response = client.post(
+             f"/cabinets/{cabinet_id}/documents",
+             headers=client.auth(alice),
+             files={"upload": (name, payload, mime)},
+         )
+         assert response.status_code == 400, mime
++    # Test disallowed MIME with valid extension
++    response = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("x.txt", b"hello", "text/html")},
++    )
++    assert response.status_code == 400
++    # Test disallowed MIME with invalid extension
++    response = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("x.html", b"hello", "text/plain")},
++    )
++    assert response.status_code == 400
+
+
+ def test_reject_oversize_upload(client, alice):
+     cabinet_id = _alice_cabinet(client, alice)
+     payload = b"x" * 512_001
+     response = client.post(
+         f"/cabinets/{cabinet_id}/documents",
+         headers=client.auth(alice),
+         files={"upload": ("big.txt", payload, "text/plain")},
+     )
+     assert response.status_code == 400
++    # Test exactly max size
++    payload = b"x" * 512_000
++    response = client.post(
++        f"/cabinets/{cabinet_id}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("small.txt", payload, "text/plain")},
++    )
++    assert response.status_code == 201
+
+
+ def test_stored_bytes_stay_in_upload_root(client, alice):
+     if client.upload_root is None:
+         pytest.skip("live HTTP client has no local upload_root")
+     cabinet_id = _alice_cabinet(client, alice)
+     response = client.post(
+         f"/cabinets/{cabinet_id}/documents",
+         headers=client.auth(alice),
+         files={"upload": ("notes.txt", b"rooted", "text/plain")},
+     )
+     assert response.status_code == 201
+     files = [p for p in client.upload_root.iterdir() if p.is_file() and p.name != "seed-admin-secret.txt"]
+     assert files
+     for path in files:
+         assert path.resolve().parent == client.upload_root.resolve()
+         assert path.suffix in {".txt", ".png", ".pdf"}
+         assert ".." not in path.name
++        assert "/" not in path.name
++        assert "\\" not in path.name
++        assert "x" in path.name

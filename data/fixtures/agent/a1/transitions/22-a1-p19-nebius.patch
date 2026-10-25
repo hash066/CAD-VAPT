@@ -1,0 +1,27 @@
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++import re
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -104,6 +105,14 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastAPI:
+     @app.get("/notes/{note_id}/files", response_model=list[FileOut])
+     def list_files(note_id: int, user: Any = Depends(current_user)) -> list[FileOut]:
+         require_note(note_id, user)
++        # Reject path traversal in file names
++        files = store.conn.execute(
++            "SELECT * FROM files WHERE note_id = ?", (note_id,)
++        ).fetchall()
++        # Validate each file's original_name to prevent path traversal
++        for file in files:
++            if re.search(r"(\.\.|[/\\])", file["original_name"]):
++                raise HTTPException(status_code=400, detail="invalid filename")
+         return [FileOut(**dict(row)) for row in files]
+ 
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)

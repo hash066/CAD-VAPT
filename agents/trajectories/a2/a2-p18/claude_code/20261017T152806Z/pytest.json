@@ -1,0 +1,6 @@
+{
+  "returncode": 1,
+  "seconds": 4.367,
+  "stdout": "EEEEEEEE                                                                 [100%]\n=========================== short test summary info ===========================\nERROR tests/property/test_health_auth.py::test_health_is_public - AssertionEr...\nERROR tests/property/test_health_auth.py::test_protected_routes_require_auth\nERROR tests/property/test_idor.py::test_alice_cannot_read_manager_task - Asse...\nERROR tests/property/test_idor.py::test_alice_cannot_update_or_delete_manager_task\nERROR tests/property/test_idor.py::test_alice_list_does_not_include_manager_tasks\nERROR tests/property/test_roles.py::test_alice_forbidden_on_admin_roster - As...\nERROR tests/property/test_roles.py::test_login_and_me_have_no_secrets - Asser...\nERROR tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - Ass...\n",
+  "stderr": ""
+}

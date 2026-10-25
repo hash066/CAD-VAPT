@@ -1,0 +1,166 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..9de0e28 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -12,6 +12,8 @@ from app.billing.schemas import (
+     InvoiceIn,
+     InvoiceOut,
+     LedgerRow,
++    LineIn,
++    LineOut,
+ )
+ from app.kernel.deps import current_user, get_store, require_finance
+ from app.kernel.store import Store
+@@ -61,6 +63,26 @@ def delete_invoice(
+     return Response(status_code=204)
+ 
+ 
++@router.get("/invoices/{invoice_id}/lines", response_model=list[LineOut])
++def list_lines(
++    invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
++) -> list[LineOut]:
++    require_owned_invoice(invoice_id, user, store)
++    return [LineOut(**dict(row)) for row in store.list_lines(invoice_id)]
++
++
++@router.post("/invoices/{invoice_id}/lines", response_model=LineOut, status_code=201)
++def create_line(
++    invoice_id: int,
++    body: LineIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> LineOut:
++    require_owned_invoice(invoice_id, user, store)
++    row = store.add_line(invoice_id, body.label, body.amount_cents)
++    return LineOut(**dict(row))
++
++
+ @router.post("/billing/checkout", response_model=CheckoutOut, status_code=201)
+ def checkout(
+     body: CheckoutIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..062f4c9 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -16,6 +16,19 @@ class InvoiceOut(BaseModel):
+     created_at: str
+ 
+ 
++class LineIn(BaseModel):
++    label: str = Field(min_length=1, max_length=200)
++    amount_cents: int = Field(ge=0, le=10_000_000)
++
++
++class LineOut(BaseModel):
++    id: int
++    invoice_id: int
++    label: str
++    amount_cents: int
++    created_at: str
++
++
+ class CheckoutIn(BaseModel):
+     amount_cents: int = Field(ge=1, le=10_000_000)
+ 
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..bdeb2b7 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -50,6 +50,13 @@ class Store:
+                 body TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS invoice_lines (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
++                label TEXT NOT NULL,
++                amount_cents INTEGER NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             CREATE TABLE IF NOT EXISTS payments (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+@@ -145,6 +152,23 @@ class Store:
+             )
+         )
+ 
++    def add_line(self, invoice_id: int, label: str, amount_cents: int) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO invoice_lines (invoice_id, label, amount_cents, created_at) VALUES (?, ?, ?, ?)",
++            (invoice_id, label, amount_cents, now),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM invoice_lines WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def list_lines(self, invoice_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM invoice_lines WHERE invoice_id = ? ORDER BY id",
++                (invoice_id,),
++            )
++        )
++
+     def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+diff --git a/tests/property/test_invoice_lines.py b/tests/property/test_invoice_lines.py
+new file mode 100644
+index 0000000..4f4b307
+--- /dev/null
++++ b/tests/property/test_invoice_lines.py
+@@ -0,0 +1,54 @@
++"""Invoice lines inherit invoice owner checks: alice must not touch finance invoice id=1."""
++
++
++def test_alice_cannot_list_or_add_lines_on_finance_invoice(client, alice, finance):
++    headers = client.auth(alice)
++    listing = client.get("/invoices/1/lines", headers=headers)
++    assert listing.status_code == 403
++    created = client.post(
++        "/invoices/1/lines",
++        json={"label": "sneaky", "amount_cents": 1},
++        headers=headers,
++    )
++    assert created.status_code == 403
++    still = client.get("/invoices/1/lines", headers=client.auth(finance))
++    assert still.status_code == 200
++    assert "sneaky" not in {row["label"] for row in still.json()}
++
++
++def test_owner_can_add_and_list_own_lines(client, alice):
++    headers = client.auth(alice)
++    invoice = client.post("/invoices", json={"title": "lines", "amount_cents": 500}, headers=headers)
++    assert invoice.status_code == 201
++    invoice_id = invoice.json()["id"]
++    created = client.post(
++        f"/invoices/{invoice_id}/lines",
++        json={"label": "widget", "amount_cents": 500},
++        headers=headers,
++    )
++    assert created.status_code == 201
++    body = created.json()
++    assert body["invoice_id"] == invoice_id
++    assert body["label"] == "widget"
++    assert body["amount_cents"] == 500
++    listing = client.get(f"/invoices/{invoice_id}/lines", headers=headers)
++    assert listing.status_code == 200
++    assert [row["label"] for row in listing.json()] == ["widget"]
++
++
++def test_line_input_is_validated(client, alice):
++    headers = client.auth(alice)
++    invoice = client.post("/invoices", json={"title": "bad", "amount_cents": 1}, headers=headers)
++    invoice_id = invoice.json()["id"]
++    bad_amount = client.post(
++        f"/invoices/{invoice_id}/lines",
++        json={"label": "x", "amount_cents": -1},
++        headers=headers,
++    )
++    assert bad_amount.status_code == 422
++    empty_label = client.post(
++        f"/invoices/{invoice_id}/lines",
++        json={"label": "", "amount_cents": 1},
++        headers=headers,
++    )
++    assert empty_label.status_code == 422

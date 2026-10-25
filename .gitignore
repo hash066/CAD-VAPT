@@ -1,3 +1,5 @@
+dist/
+build/
 .venv/
 venv/
 __pycache__/
@@ -19,4 +21,6 @@ apps/*/data/
 claude_stdout.json
 *.pem
 *.key
+~$*
+*.tmp
 

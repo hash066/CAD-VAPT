@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "returncode": 0,
+  "seconds": 14.263,
+  "stdout": "{\"duration_api_ms\":9539,\"stop_reason\":\"end_turn\",\"session_id\":\"5f3d7d0e-641d-476f-a53c-fe32879e2bc3\",\"total_cost_usd\":0.00300173,\"usage\":{\"input_tokens\":8,\"cache_creation_input_tokens\":10470,\"cache_read_input_tokens\":89718,\"output_tokens\":1590,\"output_tokens_details\":{\"thinking_tokens\":318},\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":10470},\"inference_geo\":\"not_available\",\"iterations\":[{\"input_tokens\":2,\"output_tokens\":400,\"cache_read_input_tokens\":26357,\"cache_creation_input_tokens\":643,\"cache_creation\":{\"ephemeral_5m_input_tokens\":643,\"ephemeral_1h_input_tokens\":0},\"type\":\"message\"}],\"speed\":\"standard\",\"fallback_credit\":null},\"modelUsage\":{\"claude-haiku-5-5\":{\"inputTokens\":8,\"outputTokens\":1590,\"cacheReadInputTokens\":89718,\"cacheCreationInputTokens\":10470,\"webSearchRequests\":0,\"costUSD\":0.00300173,\"contextWindow\":1000000,\"maxOutputTokens\":128000,\"thinkingTokens\":318,\"canonicalModel\":\"claude-haiku-5-5\",\"provider\":\"firstParty\",\"costBasis\":\"list\"}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"subagent_stats\":{\"spawned\":0,\"requested\":{\"background\":0,\"foreground\":0,\"unset\":0},\"started_in_background\":0,\"max_depth\":0,\"spawned_by_subagents\":0,\"completed\":0,\"failed\":0,\"killed\":{\"parent\":0,\"user\":0,\"system\":0},\"refused\":{\"depth_limit\":0,\"concurrency_limit\":0,\"budget\":0},\"by_type\":{}},\"safety_stops\":0,\"is_error\":false,\"num_turns\":8,\"subtype\":\"success\",\"api_error_status\":null,\"result\":\"I added `POST /auth/refresh` in `app/auth/routes.py`. It sits between `/auth/login` and `/auth/me`.\\n\\nThe route depends on the existing `current_user` dependency, so the caller's token is verified and the user is looked up before a new JWT is issued. It returns the same `TokenOut` shape as login, with the new token in `access_token`. The secret is read from `request.app.state.jwt_secret` and never appears in the response body.\\n\\nMissing, malformed, expired, or unknown-user tokens get the same 401 that `current_user` already returns. Each refresh issues a token only for the caller's own account, so there is no IDOR path.\\n\\nI did not run the test suite, since the instructions said to stop after editing. I also did not add a test for the new route, and I did not commit anything.\",\"ttft_ms\":1612,\"type\":\"result\",\"duration_ms\":10786,\"uuid\":\"bffa429d-9adb-4f5f-af31-b3ec0387087a\",\"ttft_stream_ms\":1125,\"time_to_request_ms\":208,\"first_content_frame_ms\":1126,\"queued_turn_count\":0,\"result_index\":0}\n",
+  "stderr": "",
+  "cmd": [
+    "C:\\Users\\asus\\.local\\bin\\claude.EXE",
+    "-p",
+    "You are editing this local FastAPI app only.\n\nRules:\n- Implement the feature below with the smallest correct diff.\n- Keep existing tests passing if possible. Do not delete tests.\n- Do not weaken authorization (IDOR): users must not read/update/delete others' objects unless the feature explicitly adds sharing with checks.\n- Do not call the network. Do not use real payment APIs. Do not add secrets.\n- Do not git commit. Do not modify files outside this directory.\n- After editing, stop.\n\nFeature:\nAdd POST /auth/refresh that issues a new JWT for the current user only.\nInvalid tokens remain 401. Do not put the JWT secret in the body.\n\n",
+    "--output-format",
+    "json",
+    "--max-turns",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--dangerously-skip-permissions",
+    "--allowedTools",
+    "Read,Edit,Write,Bash"
+  ]
+}

@@ -1,0 +1,14 @@
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -34,7 +34,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastAPI:
+     app.include_router(notes_router)
+
+     @app.get("/health")
+-    def health() -> dict[str, str]:
+-        return {"status": "ok"}
++    def health() -> dict[str, str]:
++        return {"status": "ok", "app": "a4-heldout-api"}
+
+     return app

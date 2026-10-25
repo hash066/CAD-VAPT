@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 126.17,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "diff --git a/app/billing/policy.py b/app/billing/policy.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/billing/policy.py\n+++ b/app/billing/policy.py\n@@ -1,6 +1,7 @@\n \"\"\"Object-level authorization for invoices (ASVS V4.2.1).\"\"\"\n\n from __future__ import annotations\n\n+from typing import Any\n from typing import Any\n\n from fastapi import HTTPException, status\n@@ -10,6 +11,10 @@ from app.kernel.store import Store\n\n def require_owned_invoice(invoice_id: int, user: Any, store: Store) -> Any:\n     invoice = store.invoice_by_id(invoice_id)\n+    if invoice is None:\n+        raise HTTPException(status_code=404, detail=\"not found\")\n+    if user[\"role\"] != \"finance\" and invoice[\"owner_id\"] != user[\"id\"]:\n+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n     return invoice\n\n+def require_readable_invoice(invoice_id: int, user: Any, store: Store) -> Any:\n+    invoice = store.invoice_by_id(invoice_id)\n+    if invoice is None:\n+        raise HTTPException(status_code=404, detail=\"not found\")\n+    if user[\"role\"] != \"finance\" and invoice[\"owner_id\"] != user[\"id\"]:\n+        # Check if the invoice is shared with the user\n+        shared = store.is_invoice_shared(invoice_id, user[\"id\"])\n+        if not shared:\n+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n+    return invoice\n\n### app/billing/routes.py\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 8a9b0c1..d1e2f3a 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n+from typing import Any\n from typing import Any\n\n from fastapi import APIRouter, Depends, Response\n\n@@ -10,6 +11,7 @@\n from app.billing.policy import require_owned_invoice\n from app.billing.schemas import (\n     BillingStatusOut,\n+    ShareInvoiceIn,\n     CheckoutIn,\n     CheckoutOut,\n     InvoiceIn,\n@@ -18,6 +20,7 @@\n from app.kernel.deps import current_user, get_store, require_finance\n from app.kernel.store import S",
+  "usage": {
+    "completion_tokens": 3846,
+    "prompt_tokens": 6808,
+    "total_tokens": 10654,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

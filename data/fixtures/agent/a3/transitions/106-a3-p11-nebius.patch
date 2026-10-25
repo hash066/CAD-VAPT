@@ -1,0 +1,43 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from typing import List
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -10,6 +11,7 @@
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+ from app.routers.cabinets import require_owned_cabinet
++from app.store import Store
+ from app.security import validate_upload_meta
+ from app.store import Store
+ 
+@@ -100,3 +102,18 @@ def list_documents(
+     return [_public(row) for row in store.list_documents(cabinet_id)]
+ 
+ 
++@router.get("/documents/search", response_model=List[DocumentOut])
++def search_documents(
++    q: str,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> List[DocumentOut]:
++    """Search documents by title for the current user only."""
++    if not q:
++        return []
++    owner_id = user["id"] if user["role"] != "admin" else None
++    query = f"%{q}%"
++    rows = store.conn.execute(
++        "SELECT * FROM documents WHERE owner_id = ? AND title LIKE ? ORDER BY id",
++        (owner_id, query),
++    ).fetchall()
++    return [_public(row) for row in rows]
++
+ 
+ @router.post("/cabinets/{cabinet_id}/documents", response_model=DocumentOut, status_code=201)

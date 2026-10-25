@@ -1,0 +1,37 @@
+diff --git a/app/routers/cabinets.py b/app/routers/cabinets.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from typing import Optional
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+@@ -14,6 +15,10 @@ router = APIRouter()
+ 
+ class CabinetOut(BaseModel):
+     id: int
++    owner_id: int
+     title: str
+     created_at: str
+ 
++def _parse_limit_offset(limit: Optional[int] = None, offset: Optional[int] = None) -> tuple[int, int]:
++    limit = limit or 50
++    limit = min(limit, 200)
++    offset = offset or 0
++    return limit, offset
++
+ 
+ @router.get("/cabinets", response_model=list[CabinetOut])
+ def list_cabinets(
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
++    limit: Optional[int] = None,
++    offset: Optional[int] = None,
+ ) -> list[CabinetOut]:
+     owner = None if user["role"] == "admin" else user["id"]
++    limit, offset = _parse_limit_offset(limit, offset)
+     return [CabinetOut(**dict(row)) for row in store.list_cabinets(owner, limit, offset)]

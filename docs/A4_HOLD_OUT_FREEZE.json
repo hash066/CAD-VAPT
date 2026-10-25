@@ -1,0 +1,23 @@
+{
+  "app": "a4",
+  "app_tree": "apps/a4-heldout-api",
+  "frozen": true,
+  "date": "2026-10-18",
+  "selector_method_apps": ["a1", "a2", "a3"],
+  "canonical_path": "data/runs/A4_HOLD_OUT_FREEZE.json",
+  "note": "A4 is a frozen hold-out. B1–B3 and CAD A–D parameters must not be fit on A4 code, tests, human fixtures under data/fixtures/a4, or agent A4 trajectories under data/fixtures/agent/a4. Running A4 as a frozen evaluation after this freeze is allowed only if it does not write back into selector weights (this repo has no learned weights; rules are constants).",
+  "enforcement": {
+    "default_experiment_apps": "a1,a2,a3",
+    "python_flags": "--purpose tuning refuses a4; --include-holdout adds a4 as eval only",
+    "metrics_default_apps": "a1,a2,a3"
+  },
+  "inspected_selector_constants_and_files": [
+    "pipeline/selector.py STRATEGIES and select_b1/select_b2/select_b3/select_cad_* (rule-based; no numeric thresholds retuned)",
+    "pipeline/security_context.py DEFAULT_RULES_PATH and fallback auth/upload regexes",
+    "configs/security_context.json (auth_path_substrings, auth_basenames, upload/download regexes, property_tests map)",
+    "pipeline/experiment.py IDOR_MARKERS (HIT/MISS oracle names; not fit on A4)",
+    "pipeline/metrics.py MIN_N_FOR_CI_CLAIM=30 MIN_CLUSTERS_FOR_BOOTSTRAP=10 Z95 (reporting gates, not selector weights)",
+    "pipeline/holdout.py TUNING_APPS / HOLD_OUT_APP"
+  ],
+  "live_apps": "remain v0; do not leave the A4 tree patched"
+}

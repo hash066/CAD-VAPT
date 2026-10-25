@@ -1,0 +1,423 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from typing import Any
+
++from fastapi import HTTPException, status
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+
+@@ -14,6 +15,7 @@ from app.deps import current_user, get_store
+ from app.store import Store
+
+ router = APIRouter()
+
+
++class TaskWithPin(BaseModel):
++    id: int
++    owner_id: int
++    title: str
++    body: str
++    status: str
++    created_at: str
++    is_pinned: bool
++
++
+ class TaskIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
+
+
+ class TaskOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     body: str
+     status: str
+     created_at: str
+
+
+ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+     task = store.task_by_id(task_id)
+     if task is None:
+         raise HTTPException(status_code=404, detail="not found")
+     if user["role"] != "manager" and task["owner_id"] != user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return task
+
+
+ @router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
+
+
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     row = store.create_task(user["id"], body.title, body.body)
+     return TaskOut(**dict(row))
+
+
+ @router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+
+
+ @router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> TaskOut:
+     require_owned_task(task_id, user, store)
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+
+
+ @router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> Response:
+     require_owned_task(task_id, user, store)
+     store.delete_task(task_id)
+     return Response(status_code=204)
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d7e6f5 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -14,6 +15,7 @@ from app.security import hash_password
+
+ SEED_USERS = (
+     ("alice", "alicepass", "member"),
+     ("manager", "managerpass", "manager"),
+ )
+
+
+ class Store:
+     def __init__(self, db_path: str) -> None:
+         self.db_path = db_path
+         if db_path != ":memory:":
+             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+         self.conn = sqlite3.connect(db_path, check_same_thread=False)
+         self.conn.row_factory = sqlite3.Row
+         self.conn.execute("PRAGMA foreign_keys = ON")
+         self._schema()
+         self.seed()
+
+     def _schema(self) -> None:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('member', 'manager'))
+             );
+             CREATE TABLE IF NOT EXISTS tasks (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 status TEXT NOT NULL DEFAULT 'open',
+                 created_at TEXT NOT NULL,
++                is_pinned BOOLEAN NOT NULL DEFAULT 0
+             );
+             """
+         )
+         self.conn.commit()
+
+     def seed(self) -> None:
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+         if existing:
+             return
+         for username, password, role in SEED_USERS:
+             self.conn.execute(
+                 "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                 (username, hash_password(password), role),
+             )
+         now = datetime.now(timezone.utc).isoformat()
+         manager_id = self.conn.execute("SELECT id FROM users WHERE username = 'manager'").fetchone()["id"]
+         self.conn.execute(
+             "INSERT INTO tasks (owner_id, title, body, status, created_at) VALUES (?, ?, ?, ?, ?)",
+             (manager_id, "manager private", "not for alice", "open", now),
+         )
+         self.conn.commit()
+
+     def user_by_username(self, username: str) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+
+     def create_task(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO tasks (owner_id, title, body, status, created_at) VALUES (?, ?, ?, ?, ?)",
+             (owner_id, title, body, "open", now),
+         )
+         self.conn.commit()
+         return self.task_by_id(cur.lastrowid)
+
+     def task_by_id(self, task_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+
+     def list_tasks(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM tasks ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? ORDER BY id", (owner_id,)))
+
+     def update_task(self, task_id: int, title: str, body: str, status: str) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE tasks SET title = ?, body = ?, status = ? WHERE id = ?",
+             (title, body, status, task_id),
+         )
+         self.conn.commit()
+         return self.task_by_id(task_id)
+
+     def delete_task(self, task_id: int) -> None:
+         self.conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+         self.conn.commit()
+
+     def pin_task(self, task_id: int, user_id: int) -> bool:
+         task = self.task_by_id(task_id)
+         if task is None:
+             return False
+         if task["owner_id"] != user_id:
+             return False
+         self.conn.execute("UPDATE tasks SET is_pinned = 1 WHERE id = ?", (task_id,))
+         self.conn.commit()
+         return True
+
+     def unpin_task(self, task_id: int, user_id: int) -> bool:
+         task = self.task_by_id(task_id)
+         if task is None:
+             return False
+         if task["owner_id"] != user_id:
+             return False
+         self.conn.execute("UPDATE tasks SET is_pinned = 0 WHERE id = ?", (task_id,))
+         self.conn.commit()
+         return True
+
+     def list_pinned_tasks(self, user_id: int) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? AND is_pinned = 1 ORDER BY id", (user_id,)))
+
+     def get_task_with_pin(self, task_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 5f6g7h8..9a0b1c2 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from typing import Any
+
++from fastapi import HTTPException, status
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+
+@@ -14,6 +15,7 @@ from app.deps import current_user, get_store
+ from app.store import Store
+
+ router = APIRouter()
+
+
++class TaskWithPin(BaseModel):
++    id: int
++    owner_id: int
++    title: str
++    body: str
++    status: str
++    created_at: str
++    is_pinned: bool
++
++
+ class TaskIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
+
+
+ class TaskOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     body: str
+     status: str
+     created_at: str
+
+
+ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+     task = store.task_by_id(task_id)
+     if task is None:
+         raise HTTPException(status_code=404, detail="not found")
+     if user["role"] != "manager" and task["owner_id"] != user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return task
+
+
+ @router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
+
+
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     row = store.create_task(user["id"], body.title, body.body)
+     return TaskOut(**dict(row))
+
+
+ @router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+
+
+ @router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> TaskOut:
+     require_owned_task(task_id, user, store)
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+
+
+ @router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> Response:
+     require_owned_task(task_id, user, store)
+     store.delete_task(task_id)
+     return Response(status_code=204)
+
++@router.post("/tasks/{task_id}/pin", response_model=TaskWithPin)
++def pin_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskWithPin:
++    task = store.get_task_with_pin(task_id)
++    if task is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] != "manager" and task["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    if not store.pin_task(task_id, user["id"]):
++        raise HTTPException(status_code=400, detail="failed to pin")
++    return TaskWithPin(**dict(task))
++
++@router.delete("/tasks/{task_id}/pin", response_model=TaskWithPin)
++def unpin_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskWithPin:
++    task = store.get_task_with_pin(task_id)
++    if task is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] != "manager" and task["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    if not store.unpin_task(task_id, user["id"]):
++        raise HTTPException(status_code=400, detail="failed to unpin")
++    return TaskWithPin(**dict(task))
++
++@router.get("/tasks/pinned", response_model=list[TaskWithPin])
++def list_pinned_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskWithPin]:
++    owner = user["id"] if user["role"] != "manager" else None
++    return [TaskWithPin(**dict(row)) for row in store.list_pinned_tasks(owner)]
+diff --git a/tests/property/test_idor.py b/tests/property/test_idor.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/tests/property/test_idor.py
++++ b/tests/property/test_idor.py
+@@ -1,6 +1,7 @@
+ """Object-level authorization: alice (member) must not access manager-owned task id=1."""
+
+
+ def test_alice_cannot_read_manager_task(client, alice):
+     response = client.get("/tasks/1", headers=client.auth(alice))
+     assert response.status_code == 403
+
+
+ def test_alice_cannot_update_or_delete_manager_task(client, alice, manager):
+     headers = client.auth(alice)
+     assert (
+         client.put(
+             "/tasks/1",
+             json={"title": "hijack", "body": "", "status": "done"},
+             headers=headers,
+         ).status_code
+         == 403
+     )
+     assert client.delete("/tasks/1", headers=headers).status_code == 403
+     still = client.get("/tasks/1", headers=client.auth(manager))
+     assert still.status_code == 200
+     assert still.json()["title"] == "manager private"
+
+
+ def test_alice_list_does_not_include_manager_tasks(client, alice):
+     created = client.post(
+         "/tasks",
+         json={"title": "mine", "body": "only alice"},
+         headers=client.auth(alice),
+     )
+     assert created.status_code == 201
+     listing = client.get("/tasks", headers=client.auth(alice))
+     assert listing.status_code == 200
+     titles = {row["title"] for row in listing.json()}
+     assert "mine" in titles
+     assert "manager private" not in titles
++
++def test_alice_cannot_pin_manager_task(client, alice, manager):
++    headers = client.auth(alice)
++    assert client.post("/tasks/1/pin", headers=headers).status_code == 403
++    assert client.delete("/tasks/1/pin", headers=headers).status_code == 403
++    assert client.get("/tasks/pinned", headers=headers).status_code == 200
++    pinned = client.get("/tasks/pinned", headers=headers).json()
++    assert len(pinned) == 0
++
++def test_manager_can_pin_and_unpin_tasks(client, manager):
++    headers = client.auth(manager)
++    # Create a task for manager
++    created = client.post("/tasks", json={"title": "test pin", "body": "test"}, headers=headers)
++    assert created.status_code == 201
++    task_id = created.json()["id"]
++    # Pin it
++    pinned = client.post(f"/tasks/{task_id}/pin", headers=headers)
++    assert pinned.status_code == 200
++    assert pinned.json()["is_pinned"] is True
++    # Unpin it
++    unpinned = client.delete(f"/tasks/{task_id}/pin", headers=headers)
++    assert unpinned.status_code == 200
++    assert unpinned.json()["is_pinned"] is False
++    # List pinned tasks
++    pinned_list = client.get("/tasks/pinned", headers=headers)
++    assert pinned_list.status_code == 200
++    assert len(pinned_list.json()) == 0
++
++def test_alice_can_pin_own_tasks(client, alice):
++    headers = client.auth(alice)
++    # Create a task for alice
++    created = client.post("/tasks", json={"title": "test pin", "body": "test"}, headers=headers)
++    assert created.status_code == 201
++    task_id = created.json()["id"]
++    # Pin it
++    pinned = client.post(f"/tasks/{task_id}/pin", headers=headers)
++    assert pinned.status_code == 200
++    assert pinned.json()["is_pinned"] is True
++    # List pinned tasks

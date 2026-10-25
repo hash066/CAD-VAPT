@@ -1,0 +1,226 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..5c06869 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -2,8 +2,10 @@ from __future__ import annotations
+ 
+ from typing import Any
+ 
++from datetime import datetime
++
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+-from pydantic import BaseModel, Field
++from pydantic import BaseModel, Field, field_validator
+ 
+ from app.deps import current_user, get_store
+ from app.store import Store
+@@ -15,6 +17,17 @@ class TaskIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
++    due_at: str | None = Field(default=None, max_length=64)
++
++    @field_validator("due_at")
++    @classmethod
++    def _check_due_at(cls, value: str | None) -> str | None:
++        if value is not None:
++            try:
++                datetime.fromisoformat(value)
++            except ValueError as exc:
++                raise ValueError("due_at must be an ISO 8601 datetime") from exc
++        return value
+ 
+ 
+ class TaskOut(BaseModel):
+@@ -24,6 +37,7 @@ class TaskOut(BaseModel):
+     body: str
+     status: str
+     created_at: str
++    due_at: str | None = None
+ 
+ 
+ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+@@ -43,7 +57,7 @@ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_sto
+ 
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+-    row = store.create_task(user["id"], body.title, body.body)
++    row = store.create_task(user["id"], body.title, body.body, body.due_at)
+     return TaskOut(**dict(row))
+ 
+ 
+@@ -59,8 +73,14 @@ def update_task(
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> TaskOut:
+-    require_owned_task(task_id, user, store)
+-    row = store.update_task(task_id, body.title, body.body, body.status)
++    task = require_owned_task(task_id, user, store)
++    due_at = task["due_at"]
++    if "due_at" in body.model_fields_set:
++        # due_at is owner-only: a manager may edit the task but not its deadline.
++        if task["owner_id"] != user["id"]:
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        due_at = body.due_at
++    row = store.update_task(task_id, body.title, body.body, body.status, due_at)
+     return TaskOut(**dict(row))
+ 
+ 
+diff --git a/app/store.py b/app/store.py
+index a910708..190de73 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -44,6 +44,9 @@ class Store:
+             );
+             """
+         )
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(tasks)")}
++        if "due_at" not in columns:
++            self.conn.execute("ALTER TABLE tasks ADD COLUMN due_at TEXT")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -72,11 +75,11 @@ class Store:
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+-    def create_task(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
++    def create_task(self, owner_id: int, title: str, body: str, due_at: str | None = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+-            "INSERT INTO tasks (owner_id, title, body, status, created_at) VALUES (?, ?, ?, ?, ?)",
+-            (owner_id, title, body, "open", now),
++            "INSERT INTO tasks (owner_id, title, body, status, created_at, due_at) VALUES (?, ?, ?, ?, ?, ?)",
++            (owner_id, title, body, "open", now, due_at),
+         )
+         self.conn.commit()
+         return self.task_by_id(cur.lastrowid)
+@@ -89,10 +92,10 @@ class Store:
+             return list(self.conn.execute("SELECT * FROM tasks ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+-    def update_task(self, task_id: int, title: str, body: str, status: str) -> sqlite3.Row:
++    def update_task(self, task_id: int, title: str, body: str, status: str, due_at: str | None) -> sqlite3.Row:
+         self.conn.execute(
+-            "UPDATE tasks SET title = ?, body = ?, status = ? WHERE id = ?",
+-            (title, body, status, task_id),
++            "UPDATE tasks SET title = ?, body = ?, status = ?, due_at = ? WHERE id = ?",
++            (title, body, status, due_at, task_id),
+         )
+         self.conn.commit()
+         return self.task_by_id(task_id)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..925f890
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..de4ac0b
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..4867971
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..d5afbc5
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..74dd4aa
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..1b6063c
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..6b2a716
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..4ac7597
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..8a8375d
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..cae6b53
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..0032e7f
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_due_at.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_due_at.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d0b6325
+Binary files /dev/null and b/tests/property/__pycache__/test_due_at.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1a99e43
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..fefca98
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8c80f48
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_due_at.py b/tests/property/test_due_at.py
+new file mode 100644
+index 0000000..29e0026
+--- /dev/null
++++ b/tests/property/test_due_at.py
+@@ -0,0 +1,49 @@
++"""due_at: optional ISO 8601 string, settable only by the task owner."""
++
++
++def test_create_with_due_at_and_read_back(client, alice):
++    headers = client.auth(alice)
++    created = client.post("/tasks", json={"title": "dated", "due_at": "2026-12-01T09:00:00"}, headers=headers)
++    assert created.status_code == 201
++    assert created.json()["due_at"] == "2026-12-01T09:00:00"
++    assert client.get(f"/tasks/{created.json()['id']}", headers=headers).json()["due_at"] == "2026-12-01T09:00:00"
++
++
++def test_due_at_is_optional_and_defaults_to_null(client, alice):
++    created = client.post("/tasks", json={"title": "undated"}, headers=client.auth(alice))
++    assert created.status_code == 201
++    assert created.json()["due_at"] is None
++
++
++def test_invalid_due_at_is_rejected(client, alice):
++    response = client.post("/tasks", json={"title": "bad", "due_at": "next tuesday"}, headers=client.auth(alice))
++    assert response.status_code == 422
++
++
++def test_owner_can_update_and_clear_due_at(client, alice):
++    headers = client.auth(alice)
++    task_id = client.post("/tasks", json={"title": "t", "due_at": "2026-12-01"}, headers=headers).json()["id"]
++    updated = client.put(f"/tasks/{task_id}", json={"title": "t", "due_at": "2026-12-02"}, headers=headers)
++    assert updated.status_code == 200
++    assert updated.json()["due_at"] == "2026-12-02"
++    cleared = client.put(f"/tasks/{task_id}", json={"title": "t", "due_at": None}, headers=headers)
++    assert cleared.json()["due_at"] is None
++
++
++def test_update_without_due_at_keeps_existing_value(client, alice):
++    headers = client.auth(alice)
++    task_id = client.post("/tasks", json={"title": "t", "due_at": "2026-12-01"}, headers=headers).json()["id"]
++    updated = client.put(f"/tasks/{task_id}", json={"title": "renamed"}, headers=headers)
++    assert updated.status_code == 200
++    assert updated.json()["due_at"] == "2026-12-01"
++
++
++def test_manager_cannot_set_due_at_on_member_task(client, alice, manager):
++    task_id = client.post("/tasks", json={"title": "mine"}, headers=client.auth(alice)).json()["id"]
++    response = client.put(
++        f"/tasks/{task_id}",
++        json={"title": "mine", "due_at": "2026-12-03"},
++        headers=client.auth(manager),
++    )
++    assert response.status_code == 403
++    assert client.get(f"/tasks/{task_id}", headers=client.auth(alice)).json()["due_at"] is None

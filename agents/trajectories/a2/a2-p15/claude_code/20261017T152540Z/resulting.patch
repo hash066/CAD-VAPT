@@ -1,0 +1,128 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..015fbc2 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -24,6 +24,11 @@ class TaskOut(BaseModel):
+     body: str
+     status: str
+     created_at: str
++    pinned: bool = False
++
++
++class PinIn(BaseModel):
++    pinned: bool
+ 
+ 
+ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+@@ -64,6 +69,22 @@ def update_task(
+     return TaskOut(**dict(row))
+ 
+ 
++@router.put("/tasks/{task_id}/pin", response_model=TaskOut)
++def set_task_pin(
++    task_id: int,
++    body: PinIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> TaskOut:
++    task = store.task_by_id(task_id)
++    if task is None:
++        raise HTTPException(status_code=404, detail="not found")
++    # Owner only: unlike other task routes, managers do not get override here.
++    if task["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    return TaskOut(**dict(store.set_task_pinned(task_id, body.pinned)))
++
++
+ @router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+diff --git a/app/store.py b/app/store.py
+index a910708..3d247e4 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -40,10 +40,15 @@ class Store:
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 status TEXT NOT NULL DEFAULT 'open',
+-                created_at TEXT NOT NULL
++                created_at TEXT NOT NULL,
++                pinned INTEGER NOT NULL DEFAULT 0
+             );
+             """
+         )
++        # Older databases predate the pinned column; add it in place.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(tasks)")}
++        if "pinned" not in columns:
++            self.conn.execute("ALTER TABLE tasks ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -97,6 +102,11 @@ class Store:
+         self.conn.commit()
+         return self.task_by_id(task_id)
+ 
++    def set_task_pinned(self, task_id: int, pinned: bool) -> sqlite3.Row:
++        self.conn.execute("UPDATE tasks SET pinned = ? WHERE id = ?", (int(pinned), task_id))
++        self.conn.commit()
++        return self.task_by_id(task_id)
++
+     def delete_task(self, task_id: int) -> None:
+         self.conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+         self.conn.commit()
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..f2cf95e
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..466a0b0
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..4127dd2
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..d972b0b
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..e9d139c
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..0113edb
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..c861d5e
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..b0c4b09
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..9fc89e2
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..9d1598f
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..667fb78
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..be4d75c
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..5dd0af1
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..28bb150
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

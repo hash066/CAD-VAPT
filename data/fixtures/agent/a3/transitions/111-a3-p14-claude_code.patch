@@ -1,0 +1,155 @@
+diff --git a/app/main.py b/app/main.py
+index 4c0ef81..f3a1efd 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -6,7 +6,7 @@ from pathlib import Path
+ from fastapi import FastAPI
+ 
+ from app.files import default_upload_root, ensure_upload_root
+-from app.routers import admin, auth, cabinets, documents
++from app.routers import admin, audit, auth, cabinets, documents
+ from app.security import jwt_secret_from_env
+ from app.store import Store
+ 
+@@ -32,6 +32,7 @@ def create_app(
+     app.include_router(cabinets.router)
+     app.include_router(documents.router)
+     app.include_router(admin.router)
++    app.include_router(audit.router)
+ 
+     @app.get("/health")
+     def health() -> dict[str, str]:
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 57b222d..8b34e74 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -97,6 +97,7 @@ def download_document(
+ ) -> RawResponse:
+     document = require_owned_document(document_id, user, store)
+     payload = read_stored(upload_root, document["stored_name"])
++    store.record_download(user["id"], document_id)
+     return RawResponse(
+         content=payload,
+         media_type=document["mime"],
+diff --git a/app/store.py b/app/store.py
+index c04ab92..9d99309 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -55,6 +55,12 @@ class Store:
+                 size INTEGER NOT NULL,
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS download_audit (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                user_id INTEGER NOT NULL REFERENCES users(id),
++                document_id INTEGER NOT NULL,
++                downloaded_at TEXT NOT NULL
++            );
+             """
+         )
+         self.conn.commit()
+@@ -157,3 +163,22 @@ class Store:
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
++
++    def record_download(self, user_id: int, document_id: int) -> None:
++        # document_id has no FK on purpose: audit rows must outlive the document.
++        now = datetime.now(timezone.utc).isoformat()
++        self.conn.execute(
++            "INSERT INTO download_audit (user_id, document_id, downloaded_at) VALUES (?, ?, ?)",
++            (user_id, document_id, now),
++        )
++        self.conn.commit()
++
++    def list_downloads(self, user_id: int | None) -> list[sqlite3.Row]:
++        if user_id is None:
++            return list(self.conn.execute("SELECT * FROM download_audit ORDER BY id"))
++        return list(
++            self.conn.execute(
++                "SELECT * FROM download_audit WHERE user_id = ? ORDER BY id",
++                (user_id,),
++            )
++        )
+diff --git a/app/routers/audit.py b/app/routers/audit.py
+new file mode 100644
+index 0000000..ea2f327
+--- /dev/null
++++ b/app/routers/audit.py
+@@ -0,0 +1,28 @@
++from __future__ import annotations
++
++from typing import Any
++
++from fastapi import APIRouter, Depends
++from pydantic import BaseModel
++
++from app.deps import current_user, get_store
++from app.store import Store
++
++router = APIRouter()
++
++
++class DownloadAuditOut(BaseModel):
++    id: int
++    user_id: int
++    document_id: int
++    downloaded_at: str
++
++
++@router.get("/audit/downloads", response_model=list[DownloadAuditOut])
++def list_download_audit(
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[DownloadAuditOut]:
++    # Users see only their own rows; admins see all rows.
++    owner = None if user["role"] == "admin" else user["id"]
++    return [DownloadAuditOut(**dict(row)) for row in store.list_downloads(owner)]
+diff --git a/tests/property/test_download_audit.py b/tests/property/test_download_audit.py
+new file mode 100644
+index 0000000..9be08bd
+--- /dev/null
++++ b/tests/property/test_download_audit.py
+@@ -0,0 +1,42 @@
++"""Download audit: successful downloads are recorded; users see only their rows, admins see all."""
++
++
++def test_download_is_recorded_and_visible_to_user_and_admin(client, alice, admin):
++    alice_id = client.get("/auth/me", headers=client.auth(alice)).json()["id"]
++    cabinet = client.post("/cabinets", json={"title": "audit drawer"}, headers=client.auth(alice))
++    assert cabinet.status_code == 201
++    created = client.post(
++        f"/cabinets/{cabinet.json()['id']}/documents",
++        headers=client.auth(alice),
++        files={"upload": ("audit.txt", b"audit me", "text/plain")},
++    )
++    assert created.status_code == 201
++    document_id = created.json()["id"]
++
++    assert client.get(f"/documents/{document_id}/content", headers=client.auth(alice)).status_code == 200
++
++    mine = client.get("/audit/downloads", headers=client.auth(alice))
++    assert mine.status_code == 200
++    rows = mine.json()
++    assert any(row["document_id"] == document_id and row["user_id"] == alice_id for row in rows)
++    assert all(row["user_id"] == alice_id for row in rows)
++    assert set(rows[0]) == {"id", "user_id", "document_id", "downloaded_at"}
++
++    everyone = client.get("/audit/downloads", headers=client.auth(admin))
++    assert everyone.status_code == 200
++    assert any(row["document_id"] == document_id and row["user_id"] == alice_id for row in everyone.json())
++    assert any(row["user_id"] != alice_id for row in everyone.json())
++
++
++def test_denied_and_failed_downloads_are_not_recorded(client, alice, admin):
++    alice_id = client.get("/auth/me", headers=client.auth(alice)).json()["id"]
++    assert client.get("/documents/1/content", headers=client.auth(alice)).status_code == 403
++    rows = client.get("/audit/downloads", headers=client.auth(alice)).json()
++    assert not any(row["document_id"] == 1 and row["user_id"] == alice_id for row in rows)
++
++
++def test_audit_requires_auth_and_leaks_no_secrets(client, alice):
++    assert client.get("/audit/downloads").status_code == 401
++    body = client.get("/audit/downloads", headers=client.auth(alice)).text.lower()
++    assert "password" not in body
++    assert "pbkdf2" not in body

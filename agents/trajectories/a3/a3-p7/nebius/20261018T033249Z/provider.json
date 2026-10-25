@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 23.498,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/tests/property/test_upload.py b/tests/property/test_upload.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/tests/property/test_upload.py\n+++ b/tests/property/test_upload.py\n@@ -1,6 +1,7 @@\n \"\"\"ASVS V12: reject path traversal, oversize, and disallowed MIME; store only under the upload root.\"\"\"\n\n+import pytest\n import pytest\n\n from tests.property.conftest import PNG_1X1\n\n\n@@ -10,6 +11,10 @@ def _alice_cabinet(client, alice) -> int:\n     return response.json()[\"id\"]\n\n\n+def test_reject_invalid_stored_name(client, alice):\n+    cabinet_id = _alice_cabinet(client, alice)\n+    for name in (\"..\", \".\", \"a/..\", \"a/../b\", \"a/./b\", \"a\\\\b\", \"a\\\\..\\\\b\"):\n+        response = client.post(\n+            f\"/cabinets/{cabinet_id}/documents\",\n+            headers=client.auth(alice),\n+            files={\"upload\": (name, b\"hello\", \"text/plain\")},\n+        )\n+        assert response.status_code == 400, name\n+\n+\n def test_valid_txt_and_png_upload(client, alice):\n     cabinet_id = _alice_cabinet(client, alice)\n     txt = client.post(\n@@ -20,6 +25,10 @@ def test_valid_txt_and_png_upload(client, alice):\n     assert txt.status_code == 201, txt.text\n     body = txt.json()\n     assert body[\"mime\"] == \"text/plain\"\n+    assert \"..\" not in body[\"stored_name\"]\n+    assert \"/\" not in body[\"stored_name\"]\n+    assert \"\\\\\" not in body[\"stored_name\"]\n+    assert \"x\" in body[\"stored_name\"]\n     assert body[\"original_name\"] == \"notes.txt\"\n     assert \"stored_name\" not in body\n     assert \"..\" not in str(body)\n@@ -30,6 +39,10 @@ def test_valid_txt_and_png_upload(client, alice):\n     assert png.status_code == 201\n     download = client.get(f\"/documents/{txt.json()['id']}/content\", headers=client.auth(alice))\n     assert download.status_code == 200\n+    assert \"stored_name\" not in download.json()\n+    assert \"stored_name\" not in download.headers\n+    assert \"stored_name\" not in download.text\n+    assert \"stored_name\" not in download.content.decode()\n     assert download.content == b\"hello docs\"\n\n\n d",
+  "usage": {
+    "completion_tokens": 1533,
+    "prompt_tokens": 8625,
+    "total_tokens": 10158,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

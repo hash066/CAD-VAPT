@@ -1,0 +1,143 @@
+diff --git a/app/db.py b/app/db.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -14,6 +14,7 @@ class Store:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('user', 'admin'))
+             );
+             CREATE TABLE IF NOT EXISTS notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 created_at TEXT NOT NULL,
++                deleted_at TEXT DEFAULT NULL
+             );
+             CREATE TABLE IF NOT EXISTS files (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 note_id INTEGER NOT NULL REFERENCES notes(id),
+                 stored_name TEXT NOT NULL,
+                 original_name TEXT NOT NULL,
+                 mime TEXT NOT NULL,
+                 size INTEGER NOT NULL
+             );
+             """
+         )
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+         if existing:
+             return
+         for username, password, role in SEED_USERS:
+             self.conn.execute(
+                 "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                 (username, hash_password(password), role),
+             )
+         now = datetime.now(timezone.utc).isoformat()
+         admin_id = self.conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()["id"]
+         self.conn.execute(
+             "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
+             (admin_id, "admin private", "not for alice", now),
+         )
+         self.conn.commit()
+ 
+     def user_by_username(self, username: str) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+ 
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+ 
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+     def create_note(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
+             (owner_id, title, body, now),
+         )
+         self.conn.commit()
+         return self.note_by_id(cur.lastrowid)
+ 
+     def note_by_id(self, note_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
+ 
+     def list_notes(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM notes WHERE deleted_at IS NULL ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? AND deleted_at IS NULL ORDER BY id", (owner_id,)))
+ 
+     def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
+         self.conn.commit()
+         return self.note_by_id(note_id)
+ 
+     def delete_note(self, note_id: int) -> None:
+         self.conn.execute("UPDATE notes SET deleted_at = ? WHERE id = ?", (datetime.now(timezone.utc).isoformat(), note_id))
+         self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
+         self.conn.commit()
+ 
+     def restore_note(self, note_id: int) -> None:
+         self.conn.execute("UPDATE notes SET deleted_at = NULL WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
+     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
+         cur = self.conn.execute(
+             "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+             (note_id, stored_name, original_name, mime, size),
+         )
+         self.conn.commit()
+         return self.conn.execute("SELECT * FROM files WHERE id = ?", (cur.lastrowid,)).fetchone()
+
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
+ import os
++from typing import Optional
+ from pathlib import Path
+ from typing import Any, Optional
+
+@@ -10,6 +11,7 @@
+ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+
++from app.db import Store
+ from app.db import Store
+ from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload
+
+@@ -100,6 +102,10 @@ def require_note(note_id: int, user):
+     note = store.note_by_id(note_id)
+     if note is None:
+         raise HTTPException(status_code=404, detail="not found")
++    if note["deleted_at"] is not None:
++        raise HTTPException(status_code=404, detail="not found")
+     if user["role"] != "admin" and note["owner_id"] != user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return note
+
+@@ -140,6 +146,10 @@ def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:
+     require_note(note_id, user)
+     store.delete_note(note_id)
+     return Response(status_code=204)
+
++@app.post("/notes/{note_id}/restore", status_code=204)
++def restore_note(note_id: int, user: Any = Depends(current_user)) -> Response:
++    note = require_note(note_id, user)
++    store.restore_note(note_id)
++    return Response(status_code=204)
+
+ @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+ async def upload_file(
+     note_id: int,

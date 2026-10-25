@@ -1,0 +1,197 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from pathlib import Path
++from typing import List
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -10,6 +11,7 @@
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+ from app.routers.cabinets import require_owned_cabinet
++from app.store import Store
+ from app.security import validate_upload_meta
+ from app.store import Store
+ 
+@@ -100,6 +102,30 @@ def require_owned_document(document_id: int, user: Any, store: Store) -> Any:
+     return document
+ 
+ 
++class LabelIn(BaseModel):
++    text: str = Field(min_length=1, max_length=100)
++
++
++class LabelOut(BaseModel):
++    id: int
++    document_id: int
++    text: str
++    created_at: str
++
++
++@router.post("/documents/{document_id}/labels", response_model=LabelOut, status_code=201)
++def create_label(
++    document_id: int,
++    body: LabelIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> LabelOut:
++    document = require_owned_document(document_id, user, store)
++    row = store.create_label(document_id, body.text)
++    return LabelOut(**dict(row))
++
++
++@router.get("/documents/{document_id}/labels", response_model=List[LabelOut])
++def list_labels(
++    document_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> List[LabelOut]:
++    require_owned_document(document_id, user, store)
++    return [LabelOut(**dict(row)) for row in store.list_labels(document_id)]
++
++
+ @router.get("/cabinets/{cabinet_id}/documents", response_model=list[DocumentOut])
+ def list_documents(
+     cabinet_id: int,
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d9e0f1 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from datetime import datetime, timezone
+ from pathlib import Path
+ 
+ from app.files import persist_bytes
+@@ -14,6 +15,7 @@
+     ("admin", "adminpass", "admin"),
+ )
+ 
++SEED_LABELS = ()
+ 
+ SEED_ADMIN_BODY = b"admin-only-document\n"
+ 
+@@ -100,6 +102,10 @@ def _schema(self) -> None:
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cabinet_id, owner_id, title, original_name, stored_name, mime, size, now),
+         )
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)
+ 
++    def create_label(self, document_id: int, text: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO labels (document_id, text, created_at) VALUES (?, ?, ?)",
++            (document_id, text, now),
++        )
++        self.conn.commit()
++        return self.label_by_id(cur.lastrowid)
++
++    def label_by_id(self, label_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM labels WHERE id = ?", (label_id,)).fetchone()
++
++    def list_labels(self, document_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM labels WHERE document_id = ? ORDER BY id",
++                (document_id,),
++            )
++        )
++
+     def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
+ 
+@@ -110,6 +116,10 @@ def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
+                 (cabinet_id,),
+             )
+         )
+ 
++    def delete_label(self, label_id: int) -> None:
++        self.conn.execute("DELETE FROM labels WHERE id = ?", (label_id,))
++        self.conn.commit()
++
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+@@ -118,6 +128,10 @@ def delete_document(self, document_id: int) -> None:
+     def _schema(self) -> None:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('user', 'admin'))
+             );
+             CREATE TABLE IF NOT EXISTS cabinets (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS documents (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 cabinet_id INTEGER NOT NULL REFERENCES cabinets(id) ON DELETE CASCADE,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 original_name TEXT NOT NULL,
+                 stored_name TEXT NOT NULL,
+                 mime TEXT NOT NULL,
+                 size INTEGER NOT NULL,
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS labels (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
++                text TEXT NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             """
+         )
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+         if existing:
+             return
+         for username, password, role in SEED_USERS:
+             self.conn.execute(
+                 "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                 (username, hash_password(password), role),
+             )
+         now = datetime.now(timezone.utc).isoformat()
+         admin_id = self.conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()["id"]
+         cur = self.conn.execute(
+             "INSERT INTO cabinets (owner_id, title, created_at) VALUES (?, ?, ?)",
+             (admin_id, "admin vault", now),
+         )
+         stored = "seed-admin-secret.txt"
+         persist_bytes(self.upload_root, stored, SEED_ADMIN_BODY)
+         self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cur.lastrowid, admin_id, "admin secret", "secret.txt", stored, "text/plain", len(SEED_ADMIN_BODY), now),
+         )
++        for doc_id, text in SEED_LABELS:
++            self.conn.execute(
++                "INSERT INTO labels (document_id, text, created_at) VALUES (?, ?, ?)",
++                (doc_id, text, now),
++            )
+         self.conn.commit()

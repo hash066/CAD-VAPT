@@ -1,0 +1,169 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..7a15cd8 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -41,6 +41,13 @@ class Store:
+                 body TEXT NOT NULL DEFAULT '',
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS comments (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                note_id INTEGER NOT NULL REFERENCES notes(id),
++                author_id INTEGER NOT NULL REFERENCES users(id),
++                body TEXT NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             CREATE TABLE IF NOT EXISTS files (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 note_id INTEGER NOT NULL REFERENCES notes(id),
+@@ -103,9 +110,19 @@ class Store:
+ 
+     def delete_note(self, note_id: int) -> None:
+         self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM comments WHERE note_id = ?", (note_id,))
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
++    def add_comment(self, note_id: int, author_id: int, body: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO comments (note_id, author_id, body, created_at) VALUES (?, ?, ?, ?)",
++            (note_id, author_id, body, now),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (cur.lastrowid,)).fetchone()
++
+     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
+         cur = self.conn.execute(
+             "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+diff --git a/app/main.py b/app/main.py
+index d35b476..77ba28f 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -43,6 +43,18 @@ class NoteOut(BaseModel):
+     created_at: str
+ 
+ 
++class CommentIn(BaseModel):
++    body: str = Field(min_length=1, max_length=2000)
++
++
++class CommentOut(BaseModel):
++    id: int
++    note_id: int
++    author_id: int
++    body: str
++    created_at: str
++
++
+ class FileOut(BaseModel):
+     id: int
+     note_id: int
+@@ -128,6 +140,12 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         store.delete_note(note_id)
+         return Response(status_code=204)
+ 
++    @app.post("/notes/{note_id}/comments", response_model=CommentOut, status_code=201)
++    def create_comment(note_id: int, body: CommentIn, user: Any = Depends(current_user)) -> CommentOut:
++        require_note(note_id, user)
++        row = store.add_comment(note_id, user["id"], body.body)
++        return CommentOut(**dict(row))
++
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+     async def upload_file(
+         note_id: int,
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..e47ab7e
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..8472f00
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..342bf8c
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..9cd1474
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..01eb3d5
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9b17aec
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..58fe8ea
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..460a293
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_comments.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_comments.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d35a07f
+Binary files /dev/null and b/tests/property/__pycache__/test_comments.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..adee119
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..bad0abe
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..dd15685
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c968deb
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..f51396c
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_comments.py b/tests/property/test_comments.py
+new file mode 100644
+index 0000000..c902917
+--- /dev/null
++++ b/tests/property/test_comments.py
+@@ -0,0 +1,33 @@
++"""Comments on notes: owners may comment on their own notes; alice must not comment on admin's note."""
++
++
++def test_owner_can_comment_on_own_note(client, alice):
++    headers = client.auth(alice)
++    note = client.post("/notes", json={"title": "mine", "body": ""}, headers=headers)
++    assert note.status_code == 201
++    response = client.post(f"/notes/{note.json()['id']}/comments", json={"body": "hello"}, headers=headers)
++    assert response.status_code == 201
++    out = response.json()
++    assert out["note_id"] == note.json()["id"]
++    assert out["author_id"] == note.json()["owner_id"]
++    assert out["body"] == "hello"
++
++
++def test_alice_cannot_comment_on_admin_note(client, alice):
++    response = client.post("/notes/1/comments", json={"body": "nope"}, headers=client.auth(alice))
++    assert response.status_code == 403
++
++
++def test_comment_on_missing_note_is_404(client, alice):
++    response = client.post("/notes/999999/comments", json={"body": "x"}, headers=client.auth(alice))
++    assert response.status_code == 404
++
++
++def test_comment_requires_auth(client):
++    response = client.post("/notes/1/comments", json={"body": "x"})
++    assert response.status_code == 401
++
++
++def test_empty_comment_rejected(client, alice):
++    response = client.post("/notes/1/comments", json={"body": ""}, headers=client.auth(alice))
++    assert response.status_code == 422

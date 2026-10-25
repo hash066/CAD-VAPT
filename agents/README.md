@@ -12,7 +12,11 @@ Budget-first. **Do not invent trajectories.**
 ```powershell
 cd D:\Leave\EL\VAPT
 $env:PYTHONPATH = "D:\Leave\EL\VAPT"
-.\scripts\run_real_agent_batch.ps1 -App a1 -PromptIds a1-p1,a1-p4 -Model haiku
+python -m agents.run_batch --max 2 --provider claude_code
+python -m agents.ingest
+python -m agents.inventory
+# overnight (real Haiku only; does not invent CSVs):
+.\scripts\run_agent_batch.ps1 -Max 300 -Provider claude_code
 ```
 
 Outputs (only after a real CLI return):

@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 11.398,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 54\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from fastapi import HTTPException, status\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -207,3 +208,14 @@ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get\n     return [\n         LedgerRow(id=r[\"id\"], username=r[\"username\"], role=r[\"role\"], plan=r[\"plan\"])\n         for r in store.list_users_public()\n+    ]\n+\n+\n+@router.get(\"/finance/users/{username}\", response_model=UserPublic)\n+def get_user_by_username(\n+    username: str,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> UserPublic:\n+    require_finance(user)\n+    row = store.user_by_username(username)\n+    if row is None:\n+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=\"user not found\")\n+    return UserPublic(id=row[\"id\"], username=row[\"username\"], role=row[\"role\"], plan=row[\"plan\"])\ndiff --git a/tests/property/test_roles.py b/tests/property/test_roles.py\nindex 8a9b0c1..d1e2f3a 100644\n--- a/tests/property/test_roles.py\n+++ b/tests/property/test_roles.py\n@@ -1,5 +1,6 @@\n \"\"\"Role checks, billing isolation, and response hygiene.\"\"\"\n \n+from typing import Any\n SECRET_MARKERS = (\n     \"password_hash\",\n     \"SUPER_SECRET_JWT_KEY_DO_NOT_LEAK\",\n@@ -10,6 +11,10 @@ def _assert_clean(payload: str) -> None:\n     assert \"pbkdf2\" not in lowered\n \n \n+def test_finance_can_get_user_by_username(client, finance):\n+    response = client.get(\"/finance/users/alice\", headers=client.auth(finance))\n+    assert response.status_code == 200\n+    assert response.json()[\"username\"] == \"alice\"\n+\n def test_alice_forbidden_on_finance_ledger(client, alice, finance):\n     assert client.get(\"/finance/ledger\", headers=client.auth(alice)).status_code == 403\n     ok = client.get(\"/finance/ledger\", headers=client.auth(fina",
+  "usage": {
+    "completion_tokens": 567,
+    "prompt_tokens": 6786,
+    "total_tokens": 7353,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

@@ -1,0 +1,124 @@
+diff --git a/app/routers/auth.py b/app/routers/auth.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/routers/auth.py
++++ b/app/routers/auth.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from typing import Any
+
++from pydantic import BaseModel
+ from fastapi import APIRouter, Depends, HTTPException, Request, status
+ from pydantic import BaseModel
+
+@@ -15,6 +16,10 @@ class UserPublic(BaseModel):
+     role: str
+
+
++class DisplayNameIn(BaseModel):
++    display_name: str = Field(min_length=1, max_length=200)
++
++
+ @router.post("/auth/login", response_model=TokenOut)
+ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> TokenOut:
+     user = store.user_by_username(body.username)
+@@ -25,6 +30,17 @@ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> T
+     return TokenOut(access_token=token)
+
+
+ @router.get("/auth/me", response_model=UserPublic)
+ def me(user: Any = Depends(current_user)) -> UserPublic:
+     return UserPublic(id=user["id"], username=user["username"], role=user["role"])
+
+
++@router.put("/auth/me", response_model=UserPublic)
++def update_me(
++    body: DisplayNameIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> UserPublic:
++    updated = store.update_user_display_name(user["id"], body.display_name)
++    return UserPublic(id=updated["id"], username=updated["username"], role=updated["role"])
++
+diff --git a/app/store.py b/app/store.py
+index 8a9b0c1..d1e2f3a 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -120,6 +121,10 @@ def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+
+     def create_cabinet(self, owner_id: int, title: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO cabinets (owner_id, title, created_at) VALUES (?, ?, ?)",
++            (owner_id, title, now),
++        )
+         self.conn.commit()
+         return self.cabinet_by_id(cur.lastrowid)
+
+     def cabinet_by_id(self, cabinet_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+
+     def list_cabinets(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+
+     def update_cabinet(self, cabinet_id: int, title: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ? WHERE id = ?", (title, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+
+     def delete_cabinet(self, cabinet_id: int) -> None:
+         self.conn.execute("DELETE FROM cabinets WHERE id = ?", (cabinet_id,))
+         self.conn.commit()
+
+     def create_document(
+         self,
+         cabinet_id: int,
+         owner_id: int,
+         title: str,
+         original_name: str,
+         stored_name: str,
+         mime: str,
+         size: int,
+     ) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cabinet_id, owner_id, title, original_name, stored_name, mime, size, now),
+         )
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)
+
+     def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
+
+     def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
+                 (cabinet_id,),
+             )
+         )
+
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+
++    def update_user_display_name(self, user_id: int, display_name: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE users SET username = ? WHERE id = ?", (display_name, user_id))
++        self.conn.commit()
++        return self.user_by_id(user_id)

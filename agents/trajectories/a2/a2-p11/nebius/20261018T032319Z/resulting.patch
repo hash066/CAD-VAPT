@@ -1,0 +1,370 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 1a2b3c4..5f67890 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from enum import Enum
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+@@ -14,6 +15,10 @@ from app.deps import current_user, get_store
+ from app.store import Store
+ 
+ router = APIRouter()
++
++
++class TaskStatus(str, Enum):
++    open = "open"
++    done = "done"
+ 
+ 
+ class TaskIn(BaseModel):
+@@ -22,7 +27,7 @@ class TaskIn(BaseModel):
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
+ 
+-
++    @classmethod
++    def validate_status(cls, v):
++        return v if v in [s.value for s in TaskStatus] else None
+ 
+ 
+ class TaskOut(BaseModel):
+@@ -34,7 +39,7 @@ class TaskOut(BaseModel):
+     created_at: str
+ 
+ 
+-def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
++def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+     task = store.task_by_id(task_id)
+     if task is None:
+         raise HTTPException(status_code=404, detail="not found")
+@@ -42,10 +47,14 @@ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+     return task
+ 
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
+-def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:
+-    owner = None if user["role"] == "manager" else user["id"]
+-    return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
++@router.get("/tasks", response_model=list[TaskOut])
++def list_tasks(
++    status: TaskStatus | None = None,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[TaskOut]:
++    owner = None if user["role"] == "manager" else user["id"]
++    return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+ 
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+@@ -54,7 +63,7 @@ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = D
+     row = store.create_task(user["id"], body.title, body.body)
+     return TaskOut(**dict(row))
+ 
+-
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+@@ -62,7 +71,7 @@ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Dep
+ @router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+-    body: TaskIn,
++    body: TaskIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> TaskOut:
+@@ -71,7 +80,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -80,7 +89,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -88,7 +97,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -100,7 +109,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-@router.delete("/tasks/{task_id}", status_code=204)
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -108,7 +117,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -116,7 +125,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -126,7 +135,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-@router.delete("/tasks/{task_id}", status_code=204)
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -134,7 +143,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -142,7 +151,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -150,7 +159,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-@router.delete("/tasks/{task_id}", status_code=204)
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -158,7 +167,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -166,7 +175,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -174,7 +183,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-@router.delete("/tasks/{task_id}", status_code=204)
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -182,7 +191,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -190,7 +199,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -198,7 +207,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-@router.delete("/tasks/{task_id}", status_code=204)
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -206,7 +215,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -214,7 +223,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -222,7 +231,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-@router.delete("/tasks/{task_id}", status_code=204)
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -230,7 +239,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -238,7 +247,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -246,7 +255,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-@router.delete("/tasks/{task_id}", status_code=204)
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -254,7 +263,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -262,7 +271,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -270,7 +279,7 @@ def update_task(
+     row = store.update_task(task_id, body.title, body.body, body.status)
+     return TaskOut(**dict(row))
+ 
+-@router.delete("/tasks/{task_id}", status_code=204)
++@router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+     user: Any = Depends(current_user),
+@@ -278,7 +287,7 @@ def delete_task(
+     store.delete_task(task_id)
+     return Response(status_code=204)
+ 
+-@router.get("/tasks", response_model=list[TaskOut])
++@router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(
+     status: TaskStatus | None = None,
+     user: Any = Depends(current_user),
+@@ -286,7 +295,7 @@ def list_tasks(
+     owner = None if user["role"] == "manager" else user["id"]
+     return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+-@router.get("/tasks/{task_id}", response_model=TaskOut)
++@router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+     return TaskOut(**dict(require_owned_task(task_id, user, store)))
+ 
+-@router.put("/tasks/{task_id}", response_model=TaskOut)
++@router.put("/tasks/{task_id}", response_model=TaskOut)
+ def update_task(
+     task_id: int,
+     body: TaskIn,
+@@ -294,7 +303,7 @@ def update_task(

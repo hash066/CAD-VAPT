@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 5.234,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"A2 tasks API: FastAPI shell that mounts split routers (not a single main.py of routes).\"\"\"\n\n import os\n+from fastapi.middleware.cors import CORSMiddleware\n from pathlib import Path\n\n from fastapi import FastAPI\n\n@@ -15,6 +16,12 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fast\n     app = FastAPI(title=\"A2 Tasks API\", version=\"0.1.0\")\n     app.state.store = store\n     app.state.jwt_secret = secret\n+    app.add_middleware(\n+        CORSMiddleware,\n+        allow_origins=[\"http://localhost:3000\"],  # Only localhost:3000\n+        allow_credentials=False,  # No credentials\n+        allow_methods=[\"*\"],  # Allow all methods\n+        allow_headers=[\"*\"],  # Allow all headers\n+    )\n     app.include_router(auth.router)\n     app.include_router(tasks.router)\n     app.include_router(admin.router)\n```",
+  "usage": {
+    "completion_tokens": 285,
+    "prompt_tokens": 4683,
+    "total_tokens": 4968,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

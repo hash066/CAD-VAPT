@@ -1,0 +1,755 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import API

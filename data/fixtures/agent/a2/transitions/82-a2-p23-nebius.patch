@@ -1,0 +1,27 @@
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """A2 tasks API: FastAPI shell that mounts split routers (not a single main.py of routes)."""
+
+ import os
++from fastapi.middleware.cors import CORSMiddleware
+ from pathlib import Path
+
+ from fastapi import FastAPI
+
+@@ -15,6 +16,12 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fast
+     app = FastAPI(title="A2 Tasks API", version="0.1.0")
+     app.state.store = store
+     app.state.jwt_secret = secret
++    app.add_middleware(
++        CORSMiddleware,
++        allow_origins=["http://localhost:3000"],  # Only localhost:3000
++        allow_credentials=False,  # No credentials
++        allow_methods=["*"],  # Allow all methods
++        allow_headers=["*"],  # Allow all headers
++    )
+     app.include_router(auth.router)
+     app.include_router(tasks.router)
+     app.include_router(admin.router)

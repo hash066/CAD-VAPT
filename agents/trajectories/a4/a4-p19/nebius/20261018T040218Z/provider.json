@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 57.129,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 69\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from pydantic import BaseModel\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -10,6 +11,7 @@\n from app.billing.policy import require_owned_invoice\n from app.billing.schemas import (\n     BillingStatusOut,\n+    LineIn,\n     CheckoutIn,\n     CheckoutOut,\n     InvoiceIn,\n@@ -17,6 +19,7 @@\n     LedgerRow,\n )\n from app.kernel.deps import current_user, get_store, require_finance\n+from app.kernel.store import Store\n from app.kernel.store import Store\n \n router = APIRouter()\n@@ -205,3 +208,18 @@ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get\n     return [\n         LedgerRow(id=r[\"id\"], username=r[\"username\"], role=r[\"role\"], plan=r[\"plan\"])\n         for r in store.list_users_public()\n+    ]\n+\n+\n+@router.post(\"/invoices/{invoice_id}/lines\", response_model=LineOut, status_code=201)\n+def create_line(\n+    invoice_id: int,\n+    body: LineIn,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> LineOut:\n+    require_owned_invoice(invoice_id, user, store)\n+    row = store.add_line(invoice_id, user[\"id\"], body.label, body.amount_cents)\n+    return LineOut(**dict(row))\n+\n+\n+class LineIn(BaseModel):\n+    label: str = Field(min_length=1, max_length=200)\n+    amount_cents: int = Field(ge=0, le=10_000_000)\n+\n+\n+class LineOut(BaseModel):\n+    id: int\n+    invoice_id: int\n+    label: str\n+    amount_cents: int\n+    created_at: str\ndiff --git a/app/billing/schemas.py b/app/billing/schemas.py\nindex 9a8b7c6..8d9e0f1 100644\n--- a/app/billing/schemas.py\n+++ b/app/billing/schemas.py\n@@ -1,6 +1,7 @@\n from pydantic import BaseModel, Field\n+from typing import Optional\n \n \n class InvoiceIn(BaseModel):\n@@ -24,3 +25,10 @@ class InvoiceOut(BaseModel):\n     created_at: str\n \n \n+class LineIn(BaseMod",
+  "usage": {
+    "completion_tokens": 2670,
+    "prompt_tokens": 6793,
+    "total_tokens": 9463,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

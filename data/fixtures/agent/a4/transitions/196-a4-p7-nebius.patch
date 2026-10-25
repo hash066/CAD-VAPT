@@ -1,0 +1,70 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from pydantic import BaseModel
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -10,6 +11,7 @@ from app.billing.policy import require_owned_invoice
+ from app.billing.schemas import (
+     BillingStatusOut,
+     CheckoutIn,
++    RefundIn,
+     CheckoutOut,
+     InvoiceIn,
+     InvoiceOut,
+@@ -17,6 +19,7 @@ from app.billing.schemas import (
+     LedgerRow,
+ )
+ from app.kernel.deps import current_user, get_store, require_finance
++from app.kernel.store import Store
+ from app.kernel.store import Store
+ 
+ router = APIRouter()
+@@ -100,3 +103,15 @@ def billing_status(user: Any = Depends(current_user), store: Store = Depends(get
+     return BillingStatusOut(username=user["username"], plan=user["plan"], payment_count=len(payments))
+ 
+ 
++@router.post("/billing/refunds", response_model=CheckoutOut, status_code=201)
++def refund(
++    body: RefundIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> CheckoutOut:
++    # Record a negative payment for the current user only
++    payment = store.record_payment(user["id"], -body.amount_cents)
++    # Update the user's plan if needed (e.g., downgrade if refunding a pro subscription)
++    # But since we're not changing plan logic here, just record the refund
++    return CheckoutOut(
++        id=payment["id"],
++        owner_id=payment["owner_id"],
++        amount_cents=payment["amount_cents"],
++        created_at=payment["created_at"],
++        plan=user["plan"],
++    )
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 9a8b7c6..d1e2f3g 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,6 +1,7 @@
+ from pydantic import BaseModel, Field
++from typing import Optional
+ 
+ 
+ class InvoiceIn(BaseModel):
+@@ -15,3 +16,8 @@ class CheckoutIn(BaseModel):
+     amount_cents: int = Field(ge=1, le=10_000_000)
+ 
+ 
++class RefundIn(BaseModel):
++    amount_cents: int = Field(ge=1, le=10_000_000)
++    # No user_id in body; must be current user only
++    # No validation for user_id; it's derived from auth
++
+ class CheckoutOut(BaseModel):
+     id: int

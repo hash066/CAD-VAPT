@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 6.384,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -34,7 +34,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastAPI:\n     app.include_router(notes_router)\n\n     @app.get(\"/health\")\n-    def health() -> dict[str, str]:\n-        return {\"status\": \"ok\"}\n+    def health() -> dict[str, str]:\n+        return {\"status\": \"ok\", \"app\": \"a4-heldout-api\"}\n\n     return app\n```",
+  "usage": {
+    "completion_tokens": 160,
+    "prompt_tokens": 6791,
+    "total_tokens": 6951,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

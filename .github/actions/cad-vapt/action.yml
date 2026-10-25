@@ -1,0 +1,57 @@
+name: CAD-VAPT select
+description: Write a schema_version 1.0.0 TestPlan for a parent→child git range and optionally run selected pytest files.
+inputs:
+  strategy:
+    description: b1 | b2 | b3 | cad_a | cad_b | cad_c | cad_d
+    default: cad_d
+  app-root:
+    description: Application directory relative to the repo
+    default: "."
+  parent:
+    description: Parent SHA (defaults to pull_request.base.sha)
+    required: false
+  child:
+    description: Child SHA (defaults to pull_request.head.sha)
+    required: false
+  run:
+    description: If true, run selected pytest files that exist
+    default: "true"
+outputs:
+  testplan-path:
+    description: Path to cad-vapt-testplan.json
+    value: ${{ steps.select.outputs.testplan-path }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install CAD-VAPT
+      shell: bash
+      run: pip install -e "${{ github.action_path }}/../../.."
+    - name: Select
+      id: select
+      shell: bash
+      env:
+        CAD_STRATEGY: ${{ inputs.strategy }}
+        CAD_APP_ROOT: ${{ inputs.app-root }}
+        CAD_PARENT: ${{ inputs.parent }}
+        CAD_CHILD: ${{ inputs.child }}
+        CAD_RUN: ${{ inputs.run }}
+        PR_BASE: ${{ github.event.pull_request.base.sha }}
+        PR_HEAD: ${{ github.event.pull_request.head.sha }}
+      run: |
+        PARENT="${CAD_PARENT:-$PR_BASE}"
+        CHILD="${CAD_CHILD:-$PR_HEAD}"
+        RUN_FLAG=""
+        if [ "$CAD_RUN" = "true" ]; then RUN_FLAG="--run"; fi
+        python -m cad_vapt \
+          --strategy "$CAD_STRATEGY" \
+          --repo . \
+          --parent "$PARENT" \
+          --child "$CHILD" \
+          --app-root "$CAD_APP_ROOT" \
+          --validate \
+          --out cad-vapt-testplan.json \
+          $RUN_FLAG
+        echo "testplan-path=cad-vapt-testplan.json" >> "$GITHUB_OUTPUT"

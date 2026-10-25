@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 15.181,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/auth/routes.py b/app/auth/routes.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/auth/routes.py\n+++ b/app/auth/routes.py\n@@ -1,5 +1,6 @@\n from __future__ import annotations\n\n+from typing import Any\n from fastapi import APIRouter, Depends, HTTPException, Request, status\n\n from app.auth.schemas import LoginIn, TokenOut, UserPublic\n@@ -10,6 +11,14 @@ from app.kernel.deps import current_user, get_store\n from app.kernel.security import create_token, verify_password\n from app.kernel.store import Store\n\n+@router.post(\"/auth/refresh\", response_model=TokenOut)\n+def refresh_token(\n+    user: Any = Depends(current_user),\n+    request: Request = None,\n+) -> TokenOut:\n+    token = create_token(\n+        user[\"id\"], user[\"username\"], user[\"role\"], request.app.state.jwt_secret\n+    )\n+    return TokenOut(access_token=token)\n+\n @router.post(\"/auth/login\", response_model=TokenOut)\n def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> TokenOut:\n     user = store.user_by_username(body.username)\ndiff --git a/tests/property/conftest.py b/tests/property/conftest.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/tests/property/conftest.py\n+++ b/tests/property/conftest.py\n@@ -10,6 +10,7 @@ class ApiClient:\n     def login(self, username: str, password: str) -> str:\n         response = self.post(\"/auth/login\", json={\"username\": username, \"password\": password})\n         assert response.status_code == 200, response.text\n+        assert \"access_token\" in response.json()\n         return response.json()[\"access_token\"]\n \n     def auth(self, token: str) -> dict[str, str]:\ndiff --git a/tests/property/test_auth.py b/tests/property/test_auth.py\nnew file mode 100644\nindex 0000000..a1b2c3d\n--- /dev/null\n+++ b/tests/property/test_auth.py\n@@ -0,0 +1,25 @@\n+\"\"\"Test JWT refresh endpoint.\"\"\"\n+\n+def test_refresh_token(client, alice):\n+    response = client.post(\"/auth/refresh\", headers=client.auth(alice))\n+    assert response.status_code == 200\n+    data = response.json()",
+  "usage": {
+    "completion_tokens": 772,
+    "prompt_tokens": 6791,
+    "total_tokens": 7563,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

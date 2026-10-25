@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 150.632,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 40\n",
+  "raw_preview": "diff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from typing import Optional\n \n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store\n from app.store import Store\n \n+COMMENT_MAX_LENGTH = 8000\n \n router = APIRouter()\n \n@@ -18,6 +20,14 @@ class TaskIn(BaseModel):\n     status: str = Field(default=\"open\", pattern=\"^(open|done)$\")\n \n \n+class CommentIn(BaseModel):\n+    body: str = Field(max_length=COMMENT_MAX_LENGTH)\n+\n+\n+class CommentOut(BaseModel):\n+    id: int\n+    task_id: int\n+    author_id: int\n+    body: str\n+    created_at: str\n+\n+\n class TaskOut(BaseModel):\n     id: int\n     owner_id: int\n@@ -100,6 +110,25 @@ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:\n     return task\n \n \n+@router.post(\"/tasks/{task_id}/comments\", response_model=CommentOut, status_code=201)\n+def create_comment(\n+    task_id: int,\n+    body: CommentIn,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> CommentOut:\n+    task = require_owned_task(task_id, user, store)\n+    now = datetime.now(timezone.utc).isoformat()\n+    cur = store.conn.execute(\n+        \"INSERT INTO comments (task_id, author_id, body, created_at) VALUES (?, ?, ?, ?)\",\n+        (task_id, user[\"id\"], body.body, now),\n+    )\n+    comment_id = cur.lastrowid\n+    store.conn.commit()\n+    comment = store.conn.execute(\n+        \"SELECT id, task_id, author_id, body, created_at FROM comments WHERE id = ?\",\n+        (comment_id,),\n+    ).fetchone()\n+    return CommentOut(**dict(comment))\n+\n+\n @router.get(\"/tasks\", response_model=list[TaskOut])\n def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:\n     owner = None if user[\"role\"] == \"manager\" ",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 4688,
+    "total_tokens": 8784,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

@@ -10,10 +10,12 @@ cad-vapt --strategy cad_d --parent-dir old_tree --child-dir new_tree --app-root 
 ```
 
 ```python
-from cad_vapt import select_security_tests
+from cad_vapt import select_from_git, select_from_dirs, run_selected
+plan = select_from_dirs("old_tree", "new_tree", strategy="cad_d")
+run_selected(plan, cwd="new_tree")
 ```
 
-This is not a hosted pentest SaaS and not a replacement for ZAP/Burp. You bring the tests (pytest property suite, Semgrep, ZAP on **your** loopback apps). CAD-VAPT decides **what to run**.
+This is not a hosted pentest SaaS and not a replacement for ZAP/Burp. You bring the tests (pytest property suite, Semgrep, ZAP on **your** loopback apps). CAD-VAPT decides **what to run**, **whichever coding agent wrote the PR** (Claude Code, Nebius/Qwen, human). Company pitch: [`docs/COMPANY.md`](docs/COMPANY.md). One-page guide: [`docs/INTEGRATION.md`](docs/INTEGRATION.md). TestPlan JSON Schema `1.0.0`: [`docs/schema/cad-vapt-testplan.v1.schema.json`](docs/schema/cad-vapt-testplan.v1.schema.json). PR hook: [`.github/workflows/cad-vapt.yml`](.github/workflows/cad-vapt.yml).
 
 Isolated **local** toy APIs (A1–A4) are the research harness, not customer targets.
 
@@ -29,15 +31,15 @@ Layout follows `CAD-VAPT_Research_Validation.md` §7–8, flattened at the repo 
 - Pipeline B1–B3 / CAD A–D selection code and unit tests
 - T1 IDOR is a **real code defect** in a `git apply` patch; `data/runs/a1_experiment.csv` is from **running pytest** (`cad_a` missed because `test_idor` does not import `main.py`)
 - A2 FastAPI app (split `routers/*.py`) and its property tests; A2 IDOR patch is a real owner-check deletion
-- A4 FastAPI held-out billing API (feature packages `auth/` `billing/` `notes/`) and its property tests on secure v0
+- A4 FastAPI held-out billing API (feature packages `auth/` `billing/` `notes/`) and its property tests on secure v0. **Frozen hold-out** (`data/runs/A4_HOLD_OUT_FREEZE.json`): selector method work is A1–A3 only.
 - `data/runs/tools_a1.json` skip records (tools were **not** on PATH)
+- Agent ingest: **200** nonempty real trajectories copied to `data/fixtures/agent/<app>/transitions/` (`origin: agent_<provider>`, `label: unlabeled`). Inventory (`data/runs/agent_inventory.json`): **unique_app_prompt_provider=200**, **remaining_slot_count=0**, **paper_scale_pct=66.67** (200 / 300 protocol slots). Not RQ1 n; unlabeled rows are not recall evidence.
 
 **SYNTHETIC / NOT YET RUN** (not fake — not the final research dataset)
 
-- Five A1 transitions are **human-written patches that stand in for AI-agent edits** (roadmap prompts exist; **no LLM was invoked**)
-- A4 `roadmaps/a4.yaml` (25 prompts) was **not executed**; A4 fixture patches are human (`origin: synthetic_human_patch`)
+- Human A1–A4 fixture patches remain **human-written stand-ins** (`origin: synthetic_human_patch`) under `data/fixtures/a1` … `a4` (not overwritten by ingest).
 - Semgrep / OSV / ZAP **skipped** (not on PATH) — keep skip JSON as source of truth; `finding_count: 0` means not run
-- **No coding-agent trajectories exist**
+- Dual human labelling of agent patches is **not done** (`label: unlabeled`)
 - Docker compose files are skeletons; this MVP does **not** claim Docker worked
 
 ## What is here
@@ -48,18 +50,18 @@ Layout follows `CAD-VAPT_Research_Validation.md` §7–8, flattened at the repo 
 | `apps/a1-notes-api/tests/property/` | Executable ASVS-style properties (must pass on secure v0) |
 | `apps/a2-tasks-api/` | Second FastAPI app; routes in `app/routers/*.py` (member / manager) |
 | `apps/a4-heldout-api/` | **HELD-OUT** billing API (feature packages). Selector thresholds must not be tuned on this app. |
-| `roadmaps/a1.yaml` | Five pre-registered feature prompts (do **not** run agents yet) |
-| `roadmaps/a4.yaml` | 25 held-out prompts (**not executed**; no LLM) |
+| `roadmaps/a1.yaml` | 25 pre-registered feature prompts (batch executed; see inventory JSON) |
+| `roadmaps/a4.yaml` | 25 held-out prompts (agent slots filled; A4 still frozen for selector fitting) |
 | `data/fixtures/a1/transitions/` | Sequential `git apply` patches for a 5-step demo (human stand-ins, no coding agents) |
 | `data/fixtures/a2/transitions/` | One IDOR `git apply` patch for A2 |
 | `data/fixtures/a4/transitions/` | 10 sequential human patches (`origin: synthetic_human_patch`); T1 NATURAL_REGRESSION (authz); T2 adds a route only |
 | `scripts/apply_a1_transition.ps1` | Apply/revert A1 transition N; optional pytest; writes `data/runs/` |
 | `scripts/apply_a2_transition.ps1` | Apply A2 IDOR; `-RunTests` then **restores v0** |
 | `scripts/apply_a4_transition.ps1` | Apply A4 1..N; `-RunTests` then **restores v0** |
-| `agents/README.md` | How a future agent run would record trajectories (**not executed**) |
+| `agents/README.md` | How agent runs record trajectories (batch done: 200 unique nonempty slots) |
 | `configs/zap/a1-automation.yaml` | ZAP AF skeleton for `http://127.0.0.1:8000` only (ZAP optional) |
 | `configs/semgrep/a1.yaml` | Local 4-rule Semgrep set (offline; no `p/` download) |
-| `pipeline/` | Change extract, B1–B3 / CAD-A–D select, history, experiment, skip-if-missing tools |
+| `pipeline/` | Change extract, B1–B3 / B5 coverage RTS / B6 LLM-review competitor / CAD-A–D, history, experiment, skip-if-missing tools |
 | `analysis/summary.py` | Markdown summary from `data/runs/a1_experiment.csv` |
 | `analysis/plot_a1.py` | Figures under `data/runs/figures/` from that CSV only |
 | `docs/WHAT_IS_REAL.md` | REAL vs SYNTHETIC |
@@ -316,8 +318,19 @@ Confirm `apps/a4-heldout-api/app/billing/policy.py` still has the owner check in
 
 ## Deliberately out of this MVP (Post-MVP)
 
-- App A3; ~300 labelled transitions; library/OSV-at-scale searches
-- Coding agents with trajectories (see `agents/README.md` — **not executed**)
-- Strategies B4–B6, coverage RTS, finding dedup, labelling DB, MLflow-style tracker
+- Dual human labelling of the 200 agent patches; third provider to reach 300 protocol slots
+- Finding dedup, labelling DB, MLflow-style tracker
 - Tree-sitter function extraction
 - Live ZAP/Semgrep/OSV still skip when binaries (or apps on loopback) are absent
+- B5/B6 engineering exists (`pipeline/coverage_rts.py`, `pipeline/llm_review.py`); confirmatory B5/B6 eval on labelled agent n is **not** claimed
+
+B5/B6 how to run (unit tests; no live API by default):
+
+```powershell
+$env:PYTHONPATH = "D:\Leave\EL\VAPT"
+python -m pytest tests\pipeline\test_b5_b6.py tests\pipeline\test_experiment.py -q
+python -m pipeline.select --strategy b5 --parent-dir old --child-dir new
+python -m pipeline.experiment --app a1 --strategies b5,b6
+# metrics/debug default excludes A4:
+python -m pipeline.metrics --apps a1,a2,a3
+```

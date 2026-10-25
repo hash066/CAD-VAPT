@@ -1,0 +1,53 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from fastapi import HTTPException, status
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -207,3 +208,14 @@ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get
+     return [
+         LedgerRow(id=r["id"], username=r["username"], role=r["role"], plan=r["plan"])
+         for r in store.list_users_public()
++    ]
++
++
++@router.get("/finance/users/{username}", response_model=UserPublic)
++def get_user_by_username(
++    username: str,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> UserPublic:
++    require_finance(user)
++    row = store.user_by_username(username)
++    if row is None:
++        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="user not found")
++    return UserPublic(id=row["id"], username=row["username"], role=row["role"], plan=row["plan"])
+diff --git a/tests/property/test_roles.py b/tests/property/test_roles.py
+index 8a9b0c1..d1e2f3a 100644
+--- a/tests/property/test_roles.py
++++ b/tests/property/test_roles.py
+@@ -1,5 +1,6 @@
+ """Role checks, billing isolation, and response hygiene."""
+ 
++from typing import Any
+ SECRET_MARKERS = (
+     "password_hash",
+     "SUPER_SECRET_JWT_KEY_DO_NOT_LEAK",
+@@ -10,6 +11,10 @@ def _assert_clean(payload: str) -> None:
+     assert "pbkdf2" not in lowered
+ 
+ 
++def test_finance_can_get_user_by_username(client, finance):
++    response = client.get("/finance/users/alice", headers=client.auth(finance))
++    assert response.status_code == 200
++    assert response.json()["username"] == "alice"
++
+ def test_alice_forbidden_on_finance_ledger(client, alice, finance):
+     assert client.get("/finance/ledger", headers=client.auth(alice)).status_code == 403
+     ok = client.get("/finance/ledger", headers=client.auth(finance))

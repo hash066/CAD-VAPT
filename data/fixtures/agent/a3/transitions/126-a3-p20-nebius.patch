@@ -1,0 +1,353 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from pathlib import Path
++from typing import Optional
+ from typing import Any
+
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -10,6 +11,7 @@
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+ from app.routers.cabinets import require_owned_cabinet
++from app.store import Store
+ from app.security import validate_upload_meta
+ from app.store import Store
+
+@@ -17,6 +19,10 @@
+ class DocumentOut(BaseModel):
+     id: int
+     cabinet_id: int
++    owner_id: int
++    title: str
++    original_name: str
++    mime: str
+     size: int
+     created_at: str
+
+
+@@ -25,6 +31,10 @@
+ class CommentIn(BaseModel):
+     text: str = Field(min_length=1, max_length=1000)
+
+
++class CommentOut(BaseModel):
++    id: int
++    document_id: int
++    owner_id: int
++    text: str
++    created_at: str
+
+
+ def require_owned_document(document_id: int, user: Any, store: Store) -> Any:
+     document = store.document_by_id(document_id)
+     if document is None:
+         raise HTTPException(status_code=404, detail="not found")
+     if user["role"] != "admin" and document["owner_id"] != user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return document
+
+
+ def _public(row: Any) -> DocumentOut:
+     data = dict(row)
+     data.pop("stored_name", None)
+     return DocumentOut(**data)
+
+
+ @router.get("/cabinets/{cabinet_id}/documents", response_model=list[DocumentOut])
+ def list_documents(
+     cabinet_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> list[DocumentOut]:
+     require_owned_cabinet(cabinet_id, user, store)
+     return [_public(row) for row in store.list_documents(cabinet_id)]
+
+
+ @router.post("/cabinets/{cabinet_id}/documents", response_model=DocumentOut, status_code=201)
+ async def upload_document(
+     cabinet_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+     upload_root: Path = Depends(get_upload_root),
+     upload: UploadFile = File(...),
+     title: str | None = Form(default=None),
+ ) -> DocumentOut:
+     require_owned_cabinet(cabinet_id, user, store)
+     data = await upload.read()
+     stored = validate_upload_meta(upload.filename, upload.content_type, data)
+     persist_bytes(upload_root, stored, data)
+     mime = (upload.content_type or "").split(";")[0].strip()
+     display = title or (upload.filename or "document")
+     row = store.create_document(
+         cabinet_id,
+         user["id"],
+         display,
+         upload.filename or "document",
+         stored,
+         mime,
+         len(data),
+     )
+     return _public(row)
+
+
+ @router.get("/documents/{document_id}", response_model=DocumentOut)
+ def get_document(
+     document_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> DocumentOut:
+     return _public(require_owned_document(document_id, user, store))
+
+
+ @router.get("/documents/{document_id}/content")
+ def download_document(
+     document_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+     upload_root: Path = Depends(get_upload_root),
+ ) -> RawResponse:
+     document = require_owned_document(document_id, user, store)
+     payload = read_stored(upload_root, document["stored_name"])
+     return RawResponse(
+         content=payload,
+         media_type=document["mime"],
+         headers={"Content-Disposition": f'attachment; filename="{document["original_name"]}"'},
+     )
+
+
+ @router.delete("/documents/{document_id}", status_code=204)
+ def delete_document(
+     document_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+     upload_root: Path = Depends(get_upload_root),
+ ) -> Response:
+     document = require_owned_document(document_id, user, store)
+     delete_stored(upload_root, document["stored_name"])
+     store.delete_document(document_id)
+     return Response(status_code=204)
+
+
++@router.post("/documents/{document_id}/comments", response_model=CommentOut, status_code=201)
++def add_comment(
++    document_id: int,
++    body: CommentIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> CommentOut:
++    document = require_owned_document(document_id, user, store)
++    row = store.create_comment(document_id, user["id"], body.text)
++    return CommentOut(**dict(row))
+
+
++@router.get("/documents/{document_id}/comments", response_model=list[CommentOut])
++def list_comments(
++    document_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[CommentOut]:
++    require_owned_document(document_id, user, store)
++    return [CommentOut(**dict(row)) for row in store.list_comments(document_id)]
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..d5e4f3g 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from datetime import datetime, timezone
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -10,6 +11,7 @@
+ SEED_USERS = (
+     ("alice", "alicepass", "user"),
+     ("admin", "adminpass", "admin"),
+ )
+
++SEED_ADMIN_BODY = b"admin-only-document\n"
++SEED_COMMENT_BODY = b"admin-only-comment\n"
+
+
+ class Store:
+     def __init__(self, db_path: str, upload_root: Path) -> None:
+         self.db_path = db_path
+         self.upload_root = upload_root
+         if db_path != ":memory:":
+             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+         self.conn = sqlite3.connect(db_path, check_same_thread=False)
+         self.conn.row_factory = sqlite3.Row
+         self.conn.execute("PRAGMA foreign_keys = ON")
+         self._schema()
+         self.seed()
+
+     def _schema(self) -> None:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('user', 'admin'))
+             );
+             CREATE TABLE IF NOT EXISTS cabinets (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS documents (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 cabinet_id INTEGER NOT NULL REFERENCES cabinets(id) ON DELETE CASCADE,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 original_name TEXT NOT NULL,
+                 stored_name TEXT NOT NULL,
+                 mime TEXT NOT NULL,
+                 size INTEGER NOT NULL,
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS comments (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
++                owner_id INTEGER NOT NULL REFERENCES users(id),
++                text TEXT NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             """
+         )
+         self.conn.commit()
+
+     def seed(self) -> None:
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+         if existing:
+             return
+         for username, password, role in SEED_USERS:
+             self.conn.execute(
+                 "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
+                 (username, hash_password(password), role),
+             )
+         now = datetime.now(timezone.utc).isoformat()
+         admin_id = self.conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()["id"]
+         cur = self.conn.execute(
+             "INSERT INTO cabinets (owner_id, title, created_at) VALUES (?, ?, ?)",
+             (admin_id, "admin vault", now),
+         )
+         stored = "seed-admin-secret.txt"
+         persist_bytes(self.upload_root, stored, SEED_ADMIN_BODY)
+         self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cur.lastrowid, admin_id, "admin secret", "secret.txt", stored, "text/plain", len(SEED_ADMIN_BODY), now),
+         )
++        # Seed a comment for admin vault
++        comment_id = self.conn.execute(
++            "INSERT INTO comments (document_id, owner_id, text, created_at) VALUES (?, ?, ?, ?)",
++            (cur.lastrowid, admin_id, "This is a secret comment.", now),
++        ).lastrowid
++        self.conn.commit()
+
+     def user_by_username(self, username: str) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+
+     def create_cabinet(self, owner_id: int, title: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO cabinets (owner_id, title, created_at) VALUES (?, ?, ?)",
+             (owner_id, title, now),
+         )
+         self.conn.commit()
+         return self.cabinet_by_id(cur.lastrowid)
+
+     def cabinet_by_id(self, cabinet_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+
+     def list_cabinets(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+
+     def update_cabinet(self, cabinet_id: int, title: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ? WHERE id = ?", (title, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+
+     def delete_cabinet(self, cabinet_id: int) -> None:
+         self.conn.execute("DELETE FROM cabinets WHERE id = ?", (cabinet_id,))
+         self.conn.commit()
+
+     def create_document(
+         self,
+         cabinet_id: int,
+         owner_id: int,
+         title: str,
+         original_name: str,
+         stored_name: str,
+         mime: str,
+         size: int,
+     ) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cabinet_id, owner_id, title, original_name, stored_name, mime, size, now),
+         )
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)
+
+     def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
+
+     def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
+                 (cabinet_id,),
+             )
+         )
+
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+
++    def create_comment(self, document_id: int, owner_id: int, text: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO comments (document_id, owner_id, text, created_at) VALUES (?, ?, ?, ?)",
++            (document_id, owner_id, text, now),
++        )
++        self.conn.commit()
++        return self.comment_by_id(cur.lastrowid)
++
++    def comment_by_id(self, comment_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
++
++    def list_comments(self, document_id: int) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                "SELECT * FROM comments WHERE document_id = ? ORDER BY id",
++                (document_id,),
++            )
++        )
++
++    def delete_comment(self, comment_id: int) -> None:
++        self.conn.execute("DELETE FROM comments WHERE id = ?", (comment_id,))
++        self.conn.commit()

@@ -1,0 +1,110 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..a2c17ac 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -2,7 +2,7 @@ from __future__ import annotations
+ 
+ from typing import Any
+ 
+-from fastapi import APIRouter, Depends, HTTPException, Response, status
++from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+ from pydantic import BaseModel, Field
+ 
+ from app.deps import current_user, get_store
+@@ -36,9 +36,13 @@ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+ 
+ 
+ @router.get("/tasks", response_model=list[TaskOut])
+-def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:
++def list_tasks(
++    status: str | None = Query(default=None, pattern="^(open|done)$"),
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[TaskOut]:
+     owner = None if user["role"] == "manager" else user["id"]
+-    return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
++    return [TaskOut(**dict(row)) for row in store.list_tasks(owner, status)]
+ 
+ 
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+diff --git a/app/store.py b/app/store.py
+index a910708..0b7767d 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -84,10 +84,16 @@ class Store:
+     def task_by_id(self, task_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
+ 
+-    def list_tasks(self, owner_id: int | None) -> list[sqlite3.Row]:
+-        if owner_id is None:
+-            return list(self.conn.execute("SELECT * FROM tasks ORDER BY id"))
+-        return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? ORDER BY id", (owner_id,)))
++    def list_tasks(self, owner_id: int | None, status: str | None = None) -> list[sqlite3.Row]:
++        clauses, params = [], []
++        if owner_id is not None:
++            clauses.append("owner_id = ?")
++            params.append(owner_id)
++        if status is not None:
++            clauses.append("status = ?")
++            params.append(status)
++        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
++        return list(self.conn.execute(f"SELECT * FROM tasks{where} ORDER BY id", params))
+ 
+     def update_task(self, task_id: int, title: str, body: str, status: str) -> sqlite3.Row:
+         self.conn.execute(
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..f1c16c5
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..d727839
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..5556bad
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..7b339bc
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..d3e8621
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..95b267d
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..5286465
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..841b133
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..cd21e91
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..44d92c8
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..9a95470
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..26ec6e4
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c328547
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..75652ae
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

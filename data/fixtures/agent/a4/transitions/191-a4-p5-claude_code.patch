@@ -1,0 +1,225 @@
+diff --git a/app/billing/policy.py b/app/billing/policy.py
+index 1e96d07..23eb8a7 100644
+--- a/app/billing/policy.py
++++ b/app/billing/policy.py
+@@ -16,3 +16,13 @@ def require_owned_invoice(invoice_id: int, user: Any, store: Store) -> Any:
+     if user["role"] != "finance" and invoice["owner_id"] != user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return invoice
++
++
++def require_invoice_owner(invoice_id: int, user: Any, store: Store) -> Any:
++    """Strict owner check: finance may read/update others' invoices but may not re-tag them."""
++    invoice = store.invoice_by_id(invoice_id)
++    if invoice is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if invoice["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    return invoice
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..9a80b82 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -2,16 +2,18 @@ from __future__ import annotations
+ 
+ from typing import Any
+ 
+-from fastapi import APIRouter, Depends, Response
++from fastapi import APIRouter, Depends, Query, Response
+ 
+-from app.billing.policy import require_owned_invoice
++from app.billing.policy import require_invoice_owner, require_owned_invoice
+ from app.billing.schemas import (
++    TAG_PATTERN,
+     BillingStatusOut,
+     CheckoutIn,
+     CheckoutOut,
+     InvoiceIn,
+     InvoiceOut,
+     LedgerRow,
++    TagIn,
+ )
+ from app.kernel.deps import current_user, get_store, require_finance
+ from app.kernel.store import Store
+@@ -20,9 +22,13 @@ router = APIRouter()
+ 
+ 
+ @router.get("/invoices", response_model=list[InvoiceOut])
+-def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:
++def list_invoices(
++    tag: str | None = Query(default=None, min_length=1, max_length=32, pattern=TAG_PATTERN),
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[InvoiceOut]:
+     owner = None if user["role"] == "finance" else user["id"]
+-    return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]
++    return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner, tag)]
+ 
+ 
+ @router.post("/invoices", response_model=InvoiceOut, status_code=201)
+@@ -52,6 +58,18 @@ def update_invoice(
+     return InvoiceOut(**dict(row))
+ 
+ 
++@router.put("/invoices/{invoice_id}/tag", response_model=InvoiceOut)
++def set_invoice_tag(
++    invoice_id: int,
++    body: TagIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> InvoiceOut:
++    require_invoice_owner(invoice_id, user, store)
++    row = store.set_invoice_tag(invoice_id, body.tag)
++    return InvoiceOut(**dict(row))
++
++
+ @router.delete("/invoices/{invoice_id}", status_code=204)
+ def delete_invoice(
+     invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..c7be47c 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,5 +1,9 @@
++from typing import Optional
++
+ from pydantic import BaseModel, Field
+ 
++TAG_PATTERN = "^[A-Za-z0-9-]+$"
++
+ 
+ class InvoiceIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+@@ -7,6 +11,10 @@ class InvoiceIn(BaseModel):
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
+ 
+ 
++class TagIn(BaseModel):
++    tag: str = Field(min_length=1, max_length=32, pattern=TAG_PATTERN)
++
++
+ class InvoiceOut(BaseModel):
+     id: int
+     owner_id: int
+@@ -14,6 +22,7 @@ class InvoiceOut(BaseModel):
+     amount_cents: int
+     status: str
+     created_at: str
++    tag: Optional[str] = None
+ 
+ 
+ class CheckoutIn(BaseModel):
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..8f24178 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -41,7 +41,8 @@ class Store:
+                 title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
+-                created_at TEXT NOT NULL
++                created_at TEXT NOT NULL,
++                tag TEXT
+             );
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -58,6 +59,10 @@ class Store:
+             );
+             """
+         )
++        # Existing DBs were created before invoices.tag existed; CREATE TABLE IF NOT EXISTS won't add it.
++        cols = {row["name"] for row in self.conn.execute("PRAGMA table_info(invoices)")}
++        if "tag" not in cols:
++            self.conn.execute("ALTER TABLE invoices ADD COLUMN tag TEXT")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -109,12 +114,22 @@ class Store:
+     def invoice_by_id(self, invoice_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+ 
+-    def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
+-        if owner_id is None:
+-            return list(self.conn.execute("SELECT * FROM invoices ORDER BY id"))
+-        return list(
+-            self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+-        )
++    def list_invoices(self, owner_id: int | None, tag: str | None = None) -> list[sqlite3.Row]:
++        clauses: list[str] = []
++        params: list[object] = []
++        if owner_id is not None:
++            clauses.append("owner_id = ?")
++            params.append(owner_id)
++        if tag is not None:
++            clauses.append("tag = ?")
++            params.append(tag)
++        where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
++        return list(self.conn.execute(f"SELECT * FROM invoices{where} ORDER BY id", params))
++
++    def set_invoice_tag(self, invoice_id: int, tag: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE invoices SET tag = ? WHERE id = ?", (tag, invoice_id))
++        self.conn.commit()
++        return self.invoice_by_id(invoice_id)
+ 
+     def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
+         self.conn.execute(
+diff --git a/tests/property/test_invoice_tags.py b/tests/property/test_invoice_tags.py
+new file mode 100644
+index 0000000..f1e85ae
+--- /dev/null
++++ b/tests/property/test_invoice_tags.py
+@@ -0,0 +1,54 @@
++"""Invoice tags: owner-only set, owner-scoped listing, finance may list any tag."""
++
++
++def _create(client, token, title):
++    response = client.post("/invoices", json={"title": title, "amount_cents": 1}, headers=client.auth(token))
++    assert response.status_code == 201
++    return response.json()["id"]
++
++
++def test_owner_sets_tag_and_listing_is_owner_scoped(client, alice, finance):
++    mine = _create(client, alice, "tagged-mine")
++    other = _create(client, finance, "tagged-finance")
++    set_ok = client.put(f"/invoices/{mine}/tag", json={"tag": "q3-2026"}, headers=client.auth(alice))
++    assert set_ok.status_code == 200
++    assert set_ok.json()["tag"] == "q3-2026"
++    client.put(f"/invoices/{other}/tag", json={"tag": "q3-2026"}, headers=client.auth(finance))
++
++    alice_list = client.get("/invoices", params={"tag": "q3-2026"}, headers=client.auth(alice))
++    assert alice_list.status_code == 200
++    ids = {row["id"] for row in alice_list.json()}
++    assert ids == {mine}
++
++    finance_list = client.get("/invoices", params={"tag": "q3-2026"}, headers=client.auth(finance))
++    assert finance_list.status_code == 200
++    assert {mine, other} <= {row["id"] for row in finance_list.json()}
++
++
++def test_alice_cannot_tag_finance_invoice(client, alice, finance):
++    before = client.get("/invoices/1", headers=client.auth(finance)).json()
++    response = client.put("/invoices/1/tag", json={"tag": "hijack"}, headers=client.auth(alice))
++    assert response.status_code == 403
++    after = client.get("/invoices/1", headers=client.auth(finance)).json()
++    assert after["tag"] == before["tag"]
++    assert after["tag"] != "hijack"
++
++
++def test_finance_cannot_retag_others_invoice(client, alice, finance):
++    mine = _create(client, alice, "alice-only-tag")
++    response = client.put(f"/invoices/{mine}/tag", json={"tag": "finance-was-here"}, headers=client.auth(finance))
++    assert response.status_code == 403
++
++
++def test_empty_and_invalid_tags_are_rejected(client, alice):
++    mine = _create(client, alice, "bad-tags")
++    headers = client.auth(alice)
++    for bad in ("", "   ", "has space", "under_score", "x" * 33, "dot.tag"):
++        response = client.put(f"/invoices/{mine}/tag", json={"tag": bad}, headers=headers)
++        assert response.status_code == 422, bad
++    assert client.get("/invoices", params={"tag": ""}, headers=headers).status_code == 422
++
++
++def test_tag_missing_invoice_is_404(client, alice):
++    response = client.put("/invoices/999999/tag", json={"tag": "ok"}, headers=client.auth(alice))
++    assert response.status_code == 404

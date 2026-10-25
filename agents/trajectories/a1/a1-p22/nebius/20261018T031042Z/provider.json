@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 7.174,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -10,6 +11,7 @@\n from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status\n from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\n from pydantic import BaseModel, Field\n\n+from app.db import Store\n from app.db import Store\n from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload\n\n@@ -100,6 +102,18 @@ def current_user(\n     return user\n\n+class ArchiveIdsIn(BaseModel):\n+    ids: List[int]\n+\n+\n+@app.post(\"/notes/archive-ids\", status_code=200)\n+def archive_ids(\n+    body: ArchiveIdsIn,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(lambda: app.state.store),\n+) -> dict:\n+    owned_ids = []\n+    for note_id in body.ids:\n+        note = store.note_by_id(note_id)\n+        if note and (user[\"role\"] == \"admin\" or note[\"owner_id\"] == user[\"id\"]):\n+            store.delete_note(note_id)\n+            owned_ids.append(note_id)\n+    return {\"archived_ids\": owned_ids}\n+\n @app.get(\"/health\")\n def health() -> dict[str, str]:\n     return {\"status\": \"ok\"}\n```",
+  "usage": {
+    "completion_tokens": 389,
+    "prompt_tokens": 5990,
+    "total_tokens": 6379,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

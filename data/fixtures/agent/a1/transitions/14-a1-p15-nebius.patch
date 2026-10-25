@@ -1,0 +1,31 @@
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads."""
+
++from typing import Any
+ import os
+ from pathlib import Path
+ from typing import Any, Optional
+@@ -100,6 +101,15 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastAPI:
+     @app.delete("/notes/{note_id}", status_code=204)
+     def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:
+         require_note(note_id, user)
+         store.delete_note(note_id)
+         return Response(status_code=204)
+ 
++    @app.post("/notes/{note_id}/duplicate", response_model=NoteOut, status_code=201)
++    def duplicate_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
++        note = require_note(note_id, user)
++        row = store.create_note(
++            owner_id=user["id"],
++            title=note["title"],
++            body=note["body"],
++        )
++        return NoteOut(**dict(row))
++
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+     async def upload_file(
+         note_id: int,

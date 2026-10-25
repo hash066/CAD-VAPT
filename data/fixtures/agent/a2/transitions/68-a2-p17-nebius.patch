@@ -1,0 +1,17 @@
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5f67890 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -17,6 +17,12 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fast
+     app.include_router(auth.router)
+     app.include_router(tasks.router)
+     app.include_router(admin.router)
++
++    @app.get("/health/detail")
++    def health_detail() -> dict[str, float]:
++        # Return uptime in seconds since app start (mocked for now)
++        return {"uptime": 12345.67}
++
+     @app.get("/health")
+     def health() -> dict[str, str]:
+         return {"status": "ok"}

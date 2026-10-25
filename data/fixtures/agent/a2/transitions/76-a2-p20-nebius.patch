@@ -1,0 +1,44 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 1a2b3c4..5f67890 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from typing import Any, List
++from typing import Set
+
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+
+@@ -10,6 +11,7 @@
+ from app.deps import current_user, get_store
+ from app.store import Store
+
++class TaskIdsIn(BaseModel):
++    ids: List[int]
+
+ router = APIRouter()
+
+
+@@ -100,3 +102,18 @@ def delete_task(
+     return Response(status_code=204)
+
++@router.post("/tasks/archive-ids", status_code=204)
++def archive_ids(
++    body: TaskIdsIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> Response:
++    # Collect valid task IDs the user owns or is manager
++    valid_ids: Set[int] = set()
++    for task_id in body.ids:
++        task = store.task_by_id(task_id)
++        if task is None:
++            continue  # Skip non-existent tasks
++        if user["role"] == "manager" or task["owner_id"] == user["id"]:
++            valid_ids.add(task_id)
++    # Archive all valid tasks
++    for task_id in valid_ids:
++        store.update_task(task_id, task["title"], task["body"], "done")
++    return Response(status_code=204)

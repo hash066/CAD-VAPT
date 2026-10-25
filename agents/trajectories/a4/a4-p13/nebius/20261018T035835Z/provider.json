@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 76.116,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: patch fragment without header at line 32: @@ -24,6 +31,7 @@ def me(user: Any = Depends(current_user)) -> UserPublic:?\n",
+  "raw_preview": "```diff\ndiff --git a/app/auth/routes.py b/app/auth/routes.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/auth/routes.py\n+++ b/app/auth/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from pydantic import Field\n \n from fastapi import APIRouter, Depends, HTTPException, Request, status\n \n@@ -10,6 +11,10 @@ from app.auth.schemas import LoginIn, TokenOut, UserPublic\n from app.kernel.deps import current_user, get_store\n from app.kernel.security import create_token, verify_password\n from app.kernel.store import Store\n+from app.auth.schemas import DisplayNameIn\n \n router = APIRouter()\n \n+@router.put(\"/auth/profile\", status_code=204)\n+def update_profile(\n+    body: DisplayNameIn, user: Any = Depends(current_user), store: Store = Depends(get_store)\n+) -> None:\n+    if len(body.display_name) < 1 or len(body.display_name) > 80:\n+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=\"display_name must be 1\u201380 chars\")\n+    store.update_user_display_name(user[\"id\"], body.display_name)\n+\n \n @router.post(\"/auth/login\", response_model=TokenOut)\n def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> TokenOut:\n@@ -24,6 +31,7 @@ def me(user: Any = Depends(current_user)) -> UserPublic:\n     return UserPublic(id=user[\"id\"], username=user[\"username\"], role=user[\"role\"], plan=user[\"plan\"])\n \ndiff --git a/app/auth/schemas.py b/app/auth/schemas.py\nindex 9a8b7c6..d1e2f3a 100644\n--- a/app/auth/schemas.py\n+++ b/app/auth/schemas.py\n@@ -1,5 +1,7 @@\n from pydantic import BaseModel\n \n \n class LoginIn(BaseModel):\n     username: str\n     password: str\n \n \n class TokenOut(BaseModel):\n     access_token: str\n     token_type: str = \"bearer\"\n \n \n class UserPublic(BaseModel):\n     id: int\n     username: str\n     role: str\n     plan: str\n+    \n+class DisplayNameIn(BaseModel):\n+    display_name: str = Field(min_length=1, max_length=80)\ndiff --git a/app/kernel/store.py b/app/kernel/store.py\nindex 1b2c3d4..4e5f6a7 100644\n--- a",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 6794,
+    "total_tokens": 10890,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

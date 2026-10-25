@@ -1,0 +1,29 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 57b222d..731fbf8 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -52,6 +52,24 @@ def list_documents(
+     return [_public(row) for row in store.list_documents(cabinet_id)]
+ 
+ 
++class CabinetExportOut(BaseModel):
++    cabinet_id: int
++    documents: list[DocumentOut]
++
++
++@router.get("/cabinets/{cabinet_id}/export", response_model=CabinetExportOut)
++def export_cabinet(
++    cabinet_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> CabinetExportOut:
++    require_owned_cabinet(cabinet_id, user, store)
++    return CabinetExportOut(
++        cabinet_id=cabinet_id,
++        documents=[_public(row) for row in store.list_documents(cabinet_id)],
++    )
++
++
+ @router.post("/cabinets/{cabinet_id}/documents", response_model=DocumentOut, status_code=201)
+ async def upload_document(
+     cabinet_id: int,

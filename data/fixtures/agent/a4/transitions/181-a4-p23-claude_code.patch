@@ -1,0 +1,192 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..e332056 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,8 +1,12 @@
+ from __future__ import annotations
+ 
++import json
++import uuid
++from datetime import datetime, timezone
++from pathlib import Path
+ from typing import Any
+ 
+-from fastapi import APIRouter, Depends, Response
++from fastapi import APIRouter, Depends, Request, Response
+ 
+ from app.billing.policy import require_owned_invoice
+ from app.billing.schemas import (
+@@ -12,6 +16,8 @@ from app.billing.schemas import (
+     InvoiceIn,
+     InvoiceOut,
+     LedgerRow,
++    WebhookEventIn,
++    WebhookEventOut,
+ )
+ from app.kernel.deps import current_user, get_store, require_finance
+ from app.kernel.store import Store
+@@ -82,6 +88,25 @@ def billing_status(user: Any = Depends(current_user), store: Store = Depends(get
+     return BillingStatusOut(username=user["username"], plan=user["plan"], payment_count=len(payments))
+ 
+ 
++@router.post("/billing/webhook-log", response_model=WebhookEventOut, status_code=201)
++def record_webhook_event(
++    body: WebhookEventIn, request: Request, user: Any = Depends(current_user)
++) -> WebhookEventOut:
++    # Local JSON-lines file only; no outbound HTTP. Owner comes from the token, never the body.
++    event = WebhookEventOut(
++        id=uuid.uuid4().hex,
++        owner_id=int(user["id"]),
++        type=body.type,
++        recorded_at=datetime.now(timezone.utc).isoformat(),
++    )
++    log_dir: Path = request.app.state.webhook_log_dir
++    log_dir.mkdir(parents=True, exist_ok=True)
++    record = {**event.model_dump(), "payload": body.payload}
++    with (log_dir / f"user_{event.owner_id}.jsonl").open("a", encoding="utf-8") as fh:
++        fh.write(json.dumps(record, sort_keys=True) + "\n")
++    return event
++
++
+ @router.get("/finance/ledger", response_model=list[LedgerRow])
+ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[LedgerRow]:
+     require_finance(user)
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..653e787 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,3 +1,5 @@
++from typing import Any
++
+ from pydantic import BaseModel, Field
+ 
+ 
+@@ -34,6 +36,18 @@ class BillingStatusOut(BaseModel):
+     payment_count: int
+ 
+ 
++class WebhookEventIn(BaseModel):
++    type: str = Field(min_length=1, max_length=100)
++    payload: dict[str, Any] = Field(default_factory=dict)
++
++
++class WebhookEventOut(BaseModel):
++    id: str
++    owner_id: int
++    type: str
++    recorded_at: str
++
++
+ class LedgerRow(BaseModel):
+     id: int
+     username: str
+diff --git a/app/main.py b/app/main.py
+index 33ad02b..7dc62d9 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -16,13 +16,20 @@ def _default_db_path() -> str:
+     return os.environ.get("DATABASE_PATH") or str(Path(__file__).resolve().parents[1] / "data" / "a4.db")
+ 
+ 
+-def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastAPI:
++def _default_webhook_log_dir() -> str:
++    return os.environ.get("WEBHOOK_LOG_DIR") or str(Path(__file__).resolve().parents[1] / "data" / "webhook_log")
++
++
++def create_app(
++    db_path: str | None = None, jwt_secret: str | None = None, webhook_log_dir: str | None = None
++) -> FastAPI:
+     store = Store(db_path or _default_db_path())
+     secret = jwt_secret or jwt_secret_from_env()
+ 
+     app = FastAPI(title="A4 Held-out Billing API", version="0.1.0")
+     app.state.store = store
+     app.state.jwt_secret = secret
++    app.state.webhook_log_dir = Path(webhook_log_dir or _default_webhook_log_dir())
+     app.include_router(auth_router)
+     app.include_router(billing_router)
+     app.include_router(notes_router)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..5b28f67
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..ee42fd2
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..b23e1a5
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..c2670e0
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..8db2d2f
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..31b0c13
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..fe09cc9
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..1d88b95
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..b173150
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..bdad6bb
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..9434279
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..8c85de2
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..48a779c
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..699167e
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..221f149
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..735cd09
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..0ee0cbd
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c6651e4
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d3735b6
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b778a5b
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..92a9a27
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

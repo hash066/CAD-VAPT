@@ -1,0 +1,195 @@
+diff --git a/app/deps.py b/app/deps.py
+index 9b64f3e..c90dca6 100644
+--- a/app/deps.py
++++ b/app/deps.py
+@@ -35,6 +35,6 @@ def current_user(
+     secret = request.app.state.jwt_secret
+     payload = decode_token(creds.credentials, secret)
+     user = get_store(request).user_by_id(int(payload["sub"]))
+-    if user is None:
++    if user is None or user["disabled"]:
+         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not authenticated")
+     return user
+diff --git a/app/routers/admin.py b/app/routers/admin.py
+index aeb21f5..c064a33 100644
+--- a/app/routers/admin.py
++++ b/app/routers/admin.py
+@@ -17,6 +17,10 @@ class UserPublic(BaseModel):
+     role: str
+ 
+ 
++class DisabledIn(BaseModel):
++    disabled: bool
++
++
+ class CabinetAdminOut(BaseModel):
+     id: int
+     owner_id: int
+@@ -35,6 +39,20 @@ def admin_users(user: Any = Depends(current_user), store: Store = Depends(get_st
+     return [UserPublic(id=r["id"], username=r["username"], role=r["role"]) for r in store.list_users_public()]
+ 
+ 
++@router.patch("/admin/users/{user_id}/disabled", response_model=UserPublic)
++def admin_set_disabled(
++    user_id: int,
++    body: DisabledIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> UserPublic:
++    _require_admin(user)
++    target = store.set_user_disabled(user_id, body.disabled)
++    if target is None:
++        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="not found")
++    return UserPublic(id=target["id"], username=target["username"], role=target["role"])
++
++
+ @router.get("/admin/cabinets", response_model=list[CabinetAdminOut])
+ def admin_cabinets(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[CabinetAdminOut]:
+     _require_admin(user)
+diff --git a/app/routers/auth.py b/app/routers/auth.py
+index f3b2290..90c751c 100644
+--- a/app/routers/auth.py
++++ b/app/routers/auth.py
+@@ -33,7 +33,9 @@ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) ->
+     user = store.user_by_username(body.username)
+     if user is None or not verify_password(body.password, user["password_hash"]):
+         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid credentials")
+-    token = create_token(user["id"], user["username"], user["role"], request.app.state.jwt_secret)
++    if user["disabled"]:
++        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="account disabled")
++    token =create_token(user["id"], user["username"], user["role"], request.app.state.jwt_secret)
+     return TokenOut(access_token=token)
+ 
+ 
+diff --git a/app/store.py b/app/store.py
+index c04ab92..efaf9f8 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -36,7 +36,8 @@ class Store:
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+-                role TEXT NOT NULL CHECK(role IN ('user', 'admin'))
++                role TEXT NOT NULL CHECK(role IN ('user', 'admin')),
++                disabled INTEGER NOT NULL DEFAULT 0
+             );
+             CREATE TABLE IF NOT EXISTS cabinets (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -57,6 +58,10 @@ class Store:
+             );
+             """
+         )
++        # Databases created before the `disabled` column existed need it added in place.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(users)")}
++        if "disabled" not in columns:
++            self.conn.execute("ALTER TABLE users ADD COLUMN disabled INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -95,6 +100,11 @@ class Store:
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
++    def set_user_disabled(self, user_id: int, disabled: bool) -> sqlite3.Row | None:
++        self.conn.execute("UPDATE users SET disabled = ? WHERE id = ?", (1 if disabled else 0, user_id))
++        self.conn.commit()
++        return self.user_by_id(user_id)
++
+     def create_cabinet(self, owner_id: int, title: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+diff --git a/tests/property/test_roles.py b/tests/property/test_roles.py
+index a69bd30..417e594 100644
+--- a/tests/property/test_roles.py
++++ b/tests/property/test_roles.py
+@@ -52,3 +52,15 @@ def test_sql_probes_do_not_cross_tenant(client, alice, admin):
+     assert admin_cab["title"] == "admin vault"
+     assert not any(row["id"] == admin_cab["id"] for row in listing.json())
+     assert client.get("/health").status_code == 200
++
++
++def test_admin_can_disable_user_and_login_fails(client, alice, admin):
++    uid = next(row["id"] for row in client.get("/admin/users", headers=client.auth(admin)).json() if row["username"] == "alice")
++    assert client.patch(f"/admin/users/{uid}/disabled", json={"disabled": True}, headers=client.auth(alice)).status_code == 403
++    assert client.patch(f"/admin/users/{uid}/disabled", json={"disabled": True}, headers=client.auth(admin)).status_code == 200
++    login = client.post("/auth/login", json={"username": "alice", "password": "alicepass"})
++    assert login.status_code == 401
++    assert client.get("/auth/me", headers=client.auth(alice)).status_code == 401
++    assert client.patch(f"/admin/users/{uid}/disabled", json={"disabled": False}, headers=client.auth(admin)).status_code == 200
++    assert client.post("/auth/login", json={"username": "alice", "password": "alicepass"}).status_code == 200
++    assert client.patch("/admin/users/999999/disabled", json={"disabled": True}, headers=client.auth(admin)).status_code == 404
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9de44c6
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..40050c1
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/files.cpython-311.pyc b/app/__pycache__/files.cpython-311.pyc
+new file mode 100644
+index 0000000..974ee52
+Binary files /dev/null and b/app/__pycache__/files.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..dcffca5
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..773c154
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..1cbcc1c
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..6452a9e
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..781a054
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..22ad04b
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/cabinets.cpython-311.pyc b/app/routers/__pycache__/cabinets.cpython-311.pyc
+new file mode 100644
+index 0000000..558aff8
+Binary files /dev/null and b/app/routers/__pycache__/cabinets.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/documents.cpython-311.pyc b/app/routers/__pycache__/documents.cpython-311.pyc
+new file mode 100644
+index 0000000..9e01d3d
+Binary files /dev/null and b/app/routers/__pycache__/documents.cpython-311.pyc differ
+diff --git a/data/a3.db b/data/a3.db
+new file mode 100644
+index 0000000..36724aa
+Binary files /dev/null and b/data/a3.db differ
+diff --git a/data/uploads/seed-admin-secret.txt b/data/uploads/seed-admin-secret.txt
+new file mode 100644
+index 0000000..25b04a6
+--- /dev/null
++++ b/data/uploads/seed-admin-secret.txt
+@@ -0,0 +1 @@
++admin-only-document
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..f95b924
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..42f31c5
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..13e1722
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..5caa8b2
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a4daa56
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

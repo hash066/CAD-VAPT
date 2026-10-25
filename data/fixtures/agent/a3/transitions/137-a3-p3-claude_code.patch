@@ -1,0 +1,44 @@
+diff --git a/app/routers/cabinets.py b/app/routers/cabinets.py
+index 160b7ab..236adb4 100644
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -57,6 +57,21 @@ def get_cabinet(
+     return CabinetOut(**dict(require_owned_cabinet(cabinet_id, user, store)))
+ 
+ 
++class CabinetStatsOut(BaseModel):
++    document_count: int
++    used_bytes: int
++
++
++@router.get("/cabinets/{cabinet_id}/stats", response_model=CabinetStatsOut)
++def get_cabinet_stats(
++    cabinet_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> CabinetStatsOut:
++    require_owned_cabinet(cabinet_id, user, store)
++    return CabinetStatsOut(**dict(store.cabinet_stats(cabinet_id)))
++
++
+ @router.put("/cabinets/{cabinet_id}", response_model=CabinetOut)
+ def update_cabinet(
+     cabinet_id: int,
+diff --git a/app/store.py b/app/store.py
+index c04ab92..75f991b 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -154,6 +154,13 @@ class Store:
+             )
+         )
+ 
++    def cabinet_stats(self, cabinet_id: int) -> sqlite3.Row:
++        return self.conn.execute(
++            "SELECT COUNT(*) AS document_count, COALESCE(SUM(size), 0) AS used_bytes "
++            "FROM documents WHERE cabinet_id = ?",
++            (cabinet_id,),
++        ).fetchone()
++
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()

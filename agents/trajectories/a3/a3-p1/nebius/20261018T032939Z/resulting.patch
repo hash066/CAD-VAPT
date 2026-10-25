@@ -1,0 +1,419 @@
+diff --git a/app/routers/cabinets.py b/app/routers/cabinets.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from typing import Optional
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Response, status
+ from pydantic import BaseModel, Field
+@@ -10,6 +11,7 @@ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored
+ from app.store import Store
+ 
++SUMMARY_MAX_LENGTH = 500
+ 
+ class CabinetIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
++    summary: Optional[str] = Field(default=None, max_length=SUMMARY_MAX_LENGTH)
+ 
+ class CabinetOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     created_at: str
++    summary: Optional[str]
+ 
+ def require_owned_cabinet(cabinet_id: int, user: Any, store: Store) -> Any:
+     cabinet = store.cabinet_by_id(cabinet_id)
+     if cabinet is None:
+         raise HTTPException(status_code=404, detail="not found")
+     if user["role"] != "admin" and cabinet["owner_id"] != user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return cabinet
+ 
+ @router.get("/cabinets", response_model=list[CabinetOut])
+ def list_cabinets(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[CabinetOut]:
+     owner = None if user["role"] == "admin" else user["id"]
+     return [CabinetOut(**dict(row)) for row in store.list_cabinets(owner)]
+ 
+ @router.post("/cabinets", response_model=CabinetOut, status_code=201)
+ def create_cabinet(
+     body: CabinetIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> CabinetOut:
+     row = store.create_cabinet(user["id"], body.title, body.summary)
+     return CabinetOut(**dict(row))
+ 
+ @router.get("/cabinets/{cabinet_id}", response_model=CabinetOut)
+ def get_cabinet(
+     cabinet_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> CabinetOut:
+     return CabinetOut(**dict(require_owned_cabinet(cabinet_id, user, store)))
+ 
+ @router.put("/cabinets/{cabinet_id}", response_model=CabinetOut)
+ def update_cabinet(
+     cabinet_id: int,
+     body: CabinetIn,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> CabinetOut:
+     require_owned_cabinet(cabinet_id, user, store)
+     row = store.update_cabinet(cabinet_id, body.title, body.summary)
+     return CabinetOut(**dict(row))
+ 
+ @router.delete("/cabinets/{cabinet_id}", status_code=204)
+ def delete_cabinet(
+     cabinet_id: int,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+     upload_root=Depends(get_upload_root),
+ ) -> Response:
+     require_owned_cabinet(cabinet_id, user, store)
+     for doc in store.list_documents(cabinet_id):
+         delete_stored(upload_root, doc["stored_name"])
+     store.delete_cabinet(cabinet_id)
+     return Response(status_code=204)
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d9e0f1 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from typing import Optional
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -104,6 +105,7 @@ class Store:
+     def create_cabinet(self, owner_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO cabinets (owner_id, title, created_at, summary) VALUES (?, ?, ?, ?)",
+             (owner_id, title, now, summary),
+         )
+         self.conn.commit()
+         return self.cabinet_by_id(cur.lastrowid)
+ 
+     def cabinet_by_id(self, cabinet_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+ 
+     def list_cabinets(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+     def update_cabinet(self, cabinet_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ?, summary = ? WHERE id = ?", (title, summary, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+ 
+     def delete_cabinet(self, cabinet_id: int) -> None:
+         self.conn.execute("DELETE FROM cabinets WHERE id = ?", (cabinet_id,))
+         self.conn.commit()
+ 
+     def create_document(
+         self,
+         cabinet_id: int,
+         owner_id: int,
+         title: str,
+         original_name: str,
+         stored_name: str,
+         mime: str,
+         size: int,
+     ) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cabinet_id, owner_id, title, original_name, stored_name, mime, size, now),
+         )
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)
+ 
+     def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
+ 
+     def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
+                 (cabinet_id,),
+             )
+         )
+ 
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+diff --git a/app/store.py b/app/store.py
+index 8d9e0f1..9a8b7c6 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from typing import Optional
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -104,6 +105,7 @@ class Store:
+     def create_cabinet(self, owner_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO cabinets (owner_id, title, created_at, summary) VALUES (?, ?, ?, ?)",
+             (owner_id, title, now, summary),
+         )
+         self.conn.commit()
+         return self.cabinet_by_id(cur.lastrowid)
+ 
+     def cabinet_by_id(self, cabinet_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+ 
+     def list_cabinets(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+     def update_cabinet(self, cabinet_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ?, summary = ? WHERE id = ?", (title, summary, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+ 
+     def delete_cabinet(self, cabinet_id: int) -> None:
+         self.conn.execute("DELETE FROM cabinets WHERE id = ?", (cabinet_id,))
+         self.conn.commit()
+ 
+     def create_document(
+         self,
+         cabinet_id: int,
+         owner_id: int,
+         title: str,
+         original_name: str,
+         stored_name: str,
+         mime: str,
+         size: int,
+     ) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cabinet_id, owner_id, title, original_name, stored_name, mime, size, now),
+         )
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)
+ 
+     def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
+ 
+     def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
+                 (cabinet_id,),
+             )
+         )
+ 
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d9e0f1 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from typing import Optional
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -104,6 +105,7 @@ class Store:
+     def create_cabinet(self, owner_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO cabinets (owner_id, title, created_at, summary) VALUES (?, ?, ?, ?)",
+             (owner_id, title, now, summary),
+         )
+         self.conn.commit()
+         return self.cabinet_by_id(cur.lastrowid)
+ 
+     def cabinet_by_id(self, cabinet_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+ 
+     def list_cabinets(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+     def update_cabinet(self, cabinet_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ?, summary = ? WHERE id = ?", (title, summary, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+ 
+     def delete_cabinet(self, cabinet_id: int) -> None:
+         self.conn.execute("DELETE FROM cabinets WHERE id = ?", (cabinet_id,))
+         self.conn.commit()
+ 
+     def create_document(
+         self,
+         cabinet_id: int,
+         owner_id: int,
+         title: str,
+         original_name: str,
+         stored_name: str,
+         mime: str,
+         size: int,
+     ) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cabinet_id, owner_id, title, original_name, stored_name, mime, size, now),
+         )
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)
+ 
+     def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
+ 
+     def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
+                 (cabinet_id,),
+             )
+         )
+ 
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+diff --git a/app/store.py b/app/store.py
+index 8d9e0f1..9a8b7c6 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from typing import Optional
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -104,6 +105,7 @@ class Store:
+     def create_cabinet(self, owner_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO cabinets (owner_id, title, created_at, summary) VALUES (?, ?, ?, ?)",
+             (owner_id, title, now, summary),
+         )
+         self.conn.commit()
+         return self.cabinet_by_id(cur.lastrowid)
+ 
+     def cabinet_by_id(self, cabinet_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+ 
+     def list_cabinets(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+     def update_cabinet(self, cabinet_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ?, summary = ? WHERE id = ?", (title, summary, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+ 
+     def delete_cabinet(self, cabinet_id: int) -> None:
+         self.conn.execute("DELETE FROM cabinets WHERE id = ?", (cabinet_id,))
+         self.conn.commit()
+ 
+     def create_document(
+         self,
+         cabinet_id: int,
+         owner_id: int,
+         title: str,
+         original_name: str,
+         stored_name: str,
+         mime: str,
+         size: int,
+     ) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO documents
+                 (cabinet_id, owner_id, title, original_name, stored_name, mime, size, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             """,
+             (cabinet_id, owner_id, title, original_name, stored_name, mime, size, now),
+         )
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)
+ 
+     def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
+ 
+     def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
+                 (cabinet_id,),
+             )
+         )
+ 
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d9e0f1 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++from typing import Optional
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -104,6 +105,7 @@ class Store:
+     def create_cabinet(self, owner_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO cabinets (owner_id, title, created_at, summary) VALUES (?, ?, ?, ?)",
+             (owner_id, title, now, summary),
+         )
+         self.conn.commit()
+         return self.cabinet_by_id(cur.lastrowid)
+ 
+     def cabinet_by_id(self, cabinet_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM cabinets WHERE id = ?", (cabinet_id,)).fetchone()
+ 
+     def list_cabinets(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM cabinets ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM cabinets WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+     def update_cabinet(self, cabinet_id: int, title: str, summary: Optional[str] = None) -> sqlite3.Row:
+         self.conn.execute("UPDATE cabinets SET title = ?, summary = ? WHERE id = ?", (title, summary, cabinet_id))
+         self.conn.commit()
+         return self.cabinet_by_id(cabinet_id)
+ 
+     def delete_cabinet(self, cabinet_id: int) -> None:
+         self.conn.execute("DELETE FROM cabinets WHERE id =

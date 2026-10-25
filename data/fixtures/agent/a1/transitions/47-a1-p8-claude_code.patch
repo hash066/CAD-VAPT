@@ -1,0 +1,118 @@
+diff --git a/app/main.py b/app/main.py
+index d35b476..b76d3d6 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -5,6 +5,7 @@ from pathlib import Path
+ from typing import Any, Optional
+ 
+ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
++from fastapi.responses import JSONResponse
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+ 
+@@ -116,6 +117,16 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
+         return NoteOut(**dict(require_note(note_id, user)))
+ 
++    @app.get("/notes/{note_id}/export.json")
++    def export_note(note_id: int, user: Any = Depends(current_user)) -> JSONResponse:
++        note = store.note_by_id(note_id)
++        if note is None:
++            raise HTTPException(status_code=404, detail="not found")
++        if note["owner_id"] != user["id"]:
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        data = NoteOut(**dict(note)).model_dump()
++        return JSONResponse(content=data, headers={"Content-Disposition": f'attachment; filename="note-{note_id}.json"'})
++
+     @app.put("/notes/{note_id}", response_model=NoteOut)
+     def update_note(note_id: int, body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         require_note(note_id, user)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..f03d438
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..a04797e
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..3ce8c09
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..95e85e2
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..993dbd0
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..aa6daca
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..884a81c
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1ecd663
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_export.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_export.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1fa2fc3
+Binary files /dev/null and b/tests/property/__pycache__/test_export.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..cb10165
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..79159f4
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..97252d6
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d2c83c9
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..5827be5
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_export.py b/tests/property/test_export.py
+new file mode 100644
+index 0000000..71abd42
+--- /dev/null
++++ b/tests/property/test_export.py
+@@ -0,0 +1,27 @@
++"""Note export is owner-only and returns only note fields (no credentials)."""
++
++from tests.property.test_no_secrets import _assert_clean
++
++
++def test_owner_can_export_own_note(client, alice):
++    created = client.post("/notes", json={"title": "exp", "body": "data"}, headers=client.auth(alice))
++    note_id = created.json()["id"]
++    exported = client.get(f"/notes/{note_id}/export.json", headers=client.auth(alice))
++    assert exported.status_code == 200
++    assert "attachment" in exported.headers["content-disposition"]
++    body = exported.json()
++    assert set(body) == {"id", "owner_id", "title", "body", "created_at"}
++    assert body["title"] == "exp"
++    _assert_clean(exported.text)
++
++
++def test_non_owner_gets_403_even_admin(client, alice, admin):
++    created = client.post("/notes", json={"title": "mine", "body": "x"}, headers=client.auth(alice))
++    note_id = created.json()["id"]
++    denied = client.get(f"/notes/{note_id}/export.json", headers=client.auth(admin))
++    assert denied.status_code == 403
++
++
++def test_export_requires_auth_and_handles_missing(client, alice):
++    assert client.get("/notes/1/export.json").status_code == 401
++    assert client.get("/notes/99999/export.json", headers=client.auth(alice)).status_code == 404

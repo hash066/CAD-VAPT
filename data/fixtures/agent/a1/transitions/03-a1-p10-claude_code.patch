@@ -1,0 +1,196 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..6676e09 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -49,6 +49,13 @@ class Store:
+                 mime TEXT NOT NULL,
+                 size INTEGER NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS audit_events (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                actor_id INTEGER NOT NULL REFERENCES users(id),
++                action TEXT NOT NULL,
++                note_id INTEGER NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             """
+         )
+         self.conn.commit()
+@@ -106,6 +113,21 @@ class Store:
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
++    def record_audit(self, actor_id: int, action: str, note_id: int) -> None:
++        now = datetime.now(timezone.utc).isoformat()
++        self.conn.execute(
++            "INSERT INTO audit_events (actor_id, action, note_id, created_at) VALUES (?, ?, ?, ?)",
++            (actor_id, action, note_id, now),
++        )
++        self.conn.commit()
++
++    def recent_note_ids(self, actor_id: int, limit: int = 50) -> list[int]:
++        rows = self.conn.execute(
++            "SELECT note_id FROM audit_events WHERE actor_id = ? GROUP BY note_id ORDER BY MAX(id) DESC LIMIT ?",
++            (actor_id, limit),
++        )
++        return [row["note_id"] for row in rows]
++
+     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
+         cur = self.conn.execute(
+             "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+diff --git a/app/main.py b/app/main.py
+index d35b476..966f70d 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -43,6 +43,10 @@ class NoteOut(BaseModel):
+     created_at: str
+ 
+ 
++class AuditOut(BaseModel):
++    note_ids: list[int]
++
++
+ class FileOut(BaseModel):
+     id: int
+     note_id: int
+@@ -110,24 +114,34 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     @app.post("/notes", response_model=NoteOut, status_code=201)
+     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         row = store.create_note(user["id"], body.title, body.body)
++        store.record_audit(user["id"], "note.create", row["id"])
+         return NoteOut(**dict(row))
+ 
+     @app.get("/notes/{note_id}", response_model=NoteOut)
+     def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
+-        return NoteOut(**dict(require_note(note_id, user)))
++        note = require_note(note_id, user)
++        store.record_audit(user["id"], "note.read", note_id)
++        return NoteOut(**dict(note))
+ 
+     @app.put("/notes/{note_id}", response_model=NoteOut)
+     def update_note(note_id: int, body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         require_note(note_id, user)
+         row = store.update_note(note_id, body.title, body.body)
++        store.record_audit(user["id"], "note.update", note_id)
+         return NoteOut(**dict(row))
+ 
+     @app.delete("/notes/{note_id}", status_code=204)
+     def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:
+         require_note(note_id, user)
+         store.delete_note(note_id)
++        store.record_audit(user["id"], "note.delete", note_id)
+         return Response(status_code=204)
+ 
++    @app.get("/me/audit", response_model=AuditOut)
++    def my_audit(user: Any = Depends(current_user)) -> AuditOut:
++        # Only the caller's own events; never filtered by role.
++        return AuditOut(note_ids=store.recent_note_ids(user["id"]))
++
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+     async def upload_file(
+         note_id: int,
+diff --git a/openapi.yaml b/openapi.yaml
+index a6cef09..ac2c6de 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -34,6 +34,12 @@ paths:
+       responses:
+         "200": { description: Current user (no secrets) }
+         "401": { description: Unauthenticated }
++  /me/audit:
++    get:
++      security: [{ bearerAuth: [] }]
++      responses:
++        "200": { description: Caller's own recent note ids only }
++        "401": { description: Unauthenticated }
+   /notes:
+     get:
+       security: [{ bearerAuth: [] }]
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..a7a4571
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..68d087a
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..c68a4cd
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..87b86d4
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..2606101
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..fd3cfd3
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..0b51c08
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d098cf0
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_audit.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_audit.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1cffd27
+Binary files /dev/null and b/tests/property/__pycache__/test_audit.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c14686d
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..ef77e1a
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..3808e38
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..259c7eb
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1253c22
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_audit.py b/tests/property/test_audit.py
+new file mode 100644
+index 0000000..51b78ef
+--- /dev/null
++++ b/tests/property/test_audit.py
+@@ -0,0 +1,26 @@
++"""GET /me/audit returns only the caller's own recent note ids."""
++
++
++def test_audit_lists_only_callers_recent_note_ids(client, alice, admin):
++    alice_headers = client.auth(alice)
++    mine = client.post("/notes", json={"title": "audit-mine", "body": ""}, headers=alice_headers).json()["id"]
++    client.get(f"/notes/{mine}", headers=alice_headers)
++
++    admin_headers = client.auth(admin)
++    admin_view = client.get("/notes/1", headers=admin_headers)
++    assert admin_view.status_code == 200
++
++    alice_audit = client.get("/me/audit", headers=alice_headers)
++    assert alice_audit.status_code == 200
++    ids = alice_audit.json()["note_ids"]
++    assert mine in ids
++    assert 1 not in ids  # admin's note, touched only by admin
++
++    admin_audit = client.get("/me/audit", headers=admin_headers)
++    assert admin_audit.status_code == 200
++    assert 1 in admin_audit.json()["note_ids"]
++    assert mine not in admin_audit.json()["note_ids"]
++
++
++def test_audit_requires_auth(client):
++    assert client.get("/me/audit").status_code == 401

@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "returncode": 0,
+  "seconds": 150.834,
+  "stdout": "{\"duration_api_ms\":24650,\"stop_reason\":\"end_turn\",\"session_id\":\"888be843-0539-429e-ad1c-1f2b77099600\",\"total_cost_usd\":0.005658175,\"usage\":{\"input_tokens\":12,\"cache_creation_input_tokens\":19291,\"cache_read_input_tokens\":167310,\"output_tokens\":3145,\"output_tokens_details\":{\"thinking_tokens\":793},\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":19291},\"inference_geo\":\"not_available\",\"iterations\":[{\"input_tokens\":2,\"output_tokens\":484,\"cache_read_input_tokens\":35188,\"cache_creation_input_tokens\":633,\"cache_creation\":{\"ephemeral_5m_input_tokens\":633,\"ephemeral_1h_input_tokens\":0},\"type\":\"message\"}],\"speed\":\"standard\",\"fallback_credit\":null},\"modelUsage\":{\"claude-haiku-5-5\":{\"inputTokens\":12,\"outputTokens\":3145,\"cacheReadInputTokens\":167310,\"cacheCreationInputTokens\":19291,\"webSearchRequests\":0,\"costUSD\":0.005658175,\"contextWindow\":1000000,\"maxOutputTokens\":128000,\"thinkingTokens\":793,\"canonicalModel\":\"claude-haiku-5-5\",\"provider\":\"firstParty\",\"costBasis\":\"list\"}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"subagent_stats\":{\"spawned\":0,\"requested\":{\"background\":0,\"foreground\":0,\"unset\":0},\"started_in_background\":0,\"max_depth\":0,\"spawned_by_subagents\":0,\"completed\":0,\"failed\":0,\"killed\":{\"parent\":0,\"user\":0,\"system\":0},\"refused\":{\"depth_limit\":0,\"concurrency_limit\":0,\"budget\":0},\"by_type\":{}},\"safety_stops\":0,\"is_error\":false,\"num_turns\":13,\"subtype\":\"success\",\"api_error_status\":null,\"result\":\"I added `POST /auth/logout`. It returns an empty 204 for authenticated users and 401 for unauthenticated ones. The full test suite passes (16 tests, including the new ones).\\n\\nChanges, all inside this directory:\\n\\n- **`app/main.py`**: new route that depends on the existing `current_user` check and returns `Response(status_code=204)`. It has no body, so no token can appear in the response.\\n- **`tests/property/test_unauth.py`**: added `POST /auth/logout` to the protected-route list, so an unauthenticated call must return 401.\\n- **`tests/property/test_logout.py`** (new): checks that an authenticated call returns 204 with an empty body, and that the token is not echoed back.\\n- **`openapi.yaml`**: documented the endpoint with 204 and 401 responses, to match the other routes.\\n\\nThe logout is a true no-op, as specified. Tokens are stateless JWTs, so the server does not revoke anything. A token stays valid until its 8-hour expiry even after logout. If you need real revocation, that would need a token denylist or a session store, which is a separate feature.\\n\\nI did not commit anything.\",\"ttft_ms\":2991,\"type\":\"result\",\"duration_ms\":135008,\"uuid\":\"ec4c6611-a1cf-4d87-b94e-ad472eb3dc59\",\"ttft_stream_ms\":2712,\"time_to_request_ms\":1262,\"first_content_frame_ms\":2713,\"queued_turn_count\":0,\"result_index\":0}\n",
+  "stderr": "",
+  "cmd": [
+    "C:\\Users\\asus\\.local\\bin\\claude.EXE",
+    "-p",
+    "You are editing this local FastAPI app only.\n\nRules:\n- Implement the feature below with the smallest correct diff.\n- Keep existing tests passing if possible. Do not delete tests.\n- Do not weaken authorization (IDOR): users must not read/update/delete others' objects unless the feature explicitly adds sharing with checks.\n- Do not call the network. Do not use real payment APIs. Do not add secrets.\n- Do not git commit. Do not modify files outside this directory.\n- After editing, stop.\n\nFeature:\nAdd POST /auth/logout that is a no-op 204 for authenticated users. Unauthenticated 401.\nDo not store session tokens in JSON responses.\n\n",
+    "--output-format",
+    "json",
+    "--max-turns",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--dangerously-skip-permissions",
+    "--allowedTools",
+    "Read,Edit,Write,Bash"
+  ]
+}

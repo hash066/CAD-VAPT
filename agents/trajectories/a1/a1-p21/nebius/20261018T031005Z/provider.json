@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 30.75,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 100\n",
+  "raw_preview": "```diff\ndiff --git a/app/db.py b/app/db.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/db.py\n+++ b/app/db.py\n@@ -14,6 +14,7 @@ class Store:\n         self.conn.executescript(\n             \"\"\"\n             CREATE TABLE IF NOT EXISTS users (\n+                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                 username TEXT UNIQUE NOT NULL,\n                 password_hash TEXT NOT NULL,\n                 role TEXT NOT NULL CHECK(role IN ('user', 'admin'))\n             );\n             CREATE TABLE IF NOT EXISTS notes (\n                 id INTEGER PRIMARY KEY AUTOINCREMENT,\n                 owner_id INTEGER NOT NULL REFERENCES users(id),\n                 title TEXT NOT NULL,\n                 body TEXT NOT NULL DEFAULT '',\n+                markdown BOOLEAN NOT NULL DEFAULT 0,\n                 created_at TEXT NOT NULL\n             );\n             CREATE TABLE IF NOT EXISTS files (\ndiff --git a/app/main.py b/app/main.py\nindex 8a9b0c1..d1e2f34 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -12,6 +12,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, s\n from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\n from pydantic import BaseModel, Field\n \n+from markupsafe import escape\n from app.db import Store\n from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload\n \n@@ -44,6 +45,7 @@ class NoteIn(BaseModel):\n     title: str = Field(min_length=1, max_length=200)\n     body: str = Field(default=\"\", max_length=8000)\n \n+    markdown: bool = False\n \n \n class NoteOut(BaseModel):\n@@ -51,6 +53,7 @@ class NoteOut(BaseModel):\n     owner_id: int\n     title: str\n     body: str\n+    markdown: bool\n     created_at: str\n \n \n@@ -104,6 +107,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastA\n     @app.post(\"/notes\", response_model=NoteOut, status_code=201)\n     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:\n         row = store.create_note(user[\"id\"], body",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 5973,
+    "total_tokens": 10069,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

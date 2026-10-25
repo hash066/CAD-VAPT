@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 16.051,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from fastapi import APIRouter, Depends, Response\n from fastapi import APIRouter, Depends, Response\n\n from app.billing.policy import require_owned_invoice\n@@ -10,6 +11,7 @@ from app.billing.schemas import (\n     CheckoutOut,\n     InvoiceIn,\n     InvoiceOut,\n+    PaymentOut,\n     LedgerRow,\n )\n from app.kernel.deps import current_user, get_store, require_finance\n@@ -115,3 +117,14 @@ def billing_status(user: Any = Depends(current_user), store: Store = Depends(get_\n     return BillingStatusOut(username=user[\"username\"], plan=user[\"plan\"], payment_count=len(payments))\n\n @router.get(\"/finance/ledger\", response_model=list[LedgerRow])\n+def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[LedgerRow]:\n+    require_finance(user)\n+    return [\n+        LedgerRow(id=r[\"id\"], username=r[\"username\"], role=r[\"role\"], plan=r[\"plan\"])\n+        for r in store.list_users_public()\n+    ]\n+\n+@router.get(\"/billing/payments\", response_model=list[PaymentOut])\n+def list_payments(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[PaymentOut]:\n+    payments = store.payments_for(user[\"id\"])\n+    return [PaymentOut(**dict(row)) for row in payments]\ndiff --git a/app/billing/schemas.py b/app/billing/schemas.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/app/billing/schemas.py\n+++ b/app/billing/schemas.py\n@@ -1,6 +1,7 @@\n from pydantic import BaseModel, Field\n\n\n class InvoiceIn(BaseModel):\n     title: str = Field(min_length=1, max_length=200)\n     amount_cents: int = Field(ge=0, le=10_000_000)\n     status: str = Field(default=\"draft\", pattern=\"^(draft|open|paid)$\")\n\n\n class InvoiceOut(BaseModel):\n     id: int\n     owner_id: int\n     title: str\n     amount_cents: int\n     status: str\n     created_at: str\n\n\n cl",
+  "usage": {
+    "completion_tokens": 733,
+    "prompt_tokens": 6793,
+    "total_tokens": 7526,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

@@ -1,0 +1,196 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..46c2bf5 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -106,6 +106,9 @@ class Store:
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
++    def list_files(self, note_id: int) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT * FROM files WHERE note_id = ? ORDER BY id", (note_id,)))
++
+     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
+         cur = self.conn.execute(
+             "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+diff --git a/app/main.py b/app/main.py
+index d35b476..83b7f26 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -9,7 +9,14 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+ 
+ from app.db import Store
+-from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload, verify_password
++from app.security import (
++    check_safe_name,
++    create_token,
++    decode_token,
++    jwt_secret_from_env,
++    validate_upload,
++    verify_password,
++)
+ 
+ bearer = HTTPBearer(auto_error=False)
+ 
+@@ -128,6 +135,14 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         store.delete_note(note_id)
+         return Response(status_code=204)
+ 
++    @app.get("/notes/{note_id}/files", response_model=list[FileOut])
++    def list_files(note_id: int, user: Any = Depends(current_user)) -> list[FileOut]:
++        require_note(note_id, user)
++        rows = store.list_files(note_id)
++        for row in rows:
++            check_safe_name(row["original_name"])
++        return [FileOut(**dict(row)) for row in rows]
++
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+     async def upload_file(
+         note_id: int,
+diff --git a/app/security.py b/app/security.py
+index 6d42bb5..b3a3e4d 100644
+--- a/app/security.py
++++ b/app/security.py
+@@ -55,13 +55,17 @@ def decode_token(token: str, secret: str) -> dict:
+         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid token") from exc
+ 
+ 
+-def validate_upload(filename: str | None, content_type: str | None, data: bytes) -> str:
++def check_safe_name(filename: str | None) -> None:
+     if not filename:
+         raise HTTPException(status_code=400, detail="invalid filename")
+     if ".." in filename or "/" in filename or "\\" in filename or "\x00" in filename or ":" in filename:
+         raise HTTPException(status_code=400, detail="invalid filename")
+     if Path(filename).name != filename:
+         raise HTTPException(status_code=400, detail="invalid filename")
++
++
++def validate_upload(filename: str | None, content_type: str | None, data: bytes) -> str:
++    check_safe_name(filename)
+     if not content_type or content_type.split(";")[0].strip() not in ALLOWED_MIME:
+         raise HTTPException(status_code=400, detail="disallowed MIME type")
+     mime = content_type.split(";")[0].strip()
+diff --git a/openapi.yaml b/openapi.yaml
+index a6cef09..cdb299c 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -71,6 +71,19 @@ paths:
+         "401": { description: Unauthenticated }
+         "403": { description: IDOR denied }
+   /notes/{note_id}/files:
++    get:
++      security: [{ bearerAuth: [] }]
++      parameters:
++        - in: path
++          name: note_id
++          required: true
++          schema: { type: integer }
++      responses:
++        "200": { description: Attachment metadata for the note }
++        "400": { description: Stored name rejected }
++        "401": { description: Unauthenticated }
++        "403": { description: IDOR denied }
++        "404": { description: Missing }
+     post:
+       security: [{ bearerAuth: [] }]
+       parameters:
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..11ecbe2
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..7492cb1
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..bbfe596
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..e2b5632
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..00d4943
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..7fac0fe
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..502213e
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..cff87fe
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..df7ea5a
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d65d28e
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_list_files.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_list_files.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a2639f8
+Binary files /dev/null and b/tests/property/__pycache__/test_list_files.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..a6bd89b
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..99fc266
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..624c613
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_list_files.py b/tests/property/test_list_files.py
+new file mode 100644
+index 0000000..bd18da9
+--- /dev/null
++++ b/tests/property/test_list_files.py
+@@ -0,0 +1,38 @@
++"""GET /notes/{id}/files: owner sees attachments; others are denied; names stay safe."""
++
++from tests.property.conftest import PNG_1X1
++
++
++def test_owner_lists_own_attachments(client, alice):
++    headers = client.auth(alice)
++    note_id = client.post("/notes", json={"title": "files", "body": ""}, headers=headers).json()["id"]
++    uploaded = client.post(
++        f"/notes/{note_id}/files",
++        headers=headers,
++        files={"upload": ("shot.png", PNG_1X1, "image/png")},
++    ).json()
++
++    response = client.get(f"/notes/{note_id}/files", headers=headers)
++    assert response.status_code == 200
++    listed = response.json()
++    assert listed == [uploaded]
++    assert "stored_name" not in listed[0]
++
++
++def test_empty_note_lists_nothing(client, alice):
++    headers = client.auth(alice)
++    note_id = client.post("/notes", json={"title": "empty", "body": ""}, headers=headers).json()["id"]
++    response = client.get(f"/notes/{note_id}/files", headers=headers)
++    assert response.status_code == 200
++    assert response.json() == []
++
++
++def test_non_owner_cannot_list_files(client, alice):
++    # Seeded admin note (id 1) belongs to admin, not alice.
++    response = client.get("/notes/1/files", headers=client.auth(alice))
++    assert response.status_code == 403
++
++
++def test_list_files_requires_auth_and_existing_note(client, alice):
++    assert client.get("/notes/1/files").status_code == 401
++    assert client.get("/notes/999999/files", headers=client.auth(alice)).status_code == 404

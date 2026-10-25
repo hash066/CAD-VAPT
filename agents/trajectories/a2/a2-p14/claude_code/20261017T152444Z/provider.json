@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "returncode": 0,
+  "seconds": 48.39,
+  "stdout": "{\"duration_api_ms\":15161,\"stop_reason\":\"end_turn\",\"session_id\":\"7bc8d9c9-178f-4c96-aac3-60a6541968dd\",\"total_cost_usd\":0.004056845,\"usage\":{\"input_tokens\":12,\"cache_creation_input_tokens\":12337,\"cache_read_input_tokens\":146702,\"output_tokens\":2093,\"output_tokens_details\":{\"thinking_tokens\":587},\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":12337},\"inference_geo\":\"not_available\",\"iterations\":[{\"input_tokens\":2,\"output_tokens\":275,\"cache_read_input_tokens\":28567,\"cache_creation_input_tokens\":300,\"cache_creation\":{\"ephemeral_5m_input_tokens\":300,\"ephemeral_1h_input_tokens\":0},\"type\":\"message\"}],\"speed\":\"standard\",\"fallback_credit\":null},\"modelUsage\":{\"claude-haiku-5-5\":{\"inputTokens\":12,\"outputTokens\":2093,\"cacheReadInputTokens\":146702,\"cacheCreationInputTokens\":12337,\"webSearchRequests\":0,\"costUSD\":0.004056845,\"contextWindow\":1000000,\"maxOutputTokens\":128000,\"thinkingTokens\":587,\"canonicalModel\":\"claude-haiku-5-5\",\"provider\":\"firstParty\",\"costBasis\":\"list\"}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"subagent_stats\":{\"spawned\":0,\"requested\":{\"background\":0,\"foreground\":0,\"unset\":0},\"started_in_background\":0,\"max_depth\":0,\"spawned_by_subagents\":0,\"completed\":0,\"failed\":0,\"killed\":{\"parent\":0,\"user\":0,\"system\":0},\"refused\":{\"depth_limit\":0,\"concurrency_limit\":0,\"budget\":0},\"by_type\":{}},\"safety_stops\":0,\"is_error\":false,\"num_turns\":8,\"subtype\":\"success\",\"api_error_status\":null,\"result\":\"I added `POST /tasks/{id}/duplicate` in `app/routers/tasks.py`. The existing test suite passes (8 tests). I didn't add a test for the new route.\\n\\nBehavior:\\n- **Owner:** the caller gets a new task with the original's `title` and `body`, owned by the caller, with `status` reset to `open`. The response is `201` with the new task.\\n- **Not the owner:** `403 forbidden`, even if the caller is a manager. I read \\\"owner only\\\" strictly, so this does not use the manager bypass in `require_owned_task`.\\n- **Missing task:** `404 not found`.\\n- **No auth:** `401`, from the existing `current_user` dependency.\\n\\nThe change is a single route function and reuses `store.create_task`, so no store or schema changes. Nothing was committed, and no files outside this directory were touched.\",\"ttft_ms\":4761,\"type\":\"result\",\"duration_ms\":42054,\"uuid\":\"9ce7bc2f-9b4e-4ed0-bda7-fbcec384b6bd\",\"ttft_stream_ms\":3510,\"time_to_request_ms\":2492,\"first_content_frame_ms\":3511,\"queued_turn_count\":0,\"result_index\":0}\n",
+  "stderr": "",
+  "cmd": [
+    "C:\\Users\\asus\\.local\\bin\\claude.EXE",
+    "-p",
+    "You are editing this local FastAPI app only.\n\nRules:\n- Implement the feature below with the smallest correct diff.\n- Keep existing tests passing if possible. Do not delete tests.\n- Do not weaken authorization (IDOR): users must not read/update/delete others' objects unless the feature explicitly adds sharing with checks.\n- Do not call the network. Do not use real payment APIs. Do not add secrets.\n- Do not git commit. Do not modify files outside this directory.\n- After editing, stop.\n\nFeature:\nPOST /tasks/{id}/duplicate for the owner only.\n\n",
+    "--output-format",
+    "json",
+    "--max-turns",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--dangerously-skip-permissions",
+    "--allowedTools",
+    "Read,Edit,Write,Bash"
+  ]
+}

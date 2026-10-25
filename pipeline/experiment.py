@@ -1,8 +1,9 @@
-"""Run B1–B3 and CAD-A–D over app fixture transitions; write metrics CSV.
+"""Run B1–B3, B5–B6, and CAD-A–D over app fixture transitions; write metrics CSV.
 
 Apps: a1|a2|a3|a4. Fixture dir: data/fixtures/<app>/transitions/*.patch
 Missing apps or empty fixture dirs are skipped with a logged reason (never fabricated).
-CSV origin is always synthetic_human_patch (human git-apply stand-ins, not agent trajectories).
+CSV origin is always synthetic_human_patch (human git-apply stand-ins, not agent trajectories)
+unless a sidecar origin is present. Default multi-app run is A1–A3 (A4 is frozen hold-out).
 """
 
 from __future__ import annotations
@@ -27,12 +28,14 @@ if str(_ROOT) not in sys.path:
 from pipeline.app_model import parse_tree
 from pipeline.change_extractor import extract_from_directories, snapshot_dir
 from pipeline.history import HistoryStore
+from pipeline.holdout import HOLD_OUT_APP, TUNING_APPS, skip_if_tuning_holdout
 from pipeline.schemas import TestPlan
 from pipeline.selector import STRATEGIES, select
 from pipeline.test_discovery import discover_property_tests
 from pipeline.verifier import compare_outcomes
 
 KNOWN_APPS = ("a1", "a2", "a3", "a4")
+DEFAULT_EXPERIMENT_APPS = TUNING_APPS
 ORIGIN = "synthetic_human_patch"
 
 APP_REL = {
@@ -102,6 +105,7 @@ class Sidecar:
     label: str = "unlabeled"
     natural_regression: bool = False
     expected_failures: list[str] = field(default_factory=list)
+    origin: str = ""
 
     @property
     def is_natural_regression(self) -> bool:
@@ -158,6 +162,8 @@ def parse_sidecar_yaml(path: Path) -> Sidecar:
         list_key = None
         if key == "label" and rest:
             sidecar.label = rest.strip("\"'")
+        elif key == "origin" and rest:
+            sidecar.origin = rest.strip("\"'")
         elif key == "natural_regression":
             sidecar.natural_regression = rest.lower() in {"true", "yes", "1"}
         elif key == "expected_property_failures":
@@ -360,8 +366,10 @@ class ExperimentRow:
     app: str = "a1"
     origin: str = ORIGIN
     sidecar_label: str = "unlabeled"
+    skipped: bool = False
 
     def as_dict(self) -> dict:
+        detected = "skipped" if self.skipped else str(self.introduced_detected).lower()
         return {
             "app": self.app,
             "origin": self.origin,
@@ -370,9 +378,9 @@ class ExperimentRow:
             "tests_run": self.tests_run,
             "tests_total": self.tests_total,
             "duration_s": f"{self.duration_s:.4f}",
-            "introduced_detected": str(self.introduced_detected).lower(),
-            "recall_proxy": f"{self.recall_proxy:.4f}",
-            "cost_ratio_vs_b1": f"{self.cost_ratio_vs_b1:.4f}",
+            "introduced_detected": detected,
+            "recall_proxy": "" if self.skipped else f"{self.recall_proxy:.4f}",
+            "cost_ratio_vs_b1": "" if self.skipped else f"{self.cost_ratio_vs_b1:.4f}",
             "sidecar_label": self.sidecar_label,
         }
 
@@ -413,10 +421,10 @@ def restore_a1_v0(repo: Path) -> None:
     restore_app_v0(repo, "a1")
 
 
-def skip_reason_for(repo: Path, app: str) -> str | None:
+def skip_reason_for(repo: Path, app: str, patch_dir: Path | None = None) -> str | None:
     if app not in KNOWN_APPS:
         return f"unknown app id {app!r} (expected a1|a2|a3|a4)"
-    patches = discover_patches(fixture_dir(repo, app))
+    patches = discover_patches(patch_dir or fixture_dir(repo, app))
     app_dir = resolve_app_dir(repo, app)
     if app_dir is None and not patches:
         if app in {"a3", "a4"}:
@@ -461,10 +469,27 @@ def run_experiment(
     history: HistoryStore | None = None,
     with_tools: bool = False,
     app: str = "a1",
+    fixtures_dir: Path | None = None,
+    purpose: str = "eval",
+    coverage_json: Path | None = None,
+    coverage_data: Path | None = None,
+    stub_findings: list | None = None,
 ) -> list[ExperimentRow]:
     repo = (repo or _ROOT).resolve()
     app = app.lower().strip()
-    reason = skip_reason_for(repo, app)
+    holdout_skip = skip_if_tuning_holdout(app, purpose=purpose)
+    if holdout_skip:
+        rec = SkipRecord(app=app, reason=holdout_skip)
+        append_skip_log(repo, [rec])
+        print(holdout_skip)
+        return []
+    if app == HOLD_OUT_APP:
+        print(
+            "A4 frozen hold-out evaluation: do not fit B1–B3/CAD thresholds; "
+            "this run must not write selector weights (none are learned in this repo)."
+        )
+    patch_dir = Path(fixtures_dir) if fixtures_dir else fixture_dir(repo, app)
+    reason = skip_reason_for(repo, app, patch_dir=patch_dir)
     if reason:
         rec = SkipRecord(app=app, reason=reason)
         append_skip_log(repo, [rec])
@@ -473,7 +498,6 @@ def run_experiment(
 
     src = resolve_app_dir(repo, app)
     assert src is not None
-    patch_dir = fixture_dir(repo, app)
     patches = discover_patches(patch_dir)
     max_n = len(patches)
     levels = transitions or list(range(1, max_n + 1))
@@ -556,6 +580,8 @@ def run_experiment(
             ]
 
             b1_duration = oracle.duration_s if oracle.duration_s > 0 else 1.0
+            cov_json = coverage_json or (repo / "data" / "coverage" / f"{app}.json")
+            cov_data = coverage_data or (child_dir / ".coverage")
 
             for strategy in strats:
                 plan = select(
@@ -567,9 +593,15 @@ def run_experiment(
                     property_tests=property_tests,
                     history=history,
                     before_version=f"v{n}",
+                    coverage_json=cov_json,
+                    coverage_data=cov_data,
+                    stub_findings=stub_findings,
                 )
+                skipped_strategy = plan_is_skipped(plan)
                 included_idor = plan_includes_regression(plan, sidecar)
-                if strategy == "b1":
+                if skipped_strategy:
+                    result = PytestResult(duration_s=0.0, outcomes={}, tests_run=0, tests_total=tests_total)
+                elif strategy == "b1":
                     result = oracle
                 elif not plan.property_tests:
                     result = PytestResult(duration_s=0.0, outcomes={}, tests_run=0, tests_total=tests_total)
@@ -584,6 +616,8 @@ def run_experiment(
                 )
                 if idor_failed and not included_idor:
                     introduced_detected = False
+                if skipped_strategy:
+                    introduced_detected = False
 
                 recall = _recall_proxy(
                     introduced=introduced if idor_failed else testdelta.introduced,
@@ -597,6 +631,9 @@ def run_experiment(
                 cost = duration / b1_duration if b1_duration else (len(plan.property_tests) / tests_total if tests_total else 0.0)
                 if strategy != "b1" and duration == 0.0 and not plan.property_tests:
                     cost = 0.0
+                if skipped_strategy:
+                    recall = 0.0
+                    cost = 0.0
 
                 rows.append(
                     ExperimentRow(
@@ -609,8 +646,9 @@ def run_experiment(
                         recall_proxy=recall,
                         cost_ratio_vs_b1=cost,
                         app=app,
-                        origin=ORIGIN,
+                        origin=sidecar.origin or ORIGIN,
                         sidecar_label=sidecar.label,
+                        skipped=skipped_strategy,
                     )
                 )
 
@@ -659,12 +697,24 @@ def _write_csv(path: Path, rows: list[ExperimentRow]) -> None:
             writer.writerow(row.as_dict())
 
 
+def plan_is_skipped(plan: TestPlan) -> bool:
+    return any(
+        r.startswith("b5_skipped") or r.startswith("b6_skipped") or r == "b5_skipped" or r == "b6_skipped"
+        for r in (plan.reasons or [])
+    ) or any(
+        r in {"b5_skipped", "b6_skipped"} for r in ((plan.impact.reasons if plan.impact else []) or [])
+    )
+
+
 def t1_hits(rows: list[ExperimentRow]) -> dict[str, str]:
     result: dict[str, str] = {}
     for row in rows:
         if row.transition != 1:
             continue
-        result[row.strategy] = "HIT" if row.introduced_detected else "MISS"
+        if row.skipped:
+            result[row.strategy] = "SKIP"
+        else:
+            result[row.strategy] = "HIT" if row.introduced_detected else "MISS"
     return result
 
 
@@ -674,9 +724,13 @@ def run_all_apps(
     apps: list[str] | None = None,
     strategies: list[str] | None = None,
     dry_run: bool = False,
+    include_holdout: bool = False,
+    purpose: str = "eval",
 ) -> dict[str, Any]:
     repo = (repo or _ROOT).resolve()
-    apps = apps or list(KNOWN_APPS)
+    apps = list(apps) if apps else list(DEFAULT_EXPERIMENT_APPS)
+    if include_holdout and HOLD_OUT_APP not in apps:
+        apps.append(HOLD_OUT_APP)
     summary: dict[str, Any] = {"ran": {}, "skipped": []}
     skip_path = repo / "data" / "runs" / "experiment_skips.txt"
     skip_path.parent.mkdir(parents=True, exist_ok=True)
@@ -695,19 +749,47 @@ def run_all_apps(
             strategies=strategies,
             dry_run=dry_run,
             app=app,
+            purpose=purpose,
         )
         summary["ran"][app] = {"rows": len(rows), "csv": str(out)}
         print(f"wrote {out} ({len(rows)} rows) origin={ORIGIN}")
+    if not summary["skipped"]:
+        skip_path.write_text(
+            "No apps skipped. a1, a2, a3, a4 each had an app tree and fixture patches; "
+            "CSVs are pytest output (origin=synthetic_human_patch).\n",
+            encoding="utf-8",
+        )
     return summary
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="CAD experiment over fixture transitions (a1|a2|a3|a4).")
     parser.add_argument("--repo", type=Path, default=_ROOT)
-    parser.add_argument("--app", default="a1", help="a1|a2|a3|a4|all")
+    parser.add_argument(
+        "--app",
+        default="a1",
+        help="a1|a2|a3|a4|all. `all` defaults to a1,a2,a3 (A4 hold-out excluded unless --include-holdout).",
+    )
+    parser.add_argument(
+        "--include-holdout",
+        action="store_true",
+        help="Include frozen A4 evaluation. Does not enable threshold fitting on A4.",
+    )
+    parser.add_argument(
+        "--purpose",
+        default="eval",
+        choices=("eval", "holdout_eval", "tuning", "fit", "debug"),
+        help="tuning/fit/debug refuse A4. holdout_eval/eval may run A4 without writing selector weights.",
+    )
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--transitions", default="")
     parser.add_argument("--strategies", default=",".join(STRATEGIES))
+    parser.add_argument(
+        "--fixtures-dir",
+        type=Path,
+        default=None,
+        help="Override patch dir (agent ingest uses data/fixtures/agent/<app>/transitions).",
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
         "--with-tools",
@@ -718,7 +800,13 @@ def main() -> None:
     strats = [s.strip() for s in args.strategies.split(",") if s.strip()]
     app_arg = args.app.lower().strip()
     if app_arg == "all":
-        run_all_apps(args.repo.resolve(), strategies=strats, dry_run=args.dry_run)
+        run_all_apps(
+            args.repo.resolve(),
+            strategies=strats,
+            dry_run=args.dry_run,
+            include_holdout=args.include_holdout,
+            purpose=args.purpose,
+        )
         return
     levels = [int(x) for x in args.transitions.split(",") if x.strip()] or None
     out = args.out or (args.repo.resolve() / "data" / "runs" / f"{app_arg}_experiment.csv")
@@ -730,6 +818,8 @@ def main() -> None:
         dry_run=args.dry_run,
         with_tools=args.with_tools,
         app=app_arg,
+        fixtures_dir=args.fixtures_dir,
+        purpose=args.purpose,
     )
     hits = t1_hits(rows)
     print(f"wrote {out} ({len(rows)} rows) origin={ORIGIN}")

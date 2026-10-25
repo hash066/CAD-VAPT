@@ -1,0 +1,13 @@
+diff --git a/app/main.py b/app/main.py
+index 33ad02b..538c395 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -29,7 +29,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+ 
+     @app.get("/health")
+     def health() -> dict[str, str]:
+-        return {"status": "ok"}
++        return {"status": "ok", "app": "a4-heldout-api"}
+ 
+     return app
+ 

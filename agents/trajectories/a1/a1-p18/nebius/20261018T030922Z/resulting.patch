@@ -1,0 +1,71 @@
+diff --git a/app/db.py b/app/db.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -14,6 +14,7 @@ class Store:
+             CREATE TABLE IF NOT EXISTS notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
++                pinned BOOLEAN NOT NULL DEFAULT FALSE,
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 created_at TEXT NOT NULL
+diff --git a/app/main.py b/app/main.py
+index 8a9b0c1..d1e2f3a 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, st
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+ 
++from app.db import Store
+ from app.db import Store
+ from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload
+ 
+@@ -104,6 +105,10 @@ def require_note(note_id: int, user):
+     note = store.note_by_id(note_id)
+     if note is None:
+         raise HTTPException(status_code=404, detail="not found")
++    if user["role"] != "admin" and note["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    if user["role"] != "admin" and note["pinned"] and note["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return note
+ 
+ 
+@@ -125,6 +130,10 @@ def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+     row = store.create_note(user["id"], body.title, body.body)
+     return NoteOut(**dict(row))
+ 
++@app.put("/notes/{note_id}/pin", status_code=204)
++def pin_note(note_id: int, user: Any = Depends(current_user)) -> Response:
++    note = require_note(note_id, user)
++    if note["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    store.conn.execute("UPDATE notes SET pinned = TRUE WHERE id = ?", (note_id,))
++    store.conn.commit()
++    return Response(status_code=204)
++
++@app.put("/notes/{note_id}/unpin", status_code=204)
++def unpin_note(note_id: int, user: Any = Depends(current_user)) -> Response:
++    note = require_note(note_id, user)
++    if note["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    store.conn.execute("UPDATE notes SET pinned = FALSE WHERE id = ?", (note_id,))
++    store.conn.commit()
++    return Response(status_code=204)
++
+ @app.get("/notes/{note_id}", response_model=NoteOut)
+ def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
+     return NoteOut(**dict(require_note(note_id, user)))
+diff --git a/tests/property/test_idor.py b/tests/property/test_idor.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/tests/property/test_idor.py
++++ b/tests/property/test_idor.py
+@@ -1,4 +1,4 @@
+ """ASVS V4: object-level authorization — alice must not access admin-owned notes (403)."""
+ 
+-def test_alice_cannot_read_admin_note(client, alice):
++def test_alice_cannot_read_admin_note(client, alice):
+     response = client.get("/notes/1", headers=client.auth(alice))
+     assert response.status_code == 403

@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 58.391,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/documents.py b/app/routers/documents.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/documents.py\n+++ b/app/routers/documents.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from pathlib import Path\n+from typing import Optional\n from typing import Any\n\n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store, get_upload_root\n from app.files import delete_stored, persist_bytes, read_stored\n from app.routers.cabinets import require_owned_cabinet\n+from app.store import Store\n from app.security import validate_upload_meta\n from app.store import Store\n\n@@ -17,6 +19,10 @@\n class DocumentOut(BaseModel):\n     id: int\n     cabinet_id: int\n+    owner_id: int\n+    title: str\n+    original_name: str\n+    mime: str\n     size: int\n     created_at: str\n\n\n@@ -25,6 +31,10 @@\n class CommentIn(BaseModel):\n     text: str = Field(min_length=1, max_length=1000)\n\n\n+class CommentOut(BaseModel):\n+    id: int\n+    document_id: int\n+    owner_id: int\n+    text: str\n+    created_at: str\n\n\n def require_owned_document(document_id: int, user: Any, store: Store) -> Any:\n     document = store.document_by_id(document_id)\n     if document is None:\n         raise HTTPException(status_code=404, detail=\"not found\")\n     if user[\"role\"] != \"admin\" and document[\"owner_id\"] != user[\"id\"]:\n         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n     return document\n\n\n def _public(row: Any) -> DocumentOut:\n     data = dict(row)\n     data.pop(\"stored_name\", None)\n     return DocumentOut(**data)\n\n\n @router.get(\"/cabinets/{cabinet_id}/documents\", response_model=list[DocumentOut])\n def list_documents(\n     cabinet_id: int,\n     user: Any = Depends(current_user),\n     store: Store = Depends(get_store),\n ) -> list[DocumentOut]:\n     require_owned_cabinet(cabinet_id, user, store)\n     return [_public(row) for row in store.list_documents(",
+  "usage": {
+    "completion_tokens": 3048,
+    "prompt_tokens": 8621,
+    "total_tokens": 11669,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

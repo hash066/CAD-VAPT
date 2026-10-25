@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 73.578,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/policy.py b/app/billing/policy.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/billing/policy.py\n+++ b/app/billing/policy.py\n@@ -1,5 +1,6 @@\n \"\"\"Object-level authorization for invoices (ASVS V4.2.1).\"\"\"\n\n+from typing import Any\n from fastapi import HTTPException, status\n\n from app.kernel.store import Store\n@@ -10,6 +11,10 @@ def require_owned_invoice(invoice_id: int, user: Any, store: Store) -> Any:\n     if user[\"role\"] != \"finance\" and invoice[\"owner_id\"] != user[\"id\"]:\n         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n     return invoice\n+\n+def require_tag_owner(tag: str, user: Any, store: Store) -> None:\n+    if user[\"role\"] != \"finance\" and not store.invoice_with_tag_exists(tag, user[\"id\"]):\n+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,5 +1,6 @@\n from __future__ import annotations\n\n+from typing import Any\n from fastapi import APIRouter, Depends, Response\n\n from app.billing.policy import require_owned_invoice\n@@ -10,6 +11,7 @@\n from app.kernel.deps import current_user, get_store, require_finance\n from app.kernel.store import Store\n\n+TAG_PATTERN = r\"^[a-zA-Z0-9-]+$\"\n router = APIRouter()\n\n@@ -20,6 +22,10 @@ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_\n     owner = None if user[\"role\"] == \"finance\" else user[\"id\"]\n     return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]\n\n+@router.get(\"/invoices/tag/{tag}\", response_model=list[InvoiceOut])\n+def list_invoices_by_tag(tag: str, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:\n+    if not TAG_PATTERN.match(tag):\n+        raise HTTPException(status_code=400, detail=\"invalid tag format\")\n+    if user[\"role\"] != \"finance\":\n+        require_tag_owner(tag, user, store)\n+   ",
+  "usage": {
+    "completion_tokens": 2715,
+    "prompt_tokens": 6792,
+    "total_tokens": 9507,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

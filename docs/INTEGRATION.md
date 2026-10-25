@@ -1,0 +1,58 @@
+# Bring your tests (one page)
+
+CAD-VAPT does not pentest your product. On a parent→child diff it writes a **TestPlan** (`schema_version` `1.0.0`): which property tests and routes to run. You already own the tests. Same JSON whether the child commit came from a human, Claude Code, or a Nebius/Qwen one-shot — see `docs/COMPANY.md`.
+
+## Install
+
+```bash
+pip install -e .
+# or from a clone: PYTHONPATH=. python -m cad_vapt --help
+```
+
+Schema: `docs/schema/cad-vapt-testplan.v1.schema.json`. Additive fields stay on `1.0.0`. Removing or renaming a field requires `1.1.0` / `2.0.0`.
+
+## Map tests (pytest, Jest, Go, JUnit)
+
+Put security checks where the selector can see them:
+
+| Stack | Discovery |
+|---|---|
+| Python | `tests/property/test_*.py` (preferred) or any `tests/test_*.py` |
+| JS/TS | `*.test.js`, `*.spec.ts` |
+| Go | `*_test.go` |
+| Java | `*Test*.java` |
+
+Name files after the risk (`test_idor.py`, `authz.spec.ts`). Route parsers cover FastAPI (AST), Flask `@app.route`, Django `urls.py`, Express `app.get`, Gin `.GET("`, Spring `@GetMapping`. They are regex/AST extractors, not compilers.
+
+## Select on a PR
+
+```bash
+python -m cad_vapt \
+  --strategy cad_d \
+  --repo . \
+  --parent "$BASE_SHA" \
+  --child "$HEAD_SHA" \
+  --app-root . \
+  --out cad-vapt-testplan.json
+```
+
+`--strategy cad_d` is the product default (history-aware). `b1` is full suite. `cad_a` is file-import only and **misses** IDOR tests that do not import changed files.
+
+Python SDK:
+
+```python
+from cad_vapt import select_from_git, select_from_dirs, run_selected, validate_testplan
+
+plan = select_from_git(".", parent_sha, child_sha, strategy="cad_d", app_root=".")
+assert plan.schema_version == "1.0.0"
+validate_testplan(plan.model_dump())
+run_selected(plan, cwd=".")
+```
+
+CLI: add `--validate` and `--run` to write the plan then execute selected pytest files.
+
+Copy-paste CI: use the composite action `.github/actions/cad-vapt` (this repo’s workflow already does). Tiny Express example: `examples/express-notes/`.
+
+## Company fit
+
+Emit TestPlan in CI → run **your** tests / Semgrep paths / ZAP URL allow-list from the JSON. Do not point this harness at third-party hosts. Rotate any API keys that ever appeared in chat; they must not live in git.

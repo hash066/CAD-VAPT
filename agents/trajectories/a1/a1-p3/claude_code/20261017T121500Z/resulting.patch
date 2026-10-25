@@ -1,0 +1,254 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..49e70c6 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -47,10 +47,15 @@ class Store:
+                 stored_name TEXT NOT NULL,
+                 original_name TEXT NOT NULL,
+                 mime TEXT NOT NULL,
+-                size INTEGER NOT NULL
++                size INTEGER NOT NULL,
++                data BLOB
+             );
+             """
+         )
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(files)")}
++        if "data" not in columns:
++            # Migrate databases created before attachment bytes were stored.
++            self.conn.execute("ALTER TABLE files ADD COLUMN data BLOB")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -106,10 +111,17 @@ class Store:
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+         self.conn.commit()
+ 
+-    def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
++    def add_file(
++        self, note_id: int, stored_name: str, original_name: str, mime: str, size: int, data: bytes
++    ) -> sqlite3.Row:
+         cur = self.conn.execute(
+-            "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
+-            (note_id, stored_name, original_name, mime, size),
++            "INSERT INTO files (note_id, stored_name, original_name, mime, size, data) VALUES (?, ?, ?, ?, ?, ?)",
++            (note_id, stored_name, original_name, mime, size, data),
+         )
+         self.conn.commit()
+         return self.conn.execute("SELECT * FROM files WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def file_by_id(self, note_id: int, file_id: int) -> sqlite3.Row | None:
++        return self.conn.execute(
++            "SELECT * FROM files WHERE id = ? AND note_id = ?", (file_id, note_id)
++        ).fetchone()
+diff --git a/app/main.py b/app/main.py
+index d35b476..7585ecf 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -2,7 +2,8 @@
+ 
+ import os
+ from pathlib import Path
+-from typing import Any, Optional
++from typing import Any, Optional, Union
++from urllib.parse import quote
+ 
+ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+@@ -13,6 +14,8 @@ from app.security import create_token, decode_token, jwt_secret_from_env, valida
+ 
+ bearer = HTTPBearer(auto_error=False)
+ 
++MAX_FILES_PER_UPLOAD = 10
++
+ 
+ class LoginIn(BaseModel):
+     username: str
+@@ -128,24 +131,51 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         store.delete_note(note_id)
+         return Response(status_code=204)
+ 
+-    @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+-    async def upload_file(
++    @app.post("/notes/{note_id}/files", response_model=Union[FileOut, list[FileOut]], status_code=201)
++    async def upload_files(
+         note_id: int,
+         user: Any = Depends(current_user),
+-        upload: UploadFile = File(...),
+-    ) -> FileOut:
++        upload: list[UploadFile] = File(...),
++    ) -> Union[FileOut, list[FileOut]]:
+         require_note(note_id, user)
+-        data = await upload.read()
+-        stored = validate_upload(upload.filename, upload.content_type, data)
+-        original = upload.filename or "file"
+-        mime = (upload.content_type or "").split(";")[0].strip()
+-        row = store.add_file(note_id, stored, original, mime, len(data))
+-        return FileOut(
+-            id=row["id"],
+-            note_id=row["note_id"],
+-            original_name=row["original_name"],
+-            mime=row["mime"],
+-            size=row["size"],
++        if len(upload) > MAX_FILES_PER_UPLOAD:
++            raise HTTPException(status_code=400, detail="too many files")
++        # Validate every part before storing any, so one bad part rejects the whole request.
++        staged = []
++        for item in upload:
++            data = await item.read()
++            stored = validate_upload(item.filename, item.content_type, data)
++            original = item.filename or "file"
++            mime = (item.content_type or "").split(";")[0].strip()
++            staged.append((stored, original, mime, data))
++        outs = []
++        for stored, original, mime, data in staged:
++            row = store.add_file(note_id, stored, original, mime, len(data), data)
++            outs.append(
++                FileOut(
++                    id=row["id"],
++                    note_id=row["note_id"],
++                    original_name=row["original_name"],
++                    mime=row["mime"],
++                    size=row["size"],
++                )
++            )
++        # A single attachment keeps the original response shape; multiple parts return a list.
++        return outs[0] if len(outs) == 1 else outs
++
++    @app.get("/notes/{note_id}/files/{file_id}")
++    def download_file(note_id: int, file_id: int, user: Any = Depends(current_user)) -> Response:
++        require_note(note_id, user)
++        row = store.file_by_id(note_id, file_id)
++        if row is None or row["data"] is None:
++            raise HTTPException(status_code=404, detail="not found")
++        return Response(
++            content=bytes(row["data"]),
++            media_type=row["mime"],
++            headers={
++                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(row['original_name'])}",
++                "X-Content-Type-Options": "nosniff",
++            },
+         )
+ 
+     @app.get("/admin/users", response_model=list[UserPublic])
+diff --git a/openapi.yaml b/openapi.yaml
+index a6cef09..aa5dd9e 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -85,12 +85,32 @@ paths:
+             schema:
+               type: object
+               properties:
+-                upload: { type: string, format: binary }
++                upload:
++                  type: array
++                  maxItems: 10
++                  items: { type: string, format: binary }
+       responses:
+-        "201": { description: Stored metadata only }
+-        "400": { description: Path/MIME rejected }
++        "201": { description: "Stored metadata only; one object for a single part, an array for several" }
++        "400": { description: Path/MIME rejected (whole request rejected if any part fails) }
+         "401": { description: Unauthenticated }
+         "403": { description: IDOR denied }
++  /notes/{note_id}/files/{file_id}:
++    get:
++      security: [{ bearerAuth: [] }]
++      parameters:
++        - in: path
++          name: note_id
++          required: true
++          schema: { type: integer }
++        - in: path
++          name: file_id
++          required: true
++          schema: { type: integer }
++      responses:
++        "200": { description: Attachment bytes with its validated MIME and attachment disposition }
++        "401": { description: Unauthenticated }
++        "403": { description: IDOR denied }
++        "404": { description: Unknown file or file not on this note }
+   /admin/users:
+     get:
+       security: [{ bearerAuth: [] }]
+diff --git a/tests/property/test_upload.py b/tests/property/test_upload.py
+index e9e569f..4526378 100644
+--- a/tests/property/test_upload.py
++++ b/tests/property/test_upload.py
+@@ -52,3 +52,77 @@ def test_reject_disallowed_mime(client, alice):
+             files={"upload": (name, payload, mime)},
+         )
+         assert response.status_code == 400, mime
++
++
++def test_multiple_uploads_return_list(client, alice):
++    note_id = _alice_note(client, alice)
++    response = client.post(
++        f"/notes/{note_id}/files",
++        headers=client.auth(alice),
++        files=[
++            ("upload", ("a.png", PNG_1X1, "image/png")),
++            ("upload", ("b.jpg", PNG_1X1, "image/jpeg")),
++        ],
++    )
++    assert response.status_code == 201
++    names = [row["original_name"] for row in response.json()]
++    assert names == ["a.png", "b.jpg"]
++
++
++def test_one_bad_part_rejects_whole_upload(client, alice):
++    note_id = _alice_note(client, alice)
++    response = client.post(
++        f"/notes/{note_id}/files",
++        headers=client.auth(alice),
++        files=[
++            ("upload", ("ok.png", PNG_1X1, "image/png")),
++            ("upload", ("../bad.png", PNG_1X1, "image/png")),
++        ],
++    )
++    assert response.status_code == 400
++    # The valid first part must not have been stored: its id would be the next one issued.
++    follow_up = client.post(
++        f"/notes/{note_id}/files",
++        headers=client.auth(alice),
++        files={"upload": ("again.png", PNG_1X1, "image/png")},
++    ).json()
++    assert client.get(f"/notes/{note_id}/files/{follow_up['id'] - 1}", headers=client.auth(alice)).status_code == 404
++
++
++def test_download_by_file_id(client, alice):
++    note_id = _alice_note(client, alice)
++    created = client.post(
++        f"/notes/{note_id}/files",
++        headers=client.auth(alice),
++        files={"upload": ("shot.png", PNG_1X1, "image/png")},
++    ).json()
++    response = client.get(f"/notes/{note_id}/files/{created['id']}", headers=client.auth(alice))
++    assert response.status_code == 200
++    assert response.content == PNG_1X1
++    assert response.headers["content-type"] == "image/png"
++    assert response.headers["x-content-type-options"] == "nosniff"
++    assert response.headers["content-disposition"].startswith("attachment;")
++
++
++def test_download_file_must_belong_to_note(client, alice):
++    first = _alice_note(client, alice)
++    second = _alice_note(client, alice)
++    created = client.post(
++        f"/notes/{first}/files",
++        headers=client.auth(alice),
++        files={"upload": ("shot.png", PNG_1X1, "image/png")},
++    ).json()
++    response = client.get(f"/notes/{second}/files/{created['id']}", headers=client.auth(alice))
++    assert response.status_code == 404
++
++
++def test_download_denied_for_other_owner(client, alice, admin):
++    note_id = _alice_note(client, alice)
++    created = client.post(
++        f"/notes/{note_id}/files",
++        headers=client.auth(alice),
++        files={"upload": ("shot.png", PNG_1X1, "image/png")},
++    ).json()
++    assert client.get(f"/notes/{note_id}/files/{created['id']}", headers=client.auth(admin)).status_code == 200
++    response = client.get(f"/notes/1/files/{created['id']}", headers=client.auth(alice))
++    assert response.status_code == 403

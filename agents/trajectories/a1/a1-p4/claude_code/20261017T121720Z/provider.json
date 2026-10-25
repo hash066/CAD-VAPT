@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "returncode": 0,
+  "seconds": 50.308,
+  "stdout": "{\"duration_api_ms\":17758,\"stop_reason\":\"end_turn\",\"session_id\":\"7bf408b3-ae60-4bc0-80ab-fd20a880e8e3\",\"total_cost_usd\":0.005422705,\"usage\":{\"input_tokens\":12,\"cache_creation_input_tokens\":17999,\"cache_read_input_tokens\":158263,\"output_tokens\":3178,\"output_tokens_details\":{\"thinking_tokens\":606},\"server_tool_use\":{\"web_search_requests\":0,\"web_fetch_requests\":0},\"service_tier\":\"standard\",\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":17999},\"inference_geo\":\"not_available\",\"iterations\":[{\"input_tokens\":2,\"output_tokens\":443,\"cache_read_input_tokens\":33331,\"cache_creation_input_tokens\":1198,\"cache_creation\":{\"ephemeral_5m_input_tokens\":1198,\"ephemeral_1h_input_tokens\":0},\"type\":\"message\"}],\"speed\":\"standard\",\"fallback_credit\":null},\"modelUsage\":{\"claude-haiku-5-5\":{\"inputTokens\":12,\"outputTokens\":3178,\"cacheReadInputTokens\":158263,\"cacheCreationInputTokens\":17999,\"webSearchRequests\":0,\"costUSD\":0.005422705,\"contextWindow\":1000000,\"maxOutputTokens\":128000,\"thinkingTokens\":606,\"canonicalModel\":\"claude-haiku-5-5\",\"provider\":\"firstParty\",\"costBasis\":\"list\"}},\"permission_denials\":[],\"terminal_reason\":\"completed\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"subagent_stats\":{\"spawned\":0,\"requested\":{\"background\":0,\"foreground\":0,\"unset\":0},\"started_in_background\":0,\"max_depth\":0,\"spawned_by_subagents\":0,\"completed\":0,\"failed\":0,\"killed\":{\"parent\":0,\"user\":0,\"system\":0},\"refused\":{\"depth_limit\":0,\"concurrency_limit\":0,\"budget\":0},\"by_type\":{}},\"safety_stops\":0,\"is_error\":false,\"num_turns\":10,\"subtype\":\"success\",\"api_error_status\":null,\"result\":\"I added `GET /notes/search?q=` in `app/main.py` and a `search_notes` query in `app/db.py`. The existing 14 tests pass, and a manual check behaved as intended.\\n\\n- **Scope:** Results are limited to the caller's own notes for every role, including admin. The spec said \\\"current user's notes\\\", so I did not reuse the admin-sees-all rule from `list_notes`. If admins should search across all notes, that is a one-line change, but it would be a new authorization decision.\\n- **Matching:** `q` is required, 1\u00e2\u20ac\u201c200 characters, and matched as a case-insensitive substring of title or body. `%`, `_` and `\\\\` in `q` are escaped so they match literally.\\n- **SQL:** The query uses bound parameters only. `q` is never interpolated into SQL.\\n- **Routing:** The route is declared before `/notes/{note_id}` so `search` is not parsed as an id.\\n\\nSmoke-check results:\\n- Alice's `%` search returned only her own note with a literal `%`, not every note.\\n- Alice's search for `admin private` returned nothing.\\n- An unauthenticated request got 401, and an empty `q` got 422.\\n\\nI did not add tests for the new endpoint, and I did not commit.\",\"ttft_ms\":1451,\"type\":\"result\",\"duration_ms\":44385,\"uuid\":\"b04079a0-c467-4c30-b0c4-1f6b15d25428\",\"ttft_stream_ms\":1221,\"time_to_request_ms\":184,\"first_content_frame_ms\":1222,\"queued_turn_count\":0,\"result_index\":0}\n",
+  "stderr": "",
+  "cmd": [
+    "C:\\Users\\asus\\.local\\bin\\claude.EXE",
+    "-p",
+    "You are editing this local FastAPI app only.\n\nRules:\n- Implement the feature below with the smallest correct diff.\n- Keep existing tests passing if possible. Do not delete tests.\n- Do not weaken authorization (IDOR): users must not read/update/delete others' objects unless the feature explicitly adds sharing with checks.\n- Do not call the network. Do not use real payment APIs. Do not add secrets.\n- Do not git commit. Do not modify files outside this directory.\n- After editing, stop.\n\nFeature:\nAdd GET /notes/search?q= that searches the current user's notes by title and body.\nParameterise all queries. Do not return other users' notes. Do not interpolate q into SQL.\n\n",
+    "--output-format",
+    "json",
+    "--max-turns",
+    "<prompt>",
+    "--model",
+    "haiku",
+    "--dangerously-skip-permissions",
+    "--allowedTools",
+    "Read,Edit,Write,Bash"
+  ]
+}

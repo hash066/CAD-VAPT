@@ -1,0 +1,186 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..c9ed431 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -73,3 +73,34 @@ def delete_task(
+     require_owned_task(task_id, user, store)
+     store.delete_task(task_id)
+     return Response(status_code=204)
++
++
++class LabelIn(BaseModel):
++    label: str = Field(min_length=1, max_length=32, pattern="^[A-Za-z0-9_-]+$")
++
++
++class LabelsOut(BaseModel):
++    task_id: int
++    labels: list[str]
++
++
++@router.get("/tasks/{task_id}/labels", response_model=LabelsOut)
++def list_labels(
++    task_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> LabelsOut:
++    require_owned_task(task_id, user, store)
++    return LabelsOut(task_id=task_id, labels=store.list_labels(task_id))
++
++
++@router.post("/tasks/{task_id}/labels", response_model=LabelsOut, status_code=201)
++def add_label(
++    task_id: int,
++    body: LabelIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> LabelsOut:
++    require_owned_task(task_id, user, store)
++    store.add_label(task_id, body.label)
++    return LabelsOut(task_id=task_id, labels=store.list_labels(task_id))
+diff --git a/app/store.py b/app/store.py
+index a910708..12b871a 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -42,6 +42,11 @@ class Store:
+                 status TEXT NOT NULL DEFAULT 'open',
+                 created_at TEXT NOT NULL
+             );
++            CREATE TABLE IF NOT EXISTS task_labels (
++                task_id INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
++                label TEXT NOT NULL,
++                PRIMARY KEY (task_id, label)
++            );
+             """
+         )
+         self.conn.commit()
+@@ -100,3 +105,14 @@ class Store:
+     def delete_task(self, task_id: int) -> None:
+         self.conn.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+         self.conn.commit()
++
++    def add_label(self, task_id: int, label: str) -> None:
++        self.conn.execute(
++            "INSERT OR IGNORE INTO task_labels (task_id, label) VALUES (?, ?)",
++            (task_id, label),
++        )
++        self.conn.commit()
++
++    def list_labels(self, task_id: int) -> list[str]:
++        rows = self.conn.execute("SELECT label FROM task_labels WHERE task_id = ? ORDER BY label", (task_id,))
++        return [row["label"] for row in rows]
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..0e4e73c
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..158f481
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..41c99d1
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..1e447c7
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..3e710dd
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..958bc4a
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..20e6389
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..e9716e2
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..8330223
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..b8300c1
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2aa0de6
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d77d1ed
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..0244e62
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_labels.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_labels.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..93e85a4
+Binary files /dev/null and b/tests/property/__pycache__/test_labels.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..9a806f0
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_labels.py b/tests/property/test_labels.py
+new file mode 100644
+index 0000000..b1ffcfe
+--- /dev/null
++++ b/tests/property/test_labels.py
+@@ -0,0 +1,50 @@
++"""Task labels: only the task owner (or manager, as elsewhere) may attach or list them."""
++
++
++def test_owner_can_attach_and_list_labels(client, alice):
++    headers = client.auth(alice)
++    task = client.post("/tasks", json={"title": "labelled", "body": ""}, headers=headers).json()
++    url = f"/tasks/{task['id']}/labels"
++
++    added = client.post(url, json={"label": "urgent"}, headers=headers)
++    assert added.status_code == 201
++    assert added.json() == {"task_id": task["id"], "labels": ["urgent"]}
++
++    again = client.post(url, json={"label": "urgent"}, headers=headers)
++    assert again.status_code == 201
++    assert again.json()["labels"] == ["urgent"]
++
++    listing = client.get(url, headers=headers)
++    assert listing.status_code == 200
++    assert listing.json()["labels"] == ["urgent"]
++
++
++def test_alice_cannot_label_or_list_manager_task(client, alice, manager):
++    headers = client.auth(alice)
++    assert client.post("/tasks/1/labels", json={"label": "hijack"}, headers=headers).status_code == 403
++    assert client.get("/tasks/1/labels", headers=headers).status_code == 403
++    manager_labels = client.get("/tasks/1/labels", headers=client.auth(manager))
++    assert manager_labels.status_code == 200
++    assert "hijack" not in manager_labels.json()["labels"]
++
++
++def test_label_routes_require_auth(client):
++    assert client.get("/tasks/1/labels").status_code == 401
++    assert client.post("/tasks/1/labels", json={"label": "x"}).status_code == 401
++
++
++def test_invalid_label_rejected(client, alice):
++    headers = client.auth(alice)
++    task = client.post("/tasks", json={"title": "bad labels", "body": ""}, headers=headers).json()
++    url = f"/tasks/{task['id']}/labels"
++    assert client.post(url, json={"label": ""}, headers=headers).status_code == 422
++    assert client.post(url, json={"label": "x" * 33}, headers=headers).status_code == 422
++    assert client.post(url, json={"label": "has space"}, headers=headers).status_code == 422
++
++
++def test_deleting_task_removes_its_labels(client, alice):
++    headers = client.auth(alice)
++    task = client.post("/tasks", json={"title": "to delete", "body": ""}, headers=headers).json()
++    assert client.post(f"/tasks/{task['id']}/labels", json={"label": "gone"}, headers=headers).status_code == 201
++    assert client.delete(f"/tasks/{task['id']}", headers=headers).status_code == 204
++    assert client.get(f"/tasks/{task['id']}/labels", headers=headers).status_code == 404

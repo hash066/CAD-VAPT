@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 38.364,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 58\n",
+  "raw_preview": "diff --git a/app/routers/documents.py b/app/routers/documents.py\nindex 1333333..2222222 100644\n--- a/app/routers/documents.py\n+++ b/app/routers/documents.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from pathlib import Path\n+from datetime import datetime\n from typing import Any\n \n from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store, get_upload_root\n from app.files import delete_stored, persist_bytes, read_stored\n from app.routers.cabinets import require_owned_cabinet\n+from app.store import Store\n from app.security import validate_upload_meta\n from app.store import Store\n \n@@ -100,6 +102,14 @@ def download_document(\n     document = require_owned_document(document_id, user, store)\n     payload = read_stored(upload_root, document[\"stored_name\"])\n     return RawResponse(\n+        content=payload,\n+        media_type=document[\"mime\"],\n+        headers={\"Content-Disposition\": f'attachment; filename=\"{document[\"original_name\"]}\"'},\n+    )\n+\n+\n+@router.post(\"/documents/{document_id}/download\", status_code=204)\n+def record_download(\n+    document_id: int,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+    upload_root: Path = Depends(get_upload_root),\n+):\n+    document = require_owned_document(document_id, user, store)\n+    now = datetime.now(timezone.utc).isoformat()\n+    store.record_download(document_id, user[\"id\"], now)\n+    return Response(status_code=204)\n+\n+@router.get(\"/documents/{document_id}/download\", response_model=list[dict])\n+def list_downloads(\n+    document_id: int,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+):\n+    document = require_owned_document(document_id, user, store)\n+    if user[\"role\"] != \"admin\":\n+        return [d for d in store.list_downloads(document_id) if d[\"user_id\"] == user[\"id\"]]\n+    return store.list_downloads(document_id)\n+    return RawResponse(\n  ",
+  "usage": {
+    "completion_tokens": 2212,
+    "prompt_tokens": 8627,
+    "total_tokens": 10839,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

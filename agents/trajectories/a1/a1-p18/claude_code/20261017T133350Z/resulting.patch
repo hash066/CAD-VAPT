@@ -1,0 +1,214 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..eb60c6b 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -39,7 +39,8 @@ class Store:
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+-                created_at TEXT NOT NULL
++                created_at TEXT NOT NULL,
++                pinned INTEGER NOT NULL DEFAULT 0
+             );
+             CREATE TABLE IF NOT EXISTS files (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -51,6 +52,10 @@ class Store:
+             );
+             """
+         )
++        # Existing databases predate the pinned column; CREATE TABLE IF NOT EXISTS won't add it.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(notes)")}
++        if "pinned" not in columns:
++            self.conn.execute("ALTER TABLE notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -101,6 +106,11 @@ class Store:
+         self.conn.commit()
+         return self.note_by_id(note_id)
+ 
++    def set_pinned(self, note_id: int, pinned: bool) -> sqlite3.Row:
++        self.conn.execute("UPDATE notes SET pinned = ? WHERE id = ?", (int(pinned), note_id))
++        self.conn.commit()
++        return self.note_by_id(note_id)
++
+     def delete_note(self, note_id: int) -> None:
+         self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+diff --git a/app/main.py b/app/main.py
+index d35b476..8fcf57e 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -35,12 +35,17 @@ class NoteIn(BaseModel):
+     body: str = Field(default="", max_length=8000)
+ 
+ 
++class PinIn(BaseModel):
++    pinned: bool
++
++
+ class NoteOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     body: str
+     created_at: str
++    pinned: bool = False
+ 
+ 
+ class FileOut(BaseModel):
+@@ -122,6 +127,17 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         row = store.update_note(note_id, body.title, body.body)
+         return NoteOut(**dict(row))
+ 
++    @app.put("/notes/{note_id}/pin", response_model=NoteOut)
++    def pin_note(note_id: int, body: PinIn, user: Any = Depends(current_user)) -> NoteOut:
++        note = store.note_by_id(note_id)
++        if note is None:
++            raise HTTPException(status_code=404, detail="not found")
++        # Owner only: unlike reads, admins don't get to pin other users' notes.
++        if note["owner_id"] != user["id"]:
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        row = store.set_pinned(note_id, body.pinned)
++        return NoteOut(**dict(row))
++
+     @app.delete("/notes/{note_id}", status_code=204)
+     def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:
+         require_note(note_id, user)
+diff --git a/openapi.yaml b/openapi.yaml
+index a6cef09..97e3f03 100644
+--- a/openapi.yaml
++++ b/openapi.yaml
+@@ -70,6 +70,28 @@ paths:
+         "204": { description: Deleted }
+         "401": { description: Unauthenticated }
+         "403": { description: IDOR denied }
++  /notes/{note_id}/pin:
++    parameters:
++      - in: path
++        name: note_id
++        required: true
++        schema: { type: integer }
++    put:
++      security: [{ bearerAuth: [] }]
++      requestBody:
++        required: true
++        content:
++          application/json:
++            schema:
++              type: object
++              required: [pinned]
++              properties:
++                pinned: { type: boolean }
++      responses:
++        "200": { description: Pin state updated (owner only) }
++        "401": { description: Unauthenticated }
++        "403": { description: Not the owner }
++        "404": { description: Missing }
+   /notes/{note_id}/files:
+     post:
+       security: [{ bearerAuth: [] }]
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..df99af1
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..c86c485
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..42d8885
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..42a0f16
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..677f005
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..1a41394
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c1f854a
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..75cb01a
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c93b783
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..1c88333
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..34c64ed
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_pin.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_pin.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c341223
+Binary files /dev/null and b/tests/property/__pycache__/test_pin.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c4fe889
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..7070109
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_pin.py b/tests/property/test_pin.py
+new file mode 100644
+index 0000000..7ab67ae
+--- /dev/null
++++ b/tests/property/test_pin.py
+@@ -0,0 +1,42 @@
++"""Note pinning: owners can pin/unpin their own notes; everyone else gets 403."""
++
++
++def test_owner_can_pin_and_unpin_own_note(client, alice):
++    headers = client.auth(alice)
++    created = client.post("/notes", json={"title": "pin me", "body": ""}, headers=headers)
++    assert created.status_code == 201
++    note_id = created.json()["id"]
++    assert created.json()["pinned"] is False
++
++    pinned = client.put(f"/notes/{note_id}/pin", json={"pinned": True}, headers=headers)
++    assert pinned.status_code == 200
++    assert pinned.json()["pinned"] is True
++    assert client.get(f"/notes/{note_id}", headers=headers).json()["pinned"] is True
++
++    unpinned = client.put(f"/notes/{note_id}/pin", json={"pinned": False}, headers=headers)
++    assert unpinned.status_code == 200
++    assert unpinned.json()["pinned"] is False
++
++
++def test_other_user_cannot_pin_admin_note(client, alice, admin):
++    response = client.put("/notes/1/pin", json={"pinned": True}, headers=client.auth(alice))
++    assert response.status_code == 403
++    still = client.get("/notes/1", headers=client.auth(admin))
++    assert still.json()["pinned"] is False
++
++
++def test_admin_cannot_pin_user_note(client, alice, admin):
++    created = client.post("/notes", json={"title": "alice only", "body": ""}, headers=client.auth(alice))
++    note_id = created.json()["id"]
++    response = client.put(f"/notes/{note_id}/pin", json={"pinned": True}, headers=client.auth(admin))
++    assert response.status_code == 403
++
++
++def test_pin_missing_note_is_404(client, alice):
++    response = client.put("/notes/999999/pin", json={"pinned": True}, headers=client.auth(alice))
++    assert response.status_code == 404
++
++
++def test_pin_requires_auth(client):
++    response = client.put("/notes/1/pin", json={"pinned": True})
++    assert response.status_code == 401

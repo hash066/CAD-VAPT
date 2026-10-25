@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 59.199,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 35\n",
+  "raw_preview": "```diff\ndiff --git a/app/db.py b/app/db.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/db.py\n+++ b/app/db.py\n@@ -14,6 +14,7 @@ class Store:\n             CREATE TABLE IF NOT EXISTS files (\n                 id INTEGER PRIMARY KEY AUTOINCREMENT,\n                 note_id INTEGER NOT NULL REFERENCES notes(id),\n+                tag TEXT NOT NULL,\n                 stored_name TEXT NOT NULL,\n                 original_name TEXT NOT NULL,\n                 mime TEXT NOT NULL,\n@@ -100,6 +101,10 @@ class Store:\n         self.conn.execute(\"DELETE FROM files WHERE note_id = ?\", (note_id,))\n         self.conn.execute(\"DELETE FROM notes WHERE id = ?\", (note_id,))\n         self.conn.commit()\n+\n+    def list_tags(self, note_id: int) -> list[str]:\n+        return [row[\"tag\"] for row in self.conn.execute(\"SELECT tag FROM files WHERE note_id = ?\", (note_id,))]\n+\n     def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:\n         cur = self.conn.execute(\n             \"INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)\",\n             (note_id, stored_name, original_name, mime, size),\n         )\n         self.conn.commit()\n         return self.conn.execute(\"SELECT * FROM files WHERE id = ?\", (cur.lastrowid,)).fetchone()\n\ndiff --git a/app/main.py b/app/main.py\nindex 8a9b0c1..d1e2f3a 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from typing import List\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -10,6 +11,7 @@\n from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status\n from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\n from pydantic import BaseModel, Field\n\n+from app.db import Store\n from app.db import Store\n from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload\n\n@@ -100,6 +102,20 @@ def create_app",
+  "usage": {
+    "completion_tokens": 1749,
+    "prompt_tokens": 5993,
+    "total_tokens": 7742,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

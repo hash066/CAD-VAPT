@@ -1,0 +1,148 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 57b222d..4cfd0b4 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -25,6 +25,7 @@ class DocumentOut(BaseModel):
+     mime: str
+     size: int
+     created_at: str
++    deleted_at: str | None = None
+ 
+ 
+ def require_owned_document(document_id: int, user: Any, store: Store) -> Any:
+@@ -107,11 +108,31 @@ def download_document(
+ @router.delete("/documents/{document_id}", status_code=204)
+ def delete_document(
+     document_id: int,
++    soft: bool = False,
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+     upload_root: Path = Depends(get_upload_root),
+ ) -> Response:
+     document = require_owned_document(document_id, user, store)
++    if soft:
++        # Soft delete keeps the stored bytes so the owner can restore the document.
++        store.soft_delete_document(document_id)
++        return Response(status_code=204)
+     delete_stored(upload_root, document["stored_name"])
+     store.delete_document(document_id)
+     return Response(status_code=204)
++
++
++@router.post("/documents/{document_id}/restore", response_model=DocumentOut)
++def restore_document(
++    document_id: int,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> DocumentOut:
++    # Owner-only: restore is not an admin override, so non-owners (admin included) get 403.
++    document = store.document_by_id(document_id, include_deleted=True)
++    if document is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if document["owner_id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    return _public(store.restore_document(document_id))
+diff --git a/app/store.py b/app/store.py
+index c04ab92..e06296a 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -57,6 +57,10 @@ class Store:
+             );
+             """
+         )
++        # CREATE TABLE IF NOT EXISTS does not add columns to existing databases.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(documents)")}
++        if "deleted_at" not in columns:
++            self.conn.execute("ALTER TABLE documents ADD COLUMN deleted_at TEXT")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -143,13 +147,16 @@ class Store:
+         self.conn.commit()
+         return self.document_by_id(cur.lastrowid)
+ 
+-    def document_by_id(self, document_id: int) -> sqlite3.Row | None:
+-        return self.conn.execute("SELECT * FROM documents WHERE id = ?", (document_id,)).fetchone()
++    def document_by_id(self, document_id: int, include_deleted: bool = False) -> sqlite3.Row | None:
++        sql = "SELECT * FROM documents WHERE id = ?"
++        if not include_deleted:
++            sql += " AND deleted_at IS NULL"
++        return self.conn.execute(sql, (document_id,)).fetchone()
+ 
+     def list_documents(self, cabinet_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+-                "SELECT * FROM documents WHERE cabinet_id = ? ORDER BY id",
++                "SELECT * FROM documents WHERE cabinet_id = ? AND deleted_at IS NULL ORDER BY id",
+                 (cabinet_id,),
+             )
+         )
+@@ -157,3 +164,13 @@ class Store:
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
++
++    def soft_delete_document(self, document_id: int) -> None:
++        now = datetime.now(timezone.utc).isoformat()
++        self.conn.execute("UPDATE documents SET deleted_at = ? WHERE id = ?", (now, document_id))
++        self.conn.commit()
++
++    def restore_document(self, document_id: int) -> sqlite3.Row:
++        self.conn.execute("UPDATE documents SET deleted_at = NULL WHERE id = ?", (document_id,))
++        self.conn.commit()
++        return self.document_by_id(document_id)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..ebc0c57
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..a9d3703
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/files.cpython-311.pyc b/app/__pycache__/files.cpython-311.pyc
+new file mode 100644
+index 0000000..f796921
+Binary files /dev/null and b/app/__pycache__/files.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..fd557dc
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..6b63734
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..3f71a61
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..916b302
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..36fde2a
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..50008e4
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/cabinets.cpython-311.pyc b/app/routers/__pycache__/cabinets.cpython-311.pyc
+new file mode 100644
+index 0000000..25fa30c
+Binary files /dev/null and b/app/routers/__pycache__/cabinets.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/documents.cpython-311.pyc b/app/routers/__pycache__/documents.cpython-311.pyc
+new file mode 100644
+index 0000000..d98c465
+Binary files /dev/null and b/app/routers/__pycache__/documents.cpython-311.pyc differ
+diff --git a/data/a3.db b/data/a3.db
+new file mode 100644
+index 0000000..6f0abbf
+Binary files /dev/null and b/data/a3.db differ
+diff --git a/data/uploads/seed-admin-secret.txt b/data/uploads/seed-admin-secret.txt
+new file mode 100644
+index 0000000..25b04a6
+--- /dev/null
++++ b/data/uploads/seed-admin-secret.txt
+@@ -0,0 +1 @@
++admin-only-document

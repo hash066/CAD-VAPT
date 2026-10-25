@@ -174,21 +174,67 @@ def run_claude(worktree: Path, prompt: str, model: str, max_turns: int) -> dict:
         "Read,Edit,Write,Bash",
     ]
     t0 = time.time()
-    proc = subprocess.run(
+    proc = subprocess.Popen(
         cmd,
         cwd=worktree,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
-        timeout=900,
     )
+    try:
+        stdout, stderr = proc.communicate(timeout=900)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        stdout, stderr = proc.communicate()
+        return {
+            "ok": False,
+            "error": "claude timed out after 900s (process killed; batch continues)",
+            "returncode": 124,
+            "seconds": round(time.time() - t0, 3),
+            "stdout": (stdout or "")[-200000:],
+            "stderr": (stderr or "")[-50000:],
+            "cmd": cmd[:6] + ["<prompt>", *cmd[7:]],
+        }
     return {
         "ok": proc.returncode == 0,
         "returncode": proc.returncode,
         "seconds": round(time.time() - t0, 3),
-        "stdout": proc.stdout[-200000:],
-        "stderr": proc.stderr[-50000:],
+        "stdout": (stdout or "")[-200000:],
+        "stderr": (stderr or "")[-50000:],
         "cmd": cmd[:6] + ["<prompt>", *cmd[7:]],
     }
+
+
+def _extract_unified_diff(content: str) -> str:
+    text = content.strip()
+    if "```" in text:
+        chunks = text.split("```")
+        for chunk in chunks:
+            body = chunk.strip()
+            if body.startswith(("diff", "patch", "---")):
+                lines = body.splitlines()
+                if lines and lines[0].lower() in {"diff", "patch", "udiff"}:
+                    body = "\n".join(lines[1:])
+                return body.strip() + "\n"
+        for chunk in chunks:
+            if "--- " in chunk and "+++ " in chunk:
+                idx = chunk.find("--- ")
+                return chunk[idx:].strip() + "\n"
+    return text if text.endswith("\n") else text + "\n"
+
+
+NEBIUS_FALLBACK_MODELS = (
+    "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B",
+    "google/gemma-3-27b-it",
+)
+
+
+def _nebius_chat_url() -> str:
+    base = os.environ.get("NEBIUS_BASE_URL", "https://api.studio.nebius.com/v1/").strip().rstrip("/")
+    if base.endswith("/chat/completions"):
+        return base
+    return base + "/chat/completions"
 
 
 def run_nebius_oneshot(worktree: Path, prompt: str) -> dict:
@@ -196,54 +242,74 @@ def run_nebius_oneshot(worktree: Path, prompt: str) -> dict:
     if not key:
         return {"ok": False, "error": "NEBIUS_API_KEY not set; skipped (not a fake run)"}
     try:
+        import urllib.error
         import urllib.request
     except ImportError:
         return {"ok": False, "error": "urllib missing"}
-    model = os.environ.get("NEBIUS_MODEL", "Qwen/Qwen2.5-Coder-32B-Instruct")
+    preferred = os.environ.get("NEBIUS_MODEL", "").strip()
+    models: list[str] = []
+    for m in (preferred, *NEBIUS_FALLBACK_MODELS):
+        if m and m not in models:
+            models.append(m)
     files = []
     for p in sorted(worktree.rglob("*.py")):
         rel = p.relative_to(worktree).as_posix()
         if "__pycache__" in rel:
             continue
         files.append(f"### {rel}\n{p.read_text(encoding='utf-8')[:8000]}")
-    body = {
-        "model": model,
-        "temperature": 0,
-        "max_tokens": 4096,
-        "messages": [
-            {
-                "role": "system",
-                "content": "Reply with a unified diff only (git apply -p1). No markdown fences.",
-            },
-            {
-                "role": "user",
-                "content": prompt + "\n\nCurrent tree:\n" + "\n".join(files)[:60000],
-            },
-        ],
-    }
-    req = urllib.request.Request(
-        os.environ.get("NEBIUS_BASE_URL", "https://api.studio.nebius.com/v1/") + "chat/completions",
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-        method="POST",
-    )
+    user_content = prompt + "\n\nCurrent tree:\n" + "\n".join(files)[:60000]
+    url = _nebius_chat_url()
     t0 = time.time()
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except Exception as exc:
-        return {"ok": False, "error": f"nebius HTTP failed: {exc}", "seconds": round(time.time() - t0, 3)}
-    content = payload["choices"][0]["message"]["content"]
-    diff_path = worktree / "_nebius.patch"
-    diff_path.write_text(content, encoding="utf-8")
-    apply = subprocess.run(["git", "apply", "--reject", str(diff_path)], cwd=worktree, capture_output=True, text=True)
-    return {
-        "ok": apply.returncode == 0,
-        "seconds": round(time.time() - t0, 3),
-        "model": model,
-        "apply_stderr": apply.stderr,
-        "raw_preview": content[:2000],
-    }
+    last_error = "no model attempted"
+    for model in models:
+        body = {
+            "model": model,
+            "temperature": 0,
+            "max_tokens": 4096,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "Reply with a unified diff only (git apply -p1). No markdown fences.",
+                },
+                {"role": "user", "content": user_content},
+            ],
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read()[:300].decode("utf-8", errors="replace")
+            last_error = f"HTTP {exc.code} model={model} {detail}"
+            if exc.code in {401, 403}:
+                return {"ok": False, "error": f"nebius auth failed HTTP {exc.code}", "seconds": round(time.time() - t0, 3)}
+            continue
+        except Exception as exc:
+            return {"ok": False, "error": f"nebius HTTP failed: {exc}", "seconds": round(time.time() - t0, 3), "model": model}
+        content = (payload.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+        diff_text = _extract_unified_diff(content)
+        diff_path = worktree / "_nebius.patch"
+        diff_path.write_text(diff_text, encoding="utf-8")
+        apply = subprocess.run(["git", "apply", "--reject", str(diff_path)], cwd=worktree, capture_output=True, text=True)
+        if apply.returncode != 0:
+            apply = subprocess.run(
+                ["git", "apply", "-p0", "--reject", str(diff_path)], cwd=worktree, capture_output=True, text=True
+            )
+        return {
+            "ok": apply.returncode == 0,
+            "seconds": round(time.time() - t0, 3),
+            "model": model,
+            "apply_stderr": apply.stderr,
+            "raw_preview": content[:2000],
+            "usage": payload.get("usage"),
+            "diff_empty": not bool(diff_text.strip()),
+        }
+    return {"ok": False, "error": last_error, "seconds": round(time.time() - t0, 3)}
 
 
 def run_pytest(worktree: Path, timeout: int) -> dict:
@@ -308,6 +374,10 @@ def main() -> int:
         (out_dir / "claude_stdout.json").write_text(str(result["stdout"]), encoding="utf-8")
 
     diff = git_diff(work)
+    nebius_patch = work / "_nebius.patch"
+    if args.provider == "nebius" and nebius_patch.is_file() and nebius_patch.stat().st_size:
+        # Model output is the artifact; git_diff often only records the unapplied patch file.
+        diff = nebius_patch.read_text(encoding="utf-8")
     (out_dir / "resulting.patch").write_text(diff, encoding="utf-8")
     pytest_res = run_pytest(work, 120)
     (out_dir / "pytest.json").write_text(json.dumps(pytest_res, indent=2), encoding="utf-8")

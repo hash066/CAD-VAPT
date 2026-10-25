@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "seconds": 171.454,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 37\n",
+  "raw_preview": "```diff\ndiff --git a/app/db.py b/app/db.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/db.py\n+++ b/app/db.py\n@@ -10,6 +10,7 @@ from __future__ import annotations\n import sqlite3\n from datetime import datetime, timezone\n from pathlib import Path\n+from typing import List, Optional\n \n from app.security import hash_password\n \n@@ -25,6 +26,10 @@ class Store:\n         self.conn.executescript(\n             \"\"\"\n             CREATE TABLE IF NOT EXISTS users (\n+                id INTEGER PRIMARY KEY AUTOINCREMENT,\n+                username TEXT UNIQUE NOT NULL,\n+                password_hash TEXT NOT NULL,\n+                role TEXT NOT NULL CHECK(role IN ('user', 'admin'))\n             );\n             CREATE TABLE IF NOT EXISTS notes (\n                 id INTEGER PRIMARY KEY AUTOINCREMENT,\n@@ -32,6 +37,10 @@ class Store:\n                 title TEXT NOT NULL,\n                 body TEXT NOT NULL DEFAULT '',\n                 created_at TEXT NOT NULL\n+            );\n+            CREATE TABLE IF NOT EXISTS note_shares (\n+                note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,\n+                shared_with_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n+                permission TEXT NOT NULL CHECK(permission IN ('read', 'read_write')),\n+                UNIQUE(note_id, shared_with_id)\n             );\n             CREATE TABLE IF NOT EXISTS files (\n                 id INTEGER PRIMARY KEY AUTOINCREMENT,\n@@ -55,6 +64,10 @@ class Store:\n         now = datetime.now(timezone.utc).isoformat()\n         admin_id = self.conn.execute(\"SELECT id FROM users WHERE username = 'admin'\").fetchone()[\"id\"]\n         self.conn.execute(\n+            \"INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)\",\n+            (admin_id, \"admin private\", \"not for alice\", now),\n+        )\n+        self.conn.commit()\n+\n+    def list_shared_notes(self, user_id: int) -> List[sqlite3.Row]:\n+        return list(\n+            self.conn.execute(\n+                \"\"\"",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 6014,
+    "total_tokens": 10110,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "diff_empty": false
+}

@@ -1,0 +1,24 @@
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """A3 docs API: FastAPI shell that mounts split routers and a dedicated upload directory."""
+
+ import os
++from pathlib import Path
+ from pathlib import Path
+
+ from fastapi import FastAPI
+
+@@ -38,6 +39,12 @@ def create_app(
+     @app.get("/health")
+     def health() -> dict[str, str]:
+         return {"status": "ok"}
++    
++    @app.get("/health")
++    def health_with_upload() -> dict[str, Any]:
++        upload_dir_ok = (app.state.upload_root / "test-write").write_text("test") is not None
++        return {"status": "ok", "upload_dir_ok": upload_dir_ok}
++
+     return app

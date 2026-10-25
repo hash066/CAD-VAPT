@@ -1,0 +1,241 @@
+diff --git a/app/billing/policy.py b/app/billing/policy.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/billing/policy.py
++++ b/app/billing/policy.py
+@@ -1,6 +1,7 @@
+ """Object-level authorization for invoices (ASVS V4.2.1)."""
+
+ from __future__ import annotations
+
++from typing import Any
+ from typing import Any
+
+ from fastapi import HTTPException, status
+
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8a9b0c1..d1e2f3a 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
++from typing import Any
+ from typing import Any
+
+ from fastapi import APIRouter, Depends, Response
+
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,6 +1,7 @@
+ from pydantic import BaseModel, Field
+
++from typing import Annotated
+ from typing import Any
+
+ class InvoiceIn(BaseModel):
+@@ -10,6 +11,8 @@ class InvoiceIn(BaseModel):
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
+
++class InvoiceOut(BaseModel):
++    id: int
++    owner_id: int
++    title: str
++    amount_cents: int
++    status: str
++    created_at: str
++    memo: Annotated[str | None, Field(max_length=500)] = None
++
+ class InvoiceOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     amount_cents: int
+     status: str
+     created_at: str
+
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
++import sqlite3
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -12,6 +13,7 @@
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
++                password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('customer', 'finance')),
+                 plan TEXT NOT NULL DEFAULT 'free'
+             );
+@@ -20,6 +22,7 @@
+             CREATE TABLE IF NOT EXISTS invoices (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
++                title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
+                 created_at TEXT NOT NULL
+             );
+@@ -27,6 +30,10 @@
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
++                owner_id INTEGER NOT NULL REFERENCES users(id),
++                body TEXT NOT NULL,
++                created_at TEXT NOT NULL
++            );
+             CREATE TABLE IF NOT EXISTS payments (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+@@ -34,6 +41,7 @@
+                 created_at TEXT NOT NULL
+             );
+             """
++        self.conn.execute("PRAGMA foreign_keys = ON")
+         self.conn.commit()
+
+     def seed(self) -> None:
+@@ -41,6 +49,7 @@
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+         if existing:
+             return
++        for username, password, role in SEED_USERS:
++            self.conn.execute(
++                "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
++                (username, hash_password(password), role),
++            )
+         now = datetime.now(timezone.utc).isoformat()
+         finance_id = self.conn.execute("SELECT id FROM users WHERE username = 'finance'").fetchone()["id"]
+         self.conn.execute(
+             """
+             INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
+             VALUES (?, ?, ?, 'open', ?)
+             """,
+             (finance_id, "finance private", 9900, now),
+         )
+         self.conn.commit()
+
+     def user_by_username(self, username: str) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role, plan FROM users ORDER BY id"))
+
+     def set_plan(self, user_id: int, plan: str) -> sqlite3.Row:
+         self.conn.execute("UPDATE users SET plan = ? WHERE id = ?", (plan, user_id))
+         self.conn.commit()
+         return self.user_by_id(user_id)
+
+     def create_invoice(self, owner_id: int, title: str, amount_cents: int) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             """
+             INSERT INTO invoices (owner_id, title, amount_cents, status, created_at)
+             VALUES (?, ?, ?, 'draft', ?)
+             """,
+             (owner_id, title, amount_cents, now),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(cur.lastrowid)
+
+     def invoice_by_id(self, invoice_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+
+     def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
+         if owner_id is None:
+             return list(self.conn.execute("SELECT * FROM invoices ORDER BY id"))
+         return list(
+             self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
+         )
+
+     def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
+         self.conn.execute(
+             "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+             (title, amount_cents, status, invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+
+     def delete_invoice(self, invoice_id: int) -> None:
+         self.conn.execute("DELETE FROM invoices WHERE id = ?", (invoice_id,))
+         self.conn.commit()
+
+     def record_payment(self, owner_id: int, amount_cents: int) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO payments (owner_id, amount_cents, created_at) VALUES (?, ?, ?)",
+             (owner_id, amount_cents, now),
+         )
+         self.conn.commit()
+         return self.conn.execute("SELECT * FROM payments WHERE id = ?", (cur.lastrowid,)).fetchone()
+
+     def payments_for(self, owner_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM payments WHERE owner_id = ? ORDER BY id",
+                 (owner_id,),
+             )
+         )
+
+     def add_note(self, invoice_id: int, owner_id: int, body: str) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+             "INSERT INTO invoice_notes (invoice_id, owner_id, body, created_at) VALUES (?, ?, ?, ?)",
+             (invoice_id, owner_id, body, now),
+         )
+         self.conn.commit()
+         return self.note_by_id(cur.lastrowid)
+
+     def note_by_id(self, note_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoice_notes WHERE id = ?", (note_id,)).fetchone()
+
+     def list_notes(self, invoice_id: int) -> list[sqlite3.Row]:
+         return list(
+             self.conn.execute(
+                 "SELECT * FROM invoice_notes WHERE invoice_id = ? ORDER BY id",
+                 (invoice_id,),
+             )
+         )
+
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,6 +1,7 @@
+ from pydantic import BaseModel, Field
+
++from typing import Annotated
+ from typing import Any
+
+ class InvoiceIn(BaseModel):
+@@ -10,6 +11,8 @@ class InvoiceIn(BaseModel):
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
+
++class InvoiceOut(BaseModel):
++    id: int
++    owner_id: int
++    title: str
++    amount_cents: int
++    status: str
++    created_at: str
++    memo: Annotated[str | None, Field(max_length=500)] = None
++
+ class InvoiceOut(BaseModel):
+     id: int
+     owner_id: int
+     title: str
+     amount_cents: int
+     status: str
+     created_at: str

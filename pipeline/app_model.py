@@ -246,7 +246,7 @@ def iter_source_files(root: Path) -> Iterable[Path]:
             continue
         if any(part in SKIP_DIR_NAMES for part in path.parts):
             continue
-        if path.suffix.lower() in {".py", ".yaml", ".yml", ".json"}:
+        if path.suffix.lower() in {".py", ".yaml", ".yml", ".json", ".js", ".ts", ".jsx", ".tsx", ".go", ".java"}:
             yield path
 
 
@@ -256,8 +256,28 @@ def parse_tree(files: dict[str, str], app_id: str = "unknown") -> AppModel:
     for rel, text in files.items():
         low = rel.lower()
         if low.endswith(".py"):
+            from pipeline.plugins.routes import parse_django_urls, parse_flask
+
             routes.extend(parse_python_source(text, rel))
+            routes.extend(parse_flask(text, rel))
+            if "urls" in Path(rel).name.lower():
+                routes.extend(parse_django_urls(text, rel))
             sources.add("ast")
+        elif low.endswith((".js", ".ts", ".jsx", ".tsx")):
+            from pipeline.plugins.routes import parse_express
+
+            routes.extend(parse_express(text, rel))
+            sources.add("express")
+        elif low.endswith(".go"):
+            from pipeline.plugins.routes import parse_gin
+
+            routes.extend(parse_gin(text, rel))
+            sources.add("gin")
+        elif low.endswith(".java"):
+            from pipeline.plugins.routes import parse_spring
+
+            routes.extend(parse_spring(text, rel))
+            sources.add("spring")
         elif "openapi" in Path(rel).name.lower() and low.endswith((".yaml", ".yml", ".json")):
             if low.endswith(".json"):
                 try:

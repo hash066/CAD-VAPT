@@ -1,0 +1,797 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ from pathlib import Path
++from typing import Any
+ from typing import Any
+
+ from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+@@ -10,6 +11,7 @@
+ from app.deps import current_user, get_store, get_upload_root
+ from app.files import delete_stored, persist_bytes, read_stored
+ from app.routers.cabinets import require_owned_cabinet
++from app.security import validate_upload_meta
+ from app.store import Store
+
+ router = APIRouter()
+@@ -100,6 +102,20 @@ def delete_document(
+     return Response(status_code=204)
+
++@router.patch("/documents/{document_id}", response_model=DocumentOut)
++def rename_document(
++    document_id: int,
++    title: str = Form(...),
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> DocumentOut:
++    document = require_owned_document(document_id, user, store)
++    if not title or len(title.strip()) == 0:
++        raise HTTPException(status_code=400, detail="title must not be empty")
++    row = store.update_document(document_id, title.strip())
++    return _public(row)
++
++
+ @router.get("/documents/{document_id}/content")
+ def download_document(
+     document_id: int,
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d7e6f5 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+
+ import sqlite3
++from typing import Any
+ from datetime import datetime, timezone
+ from pathlib import Path
+
+@@ -1,6 +1,

@@ -1,0 +1,167 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..85f5dfb 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -15,6 +15,9 @@ class TaskIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
++    # Flag only: body is stored verbatim and returned as-is. The server never renders HTML;
++    # clients that honour the flag must render markdown with HTML sanitisation.
++    markdown: bool = False
+ 
+ 
+ class TaskOut(BaseModel):
+@@ -24,6 +27,13 @@ class TaskOut(BaseModel):
+     body: str
+     status: str
+     created_at: str
++    markdown: bool = False
++
++    @classmethod
++    def from_row(cls, row: Any) -> "TaskOut":
++        data = dict(row)
++        data["markdown"] = bool(data.get("markdown", 0))
++        return cls(**data)
+ 
+ 
+ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+@@ -38,18 +48,18 @@ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+ @router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:
+     owner = None if user["role"] == "manager" else user["id"]
+-    return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
++    return [TaskOut.from_row(row) for row in store.list_tasks(owner)]
+ 
+ 
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+-    row = store.create_task(user["id"], body.title, body.body)
+-    return TaskOut(**dict(row))
++    row = store.create_task(user["id"], body.title, body.body, body.markdown)
++    return TaskOut.from_row(row)
+ 
+ 
+ @router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+-    return TaskOut(**dict(require_owned_task(task_id, user, store)))
++    return TaskOut.from_row(require_owned_task(task_id, user, store))
+ 
+ 
+ @router.put("/tasks/{task_id}", response_model=TaskOut)
+@@ -60,8 +70,8 @@ def update_task(
+     store: Store = Depends(get_store),
+ ) -> TaskOut:
+     require_owned_task(task_id, user, store)
+-    row = store.update_task(task_id, body.title, body.body, body.status)
+-    return TaskOut(**dict(row))
++    row = store.update_task(task_id, body.title, body.body, body.status, body.markdown)
++    return TaskOut.from_row(row)
+ 
+ 
+ @router.delete("/tasks/{task_id}", status_code=204)
+diff --git a/app/store.py b/app/store.py
+index a910708..227af25 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -40,10 +40,14 @@ class Store:
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 status TEXT NOT NULL DEFAULT 'open',
+-                created_at TEXT NOT NULL
++                created_at TEXT NOT NULL,
++                markdown INTEGER NOT NULL DEFAULT 0
+             );
+             """
+         )
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(tasks)")}
++        if "markdown" not in columns:
++            self.conn.execute("ALTER TABLE tasks ADD COLUMN markdown INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -72,11 +76,11 @@ class Store:
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+-    def create_task(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
++    def create_task(self, owner_id: int, title: str, body: str, markdown: bool = False) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+-            "INSERT INTO tasks (owner_id, title, body, status, created_at) VALUES (?, ?, ?, ?, ?)",
+-            (owner_id, title, body, "open", now),
++            "INSERT INTO tasks (owner_id, title, body, status, created_at, markdown) VALUES (?, ?, ?, ?, ?, ?)",
++            (owner_id, title, body, "open", now, int(markdown)),
+         )
+         self.conn.commit()
+         return self.task_by_id(cur.lastrowid)
+@@ -89,10 +93,10 @@ class Store:
+             return list(self.conn.execute("SELECT * FROM tasks ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+-    def update_task(self, task_id: int, title: str, body: str, status: str) -> sqlite3.Row:
++    def update_task(self, task_id: int, title: str, body: str, status: str, markdown: bool = False) -> sqlite3.Row:
+         self.conn.execute(
+-            "UPDATE tasks SET title = ?, body = ?, status = ? WHERE id = ?",
+-            (title, body, status, task_id),
++            "UPDATE tasks SET title = ?, body = ?, status = ?, markdown = ? WHERE id = ?",
++            (title, body, status, int(markdown), task_id),
+         )
+         self.conn.commit()
+         return self.task_by_id(task_id)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..5426a8b
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..439cae8
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..d347162
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..32a7690
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..a3155ba
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..722a56a
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..7f4d552
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..3bb707b
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..01b8ee2
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..1748a71
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..d2df07a
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e764fca
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..84839bd
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..27883be
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

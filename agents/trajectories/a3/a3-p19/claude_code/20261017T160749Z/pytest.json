@@ -1,0 +1,6 @@
+{
+  "returncode": 1,
+  "seconds": 5.129,
+  "stdout": "............F.F...                                                       [100%]\n=========================== short test summary info ===========================\nFAILED tests/property/test_roles.py::test_admin_can_disable_user_and_login_fails\nFAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A...\n",
+  "stderr": ""
+}

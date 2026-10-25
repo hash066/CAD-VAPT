@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 18.062,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 52\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from typing import Optional\n \n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store\n from app.store import Store\n \n+PAGE_SIZE = 10\n \n class TaskIn(BaseModel):\n     title: str = Field(min_length=1, max_length=200)\n@@ -20,7 +22,7 @@ class TaskOut(BaseModel):\n     created_at: str\n \n \n-def require_owned_task(task_id: int, user: Any, store: Store) -> Any:\n+def require_owned_task(task_id: int, user: Any, store: Store) -> Any:\n     task = store.task_by_id(task_id)\n     if task is None:\n         raise HTTPException(status_code=404, detail=\"not found\")\n@@ -30,12 +32,18 @@ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:\n     return task\n \n \n-@router.get(\"/tasks\", response_model=list[TaskOut])\n-def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:\n-    owner = None if user[\"role\"] == \"manager\" else user[\"id\"]\n-    return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]\n+@router.get(\"/tasks\", response_model=list[TaskOut])\n+def list_tasks(\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+    page: int = 0,\n+    page_size: Optional[int] = None,\n+) -> list[TaskOut]:\n+    owner = None if user[\"role\"] == \"manager\" else user[\"id\"]\n+    page_size = page_size or PAGE_SIZE\n+    offset = page * page_size\n+    return [TaskOut(**dict(row)) for row in store.list_tasks_with_pagination(owner, offset, page_size)]\n \n @router.post(\"/tasks\", response_model=TaskOut, status_code=201)\n def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:\n@@ -44,6 +52,10 @@ def create_task(body: TaskIn, us",
+  "usage": {
+    "completion_tokens": 1246,
+    "prompt_tokens": 4688,
+    "total_tokens": 5934,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

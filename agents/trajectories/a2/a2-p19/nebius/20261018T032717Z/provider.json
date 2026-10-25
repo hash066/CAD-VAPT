@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 7.124,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/auth.py b/app/routers/auth.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/auth.py\n+++ b/app/routers/auth.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from fastapi import APIRouter, Depends, HTTPException, status\n from pydantic import BaseModel\n\n from app.deps import current_user, get_store\n@@ -10,6 +11,7 @@ from app.security import create_token, verify_password\n from app.store import Store\n\n router = APIRouter()\n\n\n+class UsernameUpdate(BaseModel):\n+    username: str = Field(min_length=1, max_length=50)\n\n\n @router.post(\"/auth/login\", response_model=TokenOut)\n def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> TokenOut:\n@@ -25,6 +27,18 @@ def me(user: Any = Depends(current_user)) -> UserPublic:\n     return UserPublic(id=user[\"id\"], username=user[\"username\"], role=user[\"role\"])\n\n\n+@router.post(\"/me/username\", status_code=204)\n+def update_username(\n+    body: UsernameUpdate,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> None:\n+    if store.user_by_username(body.username) is not None:\n+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=\"username taken\")\n+    store.conn.execute(\n+        \"UPDATE users SET username = ? WHERE id = ?\",\n+        (body.username, user[\"id\"]),\n+    )\n+    store.conn.commit()\n```",
+  "usage": {
+    "completion_tokens": 384,
+    "prompt_tokens": 4682,
+    "total_tokens": 5066,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

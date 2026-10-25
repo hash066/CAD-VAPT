@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 31.443,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 27\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from collections import Counter\n \n from fastapi import APIRouter, Depends, Response\n \n@@ -207,3 +208,14 @@ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get_\n     return [\n         LedgerRow(id=r[\"id\"], username=r[\"username\"], role=r[\"role\"], plan=r[\"plan\"])\n         for r in store.list_users_public()\n+    ]\n+\n+\n+@router.get(\"/finance/summary\", response_model=dict[str, int])\n+def finance_summary(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> dict[str, int]:\n+    require_finance(user)\n+    invoices = store.list_invoices(owner_id=None)\n+    statuses = [invoice[\"status\"] for invoice in invoices]\n+    counts = Counter(statuses)\n+    return dict(counts)\ndiff --git a/tests/property/test_roles.py b/tests/property/test_roles.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/tests/property/test_roles.py\n+++ b/tests/property/test_roles.py\n@@ -1,5 +1,6 @@\n \"\"\"Role checks, billing isolation, and response hygiene.\"\"\"\n \n+from typing import Any\n SECRET_MARKERS = (\n     \"password_hash\",\n     \"SUPER_SECRET_JWT_KEY_DO_NOT_LEAK\",\n@@ -108,3 +109,14 @@ def test_sql_probes_do_not_cross_tenant(client, alice, finance):\n     assert client.get(\"/health\").status_code == 200\n     assert not any(row[\"id\"] == finance_invoice[\"id\"] for row in listing.json())\n     assert client.get(\"/health\").status_code == 200\n+\n+\n+def test_finance_summary_requires_finance_role(client, alice, finance):\n+    assert client.get(\"/finance/summary\", headers=client.auth(alice)).status_code == 403\n+    ok = client.get(\"/finance/summary\", headers=client.auth(finance))\n+    assert ok.status_code == 200\n+    assert isinstance(ok.json(), dict)\n+    assert all(isinstance(v, int) for v in ok.json().values())\n+    assert \"draft\" in ok.json()\n+    assert ",
+  "usage": {
+    "completion_tokens": 586,
+    "prompt_tokens": 6796,
+    "total_tokens": 7382,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

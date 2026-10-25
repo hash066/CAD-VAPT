@@ -1,0 +1,21 @@
+diff --git a/app/main.py b/app/main.py
+index d35b476..385395a 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -128,6 +128,16 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         store.delete_note(note_id)
+         return Response(status_code=204)
+ 
++    @app.post("/notes/{note_id}/duplicate", response_model=NoteOut, status_code=201)
++    def duplicate_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
++        note = store.note_by_id(note_id)
++        if note is None:
++            raise HTTPException(status_code=404, detail="not found")
++        if note["owner_id"] != user["id"]:
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        row = store.create_note(user["id"], note["title"], note["body"])
++        return NoteOut(**dict(row))
++
+     @app.post("/notes/{note_id}/files", response_model=FileOut, status_code=201)
+     async def upload_file(
+         note_id: int,

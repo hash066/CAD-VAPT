@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 64.378,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 46\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1333333..1111111 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from uuid import uuid4\n \n from fastapi import APIRouter, Depends, Response, Header\n \n@@ -10,6 +11,7 @@ from app.billing.policy import require_owned_invoice\n from app.billing.schemas import (\n     BillingStatusOut,\n     CheckoutIn,\n+    CheckoutOut,\n     InvoiceIn,\n     InvoiceOut,\n     LedgerRow,\n@@ -20,6 +22,7 @@ from app.kernel.deps import current_user, get_store, require_finance\n from app.kernel.store import Store\n \n router = APIRouter()\n+IDEMPOTENCY_KEY_HEADER = \"Idempotency-Key\"\n \n \n @router.get(\"/invoices\", response_model=list[InvoiceOut])\n@@ -100,6 +103,15 @@ def checkout(\n     body: CheckoutIn, user: Any = Depends(current_user), store: Store = Depends(get_store)\n ) -> CheckoutOut:\n     payment = store.record_payment(user[\"id\"], body.amount_cents)\n+    idempotency_key = idempotency_key_header or str(uuid4())\n+    existing = store.get_payment_by_idempotency_key(idempotency_key, user[\"id\"])\n+    if existing:\n+        return CheckoutOut(\n+            id=existing[\"id\"],\n+            owner_id=existing[\"owner_id\"],\n+            amount_cents=existing[\"amount_cents\"],\n+            created_at=existing[\"created_at\"],\n+            plan=existing[\"plan\"],\n+        )\n     updated = store.set_plan(user[\"id\"], \"pro\")\n     return CheckoutOut(\n         id=payment[\"id\"],\ndiff --git a/app/kernel/store.py b/app/kernel/store.py\nindex 1111111..2222222 100644\n--- a/app/kernel/store.py\n+++ b/app/kernel/store.py\n@@ -1,6 +1,7 @@\n \"\"\"SQLite store for A4 invoices, billing flags, and invoice notes.\"\"\"\n\n from __future__ import annotations\n\n+import sqlite3\n import sqlite3\n from datetime import datetime, timezone\n from pathlib import Path\n@@ -10,6 +11,7 @@\n from app.kernel.security import hash_password\n\n SEED_USERS = (\n     (\"alice\", \"alicepass\", \"customer\"),\n    ",
+  "usage": {
+    "completion_tokens": 2712,
+    "prompt_tokens": 6800,
+    "total_tokens": 9512,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

@@ -1,0 +1,222 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 3878d0d..ae66053 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -15,6 +15,7 @@ class TaskIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
++    assignee_username: str | None = Field(default=None, max_length=64)
+ 
+ 
+ class TaskOut(BaseModel):
+@@ -24,6 +25,26 @@ class TaskOut(BaseModel):
+     body: str
+     status: str
+     created_at: str
++    assignee_id: int | None = None
++    assignee_username: str | None = None
++
++
++def resolve_assignee(username: str | None, store: Store) -> int | None:
++    if username is None:
++        return None
++    user = store.user_by_username(username)
++    if user is None:
++        raise HTTPException(status_code=422, detail="unknown assignee_username")
++    return user["id"]
++
++
++def require_visible_task(task_id: int, user: Any, store: Store) -> Any:
++    task = store.task_by_id(task_id)
++    if task is None:
++        raise HTTPException(status_code=404, detail="not found")
++    if user["role"] != "manager" and user["id"] not in (task["owner_id"], task["assignee_id"]):
++        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++    return task
+ 
+ 
+ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+@@ -37,19 +58,20 @@ def require_owned_task(task_id: int, user: Any, store: Store) -> Any:
+ 
+ @router.get("/tasks", response_model=list[TaskOut])
+ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:
+-    owner = None if user["role"] == "manager" else user["id"]
+-    return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]
++    scope = None if user["role"] == "manager" else user["id"]
++    return [TaskOut(**dict(row)) for row in store.list_tasks(scope)]
+ 
+ 
+ @router.post("/tasks", response_model=TaskOut, status_code=201)
+ def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+-    row = store.create_task(user["id"], body.title, body.body)
++    assignee_id = resolve_assignee(body.assignee_username, store)
++    row = store.create_task(user["id"], body.title, body.body, assignee_id)
+     return TaskOut(**dict(row))
+ 
+ 
+ @router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+-    return TaskOut(**dict(require_owned_task(task_id, user, store)))
++    return TaskOut(**dict(require_visible_task(task_id, user, store)))
+ 
+ 
+ @router.put("/tasks/{task_id}", response_model=TaskOut)
+@@ -60,7 +82,8 @@ def update_task(
+     store: Store = Depends(get_store),
+ ) -> TaskOut:
+     require_owned_task(task_id, user, store)
+-    row = store.update_task(task_id, body.title, body.body, body.status)
++    assignee_id = resolve_assignee(body.assignee_username, store)
++    row = store.update_task(task_id, body.title, body.body, body.status, assignee_id)
+     return TaskOut(**dict(row))
+ 
+ 
+diff --git a/app/store.py b/app/store.py
+index a910708..7d7af5d 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -14,6 +14,11 @@ SEED_USERS = (
+ )
+ 
+ 
++TASK_SELECT = (
++    "SELECT t.*, u.username AS assignee_username FROM tasks t LEFT JOIN users u ON u.id = t.assignee_id"
++)
++
++
+ class Store:
+     def __init__(self, db_path: str) -> None:
+         self.db_path = db_path
+@@ -40,10 +45,14 @@ class Store:
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 status TEXT NOT NULL DEFAULT 'open',
+-                created_at TEXT NOT NULL
++                created_at TEXT NOT NULL,
++                assignee_id INTEGER REFERENCES users(id)
+             );
+             """
+         )
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(tasks)")}
++        if "assignee_id" not in columns:
++            self.conn.execute("ALTER TABLE tasks ADD COLUMN assignee_id INTEGER REFERENCES users(id)")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -72,27 +81,34 @@ class Store:
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+-    def create_task(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
++    def create_task(self, owner_id: int, title: str, body: str, assignee_id: int | None = None) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+-            "INSERT INTO tasks (owner_id, title, body, status, created_at) VALUES (?, ?, ?, ?, ?)",
+-            (owner_id, title, body, "open", now),
++            "INSERT INTO tasks (owner_id, title, body, status, created_at, assignee_id) VALUES (?, ?, ?, ?, ?, ?)",
++            (owner_id, title, body, "open", now, assignee_id),
+         )
+         self.conn.commit()
+         return self.task_by_id(cur.lastrowid)
+ 
+     def task_by_id(self, task_id: int) -> sqlite3.Row | None:
+-        return self.conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
++        return self.conn.execute(TASK_SELECT + " WHERE t.id = ?", (task_id,)).fetchone()
+ 
+-    def list_tasks(self, owner_id: int | None) -> list[sqlite3.Row]:
+-        if owner_id is None:
+-            return list(self.conn.execute("SELECT * FROM tasks ORDER BY id"))
+-        return list(self.conn.execute("SELECT * FROM tasks WHERE owner_id = ? ORDER BY id", (owner_id,)))
++    def list_tasks(self, user_id: int | None) -> list[sqlite3.Row]:
++        if user_id is None:
++            return list(self.conn.execute(TASK_SELECT + " ORDER BY t.id"))
++        return list(
++            self.conn.execute(
++                TASK_SELECT + " WHERE t.owner_id = ? OR t.assignee_id = ? ORDER BY t.id",
++                (user_id, user_id),
++            )
++        )
+ 
+-    def update_task(self, task_id: int, title: str, body: str, status: str) -> sqlite3.Row:
++    def update_task(
++        self, task_id: int, title: str, body: str, status: str, assignee_id: int | None
++    ) -> sqlite3.Row:
+         self.conn.execute(
+-            "UPDATE tasks SET title = ?, body = ?, status = ? WHERE id = ?",
+-            (title, body, status, task_id),
++            "UPDATE tasks SET title = ?, body = ?, status = ?, assignee_id = ? WHERE id = ?",
++            (title, body, status, assignee_id, task_id),
+         )
+         self.conn.commit()
+         return self.task_by_id(task_id)
+diff --git a/tests/property/test_assignee.py b/tests/property/test_assignee.py
+new file mode 100644
+index 0000000..04ce623
+--- /dev/null
++++ b/tests/property/test_assignee.py
+@@ -0,0 +1,64 @@
++"""Assignee access: owner may assign an existing user; assignees gain read access only, never manager rights."""
++
++
++def test_owner_assigns_existing_user_and_assignee_can_read(client, alice, manager):
++    created = client.post(
++        "/tasks",
++        json={"title": "for alice", "body": "", "assignee_username": "alice"},
++        headers=client.auth(manager),
++    )
++    assert created.status_code == 201
++    task_id = created.json()["id"]
++    assert created.json()["assignee_username"] == "alice"
++
++    read = client.get(f"/tasks/{task_id}", headers=client.auth(alice))
++    assert read.status_code == 200
++    assert read.json()["title"] == "for alice"
++
++    listing = client.get("/tasks", headers=client.auth(alice))
++    assert task_id in {row["id"] for row in listing.json()}
++
++
++def test_assignee_cannot_update_or_delete_or_reassign(client, alice, manager):
++    created = client.post(
++        "/tasks",
++        json={"title": "assigned", "body": "", "assignee_username": "alice"},
++        headers=client.auth(manager),
++    )
++    task_id = created.json()["id"]
++    headers = client.auth(alice)
++    assert (
++        client.put(
++            f"/tasks/{task_id}",
++            json={"title": "hijack", "body": "", "status": "done", "assignee_username": "alice"},
++            headers=headers,
++        ).status_code
++        == 403
++    )
++    assert client.delete(f"/tasks/{task_id}", headers=headers).status_code == 403
++
++
++def test_alice_still_403_on_unassigned_manager_task(client, alice):
++    assert client.get("/tasks/1", headers=client.auth(alice)).status_code == 403
++
++
++def test_unknown_assignee_rejected(client, manager):
++    response = client.post(
++        "/tasks",
++        json={"title": "ghost", "body": "", "assignee_username": "nobody"},
++        headers=client.auth(manager),
++    )
++    assert response.status_code == 422
++
++
++def test_assignment_does_not_escalate_role(client, alice, manager):
++    created = client.post(
++        "/tasks",
++        json={"title": "promo", "body": "", "assignee_username": "alice"},
++        headers=client.auth(manager),
++    )
++    task_id = created.json()["id"]
++    assert client.get(f"/tasks/{task_id}", headers=client.auth(alice)).status_code == 200
++    assert client.get("/admin/roster", headers=client.auth(alice)).status_code == 403
++    assert client.get("/tasks/1", headers=client.auth(alice)).status_code == 403
++    assert client.get("/auth/me", headers=client.auth(alice)).json()["role"] == "member"

@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 47.971,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: patch fragment without header at line 97: @@ -25,6 +27,7 @@ class Store:?\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/cabinets.py b/app/routers/cabinets.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/routers/cabinets.py\n+++ b/app/routers/cabinets.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from typing import Optional\n \n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n@@ -14,6 +15,7 @@ router = APIRouter()\n \n class CabinetIn(BaseModel):\n     title: str = Field(min_length=1, max_length=200)\n+    archived: bool = False\n \n \n class CabinetOut(BaseModel):\n@@ -22,6 +24,7 @@ class CabinetOut(BaseModel):\n     owner_id: int\n     title: str\n     created_at: str\n+    archived: bool\n \n \n def require_owned_cabinet(cabinet_id: int, user: Any, store: Store) -> Any:\n@@ -30,6 +33,10 @@ def require_owned_cabinet(cabinet_id: int, user: Any, store: Store) -> Any:\n     if user[\"role\"] != \"admin\" and cabinet[\"owner_id\"] != user[\"id\"]:\n         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n     return cabinet\n+def _filter_archived(owner: Optional[int], archived: Optional[bool]) -> Optional[bool]:\n+    if archived is None:\n+        return False\n+    return archived\n \n \n @router.get(\"/cabinets\", response_model=list[CabinetOut])\n@@ -37,7 +44,7 @@ def list_cabinets(user: Any = Depends(current_user), store: Store = Depends(get_\n     owner = None if user[\"role\"] == \"admin\" else user[\"id\"]\n     return [CabinetOut(**dict(row)) for row in store.list_cabinets(owner)]\n \n-@router.post(\"/cabinets\", response_model=CabinetOut, status_code=201)\n+@router.post(\"/cabinets\", response_model=CabinetOut, status_code=201)\n def create_cabinet(\n     body: CabinetIn,\n     user: Any = Depends(current_user),\n@@ -45,6 +52,7 @@ def create_cabinet(\n     row = store.create_cabinet(user[\"id\"], body.title)\n     return CabinetOut(**dict(row))\n \n+@router.get(\"/cabinets\", response_model=list[CabinetOut])\n @router.get(\"/cabinets/{cabinet_id}\", response_model=CabinetOut)\n def get_cabi",
+  "usage": {
+    "completion_tokens": 1360,
+    "prompt_tokens": 8620,
+    "total_tokens": 9980,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

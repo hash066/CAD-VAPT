@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 8.347,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any, List\n+from typing import Set\n\n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store\n from app.store import Store\n\n+class TaskIdsIn(BaseModel):\n+    ids: List[int]\n\n router = APIRouter()\n\n\n@@ -100,3 +102,18 @@ def delete_task(\n     return Response(status_code=204)\n\n+@router.post(\"/tasks/archive-ids\", status_code=204)\n+def archive_ids(\n+    body: TaskIdsIn,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> Response:\n+    # Collect valid task IDs the user owns or is manager\n+    valid_ids: Set[int] = set()\n+    for task_id in body.ids:\n+        task = store.task_by_id(task_id)\n+        if task is None:\n+            continue  # Skip non-existent tasks\n+        if user[\"role\"] == \"manager\" or task[\"owner_id\"] == user[\"id\"]:\n+            valid_ids.add(task_id)\n+    # Archive all valid tasks\n+    for task_id in valid_ids:\n+        store.update_task(task_id, task[\"title\"], task[\"body\"], \"done\")\n+    return Response(status_code=204)\n```",
+  "usage": {
+    "completion_tokens": 388,
+    "prompt_tokens": 4689,
+    "total_tokens": 5077,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

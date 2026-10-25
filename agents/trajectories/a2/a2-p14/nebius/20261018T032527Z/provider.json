@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 7.568,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from fastapi import HTTPException, status\n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n\n@@ -208,3 +209,14 @@ def delete_task(\n     return Response(status_code=204)\n\n+@router.post(\"/tasks/{task_id}/duplicate\", response_model=TaskOut, status_code=201)\n+def duplicate_task(\n+    task_id: int,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> TaskOut:\n+    task = store.task_by_id(task_id)\n+    if task is None:\n+        raise HTTPException(status_code=404, detail=\"not found\")\n+    if task[\"owner_id\"] != user[\"id\"]:\n+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n+    row = store.create_task(user[\"id\"], task[\"title\"], task[\"body\"])\n+    return TaskOut(**dict(row))\n```",
+  "usage": {
+    "completion_tokens": 308,
+    "prompt_tokens": 4683,
+    "total_tokens": 4991,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

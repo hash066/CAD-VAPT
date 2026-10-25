@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 5.498,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n+from typing import Any\n import os\n from pathlib import Path\n from typing import Any, Optional\n@@ -100,6 +101,15 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastAPI:\n     @app.delete(\"/notes/{note_id}\", status_code=204)\n     def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:\n         require_note(note_id, user)\n         store.delete_note(note_id)\n         return Response(status_code=204)\n \n+    @app.post(\"/notes/{note_id}/duplicate\", response_model=NoteOut, status_code=201)\n+    def duplicate_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:\n+        note = require_note(note_id, user)\n+        row = store.create_note(\n+            owner_id=user[\"id\"],\n+            title=note[\"title\"],\n+            body=note[\"body\"],\n+        )\n+        return NoteOut(**dict(row))\n+\n     @app.post(\"/notes/{note_id}/files\", response_model=FileOut, status_code=201)\n     async def upload_file(\n         note_id: int,\n```",
+  "usage": {
+    "completion_tokens": 348,
+    "prompt_tokens": 5979,
+    "total_tokens": 6327,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

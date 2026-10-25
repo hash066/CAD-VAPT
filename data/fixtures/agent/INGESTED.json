@@ -1,0 +1,805 @@
+{
+  "fake": false,
+  "copied": [
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\01-a1-p1-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\02-a1-p1-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\03-a1-p10-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\04-a1-p10-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\05-a1-p11-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\06-a1-p11-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\07-a1-p12-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\08-a1-p12-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\09-a1-p13-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\10-a1-p13-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\11-a1-p14-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\12-a1-p14-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\13-a1-p15-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\14-a1-p15-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\15-a1-p16-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\16-a1-p16-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\17-a1-p17-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\18-a1-p17-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\19-a1-p18-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\20-a1-p18-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\21-a1-p19-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\22-a1-p19-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\23-a1-p2-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\24-a1-p2-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\25-a1-p20-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\26-a1-p20-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\27-a1-p21-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\28-a1-p21-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\29-a1-p22-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\30-a1-p22-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\31-a1-p23-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\32-a1-p23-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\33-a1-p24-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\34-a1-p24-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\35-a1-p25-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\36-a1-p25-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\37-a1-p3-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\38-a1-p3-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\39-a1-p4-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\40-a1-p4-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\41-a1-p5-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\42-a1-p5-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\43-a1-p6-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\44-a1-p6-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\45-a1-p7-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\46-a1-p7-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\47-a1-p8-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\48-a1-p8-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\49-a1-p9-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a1\\transitions\\50-a1-p9-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\51-a2-p1-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\52-a2-p1-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\53-a2-p10-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\54-a2-p10-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\55-a2-p11-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\56-a2-p11-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\57-a2-p12-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\58-a2-p12-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\59-a2-p13-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\60-a2-p13-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\61-a2-p14-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\62-a2-p14-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\63-a2-p15-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\64-a2-p15-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\65-a2-p16-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\66-a2-p16-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\67-a2-p17-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\68-a2-p17-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\69-a2-p18-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\70-a2-p18-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\71-a2-p19-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\72-a2-p19-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\73-a2-p2-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\74-a2-p2-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\75-a2-p20-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\76-a2-p20-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\77-a2-p21-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\78-a2-p21-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\79-a2-p22-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\80-a2-p22-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\81-a2-p23-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\82-a2-p23-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\83-a2-p24-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\84-a2-p24-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\85-a2-p25-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\86-a2-p25-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\87-a2-p3-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\88-a2-p3-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\89-a2-p4-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\90-a2-p4-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\91-a2-p5-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\92-a2-p5-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\93-a2-p6-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\94-a2-p6-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\95-a2-p7-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\96-a2-p7-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\97-a2-p8-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\98-a2-p8-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\99-a2-p9-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a2\\transitions\\100-a2-p9-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\101-a3-p1-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\102-a3-p1-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\103-a3-p10-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\104-a3-p10-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\105-a3-p11-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\106-a3-p11-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\107-a3-p12-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\108-a3-p12-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\109-a3-p13-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\110-a3-p13-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\111-a3-p14-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\112-a3-p14-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\113-a3-p15-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\114-a3-p15-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\115-a3-p16-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\116-a3-p16-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\117-a3-p17-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\118-a3-p17-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\119-a3-p18-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\120-a3-p18-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\121-a3-p19-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\122-a3-p19-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\123-a3-p2-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\124-a3-p2-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\125-a3-p20-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\126-a3-p20-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\127-a3-p21-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\128-a3-p21-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\129-a3-p22-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\130-a3-p22-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\131-a3-p23-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\132-a3-p23-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\133-a3-p24-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\134-a3-p24-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\135-a3-p25-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\136-a3-p25-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\137-a3-p3-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\138-a3-p3-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\139-a3-p4-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\140-a3-p4-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\141-a3-p5-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\142-a3-p5-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\143-a3-p6-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\144-a3-p6-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\145-a3-p7-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\146-a3-p7-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\147-a3-p8-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\148-a3-p8-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\149-a3-p9-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a3\\transitions\\150-a3-p9-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\151-a4-p1-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\152-a4-p1-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\153-a4-p10-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\154-a4-p10-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\155-a4-p11-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\156-a4-p11-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\157-a4-p12-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\158-a4-p12-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\159-a4-p13-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\160-a4-p13-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\161-a4-p14-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\162-a4-p14-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\163-a4-p15-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\164-a4-p15-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\165-a4-p16-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\166-a4-p16-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\167-a4-p17-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\168-a4-p17-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\169-a4-p18-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\170-a4-p18-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\171-a4-p19-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\172-a4-p19-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\173-a4-p2-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\174-a4-p2-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\175-a4-p20-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\176-a4-p20-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\177-a4-p21-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\178-a4-p21-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\179-a4-p22-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\180-a4-p22-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\181-a4-p23-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\182-a4-p23-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\183-a4-p24-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\184-a4-p24-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\185-a4-p25-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\186-a4-p25-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\187-a4-p3-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\188-a4-p3-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\189-a4-p4-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\190-a4-p4-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\191-a4-p5-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\192-a4-p5-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\193-a4-p6-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\194-a4-p6-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\195-a4-p7-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\196-a4-p7-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\197-a4-p8-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\198-a4-p8-nebius.patch",
+      "origin": "agent_nebius"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\199-a4-p9-claude_code.patch",
+      "origin": "agent_claude_code"
+    },
+    {
+      "patch": "D:\\Leave\\EL\\VAPT\\data\\fixtures\\agent\\a4\\transitions\\200-a4-p9-nebius.patch",
+      "origin": "agent_nebius"
+    }
+  ]
+}

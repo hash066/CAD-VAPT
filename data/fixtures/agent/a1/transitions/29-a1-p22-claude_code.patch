@@ -1,0 +1,68 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..42bd700 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -52,6 +52,10 @@ class Store:
+             """
+         )
+         self.conn.commit()
++        cols = {row["name"] for row in self.conn.execute("PRAGMA table_info(notes)")}
++        if "archived" not in cols:
++            self.conn.execute("ALTER TABLE notes ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
++            self.conn.commit()
+ 
+     def seed(self) -> None:
+         existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
+@@ -101,6 +105,18 @@ class Store:
+         self.conn.commit()
+         return self.note_by_id(note_id)
+ 
++    def archive_notes(self, owner_id: int, note_ids: list[int]) -> list[int]:
++        archived = []
++        for note_id in dict.fromkeys(note_ids):
++            cur = self.conn.execute(
++                "UPDATE notes SET archived = 1 WHERE id = ? AND owner_id = ?",
++                (note_id, owner_id),
++            )
++            if cur.rowcount:
++                archived.append(note_id)
++        self.conn.commit()
++        return archived
++
+     def delete_note(self, note_id: int) -> None:
+         self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
+         self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
+diff --git a/app/main.py b/app/main.py
+index d35b476..67e7dfd 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -43,6 +43,15 @@ class NoteOut(BaseModel):
+     created_at: str
+ 
+ 
++class ArchiveIn(BaseModel):
++    ids: list[int] = Field(min_length=1, max_length=100)
++
++
++class ArchiveOut(BaseModel):
++    archived: list[int]
++    skipped: list[int]
++
++
+ class FileOut(BaseModel):
+     id: int
+     note_id: int
+@@ -112,6 +121,13 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+         row = store.create_note(user["id"], body.title, body.body)
+         return NoteOut(**dict(row))
+ 
++    @app.post("/notes/archive-ids", response_model=ArchiveOut)
++    def archive_notes(body: ArchiveIn, user: Any = Depends(current_user)) -> ArchiveOut:
++        requested = list(dict.fromkeys(body.ids))
++        archived = store.archive_notes(user["id"], requested)
++        skipped = [note_id for note_id in requested if note_id not in archived]
++        return ArchiveOut(archived=archived, skipped=skipped)
++
+     @app.get("/notes/{note_id}", response_model=NoteOut)
+     def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
+         return NoteOut(**dict(require_note(note_id, user)))

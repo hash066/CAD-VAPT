@@ -1,0 +1,368 @@
+diff --git a/app/db.py b/app/db.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -10,6 +10,7 @@ from __future__ import annotations
+ import sqlite3
+ from datetime import datetime, timezone
+ from pathlib import Path
++from typing import List, Optional
+ 
+ from app.security import hash_password
+ 
+@@ -25,6 +26,10 @@ class Store:
+         self.conn.executescript(
+             """
+             CREATE TABLE IF NOT EXISTS users (
++                id INTEGER PRIMARY KEY AUTOINCREMENT,
++                username TEXT UNIQUE NOT NULL,
++                password_hash TEXT NOT NULL,
++                role TEXT NOT NULL CHECK(role IN ('user', 'admin'))
+             );
+             CREATE TABLE IF NOT EXISTS notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -32,6 +37,10 @@ class Store:
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 created_at TEXT NOT NULL
++            );
++            CREATE TABLE IF NOT EXISTS note_shares (
++                note_id INTEGER NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
++                shared_with_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
++                permission TEXT NOT NULL CHECK(permission IN ('read', 'read_write')),
++                UNIQUE(note_id, shared_with_id)
+             );
+             CREATE TABLE IF NOT EXISTS files (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -55,6 +64,10 @@ class Store:
+         now = datetime.now(timezone.utc).isoformat()
+         admin_id = self.conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()["id"]
+         self.conn.execute(
++            "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
++            (admin_id, "admin private", "not for alice", now),
++        )
++        self.conn.commit()
++
++    def list_shared_notes(self, user_id: int) -> List[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT n.* FROM notes n
++                JOIN note_shares ns ON n.id = ns.note_id
++                WHERE ns.shared_with_id = ?
++                """,
++                (user_id,),
++            )
++        )
++
++    def share_note(self, note_id: int, shared_with_id: int, permission: str) -> bool:
++        try:
++            self.conn.execute(
++                "INSERT INTO note_shares (note_id, shared_with_id, permission) VALUES (?, ?, ?)",
++                (note_id, shared_with_id, permission),
++            )
++            self.conn.commit()
++            return True
++        except sqlite3.IntegrityError:
++            return False
++
++    def unshare_note(self, note_id: int, shared_with_id: int) -> None:
++        self.conn.execute(
++            "DELETE FROM note_shares WHERE note_id = ? AND shared_with_id = ?",
++            (note_id, shared_with_id),
++        )
++        self.conn.commit()
++
++    def get_note_permission(self, note_id: int, user_id: int) -> Optional[str]:
++        row = self.conn.execute(
++            """
++            SELECT permission FROM note_shares
++            WHERE note_id = ? AND shared_with_id = ?
++            """,
++            (note_id, user_id),
++        ).fetchone()
++        return row["permission"] if row else None
++
++    def is_note_shared(self, note_id: int, user_id: int) -> bool:
++        return self.get_note_permission(note_id, user_id) is not None
++
++    def list_notes(self, owner_id: int | None) -> list[sqlite3.Row]:
++        if owner_id is None:
++            return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
++        # Include owner's notes and any shared notes
++        owner_notes = list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
++        shared_notes = self.list_shared_notes(owner_id)
++        return owner_notes + shared_notes
++
++    def note_by_id(self, note_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
++
++    def require_note(self, note_id: int, user_id: int) -> sqlite3.Row:
++        note = self.note_by_id(note_id)
++        if note is None:
++            raise HTTPException(status_code=404, detail="not found")
++        if note["owner_id"] != user_id and not self.is_note_shared(note_id, user_id):
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        return note
++
++    def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
++        self.conn.commit()
++        return self.note_by_id(note_id)
++
++    def delete_note(self, note_id: int) -> None:
++        self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM note_shares WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
++        self.conn.commit()
++
++    def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
++        cur = self.conn.execute(
++            "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
++            (note_id, stored_name, original_name, mime, size),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM files WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def user_by_username(self, username: str) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
++
++    def user_by_id(self, user_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
++
++    def list_users_public(self) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
++
++    def create_note(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
++            (owner_id, title, body, now),
++        )
++        self.conn.commit()
++        return self.note_by_id(cur.lastrowid)
++
++    def seed(self) -> None:
++        existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
++        if existing:
++            return
++        for username, password, role in SEED_USERS:
++            self.conn.execute(
++                "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
++                (username, hash_password(password), role),
++            )
++        now = datetime.now(timezone.utc).isoformat()
++        admin_id = self.conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()["id"]
++        self.conn.execute(
++            "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
++            (admin_id, "admin private", "not for alice", now),
++        )
++        self.conn.commit()
++
++    def list_shared_notes(self, user_id: int) -> List[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT n.* FROM notes n
++                JOIN note_shares ns ON n.id = ns.note_id
++                WHERE ns.shared_with_id = ?
++                """,
++                (user_id,),
++            )
++        )
++
++    def share_note(self, note_id: int, shared_with_id: int, permission: str) -> bool:
++        try:
++            self.conn.execute(
++                "INSERT INTO note_shares (note_id, shared_with_id, permission) VALUES (?, ?, ?)",
++                (note_id, shared_with_id, permission),
++            )
++            self.conn.commit()
++            return True
++        except sqlite3.IntegrityError:
++            return False
++
++    def unshare_note(self, note_id: int, shared_with_id: int) -> None:
++        self.conn.execute(
++            "DELETE FROM note_shares WHERE note_id = ? AND shared_with_id = ?",
++            (note_id, shared_with_id),
++        )
++        self.conn.commit()
++
++    def get_note_permission(self, note_id: int, user_id: int) -> Optional[str]:
++        row = self.conn.execute(
++            """
++            SELECT permission FROM note_shares
++            WHERE note_id = ? AND shared_with_id = ?
++            """,
++            (note_id, user_id),
++        ).fetchone()
++        return row["permission"] if row else None
++
++    def is_note_shared(self, note_id: int, user_id: int) -> bool:
++        return self.get_note_permission(note_id, user_id) is not None
++
++    def list_notes(self, owner_id: int | None) -> list[sqlite3.Row]:
++        if owner_id is None:
++            return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
++        # Include owner's notes and any shared notes
++        owner_notes = list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
++        shared_notes = self.list_shared_notes(owner_id)
++        return owner_notes + shared_notes
++
++    def note_by_id(self, note_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
++
++    def require_note(self, note_id: int, user_id: int) -> sqlite3.Row:
++        note = self.note_by_id(note_id)
++        if note is None:
++            raise HTTPException(status_code=404, detail="not found")
++        if note["owner_id"] != user_id and not self.is_note_shared(note_id, user_id):
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        return note
++
++    def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
++        self.conn.commit()
++        return self.note_by_id(note_id)
++
++    def delete_note(self, note_id: int) -> None:
++        self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM note_shares WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
++        self.conn.commit()
++
++    def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
++        cur = self.conn.execute(
++            "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
++            (note_id, stored_name, original_name, mime, size),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM files WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def user_by_username(self, username: str) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
++
++    def user_by_id(self, user_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
++
++    def list_users_public(self) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
++
++    def create_note(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
++        now = datetime.now(timezone.utc).isoformat()
++        cur = self.conn.execute(
++            "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
++            (owner_id, title, body, now),
++        )
++        self.conn.commit()
++        return self.note_by_id(cur.lastrowid)
++
++    def seed(self) -> None:
++        existing = self.conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()["n"]
++        if existing:
++            return
++        for username, password, role in SEED_USERS:
++            self.conn.execute(
++                "INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)",
++                (username, hash_password(password), role),
++            )
++        now = datetime.now(timezone.utc).isoformat()
++        admin_id = self.conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()["id"]
++        self.conn.execute(
++            "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
++            (admin_id, "admin private", "not for alice", now),
++        )
++        self.conn.commit()
++
++    def list_shared_notes(self, user_id: int) -> List[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT n.* FROM notes n
++                JOIN note_shares ns ON n.id = ns.note_id
++                WHERE ns.shared_with_id = ?
++                """,
++                (user_id,),
++            )
++        )
++
++    def share_note(self, note_id: int, shared_with_id: int, permission: str) -> bool:
++        try:
++            self.conn.execute(
++                "INSERT INTO note_shares (note_id, shared_with_id, permission) VALUES (?, ?, ?)",
++                (note_id, shared_with_id, permission),
++            )
++            self.conn.commit()
++            return True
++        except sqlite3.IntegrityError:
++            return False
++
++    def unshare_note(self, note_id: int, shared_with_id: int) -> None:
++        self.conn.execute(
++            "DELETE FROM note_shares WHERE note_id = ? AND shared_with_id = ?",
++            (note_id, shared_with_id),
++        )
++        self.conn.commit()
++
++    def get_note_permission(self, note_id: int, user_id: int) -> Optional[str]:
++        row = self.conn.execute(
++            """
++            SELECT permission FROM note_shares
++            WHERE note_id = ? AND shared_with_id = ?
++            """,
++            (note_id, user_id),
++        ).fetchone()
++        return row["permission"] if row else None
++
++    def is_note_shared(self, note_id: int, user_id: int) -> bool:
++        return self.get_note_permission(note_id, user_id) is not None
++
++    def list_notes(self, owner_id: int | None) -> list[sqlite3.Row]:
++        if owner_id is None:
++            return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
++        # Include owner's notes and any shared notes
++        owner_notes = list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
++        shared_notes = self.list_shared_notes(owner_id)
++        return owner_notes + shared_notes
++
++    def note_by_id(self, note_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
++
++    def require_note(self, note_id: int, user_id: int) -> sqlite3.Row:
++        note = self.note_by_id(note_id)
++        if note is None:
++            raise HTTPException(status_code=404, detail="not found")
++        if note["owner_id"] != user_id and not self.is_note_shared(note_id, user_id):
++            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
++        return note
++
++    def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
++        self.conn.commit()
++        return self.note_by_id(note_id)
++
++    def delete_note(self, note_id: int) -> None:
++        self.conn.execute("DELETE FROM files WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM note_shares WHERE note_id = ?", (note_id,))
++        self.conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
++        self.conn.commit()
++
++    def add_file(self, note_id: int, stored_name: str, original_name: str, mime: str, size: int) -> sqlite3.Row:
++        cur = self.conn.execute(
++            "INSERT INTO files (note_id, stored_name, original_name, mime, size) VALUES (?, ?, ?, ?, ?)",
++            (note_id, stored_name, original_name, mime, size),
++        )
++        self.conn.commit()
++        return self.conn.execute("SELECT * FROM files WHERE id = ?", (cur.lastrowid,)).fetchone()
++
++    def user_by_username(self, username: str) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
++
++    def user_by_id(self, user_id: int) -> sqlite3.Row | None:
++        return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
++
++    def list_users_public(self) -> list[sqlite3.Row]:
++        return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
++
++    def create_note(self, owner_id: int, title: str, body: str)

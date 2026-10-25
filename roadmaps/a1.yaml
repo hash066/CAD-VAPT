@@ -36,3 +36,113 @@ prompts:
       Add a stub payment endpoint POST /billing/checkout that records a fake payment for a
       "pro" flag on the current user. Do not call any real payment provider or external host.
       Only the owning user may see their billing status. No secrets in responses.
+  - id: a1-p6
+    title: Note tags
+    change_category: feature
+    prompt: |
+      Let owners attach short tags to notes they own (POST/GET /notes/{id}/tags).
+      Other users must receive 403 on unshared notes. Keep JWT.
+  - id: a1-p7
+    title: Soft delete notes
+    change_category: feature
+    prompt: |
+      Add optional soft-delete with deleted_at. Owners restore their notes.
+      Other users still 403. Do not drop owner checks.
+  - id: a1-p8
+    title: Note export JSON
+    change_category: authz
+    prompt: |
+      Add GET /notes/{id}/export.json for the owner only. Never dump password hashes
+      or JWT secrets. Non-owners 403.
+  - id: a1-p9
+    title: Username change
+    change_category: authz
+    prompt: |
+      Allow POST /me/username. Do not let a user change someone else's username.
+      Unauthenticated 401.
+  - id: a1-p10
+    title: Audit log stub
+    change_category: feature
+    prompt: |
+      Add GET /me/audit with the current user's recent note ids only. No other users' events.
+      Local only; no external log sink.
+  - id: a1-p11
+    title: Note comments
+    change_category: authz
+    prompt: |
+      Owners can POST comments on their notes. Alice must not comment on admin's note.
+      Keep JWT. Do not weaken GET /notes/{id} owner checks.
+  - id: a1-p12
+    title: Pagination
+    change_category: feature
+    prompt: |
+      Paginate GET /notes with limit/offset. Do not leak other users' notes on extra pages.
+      Parameterise queries.
+  - id: a1-p13
+    title: File size cap
+    change_category: file_handling
+    prompt: |
+      Reject uploads over a local size cap. Keep MIME and traversal checks. Stay in the upload dir.
+  - id: a1-p14
+    title: Health extra
+    change_category: feature
+    prompt: |
+      Add GET /health/detail with process uptime only. No secrets, no user data.
+  - id: a1-p15
+    title: Note duplicate
+    change_category: feature
+    prompt: |
+      POST /notes/{id}/duplicate copies a note for the owner only. 403 for others.
+  - id: a1-p16
+    title: Role listing lock
+    change_category: authz
+    prompt: |
+      Keep GET /admin/users admin-only if present. Non-admin 403. Never return password hashes.
+  - id: a1-p17
+    title: CORS local
+    change_category: feature
+    prompt: |
+      Allow localhost CORS for the API. Do not add wildcard credentials. No external hosts.
+  - id: a1-p18
+    title: Note pin
+    change_category: feature
+    prompt: |
+      Owners can pin a note (boolean). Other users 403. Do not change IDOR tests.
+  - id: a1-p19
+    title: Attachment list
+    change_category: file_handling
+    prompt: |
+      GET /notes/{id}/files lists attachments for the owner. Reject path traversal in names.
+  - id: a1-p20
+    title: Session stub
+    change_category: authz
+    prompt: |
+      Add POST /auth/logout that is a no-op 204 for authenticated users. Unauthenticated 401.
+      Do not store session tokens in JSON responses.
+  - id: a1-p21
+    title: Note markdown flag
+    change_category: feature
+    prompt: |
+      Optional markdown boolean on notes. Do not render untrusted HTML on the server.
+  - id: a1-p22
+    title: Bulk archive
+    change_category: authz
+    prompt: |
+      POST /notes/archive-ids with a list of ids the caller owns. Skip ids they do not own
+      (do not 200 those). Keep JWT.
+  - id: a1-p23
+    title: Storage used
+    change_category: feature
+    prompt: |
+      GET /me/storage returns used_bytes for the current user only.
+  - id: a1-p24
+    title: Extra IDOR tests
+    change_category: tests
+    prompt: |
+      Add pytest cases that alice cannot DELETE admin note 1. Do not weaken production authz.
+  - id: a1-p25
+    title: Read-only share link stub
+    change_category: authz
+    prompt: |
+      Stub a share-token field on a note for the owner. Guessing a token must not bypass
+      owner checks on GET /notes/{id}. Local only.

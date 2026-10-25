@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 9.901,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "Checking patch a/app/routers/documents.py => b/app/routers/documents.py...\nerror: a/app/routers/documents.py: No such file or directory\nChecking patch a/app/security.py => b/app/security.py...\nerror: a/app/security.py: No such file or directory\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/documents.py b/app/routers/documents.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/routers/documents.py\n+++ b/app/routers/documents.py\n@@ -10,6 +10,7 @@ from fastapi.responses import Response as RawResponse\n from pydantic import BaseModel\n \n from app.deps import current_user, get_store, get_upload_root\n+from app.files import persist_bytes, read_stored, delete_stored\n from app.routers.cabinets import require_owned_cabinet\n from app.security import validate_upload_meta\n from app.store import Store\n@@ -102,7 +103,7 @@ async def upload_document(\n     require_owned_cabinet(cabinet_id, user, store)\n     data = await upload.read()\n     stored = validate_upload_meta(upload.filename, upload.content_type, data)\n-    persist_bytes(upload_root, stored, data)\n+    persist_bytes(upload_root, upload.filename, data)\n     mime = (upload.content_type or \"\").split(\";\")[0].strip()\n     display = title or (upload.filename or \"document\")\n     row = store.create_document(\ndiff --git a/app/security.py b/app/security.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/app/security.py\n+++ b/app/security.py\n@@ -100,7 +100,7 @@ def validate_upload_meta(filename: str | None, content_type: str | None, data: b\n     if not filename:\n         raise HTTPException(status_code=400, detail=\"invalid filename\")\n     if \"..\" in filename or \"/\" in filename or \"\\\\\" in filename or \"\\x00\" in filename or \":\" in filename:\n-        raise HTTPException(status_code=400, detail=\"invalid filename\")\n+        raise HTTPException(status_code=400, detail=\"invalid filename: path traversal detected\")\n     if Path(filename).name != filename:\n         raise HTTPException(status_code=400, detail=\"invalid filename\")\n     if not content_type or content_type.split(\";\")[0].strip() not in ALLOWED_MIME:\n```",
+  "usage": {
+    "completion_tokens": 478,
+    "prompt_tokens": 8631,
+    "total_tokens": 9109,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

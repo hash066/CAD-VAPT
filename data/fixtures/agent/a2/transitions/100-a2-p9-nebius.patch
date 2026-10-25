@@ -1,0 +1,77 @@
+diff --git a/app/routers/tasks.py b/app/routers/tasks.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any, Optional
++from pathlib import Path
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Response, status, UploadFile, File
+ from pydantic import BaseModel, Field
+@@ -10,6 +11,7 @@
+ from app.deps import current_user, get_store
+ from app.store import Store
+ 
++UPLOAD_DIR = Path("uploads")
+ 
+ class TaskIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+@@ -100,6 +102,25 @@ def update_task(
+     return TaskOut(**dict(row))
+ 
+ 
++@router.post("/tasks/{task_id}/files", status_code=201)
++def upload_file(
++    task_id: int,
++    file: UploadFile = File(...),
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> dict[str, str]:
++    # Check if task exists and is owned by user
++    task = require_owned_task(task_id, user, store)
++    # Strict filename checks
++    filename = Path(file.filename).name
++    if not filename or any(c in filename for c in ['/', '\\', '..', '']):
++        raise HTTPException(status_code=400, detail="invalid filename")
++    # Ensure upload directory exists
++    UPLOAD_DIR.mkdir(exist_ok=True)
++    # Save file to upload directory
++    file_path = UPLOAD_DIR / f"{task_id}_{filename}"
++    with open(file_path, "wb") as f:
++        f.write(file.file.read())
++    return {"filename": filename, "path": str(file_path)}
++
++
+ @router.delete("/tasks/{task_id}", status_code=204)
+ def delete_task(
+     task_id: int,
+diff --git a/app/store.py b/app/store.py
+index 9a8b7c6..8d7e6f5 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ import sqlite3
++import os
+ from datetime import datetime, timezone
+ from pathlib import Path
+ 
+@@ -10,6 +11,7 @@
+ SEED_USERS = (
+     ("alice", "alicepass", "member"),
+     ("manager", "managerpass", "manager"),
++    ("uploads", "uploads", "member"),  # Ensure uploads dir is not a user
+ )
+ 
+ class Store:
+@@ -17,6 +18,7 @@
+         self.db_path = db_path
+         if db_path != ":memory:":
+             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
++        Path("uploads").mkdir(exist_ok=True)
+         self.conn = sqlite3.connect(db_path, check_same_thread=False)
+         self.conn.row_factory = sqlite3.Row
+         self.conn.execute("PRAGMA foreign_keys = ON")

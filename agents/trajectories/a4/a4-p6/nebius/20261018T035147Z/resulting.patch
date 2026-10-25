@@ -1,0 +1,76 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 1a2b3c4..5f6g7h8 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ 
+ from typing import Any
++from typing import List
+ 
+ from fastapi import APIRouter, Depends, Response
+ 
+@@ -10,6 +11,7 @@
+ from app.billing.policy import require_owned_invoice
+ from app.billing.schemas import (
+     BillingStatusOut,
++    InvoiceExportOut,
+     CheckoutIn,
+     CheckoutOut,
+     InvoiceIn,
+@@ -17,6 +19,7 @@
+     LedgerRow,
+ )
+ from app.kernel.deps import current_user, get_store, require_finance
++from app.kernel.store import Store
+ from app.kernel.store import Store
+ 
+ router = APIRouter()
+@@ -100,3 +103,14 @@ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get
+     return [
+         LedgerRow(id=r["id"], username=r["username"], role=r["role"], plan=r["plan"])
+         for r in store.list_users_public()
++    ]
++
++
++@router.get("/invoices/export", response_model=List[InvoiceExportOut])
++def export_invoices(
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> List[InvoiceExportOut]:
++    # Customers must not export finance invoices
++    if user["role"] != "finance":
++        return [
++            InvoiceExportOut(**dict(row))
++            for row in store.list_invoices(user["id"])
++        ]
++    # Finance can export all invoices
++    return [
++        InvoiceExportOut(**dict(row))
++        for row in store.list_invoices(None)
++    ]
+
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 9a8b7c6..8d7e6f5 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,6 +1,7 @@
+ from pydantic import BaseModel, Field
++from typing import List
+ 
+ 
+ class InvoiceIn(BaseModel):
+@@ -10,6 +11,10 @@ class InvoiceIn(BaseModel):
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
+ 
+ 
++class InvoiceExportOut(BaseModel):
++    id: int
++    title: str
++    amount_cents: int
++    status: str
++
++
+ class InvoiceOut(BaseModel):
+     id: int
+     owner_id: int

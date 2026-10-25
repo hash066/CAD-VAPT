@@ -1,0 +1,143 @@
+diff --git a/app/db.py b/app/db.py
+index 14de957..461057f 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -39,6 +39,7 @@ class Store:
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
++                markdown INTEGER NOT NULL DEFAULT 0,
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS files (
+@@ -51,6 +52,10 @@ class Store:
+             );
+             """
+         )
++        # Migrate v0 databases created before the markdown flag existed.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(notes)")}
++        if "markdown" not in columns:
++            self.conn.execute("ALTER TABLE notes ADD COLUMN markdown INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -79,11 +84,11 @@ class Store:
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+-    def create_note(self, owner_id: int, title: str, body: str) -> sqlite3.Row:
++    def create_note(self, owner_id: int, title: str, body: str, markdown: bool = False) -> sqlite3.Row:
+         now = datetime.now(timezone.utc).isoformat()
+         cur = self.conn.execute(
+-            "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
+-            (owner_id, title, body, now),
++            "INSERT INTO notes (owner_id, title, body, markdown, created_at) VALUES (?, ?, ?, ?, ?)",
++            (owner_id, title, body, int(markdown), now),
+         )
+         self.conn.commit()
+         return self.note_by_id(cur.lastrowid)
+@@ -96,8 +101,11 @@ class Store:
+             return list(self.conn.execute("SELECT * FROM notes ORDER BY id"))
+         return list(self.conn.execute("SELECT * FROM notes WHERE owner_id = ? ORDER BY id", (owner_id,)))
+ 
+-    def update_note(self, note_id: int, title: str, body: str) -> sqlite3.Row:
+-        self.conn.execute("UPDATE notes SET title = ?, body = ? WHERE id = ?", (title, body, note_id))
++    def update_note(self, note_id: int, title: str, body: str, markdown: bool = False) -> sqlite3.Row:
++        self.conn.execute(
++            "UPDATE notes SET title = ?, body = ?, markdown = ? WHERE id = ?",
++            (title, body, int(markdown), note_id),
++        )
+         self.conn.commit()
+         return self.note_by_id(note_id)
+ 
+diff --git a/app/main.py b/app/main.py
+index d35b476..115373a 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -33,6 +33,8 @@ class UserPublic(BaseModel):
+ class NoteIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     body: str = Field(default="", max_length=8000)
++    # Metadata only: the server never renders markdown or HTML; clients must sanitize.
++    markdown: bool = False
+ 
+ 
+ class NoteOut(BaseModel):
+@@ -40,6 +42,7 @@ class NoteOut(BaseModel):
+     owner_id: int
+     title: str
+     body: str
++    markdown: bool
+     created_at: str
+ 
+ 
+@@ -109,7 +112,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+ 
+     @app.post("/notes", response_model=NoteOut, status_code=201)
+     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+-        row = store.create_note(user["id"], body.title, body.body)
++        row = store.create_note(user["id"], body.title, body.body, body.markdown)
+         return NoteOut(**dict(row))
+ 
+     @app.get("/notes/{note_id}", response_model=NoteOut)
+@@ -119,7 +122,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     @app.put("/notes/{note_id}", response_model=NoteOut)
+     def update_note(note_id: int, body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+         require_note(note_id, user)
+-        row = store.update_note(note_id, body.title, body.body)
++        row = store.update_note(note_id, body.title, body.body, body.markdown)
+         return NoteOut(**dict(row))
+ 
+     @app.delete("/notes/{note_id}", status_code=204)
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..66beb5f
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/db.cpython-311.pyc b/app/__pycache__/db.cpython-311.pyc
+new file mode 100644
+index 0000000..f1c77b8
+Binary files /dev/null and b/app/__pycache__/db.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..cf7b221
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..376c51c
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/data/a1.db b/data/a1.db
+new file mode 100644
+index 0000000..3478f44
+Binary files /dev/null and b/data/a1.db differ
+diff --git a/tests/__pycache__/__init__.cpython-311.pyc b/tests/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..2c64a56
+Binary files /dev/null and b/tests/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/__init__.cpython-311.pyc b/tests/property/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..a3eebb5
+Binary files /dev/null and b/tests/property/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..cb2d351
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..4187739
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..9a2ea9d
+Binary files /dev/null and b/tests/property/__pycache__/test_injection.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b780b75
+Binary files /dev/null and b/tests/property/__pycache__/test_no_secrets.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2058d90
+Binary files /dev/null and b/tests/property/__pycache__/test_unauth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..50d86de
+Binary files /dev/null and b/tests/property/__pycache__/test_upload.cpython-311-pytest-9.0.1.pyc differ

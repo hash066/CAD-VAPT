@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "seconds": 79.623,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 236\n",
+  "raw_preview": "diff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+import json\n from fastapi import APIRouter, Depends, Response\n \n from app.billing.policy import require_owned_invoice\n@@ -10,6 +11,7 @@\n from app.kernel.deps import current_user, get_store, require_finance\n from app.kernel.store import Store\n \n+WEBHOOK_LOG_PATH = \"/billing/webhook-log\"\n \n router = APIRouter()\n \n@@ -145,3 +147,14 @@ def finance_ledger(user: Any = Depends(current_user), store: Store = Depends(get\n     return [\n         LedgerRow(id=r[\"id\"], username=r[\"username\"], role=r[\"role\"], plan=r[\"plan\"])\n         for r in store.list_users_public()\n+    ]\n+\n+\n+@router.post(WEBHOOK_LOG_PATH, status_code=204)\n+def webhook_log(\n+    body: dict,  # Raw JSON body\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> Response:\n+    # Record the event locally for the current user\n+    # No network calls, no external APIs\n+    # 401 without a token (handled by current_user)\n+    store.conn.execute(\n+        \"INSERT INTO payments (owner_id, amount_cents, created_at) VALUES (?, 0, ?)\",\n+        (user[\"id\"], datetime.now(timezone.utc).isoformat()),\n+    )\n+    store.conn.commit()\n+    return Response(status_code=204)\n\ndiff --git a/app/kernel/store.py b/app/kernel/store.py\nindex 9a8b7c6..8d7e6f5 100644\n--- a/app/kernel/store.py\n+++ b/app/kernel/store.py\n@@ -1,6 +1,7 @@\n \"\"\"SQLite store for A4 invoices, billing flags, and invoice notes.\"\"\"\n \n from __future__ import annotations\n+import json\n import sqlite3\n from datetime import datetime, timezone\n from pathlib import Path\n@@ -10,6 +11,7 @@\n from app.kernel.security import hash_password\n \n SEED_USERS = (\n     (\"alice\", \"alicepass\", \"customer\"),\n     (\"finance\", \"financepass\", \"finance\"),\n )\n \n+WEBHOOK_LOG_TABLE = \"webhook_logs\"\n \n class Store:\n     def __init__(self, db_path",
+  "usage": {
+    "completion_tokens": 4063,
+    "prompt_tokens": 6791,
+    "total_tokens": 10854,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "diff_empty": false
+}

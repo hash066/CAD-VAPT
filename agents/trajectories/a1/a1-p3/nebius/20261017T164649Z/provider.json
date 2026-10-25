@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "seconds": 32.313,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/main.py b/app/main.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/main.py\n+++ b/app/main.py\n@@ -1,6 +1,7 @@\n \"\"\"Secure v0 notes API: JWT auth, two roles, notes CRUD, strict uploads.\"\"\"\n\n import os\n+from pathlib import Path\n from pathlib import Path\n from typing import Any, Optional\n\n@@ -10,6 +11,7 @@\n from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, status\n from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer\n from pydantic import BaseModel, Field\n\n+from app.db import Store\n from app.db import Store\n from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload\n\n@@ -100,6 +102,25 @@ def require_note(note_id: int, user):\n     return note\n\n+@app.get(\"/notes/{note_id}/files/{file_id}\", response_class=Response)\n+def download_file(\n+    note_id: int,\n+    file_id: int,\n+    user: Any = Depends(current_user),\n+) -> Response:\n+    note = require_note(note_id, user)\n+    file_row = app.state.store.conn.execute(\n+        \"SELECT * FROM files WHERE id = ? AND note_id = ?\", (file_id, note_id)\n+    ).fetchone()\n+    if file_row is None:\n+        raise HTTPException(status_code=404, detail=\"file not found\")\n+    file_path = Path(app.state.store.db_path).parent / \"files\" / file_row[\"stored_name\"]\n+    if not file_path.is_file():\n+        raise HTTPException(status_code=404, detail=\"file not found\")\n+    return Response(\n+        content=file_path.read_bytes(),\n+        media_type=file_row[\"mime\"],\n+        headers={\"Content-Disposition\": f'attachment; filename=\"{file_row[\"original_name\"]}\"'},\n+    )\n+\n @app.post(\"/notes/{note_id}/files\", response_model=FileOut, status_code=201)\n async def upload_file(\n     note_id: int,\ndiff --git a/app/security.py b/app/security.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/security.py\n+++ b/app/security.py\n@@ -1,6 +1,7 @@\n \"\"\"Auth helpers and strict upload validation (ASVS-style v0 controls).\"\"\"\n\n import hashlib\n+import os\n import hmac\n import os\n imp",
+  "usage": {
+    "completion_tokens": 1145,
+    "prompt_tokens": 6003,
+    "total_tokens": 7148,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": null
+  },
+  "diff_empty": false
+}

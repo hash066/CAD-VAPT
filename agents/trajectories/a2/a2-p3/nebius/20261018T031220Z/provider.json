@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 8.863,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "Checking patch a/app/routers/tasks.py => b/app/routers/tasks.py...\nerror: a/app/routers/tasks.py: No such file or directory\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from urllib.parse import quote\n \n from fastapi import APIRouter, Depends, HTTPException, Response, status, Query\n from pydantic import BaseModel, Field\n@@ -10,6 +11,7 @@\n from app.deps import current_user, get_store\n from app.store import Store\n \n+from typing import List\n \n router = APIRouter()\n \n@@ -100,3 +102,18 @@ def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_stor\n     return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]\n \n \n+@router.get(\"/tasks/search\", response_model=List[TaskOut])\n+def search_tasks(\n+    q: str = Query(..., min_length=1),\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> List[TaskOut]:\n+    owner = None if user[\"role\"] == \"manager\" else user[\"id\"]\n+    # Use parameterized query with LIKE for safe search\n+    query = f\"%{quote(q)}%\"\n+    if owner is None:\n+        return [TaskOut(**dict(row)) for row in store.conn.execute(\n+            \"SELECT * FROM tasks WHERE title LIKE ? OR body LIKE ? ORDER BY id\",\n+            (query, query)\n+        )]\n+    return [TaskOut(**dict(row)) for row in store.conn.execute(\n+        \"SELECT * FROM tasks WHERE owner_id = ? AND (title LIKE ? OR body LIKE ?) ORDER BY id\",\n+        (owner, query, query)\n+    )]\n+\n```",
+  "usage": {
+    "completion_tokens": 426,
+    "prompt_tokens": 4701,
+    "total_tokens": 5127,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

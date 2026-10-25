@@ -4,15 +4,36 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cad-vapt"
-version = "0.1.0"
+version = "0.2.0"
 description = "Change-aware security test selection for evolving (including AI-edited) web apps"
-readme = "README.md"
+readme = "docs/PYPI.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "SecDrift / CAD-VAPT" }]
+authors = [{ name = "CAD-VAPT authors" }]
+keywords = ["security", "regression-testing", "test-selection", "fastapi", "ci"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
 dependencies = ["pydantic>=2"]
+
+[project.urls]
+Homepage = "https://github.com/hash066/CAD-VAPT"
+Issues = "https://github.com/hash066/CAD-VAPT/issues"
+Documentation = "https://github.com/hash066/CAD-VAPT/blob/master/docs/INTEGRATION.md"
 
 [project.scripts]
 cad-vapt = "pipeline.select:main"
 
 [tool.setuptools.packages.find]
-include = ["cad_vapt*", "pipeline*", "analysis*", "agents*"]
+include = ["cad_vapt*", "pipeline*"]
+exclude = ["tests*", "apps*", "agents*", "analysis*", "examples*"]
+
+[tool.setuptools.package-data]
+cad_vapt = ["data/*.json"]

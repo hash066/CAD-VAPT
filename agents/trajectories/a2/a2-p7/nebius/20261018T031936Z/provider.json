@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 161.032,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 93\n",
+  "raw_preview": "diff --git a/app/routers/tasks.py b/app/routers/tasks.py\nindex 1a2b3c4..5f67890 100644\n--- a/app/routers/tasks.py\n+++ b/app/routers/tasks.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n \n from typing import Any\n+from datetime import datetime\n \n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n@@ -10,6 +11,7 @@ from app.deps import current_user, get_store\n from app.store import Store\n \n router = APIRouter()\n+from app.security import jwt_secret_from_env\n \n \n class TaskIn(BaseModel):\n@@ -20,6 +22,7 @@ class TaskIn(BaseModel):\n     status: str = Field(default=\"open\", pattern=\"^(open|done)$\")\n \n \n+class TaskOutWithDeletedAt(TaskOut):\n+    deleted_at: str | None = None\n+\n \n def require_owned_task(task_id: int, user: Any, store: Store) -> Any:\n     task = store.task_by_id(task_id)\n     if task is None:\n         raise HTTPException(status_code=404, detail=\"not found\")\n     if user[\"role\"] != \"manager\" and task[\"owner_id\"] != user[\"id\"]:\n         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n+    if task[\"deleted_at\"] is not None:\n+        raise HTTPException(status_code=404, detail=\"not found\")\n     return task\n \n \n @router.get(\"/tasks\", response_model=list[TaskOut])\n def list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:\n     owner = None if user[\"role\"] == \"manager\" else user[\"id\"]\n-    return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]\n+    return [TaskOut(**dict(row)) for row in store.list_tasks(owner) if row[\"deleted_at\"] is None]\n \n \n @router.post(\"/tasks\", response_model=TaskOut, status_code=201)\n def create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:\n     row = store.create_task(user[\"id\"], body.title, body.body)\n     return TaskOut(**dict(row))\n \n \n @router.get(\"/tasks/{task_id}\", response_model=TaskOut)\n def get_task(task_id: int, user: Any = Dep",
+  "usage": {
+    "completion_tokens": 4096,
+    "prompt_tokens": 4688,
+    "total_tokens": 8784,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

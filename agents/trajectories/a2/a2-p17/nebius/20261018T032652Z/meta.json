@@ -1,0 +1,14 @@
+{
+  "origin": "agent_nebius",
+  "fake": false,
+  "app": "a2",
+  "prompt_id": "a2-p17",
+  "provider": "nebius",
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "worktree": "D:\\Leave\\EL\\VAPT\\data\\worktrees\\a2\\a2-p17-20261018T032652Z",
+  "diff_bytes": 602,
+  "diff_empty": false,
+  "provider_ok": false,
+  "pytest_returncode": 0,
+  "timestamp": "20261018T032652Z"
+}

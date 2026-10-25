@@ -1,0 +1,223 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..e2602fa 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -20,9 +20,13 @@ router = APIRouter()
+ 
+ 
+ @router.get("/invoices", response_model=list[InvoiceOut])
+-def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:
++def list_invoices(
++    archived: bool = False,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[InvoiceOut]:
+     owner = None if user["role"] == "finance" else user["id"]
+-    return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]
++    return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner, archived)]
+ 
+ 
+ @router.post("/invoices", response_model=InvoiceOut, status_code=201)
+@@ -48,7 +52,7 @@ def update_invoice(
+     store: Store = Depends(get_store),
+ ) -> InvoiceOut:
+     require_owned_invoice(invoice_id, user, store)
+-    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status)
++    row = store.update_invoice(invoice_id, body.title, body.amount_cents, body.status, body.archived)
+     return InvoiceOut(**dict(row))
+ 
+ 
+diff --git a/app/billing/schemas.py b/app/billing/schemas.py
+index 7b7942b..8f0e9de 100644
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -5,6 +5,7 @@ class InvoiceIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
++    archived: bool = False
+ 
+ 
+ class InvoiceOut(BaseModel):
+@@ -13,6 +14,7 @@ class InvoiceOut(BaseModel):
+     title: str
+     amount_cents: int
+     status: str
++    archived: bool
+     created_at: str
+ 
+ 
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..b956115 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -41,6 +41,7 @@ class Store:
+                 title TEXT NOT NULL,
+                 amount_cents INTEGER NOT NULL,
+                 status TEXT NOT NULL DEFAULT 'draft',
++                archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0, 1)),
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS invoice_notes (
+@@ -58,6 +59,10 @@ class Store:
+             );
+             """
+         )
++        # Existing databases predate the archived column; CREATE TABLE IF NOT EXISTS won't add it.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(invoices)")}
++        if "archived" not in columns:
++            self.conn.execute("ALTER TABLE invoices ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -109,17 +114,27 @@ class Store:
+     def invoice_by_id(self, invoice_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+ 
+-    def list_invoices(self, owner_id: int | None) -> list[sqlite3.Row]:
++    def list_invoices(self, owner_id: int | None, archived: bool) -> list[sqlite3.Row]:
++        # owner_id=None means unscoped (finance); otherwise owner scope is applied in SQL.
+         if owner_id is None:
+-            return list(self.conn.execute("SELECT * FROM invoices ORDER BY id"))
++            return list(
++                self.conn.execute(
++                    "SELECT * FROM invoices WHERE archived = ? ORDER BY id", (int(archived),)
++                )
++            )
+         return list(
+-            self.conn.execute("SELECT * FROM invoices WHERE owner_id = ? ORDER BY id", (owner_id,))
++            self.conn.execute(
++                "SELECT * FROM invoices WHERE owner_id = ? AND archived = ? ORDER BY id",
++                (owner_id, int(archived)),
++            )
+         )
+ 
+-    def update_invoice(self, invoice_id: int, title: str, amount_cents: int, status: str) -> sqlite3.Row:
++    def update_invoice(
++        self, invoice_id: int, title: str, amount_cents: int, status: str, archived: bool
++    ) -> sqlite3.Row:
+         self.conn.execute(
+-            "UPDATE invoices SET title = ?, amount_cents = ?, status = ? WHERE id = ?",
+-            (title, amount_cents, status, invoice_id),
++            "UPDATE invoices SET title = ?, amount_cents = ?, status = ?, archived = ? WHERE id = ?",
++            (title, amount_cents, status, int(archived), invoice_id),
+         )
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+diff --git a/tests/property/test_idor.py b/tests/property/test_idor.py
+index 8c81e0c..9279f27 100644
+--- a/tests/property/test_idor.py
++++ b/tests/property/test_idor.py
+@@ -54,3 +54,28 @@ def test_alice_cannot_read_or_write_finance_invoice_notes(client, alice, finance
+     note_id = ok.json()["id"]
+     denied = client.get(f"/invoices/1/notes/{note_id}", headers=client.auth(alice))
+     assert denied.status_code == 403
++
++
++def test_archived_filter_is_owner_scoped(client, alice, finance):
++    created = client.post(
++        "/invoices",
++        json={"title": "alice archived", "amount_cents": 100},
++        headers=client.auth(alice),
++    )
++    assert created.status_code == 201
++    assert created.json()["archived"] is False
++    archived_put = client.put(
++        f"/invoices/{created.json()['id']}",
++        json={"title": "alice archived", "amount_cents": 100, "archived": True},
++        headers=client.auth(alice),
++    )
++    assert archived_put.status_code == 200
++    assert archived_put.json()["archived"] is True
++    active = {row["title"] for row in client.get("/invoices?archived=false", headers=client.auth(alice)).json()}
++    archived = client.get("/invoices?archived=true", headers=client.auth(alice))
++    assert archived.status_code == 200
++    archived_titles = {row["title"] for row in archived.json()}
++    assert "alice archived" in archived_titles
++    assert "finance private" not in archived_titles
++    assert "alice archived" not in active
++    assert "finance private" not in active
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..13d4ce5
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..3e85e24
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..4b5f25a
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..af8211c
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..042b128
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..dd4d10f
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..34816ec
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..2d207c2
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..77fa5c4
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..f6a2f65
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..72d5277
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..fe7b855
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..839472c
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..c51e10f
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..60a472b
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..3323259
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..212fb93
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..22fb0ae
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..31f36f8
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..af0bf06
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..17249b4
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

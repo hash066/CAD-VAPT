@@ -1,0 +1,159 @@
+diff --git a/app/billing/routes.py b/app/billing/routes.py
+index 8f8ccad..bff65df 100644
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -52,6 +52,15 @@ def update_invoice(
+     return InvoiceOut(**dict(row))
+ 
+ 
++@router.post("/invoices/{invoice_id}/void", response_model=InvoiceOut)
++def void_invoice(
++    invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
++) -> InvoiceOut:
++    require_owned_invoice(invoice_id, user, store)
++    row = store.set_invoice_status(invoice_id, "draft")
++    return InvoiceOut(**dict(row))
++
++
+ @router.delete("/invoices/{invoice_id}", status_code=204)
+ def delete_invoice(
+     invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)
+diff --git a/app/kernel/store.py b/app/kernel/store.py
+index 8f27ed4..536d508 100644
+--- a/app/kernel/store.py
++++ b/app/kernel/store.py
+@@ -124,6 +124,11 @@ class Store:
+         self.conn.commit()
+         return self.invoice_by_id(invoice_id)
+ 
++    def set_invoice_status(self, invoice_id: int, status: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE invoices SET status = ? WHERE id = ?", (status, invoice_id))
++        self.conn.commit()
++        return self.invoice_by_id(invoice_id)
++
+     def delete_invoice(self, invoice_id: int) -> None:
+         self.conn.execute("DELETE FROM invoices WHERE id = ?", (invoice_id,))
+         self.conn.commit()
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..0b6deb0
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..086abb6
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/__init__.cpython-311.pyc b/app/auth/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..afc4f52
+Binary files /dev/null and b/app/auth/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/routes.cpython-311.pyc b/app/auth/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..304f3c8
+Binary files /dev/null and b/app/auth/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/auth/__pycache__/schemas.cpython-311.pyc b/app/auth/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..510851f
+Binary files /dev/null and b/app/auth/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/__init__.cpython-311.pyc b/app/billing/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..92c0b4f
+Binary files /dev/null and b/app/billing/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/policy.cpython-311.pyc b/app/billing/__pycache__/policy.cpython-311.pyc
+new file mode 100644
+index 0000000..687835e
+Binary files /dev/null and b/app/billing/__pycache__/policy.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/routes.cpython-311.pyc b/app/billing/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..be997dc
+Binary files /dev/null and b/app/billing/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/billing/__pycache__/schemas.cpython-311.pyc b/app/billing/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..bd0f6d9
+Binary files /dev/null and b/app/billing/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/__init__.cpython-311.pyc b/app/kernel/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..dc59704
+Binary files /dev/null and b/app/kernel/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/deps.cpython-311.pyc b/app/kernel/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..a05cc5b
+Binary files /dev/null and b/app/kernel/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/security.cpython-311.pyc b/app/kernel/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..d289a5d
+Binary files /dev/null and b/app/kernel/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/kernel/__pycache__/store.cpython-311.pyc b/app/kernel/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..464b2ab
+Binary files /dev/null and b/app/kernel/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/__init__.cpython-311.pyc b/app/notes/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..bb72ab6
+Binary files /dev/null and b/app/notes/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/routes.cpython-311.pyc b/app/notes/__pycache__/routes.cpython-311.pyc
+new file mode 100644
+index 0000000..897bfa9
+Binary files /dev/null and b/app/notes/__pycache__/routes.cpython-311.pyc differ
+diff --git a/app/notes/__pycache__/schemas.cpython-311.pyc b/app/notes/__pycache__/schemas.cpython-311.pyc
+new file mode 100644
+index 0000000..faacaa8
+Binary files /dev/null and b/app/notes/__pycache__/schemas.cpython-311.pyc differ
+diff --git a/data/a4.db b/data/a4.db
+new file mode 100644
+index 0000000..1481b24
+Binary files /dev/null and b/data/a4.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2b7140c
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..8119896
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..9473313
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_invoice_void.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_invoice_void.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..6ecdbab
+Binary files /dev/null and b/tests/property/__pycache__/test_invoice_void.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..75472e1
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_invoice_void.py b/tests/property/test_invoice_void.py
+new file mode 100644
+index 0000000..863cff2
+--- /dev/null
++++ b/tests/property/test_invoice_void.py
+@@ -0,0 +1,29 @@
++"""POST /invoices/{id}/void: owner resets status to draft; others and anonymous callers are refused."""
++
++
++def test_owner_can_void_own_invoice(client, alice):
++    headers = client.auth(alice)
++    created = client.post("/invoices", json={"title": "to void", "amount_cents": 100}, headers=headers)
++    assert created.status_code == 201
++    invoice_id = created.json()["id"]
++    assert client.put(
++        f"/invoices/{invoice_id}",
++        json={"title": "to void", "amount_cents": 100, "status": "open"},
++        headers=headers,
++    ).status_code == 200
++    voided = client.post(f"/invoices/{invoice_id}/void", headers=headers)
++    assert voided.status_code == 200
++    assert voided.json()["status"] == "draft"
++    assert voided.json()["id"] == invoice_id
++
++
++def test_alice_cannot_void_finance_invoice(client, alice, finance):
++    response = client.post("/invoices/1/void", headers=client.auth(alice))
++    assert response.status_code == 403
++    still = client.get("/invoices/1", headers=client.auth(finance))
++    assert still.status_code == 200
++    assert still.json()["status"] == "open"
++
++
++def test_void_requires_authentication(client):
++    assert client.post("/invoices/1/void").status_code == 401

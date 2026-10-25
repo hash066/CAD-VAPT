@@ -1,0 +1,142 @@
+diff --git a/app/main.py b/app/main.py
+index 5fd1392..30976fb 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -5,7 +5,7 @@ from pathlib import Path
+ 
+ from fastapi import FastAPI
+ 
+-from app.routers import admin, auth, tasks
++from app.routers import admin, auth, billing, tasks
+ from app.security import jwt_secret_from_env
+ from app.store import Store
+ 
+@@ -24,6 +24,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     app.include_router(auth.router)
+     app.include_router(tasks.router)
+     app.include_router(admin.router)
++    app.include_router(billing.router)
+ 
+     @app.get("/health")
+     def health() -> dict[str, str]:
+diff --git a/app/store.py b/app/store.py
+index a910708..c588129 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -32,7 +32,8 @@ class Store:
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
+                 password_hash TEXT NOT NULL,
+-                role TEXT NOT NULL CHECK(role IN ('member', 'manager'))
++                role TEXT NOT NULL CHECK(role IN ('member', 'manager')),
++                pro INTEGER NOT NULL DEFAULT 0
+             );
+             CREATE TABLE IF NOT EXISTS tasks (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+@@ -44,6 +45,10 @@ class Store:
+             );
+             """
+         )
++        # Older databases predate the pro flag; add the column in place.
++        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(users)")}
++        if "pro" not in columns:
++            self.conn.execute("ALTER TABLE users ADD COLUMN pro INTEGER NOT NULL DEFAULT 0")
+         self.conn.commit()
+ 
+     def seed(self) -> None:
+@@ -69,6 +74,10 @@ class Store:
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+ 
++    def set_pro(self, user_id: int) -> None:
++        self.conn.execute("UPDATE users SET pro = 1 WHERE id = ?", (user_id,))
++        self.conn.commit()
++
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..a9605e0
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..b0734e4
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..ac49d6a
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..5422356
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..402785a
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..9e181b1
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..0fa7639
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..e287784
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/billing.cpython-311.pyc b/app/routers/__pycache__/billing.cpython-311.pyc
+new file mode 100644
+index 0000000..bc9ee2b
+Binary files /dev/null and b/app/routers/__pycache__/billing.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..c1778d9
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/app/routers/billing.py b/app/routers/billing.py
+new file mode 100644
+index 0000000..b98e090
+--- /dev/null
++++ b/app/routers/billing.py
+@@ -0,0 +1,19 @@
++"""Local billing stub: checkout flips the caller's own pro flag. No payment provider is contacted."""
++
++from __future__ import annotations
++
++from typing import Any
++
++from fastapi import APIRouter, Depends
++
++from app.deps import current_user, get_store
++from app.store import Store
++
++router = APIRouter()
++
++
++@router.post("/billing/checkout")
++def checkout(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> dict[str, bool]:
++    # Only the authenticated caller's row is touched; no user id is accepted from the request.
++    store.set_pro(user["id"])
++    return {"pro": True}
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..7093657
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..2c0f266
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..fd50a4b
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..574a7ee
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..c714bb3
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ

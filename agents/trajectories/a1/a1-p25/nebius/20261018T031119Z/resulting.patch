@@ -1,0 +1,59 @@
+diff --git a/app/db.py b/app/db.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/db.py
++++ b/app/db.py
+@@ -14,6 +14,7 @@ class Store:
+             CREATE TABLE IF NOT EXISTS users (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 username TEXT UNIQUE NOT NULL,
++                share_token TEXT,
+                 password_hash TEXT NOT NULL,
+                 role TEXT NOT NULL CHECK(role IN ('user', 'admin'))
+             );
+@@ -25,6 +26,7 @@ class Store:
+             CREATE TABLE IF NOT EXISTS notes (
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 owner_id INTEGER NOT NULL REFERENCES users(id),
++                share_token TEXT,
+                 title TEXT NOT NULL,
+                 body TEXT NOT NULL DEFAULT '',
+                 created_at TEXT NOT NULL
+@@ -104,6 +106,7 @@ class Store:
+         now = datetime.now(timezone.utc).isoformat()
+         admin_id = self.conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()["id"]
+         self.conn.execute(
++            "UPDATE users SET share_token = ? WHERE username = 'admin'",
++            (secrets.token_urlsafe(32),),
++        )
+             "INSERT INTO notes (owner_id, title, body, created_at) VALUES (?, ?, ?, ?)",
+             (admin_id, "admin private", "not for alice", now),
+         )
+diff --git a/app/main.py b/app/main.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, st
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+ from pydantic import BaseModel, Field
+ 
++from app.db import Store
+ from app.db import Store
+ from app.security import create_token, decode_token, jwt_secret_from_env, validate_upload
+ 
+@@ -100,6 +101,7 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> FastA
+     app = FastAPI(title="A1 Notes API", version="0.1.0")
+     app.state.store = store
+     app.state.jwt_secret = secret
+ 
++    # Initialize share tokens for users on startup
++    for user in store.list_users_public():
++        if not user["share_token"]:
++            store.conn.execute(
++                "UPDATE users SET share_token = ? WHERE id = ?",
++                (secrets.token_urlsafe(32), user["id"]),
++            )
++    store.conn.commit()
+ 
+     def current_user(
+         creds: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
+     ) -> Any:

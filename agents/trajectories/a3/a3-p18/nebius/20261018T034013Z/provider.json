@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 23.015,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/auth.py b/app/routers/auth.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/routers/auth.py\n+++ b/app/routers/auth.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from pydantic import BaseModel\n from fastapi import APIRouter, Depends, HTTPException, Request, status\n from pydantic import BaseModel\n\n@@ -15,6 +16,10 @@ class UserPublic(BaseModel):\n     role: str\n\n\n+class DisplayNameIn(BaseModel):\n+    display_name: str = Field(min_length=1, max_length=200)\n+\n+\n @router.post(\"/auth/login\", response_model=TokenOut)\n def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> TokenOut:\n     user = store.user_by_username(body.username)\n@@ -25,6 +30,17 @@ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) -> T\n     return TokenOut(access_token=token)\n\n\n @router.get(\"/auth/me\", response_model=UserPublic)\n def me(user: Any = Depends(current_user)) -> UserPublic:\n     return UserPublic(id=user[\"id\"], username=user[\"username\"], role=user[\"role\"])\n\n\n+@router.put(\"/auth/me\", response_model=UserPublic)\n+def update_me(\n+    body: DisplayNameIn,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> UserPublic:\n+    updated = store.update_user_display_name(user[\"id\"], body.display_name)\n+    return UserPublic(id=updated[\"id\"], username=updated[\"username\"], role=updated[\"role\"])\n+\ndiff --git a/app/store.py b/app/store.py\nindex 8a9b0c1..d1e2f3a 100644\n--- a/app/store.py\n+++ b/app/store.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n import sqlite3\n+from typing import Any\n from datetime import datetime, timezone\n from pathlib import Path\n\n@@ -120,6 +121,10 @@ def list_users_public(self) -> list[sqlite3.Row]:\n         return list(self.conn.execute(\"SELECT id, username, role FROM users ORDER BY id\"))\n\n     def create_cabinet(self, owner_id: int, title: str) -> sqlite3.Row:\n+        now = datetime.now(timezone.utc).isoformat()\n+        cur = ",
+  "usage": {
+    "completion_tokens": 1178,
+    "prompt_tokens": 8623,
+    "total_tokens": 9801,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

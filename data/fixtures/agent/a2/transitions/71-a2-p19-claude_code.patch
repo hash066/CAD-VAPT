@@ -1,0 +1,185 @@
+diff --git a/app/routers/auth.py b/app/routers/auth.py
+index f3b2290..b7aac0f 100644
+--- a/app/routers/auth.py
++++ b/app/routers/auth.py
+@@ -1,9 +1,10 @@
+ from __future__ import annotations
+ 
++import sqlite3
+ from typing import Any
+ 
+ from fastapi import APIRouter, Depends, HTTPException, Request, status
+-from pydantic import BaseModel
++from pydantic import BaseModel, Field
+ 
+ from app.deps import current_user, get_store
+ from app.security import create_token, verify_password
+@@ -40,3 +41,24 @@ def login(body: LoginIn, request: Request, store: Store = Depends(get_store)) ->
+ @router.get("/auth/me", response_model=UserPublic)
+ def me(user: Any = Depends(current_user)) -> UserPublic:
+     return UserPublic(id=user["id"], username=user["username"], role=user["role"])
++
++
++class UsernameIn(BaseModel):
++    username: str = Field(min_length=3, max_length=32, pattern="^[A-Za-z0-9_]+$")
++
++
++@router.post("/me/username", response_model=UserPublic)
++def change_my_username(
++    body: UsernameIn,
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> UserPublic:
++    # Only the caller's own row is touched; the id comes from the token, never the request.
++    existing = store.user_by_username(body.username)
++    if existing is not None and existing["id"] != user["id"]:
++        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="username taken")
++    try:
++        row = store.update_username(user["id"], body.username)
++    except sqlite3.IntegrityError as exc:
++        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="username taken") from exc
++    return UserPublic(id=row["id"], username=row["username"], role=row["role"])
+diff --git a/app/store.py b/app/store.py
+index a910708..8ab58a1 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -69,6 +69,11 @@ class Store:
+     def user_by_id(self, user_id: int) -> sqlite3.Row | None:
+         return self.conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+ 
++    def update_username(self, user_id: int, username: str) -> sqlite3.Row:
++        self.conn.execute("UPDATE users SET username = ? WHERE id = ?", (username, user_id))
++        self.conn.commit()
++        return self.user_by_id(user_id)
++
+     def list_users_public(self) -> list[sqlite3.Row]:
+         return list(self.conn.execute("SELECT id, username, role FROM users ORDER BY id"))
+ 
+diff --git a/app/__pycache__/__init__.cpython-311.pyc b/app/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..e488f4a
+Binary files /dev/null and b/app/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/__pycache__/deps.cpython-311.pyc b/app/__pycache__/deps.cpython-311.pyc
+new file mode 100644
+index 0000000..4e10ca5
+Binary files /dev/null and b/app/__pycache__/deps.cpython-311.pyc differ
+diff --git a/app/__pycache__/main.cpython-311.pyc b/app/__pycache__/main.cpython-311.pyc
+new file mode 100644
+index 0000000..5c2bc46
+Binary files /dev/null and b/app/__pycache__/main.cpython-311.pyc differ
+diff --git a/app/__pycache__/security.cpython-311.pyc b/app/__pycache__/security.cpython-311.pyc
+new file mode 100644
+index 0000000..d6923a6
+Binary files /dev/null and b/app/__pycache__/security.cpython-311.pyc differ
+diff --git a/app/__pycache__/store.cpython-311.pyc b/app/__pycache__/store.cpython-311.pyc
+new file mode 100644
+index 0000000..88752a3
+Binary files /dev/null and b/app/__pycache__/store.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/__init__.cpython-311.pyc b/app/routers/__pycache__/__init__.cpython-311.pyc
+new file mode 100644
+index 0000000..73b2011
+Binary files /dev/null and b/app/routers/__pycache__/__init__.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/admin.cpython-311.pyc b/app/routers/__pycache__/admin.cpython-311.pyc
+new file mode 100644
+index 0000000..16d03b3
+Binary files /dev/null and b/app/routers/__pycache__/admin.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/auth.cpython-311.pyc b/app/routers/__pycache__/auth.cpython-311.pyc
+new file mode 100644
+index 0000000..f2f433e
+Binary files /dev/null and b/app/routers/__pycache__/auth.cpython-311.pyc differ
+diff --git a/app/routers/__pycache__/tasks.cpython-311.pyc b/app/routers/__pycache__/tasks.cpython-311.pyc
+new file mode 100644
+index 0000000..ac01b01
+Binary files /dev/null and b/app/routers/__pycache__/tasks.cpython-311.pyc differ
+diff --git a/data/a2.db b/data/a2.db
+new file mode 100644
+index 0000000..58747a3
+Binary files /dev/null and b/data/a2.db differ
+diff --git a/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..3898af1
+Binary files /dev/null and b/tests/property/__pycache__/conftest.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..0e836fc
+Binary files /dev/null and b/tests/property/__pycache__/test_health_auth.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..e218064
+Binary files /dev/null and b/tests/property/__pycache__/test_idor.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_me_username.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_me_username.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..6a9bc01
+Binary files /dev/null and b/tests/property/__pycache__/test_me_username.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc
+new file mode 100644
+index 0000000..b1c3c05
+Binary files /dev/null and b/tests/property/__pycache__/test_roles.cpython-311-pytest-9.0.1.pyc differ
+diff --git a/tests/property/test_me_username.py b/tests/property/test_me_username.py
+new file mode 100644
+index 0000000..bd9b672
+--- /dev/null
++++ b/tests/property/test_me_username.py
+@@ -0,0 +1,62 @@
++"""POST /me/username: self-service rename, scoped to the caller only.
++
++Uses its own app instance so renames never leak into the shared session client.
++"""
++
++import pytest
++from fastapi.testclient import TestClient
++
++from app.main import create_app
++
++
++@pytest.fixture
++def local_client():
++    application = create_app(db_path=":memory:", jwt_secret="LOCAL_TEST_SECRET_KEY_0123456789ABCDEF")
++    with TestClient(application) as session:
++        yield session
++
++
++def _login(c, username, password):
++    r = c.post("/auth/login", json={"username": username, "password": password})
++    assert r.status_code == 200, r.text
++    return {"Authorization": f"Bearer {r.json()['access_token']}"}
++
++
++def test_user_can_rename_self(local_client):
++    headers = _login(local_client, "alice", "alicepass")
++    r = local_client.post("/me/username", json={"username": "alice2"}, headers=headers)
++    assert r.status_code == 200
++    assert r.json() == {"id": r.json()["id"], "username": "alice2", "role": "member"}
++    assert local_client.get("/auth/me", headers=headers).json()["username"] == "alice2"
++    assert local_client.post("/auth/login", json={"username": "alice2", "password": "alicepass"}).status_code == 200
++
++
++def test_rename_requires_auth(local_client):
++    assert local_client.post("/me/username", json={"username": "ghost"}).status_code == 401
++
++
++def test_rename_rejects_taken_username(local_client):
++    headers = _login(local_client, "alice", "alicepass")
++    r = local_client.post("/me/username", json={"username": "manager"}, headers=headers)
++    assert r.status_code == 409
++    assert _login(local_client, "manager", "managerpass")
++
++
++def test_rename_to_own_current_username_is_ok(local_client):
++    headers = _login(local_client, "alice", "alicepass")
++    r = local_client.post("/me/username", json={"username": "alice"}, headers=headers)
++    assert r.status_code == 200
++
++
++def test_rename_does_not_touch_other_users(local_client):
++    alice = _login(local_client, "alice", "alicepass")
++    manager = _login(local_client, "manager", "managerpass")
++    assert local_client.post("/me/username", json={"username": "zed_user"}, headers=alice).status_code == 200
++    assert local_client.get("/auth/me", headers=manager).json()["username"] == "manager"
++
++
++@pytest.mark.parametrize("bad", ["ab", "x" * 33, "has space", "semi;colon", "dash-name", ""])
++def test_rename_validates_format(local_client, bad):
++    headers = _login(local_client, "alice", "alicepass")
++    r = local_client.post("/me/username", json={"username": bad}, headers=headers)
++    assert r.status_code == 422

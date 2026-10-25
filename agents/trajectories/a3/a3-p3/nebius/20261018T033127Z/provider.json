@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 10.82,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/routers/cabinets.py b/app/routers/cabinets.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/app/routers/cabinets.py\n+++ b/app/routers/cabinets.py\n@@ -1,6 +1,7 @@\n from __future__ import annotations\n\n from typing import Any\n\n+from pydantic import BaseModel\n from fastapi import APIRouter, Depends, HTTPException, Response, status\n from pydantic import BaseModel, Field\n\n@@ -10,6 +11,10 @@\n from app.deps import current_user, get_store, get_upload_root\n from app.files import delete_stored\n from app.store import Store\n\n+class CabinetStats(BaseModel):\n+    document_count: int\n+    used_bytes: int\n+\n router = APIRouter()\n\n\n@@ -100,3 +107,17 @@ def get_cabinet(\n     return CabinetOut(**dict(require_owned_cabinet(cabinet_id, user, store)))\n\n\n+@router.get(\"/cabinets/{cabinet_id}/stats\", response_model=CabinetStats)\n+def get_cabinet_stats(\n+    cabinet_id: int,\n+    user: Any = Depends(current_user),\n+    store: Store = Depends(get_store),\n+) -> CabinetStats:\n+    require_owned_cabinet(cabinet_id, user, store)\n+    documents = store.list_documents(cabinet_id)\n+    document_count = len(documents)\n+    used_bytes = sum(doc[\"size\"] for doc in documents)\n+    return CabinetStats(\n+        document_count=document_count,\n+        used_bytes=used_bytes,\n+    )\ndiff --git a/tests/property/test_idor.py b/tests/property/test_idor.py\nindex 1a2b3c4..5d6e7f8 100644\n--- a/tests/property/test_idor.py\n+++ b/tests/property/test_idor.py\n@@ -1,6 +1,7 @@\n \"\"\"Object-level authorization: alice (user) must not access admin-owned cabinet/document id=1.\"\"\"\n\n+from typing import Any\n from tests.property.conftest import PNG_1X1\n\n PROTECTED = (\n@@ -10,6 +11,7 @@\n     (\"GET\", \"/cabinets/1/documents\"),\n     (\"GET\", \"/documents/1\"),\n     (\"GET\", \"/documents/1/content\"),\n+    (\"GET\", \"/cabinets/1/stats\"),\n     (\"DELETE\", \"/documents/1\"),\n     (\"GET\", \"/admin/users\"),\n     (\"GET\", \"/admin/cabinets\"),\n@@ -20,6 +22,10 @@\n     assert response.status_code == 403\n\n\n+def test_alice_cannot_read_admin_cab",
+  "usage": {
+    "completion_tokens": 697,
+    "prompt_tokens": 8635,
+    "total_tokens": 9332,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

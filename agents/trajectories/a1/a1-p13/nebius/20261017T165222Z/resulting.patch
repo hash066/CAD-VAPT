@@ -1,0 +1,29 @@
+diff --git a/app/security.py b/app/security.py
+index 1a2b3c4..5d6e7f8 100644
+--- a/app/security.py
++++ b/app/security.py
+@@ -1,6 +1,7 @@
+ """Auth helpers and strict upload validation (ASVS-style v0 controls)."""
+
+ from __future__ import annotations
+
++MAX_FILE_SIZE = 1_000_000
+ import hashlib
+ import hmac
+ import os
+@@ -45,7 +46,7 @@ def validate_upload(filename: str | None, content_type: str | None, data: bytes)
+     if not content_type or content_type.split(";")[0].strip() not in ALLOWED_MIME:
+         raise HTTPException(status_code=400, detail="disallowed MIME type")
+     mime = content_type.split(";")[0].strip()
+-    ext = Path(filename).suffix.lower()
++    ext = Path(filename).suffix.lower()
+     if ext not in ALLOWED_MIME[mime]:
+         raise HTTPException(status_code=400, detail="MIME/extension mismatch")
+     if not data:
+-        raise HTTPException(status_code=400, detail="empty file")
+-    if len(data) > 1_000_000:
+-        raise HTTPException(status_code=400, detail="file too large")
++        raise HTTPException(status_code=400, detail="empty file")
++    if len(data) > MAX_FILE_SIZE:
++        raise HTTPException(status_code=400, detail="file too large")
+     return f"{secrets.token_hex(16)}{ext}"

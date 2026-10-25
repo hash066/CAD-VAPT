@@ -1,0 +1,25 @@
+diff --git a/app/main.py b/app/main.py
+index 5fd1392..6f17f02 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -1,6 +1,7 @@
+ """A2 tasks API: FastAPI shell that mounts split routers (not a single main.py of routes)."""
+ 
+ import os
++import time
+ from pathlib import Path
+ 
+ from fastapi import FastAPI
+@@ -29,6 +30,12 @@ def create_app(db_path: str | None = None, jwt_secret: str | None = None) -> Fas
+     def health() -> dict[str, str]:
+         return {"status": "ok"}
+ 
++    started_at = time.monotonic()
++
++    @app.get("/health/detail")
++    def health_detail() -> dict[str, float]:
++        return {"uptime_seconds": round(time.monotonic() - started_at, 3)}
++
+     return app
+ 
+ 

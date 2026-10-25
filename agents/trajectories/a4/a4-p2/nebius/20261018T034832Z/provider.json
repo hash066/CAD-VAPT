@@ -1,0 +1,18 @@
+{
+  "ok": false,
+  "seconds": 10.282,
+  "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "apply_stderr": "error: corrupt patch at line 7\n",
+  "raw_preview": "```diff\ndiff --git a/app/billing/routes.py b/app/billing/routes.py\nindex 1a2b3c4..5f6g7h8 100644\n--- a/app/billing/routes.py\n+++ b/app/billing/routes.py\n@@ -1,5 +1,6 @@\n from __future__ import annotations\n\n+from typing import Any\n from fastapi import APIRouter, Depends, Response\n\n from app.billing.policy import require_owned_invoice\n@@ -10,6 +11,7 @@ from app.kernel.deps import current_user, get_store, require_finance\n from app.kernel.store import Store\n\n router = APIRouter()\n\n+@router.get(\"/billing/ping\", response_model=dict)\n+def ping(user: Any = Depends(current_user)) -> dict:\n+    return {\"scope\": \"billing\", \"status\": \"ok\"}\n\n @router.get(\"/invoices\", response_model=list[InvoiceOut])\n def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:\n```",
+  "usage": {
+    "completion_tokens": 227,
+    "prompt_tokens": 6792,
+    "total_tokens": 7019,
+    "completion_tokens_details": null,
+    "prompt_tokens_details": {
+      "audio_tokens": null,
+      "cached_tokens": 128
+    }
+  },
+  "diff_empty": false
+}

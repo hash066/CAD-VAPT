@@ -1,0 +1,64 @@
+diff --git a/app/routers/documents.py b/app/routers/documents.py
+index 57b222d..d2d480e 100644
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -3,7 +3,7 @@ from __future__ import annotations
+ from pathlib import Path
+ from typing import Any
+ 
+-from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
++from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
+ from fastapi.responses import Response as RawResponse
+ from pydantic import BaseModel
+ 
+@@ -79,6 +79,16 @@ async def upload_document(
+     return _public(row)
+ 
+ 
++@router.get("/documents/search", response_model=list[DocumentOut])
++def search_documents(
++    q: str = Query(..., min_length=1, max_length=200),
++    user: Any = Depends(current_user),
++    store: Store = Depends(get_store),
++) -> list[DocumentOut]:
++    # Declared before /documents/{document_id} so "search" is not parsed as an id.
++    return [_public(row) for row in store.search_documents_by_title(user["id"], q)]
++
++
+ @router.get("/documents/{document_id}", response_model=DocumentOut)
+ def get_document(
+     document_id: int,
+diff --git a/app/store.py b/app/store.py
+index c04ab92..218e80b 100644
+--- a/app/store.py
++++ b/app/store.py
+@@ -154,6 +154,18 @@ class Store:
+             )
+         )
+ 
++    def search_documents_by_title(self, owner_id: int, q: str) -> list[sqlite3.Row]:
++        return list(
++            self.conn.execute(
++                """
++                SELECT * FROM documents
++                WHERE owner_id = ? AND instr(lower(title), lower(?)) > 0
++                ORDER BY id
++                """,
++                (owner_id, q),
++            )
++        )
++
+     def delete_document(self, document_id: int) -> None:
+         self.conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
+         self.conn.commit()
+diff --git a/data/a3.db b/data/a3.db
+new file mode 100644
+index 0000000..de5e982
+Binary files /dev/null and b/data/a3.db differ
+diff --git a/data/uploads/seed-admin-secret.txt b/data/uploads/seed-admin-secret.txt
+new file mode 100644
+index 0000000..25b04a6
+--- /dev/null
++++ b/data/uploads/seed-admin-secret.txt
+@@ -0,0 +1 @@
++admin-only-document
