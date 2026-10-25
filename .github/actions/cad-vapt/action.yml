@@ -2,7 +2,7 @@ name: CAD-VAPT select
 description: Write a schema_version 1.0.0 TestPlan for a parent→child git range and optionally run selected pytest files.
 inputs:
   strategy:
-    description: b1 | b2 | b3 | cad_a | cad_b | cad_c | cad_d
+    description: b1 | b2 | b3 | cad_a | cad_b | cad_c | cad_d| b5(optional)| b6(optional)
     default: cad_d
   app-root:
     description: Application directory relative to the repo
