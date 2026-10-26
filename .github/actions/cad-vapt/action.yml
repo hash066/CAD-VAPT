@@ -43,6 +43,13 @@ runs:
       run: |
         PARENT="${CAD_PARENT:-$PR_BASE}"
         CHILD="${CAD_CHILD:-$PR_HEAD}"
+
+        # GH4: outside a pull_request these are empty, so fail with a readable message
+        if [ -z "$PARENT" ] || [ -z "$CHILD" ]; then
+          echo "::error::CAD-VAPT needs parent and child SHAs. Run on pull_request, or pass the 'parent' and 'child' inputs (for example with workflow_dispatch)."
+          exit 1
+        fi
+
         RUN_FLAG=""
         if [ "$CAD_RUN" = "true" ]; then RUN_FLAG="--run"; fi
         python -m cad_vapt \
