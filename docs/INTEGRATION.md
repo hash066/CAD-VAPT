@@ -53,6 +53,48 @@ CLI: add `--validate` and `--run` to write the plan then execute selected pytest
 
 Copy-paste CI: use the composite action `.github/actions/cad-vapt` (this repo’s workflow already does). Tiny Express example: `examples/express-notes/`.
 
+### Copy-paste GitHub Actions workflow
+
+Save as `.github/workflows/cad-vapt.yml` in your repo:
+
+```yaml
+name: CAD-VAPT select
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # REQUIRED: without full history the parent commit is missing
+
+      - name: CAD-VAPT TestPlan
+        # While the action folder lives in your repo (as here):
+        uses: ./.github/actions/cad-vapt
+        # Later, once published to the marketplace (placeholder name, not final):
+        # uses: your-org/cad-vapt@v1
+        with:
+          strategy: cad_d
+          app-root: "."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cad-vapt-testplan
+          path: cad-vapt-testplan.json
+          if-no-files-found: error
+```
+
+The Action writes `cad-vapt-testplan.json`. It does not run the selected tests unless you set `run: "true"`.
+
+
+
 ## Company fit
 
 Emit TestPlan in CI → run **your** tests / Semgrep paths / ZAP URL allow-list from the JSON. Do not point this harness at third-party hosts. Rotate any API keys that ever appeared in chat; they must not live in git.
