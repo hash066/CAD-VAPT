@@ -28,3 +28,24 @@ jobs:
           name: cad-vapt-testplan
           path: cad-vapt-testplan.json
           if-no-files-found: error
+
+  run-selected:
+    needs: select
+    if: ${{ vars.CAD_VAPT_RUN_SELECTED != 'false' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout (full history for parent SHA)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: CAD-VAPT run selected tests
+        uses: ./.github/actions/cad-vapt
+        with:
+          strategy: cad_d
+          app-root: ${{ vars.CAD_VAPT_APP_ROOT != '' && vars.CAD_VAPT_APP_ROOT || 'apps/a1-notes-api' }}
+          run: "true"
