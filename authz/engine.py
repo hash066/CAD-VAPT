@@ -329,6 +329,22 @@ class Scanner:
         cell.trace.append(tid)
         return ref is not None and ref.status_code == resp.status_code and ref.content == resp.content
 
+    def _privileged_surface(self, op: Operation) -> bool:
+        import fnmatch
+
+        return any(fnmatch.fnmatch(op.path, p) for p in self.scope.privileged_paths)
+
+    def _matches_privileged(self, op: Operation, kwargs: dict[str, Any], resp: httpx.Response, cell: Cell) -> bool:
+        if not resp.content:
+            return False
+        for ident in self.idents:
+            if ident.privileged:
+                ref, tid = self._send(ident, op.method, op.path, "confirm", **kwargs)
+                cell.trace.append(tid)
+                if ref is not None and ref.status_code == resp.status_code and ref.content == resp.content:
+                    return True
+        return False
+
     def probe_collection_op(self, op: Operation) -> None:
         for actor in self.idents:
             others = [i for i in self.idents if not i.anonymous and i.name != actor.name]
@@ -360,10 +376,16 @@ class Scanner:
                     cell.state = ALLOW
                     cell.confirm = "2xx"
                     seen |= self._owners_of(resp.text, persistent_only=True) - {actor.name}
-                    if op.method == "post":
-                        oid = find_id(_json(resp))
-                        if oid is not None:
-                            cell.confirm = f"created object id={oid}"
+                    oid = find_id(_json(resp)) if op.method == "post" else None
+                    if oid is not None:
+                        cell.confirm = f"created object id={oid}"
+                    elif not actor.privileged and self._privileged_surface(op) and not seen:
+                        # Function-level check: a 2xx alone is not access. Confirm
+                        # by equivalence with a privileged identity's response.
+                        if self._matches_privileged(op, kwargs, resp, cell):
+                            cell.confirm = "response identical to privileged identity's response"
+                        else:
+                            cell.state, cell.confirm = ALLOW_UNCONF, "2xx but response differs from privileged view"
             cell.exposes = sorted(seen)
             if seen:
                 cell.confirm = "response contains canaries owned by " + ", ".join(sorted(seen))

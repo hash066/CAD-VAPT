@@ -29,7 +29,7 @@ def sanitize(text: str) -> str:
         if head.startswith("diff --git"):
             parts = head.split()
             path = parts[2][2:] if len(parts) >= 3 else ""
-            if _JUNK.search(path) or "\nBinary files " in block or "GIT binary patch" in block:
+            if _JUNK.search(path) or _TESTS.search(path) or "\nBinary files " in block or "GIT binary patch" in block:
                 continue
         kept.append(block)
     out = "".join(kept)

@@ -1,5 +1,7 @@
-# A4 is the held-out app: this file was written from its OpenAPI document only,
-# after the engine was frozen on A1-A3.
+# A4 scope file, written from its OpenAPI document only. A4 was the original
+# project's held-out app, but it is NOT held out for this scanner: the engine
+# was changed (regex-constrained strings, owner-equivalence confirmation,
+# function-level confirmation) after A4 had already been scanned.
 name: a4
 title: A4 Billing API (held-out)
 app_dir: apps/a4-heldout-api

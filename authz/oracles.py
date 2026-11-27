@@ -38,7 +38,8 @@ def _matches(path: str, patterns: list[str]) -> bool:
 def curl(entry: dict[str, Any], base_url: str = "http://127.0.0.1:8000") -> str:
     parts = ["curl", "-i", "-X", entry["method"], shlex.quote(base_url + entry["url"])]
     if entry.get("actor") != "anonymous":
-        parts += ["-H", shlex.quote(f"Authorization: Bearer $TOKEN_{entry['actor'].upper()}")]
+        # double quotes so the shell expands the token variable
+        parts += ["-H", f'"Authorization: Bearer $TOKEN_{entry["actor"].upper()}"']
     if entry.get("json") is not None:
         parts += ["-H", "'Content-Type: application/json'", "-d", shlex.quote(json.dumps(entry["json"]))]
     for k, v in (entry.get("form") or {}).items():

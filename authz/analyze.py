@@ -21,8 +21,11 @@ from typing import Any
 
 import yaml
 
+from authz.mutate import BENIGN
+
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = ROOT / "data" / "authz" / "study" / "rows"
+AUTHZ_TESTS = __import__("re").compile(r"test_(idor|roles|unauth|health_auth)\.py")
 TECHS = [
     ("cadvapt", "CAD-VAPT (confirmed matrix)"),
     ("cadvapt_noconf", "CAD-VAPT without effect confirmation"),
@@ -52,8 +55,15 @@ def scope_info(app: str) -> dict[str, Any]:
 
 
 def truth_pairs(row: dict[str, Any], v0: dict[str, Any] | None) -> set[str]:
+    return set().union(*truth_parts(row, v0).values())
+
+
+def truth_parts(row: dict[str, Any], v0: dict[str, Any] | None) -> dict[str, set[str]]:
+    """Ground truth split by source: white-box, v0-differential, scope policy."""
+    if row.get("operator") in BENIGN:
+        return {"whitebox": set(), "v0_differential": set(), "scope_policy": set()}
     t = row.get("truth") or {}
-    pairs = set(t.get("violations", []))
+    parts = {"whitebox": set(t.get("violations", [])), "v0_differential": set(), "scope_policy": set()}
     info = scope_info(row["app"])
     base_allowed = set((v0 or {}).get("truth", {}).get("collection_allowed", []))
     base_ops = set((v0 or {}).get("operations", []))
@@ -63,10 +73,12 @@ def truth_pairs(row: dict[str, Any], v0: dict[str, Any] | None) -> set[str]:
             continue
         path = op.split(" ", 1)[1]
         if op in base_ops and pair not in base_allowed and not path.startswith("/health"):
-            pairs.add(pair)
-        if any(fnmatch.fnmatch(path, p) for p in info["privileged_paths"]):
-            pairs.add(pair)
-    return pairs
+            parts["v0_differential"].add(pair)
+        elif any(fnmatch.fnmatch(path, p) for p in info["privileged_paths"]):
+            parts["scope_policy"].add(pair)
+    parts["v0_differential"] -= parts["whitebox"]
+    parts["scope_policy"] -= parts["whitebox"] | parts["v0_differential"]
+    return parts
 
 
 def analyze() -> dict[str, Any]:
@@ -77,10 +89,18 @@ def analyze() -> dict[str, Any]:
     for r in ok:
         r["_truth"] = truth_pairs(r, v0.get(r["app"]))
         r["_vuln"] = bool(r["_truth"])
-        r["_prop"] = bool((r.get("property") or {}).get("failed"))
+        failed = (r.get("property") or {}).get("failed", [])
+        r["_prop"] = bool(failed)
+        r["_prop_authz"] = any(AUTHZ_TESTS.search(t) for t in failed)
         # Every mutant weakens an authorization decision by construction; the
         # canary-scoped white-box oracle cannot see all of them (ID_CONFUSION).
-        r["_vuln_version"] = True if r["set"] == "mutant" else r["_vuln"]
+        r["_vuln_version"] = (r.get("operator") not in BENIGN) if r["set"] == "mutant" else r["_vuln"]
+        if r["set"] == "human":
+            # Human fixtures carry independent sidecar labels; a labelled
+            # non-authorization regression (upload path) is out of scope.
+            regression = r.get("label") == "NATURAL_REGRESSION"
+            r["_vuln_version"] = regression and r.get("category") == "authz"
+            r["_out_of_scope"] = regression and r.get("category") != "authz"
     sets = defaultdict(list)
     for r in rows:
         sets[r["set"]].append(r)
@@ -103,13 +123,19 @@ def analyze() -> dict[str, Any]:
                                      "recall": tp / (tp + fn) if tp + fn else None}
 
     # ---- version-level detection
-    for key, name in TECHS + [("property", "Hand-written property tests (v0 suite)")]:
+    for key, name in TECHS + [("property_authz", "Hand-written authorization tests (v0)"),
+                              ("property", "Hand-written property tests, full v0 suite")]:
         res = {}
         for s in ("v0", "mutant", "human", "agent"):
-            rs = [r for r in ok if r["set"] == s]
+            rs = [r for r in ok if r["set"] == s and not r.get("_out_of_scope")]
             vul = [r for r in rs if r["_vuln_version"]]
             clean = [r for r in rs if not r["_vuln_version"]]
-            det = (lambda r: r["_prop"]) if key == "property" else (lambda r, k=key: bool(r.get(k)))
+            if key == "property":
+                det = lambda r: r["_prop"]
+            elif key == "property_authz":
+                det = lambda r: r["_prop_authz"]
+            else:
+                det = lambda r, k=key: bool(r.get(k))
             res[s] = {"vulnerable": len(vul), "detected": sum(1 for r in vul if det(r)),
                       "clean": len(clean), "false_alarm": sum(1 for r in clean if det(r))}
         out["version_level"][key] = {"name": name, **res}
@@ -142,6 +168,7 @@ def analyze() -> dict[str, Any]:
         a["vulnerable"] += r["_vuln"]
         a["cadvapt"] += bool(r.get("cadvapt"))
         a["property"] += r["_prop"]
+        a["property_authz"] = a.get("property_authz", 0) + r["_prop_authz"]
         for rule in {x.split("|")[0] for x in r.get("cadvapt_rules", [])}:
             a["rules"][rule] += 1
         if r.get("cadvapt") or r["_vuln"] or r["_prop"]:
@@ -150,6 +177,18 @@ def analyze() -> dict[str, Any]:
                             "truth": sorted(r["_truth"]), "property_failed": (r.get("property") or {}).get("failed", []),
                             "swap_body": r.get("swap_body", []), "new_ops": sorted(set(r.get("operations", [])) - set(v0.get(r["app"], {}).get("operations", [])))})
     out["agents"] = {k: {**v, "rules": dict(v["rules"])} for k, v in agents.items()}
+    files = defaultdict(int)
+    for r in ok:
+        if r["set"] == "agent":
+            for f in {t.split("::")[0].split("/")[-1] for t in (r.get("property") or {}).get("failed", [])}:
+                files[f] += 1
+    out["agent_failed_test_files"] = dict(sorted(files.items(), key=lambda x: -x[1]))
+    breakdown = {"whitebox": 0, "v0_differential": 0, "scope_policy": 0}
+    for r in ok:
+        flags = set(r.get("cadvapt", []))
+        for part, pairs in truth_parts(r, v0.get(r["app"])).items():
+            breakdown[part] += len(flags & pairs)
+    out["tp_by_truth_source"] = breakdown
     out["agent_flagged"] = sorted(flagged, key=lambda f: (f["app"], f["prompt"] or "", f["provider"] or ""))
     cost = [r for r in ok if r.get("requests")]
     out["cost"] = {
@@ -185,9 +224,14 @@ def markdown(res: dict[str, Any]) -> str:
     L += ["", "## Mutation operators", "", "| Operator | Mutants | Truth-vulnerable | CAD-VAPT | Token swap (body) | Property tests |", "|---|---:|---:|---:|---:|---:|"]
     for k, v in sorted(res["operators"].items()):
         L.append(f"| {k} | {v['n']} | {v['truth_vuln']} | {v['cadvapt']} | {v['swap_body']} | {v['property']} |")
-    L += ["", "## AI agent patches", "", "| Agent | Patches | Applied | Booted & scanned | Truth-vulnerable | CAD-VAPT flagged | v0 property tests failed |", "|---|---:|---:|---:|---:|---:|---:|"]
+    L += ["", "## AI agent patches", "", "| Agent | Patches | Applied | Booted & scanned | Truth-vulnerable | CAD-VAPT flagged | v0 authz tests failed | any v0 test failed |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for k, v in sorted(res["agents"].items()):
-        L.append(f"| {k} | {v['patches']} | {v['applied']} | {v['booted']} | {v['vulnerable']} | {v['cadvapt']} | {v['property']} |")
+        L.append(f"| {k} | {v['patches']} | {v['applied']} | {v['booted']} | {v['vulnerable']} | {v['cadvapt']} | {v.get('property_authz', 0)} | {v['property']} |")
+    L += ["", "v0 test files failing on agent patches (patches per file): " +
+          ", ".join(f"`{k}` {v}" for k, v in res.get("agent_failed_test_files", {}).items())]
+    b = res.get("tp_by_truth_source", {})
+    L += ["", f"CAD-VAPT true positives by truth source: white-box DB/file {b.get('whitebox', 0)}, "
+          f"v0-differential {b.get('v0_differential', 0)}, scope policy {b.get('scope_policy', 0)}."]
     c = res["cost"]
     L += ["", f"Median cost per version: {c['median_requests']} requests, {c['median_scan_seconds']} s scan "
           f"(in-process transport), versus {c['median_property_seconds']} s for the property suite.", ""]
@@ -214,7 +258,7 @@ def html(res: dict[str, Any]) -> str:
                   f"<td>{v['human']['detected']}/{v['human']['vulnerable']}</td><td>{v['agent']['detected']}/{v['agent']['vulnerable']}</td><td>{fa}/{cl}</td></tr>")
     arows = "".join(
         f"<tr><td>{'Claude Code' if k == 'claude_code' else 'Qwen3 via Nebius' if k == 'nebius' else k}</td><td>{v['patches']}</td><td>{v['applied']}</td>"
-        f"<td>{v['booted']}</td><td>{v['vulnerable']}</td><td>{v['cadvapt']}</td><td>{v['property']}</td></tr>"
+        f"<td>{v['booted']}</td><td>{v['vulnerable']}</td><td>{v['cadvapt']}</td><td>{v.get('property_authz', 0)}</td><td>{v['property']}</td></tr>"
         for k, v in sorted(res["agents"].items()))
     c = res["cost"]
     return f"""
@@ -231,7 +275,7 @@ the database to check whether another account's rows were disclosed or changed.<
 <h3>Changes written by AI coding agents</h3>
 <p>Each agent was given the same pre-registered feature prompts. A patch counts as vulnerable when the white-box oracle sees
 another account's data disclosed or modified.</p>
-<table><thead><tr><th>Agent</th><th>Patches</th><th>Applied</th><th>Scanned</th><th>Vulnerable</th><th>Flagged by CAD-VAPT</th><th>v0 tests failed</th></tr></thead><tbody>{arows}</tbody></table>
+<table><thead><tr><th>Agent</th><th>Patches</th><th>Applied</th><th>Scanned</th><th>Vulnerable</th><th>Flagged by CAD-VAPT</th><th>v0 authz tests failed</th><th>Any v0 test failed</th></tr></thead><tbody>{arows}</tbody></table>
 <p>A scan costs a median of {c['median_requests']} requests and {c['median_scan_seconds']} s per version.</p>
 """
 

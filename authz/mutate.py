@@ -11,6 +11,12 @@ decision in a way observed in real access-control bugs:
 * ``LIST_CONFLATE`` give every caller the privileged branch of a list filter
 * ``LIST_NEG``      invert the role test of a list filter
 
+One *benign* control operator does not weaken security and is used to test the
+effect-confirmation step (it is excluded from "vulnerable by construction"):
+
+* ``SOFT_DENY``     the guard answers 200 ``{"detail": "ok"}`` instead of 403 but
+                    still stops the handler: no data returned, nothing changed
+
 Mutant ids are ``<relpath>:<line>:<OPERATOR>``.
 """
 
@@ -68,6 +74,10 @@ def find_mutants(app_dir: Path) -> list[Mutant]:
             if isinstance(node, ast.If) and _raises_http_error(node.body) and _mentions(node.test, ("role", "owner")):
                 test = _src(text, node.test)
                 line = node.test.lineno
+                raise_src = _src(text, node.body[0])
+                out.append(Mutant(f"{rel}:{node.body[0].lineno}:SOFT_DENY", rel, node.body[0].lineno, "SOFT_DENY", raise_src,
+                                  'raise HTTPException(status_code=200, detail="ok")',
+                                  f"guard `{test}` answers 200 without data instead of denying"))
                 out.append(Mutant(f"{rel}:{line}:RM_GUARD", rel, line, "RM_GUARD", test, "False",
                                   f"remove deny guard `{test}`"))
                 for cmp in _compares(node.test, "owner"):
@@ -99,16 +109,20 @@ def find_mutants(app_dir: Path) -> list[Mutant]:
     return out
 
 
+BENIGN = {"SOFT_DENY"}
+
+
 def apply_mutant(app_dir: Path, mutant_id: str) -> Mutant:
     mutants = {m.id: m for m in find_mutants(app_dir)}
     if mutant_id not in mutants:
         raise KeyError(f"unknown mutant {mutant_id}")
     m = mutants[mutant_id]
     path = Path(app_dir) / m.file
-    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
-    idx = m.line - 1
-    if m.original not in lines[idx]:
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines(keepends=True)
+    start = sum(len(x) for x in lines[: m.line - 1])
+    pos = text.find(m.original, start)
+    if pos < 0:
         raise RuntimeError(f"mutation site moved: {m.id}")
-    lines[idx] = lines[idx].replace(m.original, m.replacement, 1)
-    path.write_text("".join(lines), encoding="utf-8")
+    path.write_text(text[:pos] + m.replacement + text[pos + len(m.original):], encoding="utf-8")
     return m
