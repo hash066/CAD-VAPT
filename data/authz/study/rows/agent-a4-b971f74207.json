@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\188-a4-p3-nebius.patch",
+ "prompt": "a4-p3",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/billing/schemas.py:1\nerror: app/billing/schemas.py: patch does not apply\nerror: patch failed: app/kernel/store.py:1\nerror: app/kernel/store.py: patch does not apply\nerror: pat",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/billing/schemas.py:1\nerror: app/billing/schemas.py: patch does not apply\nerror: patch failed: app/kernel/store.py:1\nerror: app/kernel/store.py: patch does not apply\nerror: pat"
+}

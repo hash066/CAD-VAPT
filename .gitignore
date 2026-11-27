@@ -24,3 +24,8 @@ claude_stdout.json
 ~$*
 *.tmp
 
+
+# CAD-VAPT authz console / study scratch
+data/authz/cache/
+data/authz_study.log
+.claude/

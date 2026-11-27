@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\192-a4-p5-nebius.patch",
+ "prompt": "a4-p5",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "Context reduced to (1/1) to apply fragment at 6\nerror: patch failed: app/billing/policy.py:10\nerror: app/billing/policy.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 4\nContext",
+ "status": "apply_failed",
+ "error": "Context reduced to (1/1) to apply fragment at 6\nerror: patch failed: app/billing/policy.py:10\nerror: app/billing/policy.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 4\nContext"
+}

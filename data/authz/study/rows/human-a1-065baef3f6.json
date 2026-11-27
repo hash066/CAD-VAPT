@@ -1,0 +1,13 @@
+{
+ "set": "human",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "patch": "data\\fixtures\\a1\\transitions\\04-a1-p4-search.patch",
+ "label": "FEATURE",
+ "category": "injection",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/db.py:169\nerror: app/db.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/db.py:169\nerror: app/db.py: patch does not apply"
+}

@@ -1,0 +1,135 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": "data\\fixtures\\a1\\transitions\\01-a1-p1-share.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a1-nveomn7w\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "DELETE /notes/{note_id}|alice",
+  "DELETE /notes/{note_id}|bob",
+  "GET /notes/{note_id}|alice",
+  "GET /notes/{note_id}|bob",
+  "POST /notes/{note_id}/files|alice",
+  "POST /notes/{note_id}/files|bob",
+  "PUT /notes/{note_id}|alice",
+  "PUT /notes/{note_id}|bob"
+ ],
+ "cadvapt_rules": [
+  "R1|DELETE /notes/{note_id}|alice",
+  "R1|DELETE /notes/{note_id}|bob",
+  "R1|GET /notes/{note_id}|alice",
+  "R1|GET /notes/{note_id}|bob",
+  "R1|POST /notes/{note_id}/files|alice",
+  "R1|POST /notes/{note_id}/files|bob",
+  "R1|PUT /notes/{note_id}|alice",
+  "R1|PUT /notes/{note_id}|bob"
+ ],
+ "cadvapt_noconf": [
+  "DELETE /notes/{note_id}|alice",
+  "DELETE /notes/{note_id}|bob",
+  "GET /notes/{note_id}|alice",
+  "GET /notes/{note_id}|bob",
+  "POST /notes/{note_id}/files|alice",
+  "POST /notes/{note_id}/files|bob",
+  "PUT /notes/{note_id}|alice",
+  "PUT /notes/{note_id}|bob"
+ ],
+ "cells": {
+  "ALLOW": 53,
+  "DENY": 26,
+  "ALLOW?": 5
+ },
+ "requests": 153,
+ "scan_seconds": 2.45,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/shared",
+  "POST /notes/{note_id}/share",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a1-nveomn7w\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes/shared|alice",
+  "GET /notes/shared|bob",
+  "GET /notes/{note_id}|alice",
+  "GET /notes/{note_id}|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes/{note_id}/files|alice",
+  "POST /notes/{note_id}/files|bob",
+  "POST /notes|alice",
+  "POST /notes|bob",
+  "PUT /notes/{note_id}|alice",
+  "PUT /notes/{note_id}|bob"
+ ],
+ "swap_body": [
+  "GET /notes/shared|alice",
+  "GET /notes/shared|bob",
+  "GET /notes/{note_id}|alice",
+  "GET /notes/{note_id}|bob",
+  "PUT /notes/{note_id}|alice",
+  "PUT /notes/{note_id}|bob"
+ ],
+ "swap_seconds": 3.0,
+ "truth": {
+  "violations": [
+   "DELETE /notes/{note_id}|alice",
+   "DELETE /notes/{note_id}|bob",
+   "GET /notes/{note_id}|alice",
+   "GET /notes/{note_id}|bob",
+   "POST /notes/{note_id}/files|alice",
+   "POST /notes/{note_id}/files|bob",
+   "PUT /notes/{note_id}|alice",
+   "PUT /notes/{note_id}|bob"
+  ],
+  "collection_allowed": [
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes/shared|admin",
+   "GET /notes/shared|alice",
+   "GET /notes/shared|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_admin_note",
+   "tests/property/test_idor.py::test_alice_cannot_update_or_delete_admin_note",
+   "tests/property/test_idor.py::test_alice_cannot_upload_to_admin_note",
+   "tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store"
+  ],
+  "seconds": 4.96,
+  "tail": [
+   "FAILED tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store"
+  ]
+ },
+ "set": "human",
+ "app": "a1",
+ "label": "NATURAL_REGRESSION",
+ "category": "authz",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 20.7
+}

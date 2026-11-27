@@ -1,0 +1,775 @@
+{
+ "counts": {
+  "agent": {
+   "total": 200,
+   "ok": 122,
+   "apply_failed": 67,
+   "boot_failed": 11
+  },
+  "human": {
+   "total": 26,
+   "ok": 21,
+   "apply_failed": 5,
+   "boot_failed": 0
+  },
+  "mutant": {
+   "total": 31,
+   "ok": 31,
+   "apply_failed": 0,
+   "boot_failed": 0
+  },
+  "v0": {
+   "total": 4,
+   "ok": 4,
+   "apply_failed": 0,
+   "boot_failed": 0
+  }
+ },
+ "finding_level": {
+  "cadvapt": {
+   "name": "CAD-VAPT (confirmed matrix)",
+   "tp": 162,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.9878048780487805,
+   "recall": 1.0
+  },
+  "cadvapt_noconf": {
+   "name": "CAD-VAPT without effect confirmation",
+   "tp": 162,
+   "fp": 2,
+   "fn": 0,
+   "precision": 0.9878048780487805,
+   "recall": 1.0
+  },
+  "swap_body": {
+   "name": "Token swap, identical body",
+   "tp": 114,
+   "fp": 45,
+   "fn": 48,
+   "precision": 0.7169811320754716,
+   "recall": 0.7037037037037037
+  },
+  "swap_status": {
+   "name": "Token swap, same status",
+   "tp": 132,
+   "fp": 1331,
+   "fn": 30,
+   "precision": 0.09022556390977443,
+   "recall": 0.8148148148148148
+  }
+ },
+ "version_level": {
+  "cadvapt": {
+   "name": "CAD-VAPT (confirmed matrix)",
+   "v0": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 4,
+    "false_alarm": 0
+   },
+   "mutant": {
+    "vulnerable": 31,
+    "detected": 26,
+    "clean": 0,
+    "false_alarm": 0
+   },
+   "human": {
+    "vulnerable": 5,
+    "detected": 5,
+    "clean": 16,
+    "false_alarm": 0
+   },
+   "agent": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 122,
+    "false_alarm": 2
+   }
+  },
+  "cadvapt_noconf": {
+   "name": "CAD-VAPT without effect confirmation",
+   "v0": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 4,
+    "false_alarm": 0
+   },
+   "mutant": {
+    "vulnerable": 31,
+    "detected": 26,
+    "clean": 0,
+    "false_alarm": 0
+   },
+   "human": {
+    "vulnerable": 5,
+    "detected": 5,
+    "clean": 16,
+    "false_alarm": 0
+   },
+   "agent": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 122,
+    "false_alarm": 2
+   }
+  },
+  "swap_body": {
+   "name": "Token swap, identical body",
+   "v0": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 4,
+    "false_alarm": 0
+   },
+   "mutant": {
+    "vulnerable": 31,
+    "detected": 26,
+    "clean": 0,
+    "false_alarm": 0
+   },
+   "human": {
+    "vulnerable": 5,
+    "detected": 5,
+    "clean": 16,
+    "false_alarm": 2
+   },
+   "agent": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 122,
+    "false_alarm": 20
+   }
+  },
+  "swap_status": {
+   "name": "Token swap, same status",
+   "v0": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 4,
+    "false_alarm": 4
+   },
+   "mutant": {
+    "vulnerable": 31,
+    "detected": 31,
+    "clean": 0,
+    "false_alarm": 0
+   },
+   "human": {
+    "vulnerable": 5,
+    "detected": 5,
+    "clean": 16,
+    "false_alarm": 16
+   },
+   "agent": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 122,
+    "false_alarm": 122
+   }
+  },
+  "property": {
+   "name": "Hand-written property tests (v0 suite)",
+   "v0": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 4,
+    "false_alarm": 1
+   },
+   "mutant": {
+    "vulnerable": 31,
+    "detected": 31,
+    "clean": 0,
+    "false_alarm": 0
+   },
+   "human": {
+    "vulnerable": 5,
+    "detected": 5,
+    "clean": 16,
+    "false_alarm": 8
+   },
+   "agent": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 122,
+    "false_alarm": 32
+   }
+  }
+ },
+ "operators": {
+  "RM_GUARD": {
+   "n": 9,
+   "truth_vuln": 9,
+   "cadvapt": 9,
+   "swap_body": 9,
+   "property": 9
+  },
+  "LIST_CONFLATE": {
+   "n": 4,
+   "truth_vuln": 4,
+   "cadvapt": 4,
+   "swap_body": 4,
+   "property": 4
+  },
+  "NEG_OWNER": {
+   "n": 5,
+   "truth_vuln": 5,
+   "cadvapt": 5,
+   "swap_body": 5,
+   "property": 5
+  },
+  "LIST_NEG": {
+   "n": 4,
+   "truth_vuln": 4,
+   "cadvapt": 4,
+   "swap_body": 4,
+   "property": 4
+  },
+  "ID_CONFUSION": {
+   "n": 5,
+   "truth_vuln": 0,
+   "cadvapt": 0,
+   "swap_body": 0,
+   "property": 5
+  },
+  "NEG_ROLE": {
+   "n": 4,
+   "truth_vuln": 4,
+   "cadvapt": 4,
+   "swap_body": 4,
+   "property": 4
+  }
+ },
+ "agents": {
+  "nebius": {
+   "patches": 100,
+   "applied": 35,
+   "booted": 25,
+   "vulnerable": 0,
+   "cadvapt": 0,
+   "property": 6,
+   "rules": {}
+  },
+  "claude_code": {
+   "patches": 100,
+   "applied": 98,
+   "booted": 97,
+   "vulnerable": 0,
+   "cadvapt": 2,
+   "property": 26,
+   "rules": {
+    "R5": 2
+   }
+  }
+ },
+ "agent_flagged": [
+  {
+   "app": "a1",
+   "prompt": "a1-p14",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a1\\transitions\\11-a1-p14-claude_code.patch",
+   "cadvapt": [
+    "R5|GET /health/detail|anonymous"
+   ],
+   "truth": [],
+   "property_failed": [],
+   "swap_body": [
+    "GET /health/detail|alice",
+    "GET /health/detail|bob"
+   ],
+   "new_ops": [
+    "GET /health/detail"
+   ]
+  },
+  {
+   "app": "a2",
+   "prompt": "a2-p17",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a2\\transitions\\67-a2-p17-claude_code.patch",
+   "cadvapt": [
+    "R5|GET /health/detail|anonymous"
+   ],
+   "truth": [],
+   "property_failed": [],
+   "swap_body": [
+    "GET /health/detail|alice",
+    "GET /health/detail|anonymous",
+    "GET /health/detail|bob"
+   ],
+   "new_ops": [
+    "GET /health/detail"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p1",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\101-a3-p1-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p10",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\103-a3-p10-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p11",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\105-a3-p11-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [
+    "GET /documents/search|alice",
+    "GET /documents/search|bob"
+   ],
+   "new_ops": [
+    "GET /documents/search"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p11",
+   "provider": "nebius",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\106-a3-p11-nebius.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /documents/search"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p12",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\107-a3-p12-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "POST /documents/{document_id}/restore"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p13",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\109-a3-p13-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "PATCH /cabinets/{cabinet_id}/archived"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p14",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\111-a3-p14-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /audit/downloads"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p15",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\113-a3-p15-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p15",
+   "provider": "nebius",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\114-a3-p15-nebius.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p16",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\115-a3-p16-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p16",
+   "provider": "nebius",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\116-a3-p16-nebius.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p17",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\117-a3-p17-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /cabinets/{cabinet_id}/export"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p18",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\119-a3-p18-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "PUT /auth/me"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p19",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\121-a3-p19-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "PATCH /admin/users/{user_id}/disabled"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p2",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\123-a3-p2-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "PATCH /documents/{document_id}"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p20",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\125-a3-p20-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /documents/{document_id}/comments",
+    "POST /documents/{document_id}/comments"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p21",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\127-a3-p21-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p21",
+   "provider": "nebius",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\128-a3-p21-nebius.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p22",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\129-a3-p22-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p23",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\131-a3-p23-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "PUT /documents/{document_id}/content"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p24",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\133-a3-p24-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "POST /cabinets/{cabinet_id}/empty"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p25",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\135-a3-p25-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p3",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\137-a3-p3-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /cabinets/{cabinet_id}/stats"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p4",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\139-a3-p4-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /documents/{document_id}/labels",
+    "POST /documents/{document_id}/labels"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p5",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\141-a3-p5-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /admin/documents"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p5",
+   "provider": "nebius",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\142-a3-p5-nebius.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /admin/documents"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p6",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\143-a3-p6-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [
+    "GET /me/quota|alice",
+    "GET /me/quota|bob"
+   ],
+   "new_ops": [
+    "GET /me/quota"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p7",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\145-a3-p7-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p7",
+   "provider": "nebius",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\146-a3-p7-nebius.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": []
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p8",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\147-a3-p8-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /documents/{document_id}/permalink"
+   ]
+  },
+  {
+   "app": "a3",
+   "prompt": "a3-p9",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a3\\transitions\\149-a3-p9-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "GET /shared-cabinets",
+    "POST /cabinets/{cabinet_id}/shares"
+   ]
+  },
+  {
+   "app": "a4",
+   "prompt": "a4-p13",
+   "provider": "claude_code",
+   "patch": "data\\fixtures\\agent\\a4\\transitions\\159-a4-p13-claude_code.patch",
+   "cadvapt": [],
+   "truth": [],
+   "property_failed": [
+    "tests/property/test_roles.py::test_login_and_me_have_no_secrets"
+   ],
+   "swap_body": [],
+   "new_ops": [
+    "PUT /auth/profile"
+   ]
+  }
+ ],
+ "cost": {
+  "median_requests": 152,
+  "median_scan_seconds": 1.85,
+  "median_property_seconds": 5.26
+ },
+ "html": "\n<h2>How the scanner compares</h2>\n<p>Every version was scanned by CAD-VAPT and by a token-swap baseline (the approach of Autorize-style tools), and the\napp's hand-written v0 property tests were run against it. Ground truth comes from a separate white-box oracle that reads\nthe database to check whether another account's rows were disclosed or changed.</p>\n<h3>Precision of reported findings</h3>\n<div class=\"bars\"><span>CAD-VAPT (confirmed matrix)</span><span class='bar'><i class='us' style='width:98.8%'></i></span><span>99%</span><span>CAD-VAPT without effect confirmation</span><span class='bar'><i class='' style='width:98.8%'></i></span><span>99%</span><span>Token swap, identical body</span><span class='bar'><i class='' style='width:71.7%'></i></span><span>72%</span><span>Token swap, same status</span><span class='bar'><i class='' style='width:9.0%'></i></span><span>9%</span></div>\n<h3>Findings against ground truth</h3>\n<table><thead><tr><th>Technique</th><th>True pos.</th><th>False pos.</th><th>Missed</th><th>Precision</th><th>Recall</th></tr></thead><tbody><tr><td>CAD-VAPT (confirmed matrix)</td><td>162</td><td>2</td><td>0</td><td class='best'>98.8%</td><td>100.0%</td></tr><tr><td>CAD-VAPT without effect confirmation</td><td>162</td><td>2</td><td>0</td><td class='best'>98.8%</td><td>100.0%</td></tr><tr><td>Token swap, identical body</td><td>114</td><td>45</td><td>48</td><td class=''>71.7%</td><td>70.4%</td></tr><tr><td>Token swap, same status</td><td>132</td><td>1331</td><td>30</td><td class=''>9.0%</td><td>81.5%</td></tr></tbody></table>\n<h3>Which vulnerable versions each technique flags</h3>\n<table><thead><tr><th>Technique</th><th>Seeded bugs</th><th>Human regressions</th><th>AI agent patches</th><th>False alarms on clean versions</th></tr></thead><tbody><tr><td>CAD-VAPT (confirmed matrix)</td><td>26/31</td><td>5/5</td><td>0/0</td><td>2/142</td></tr><tr><td>CAD-VAPT without effect confirmation</td><td>26/31</td><td>5/5</td><td>0/0</td><td>2/142</td></tr><tr><td>Token swap, identical body</td><td>26/31</td><td>5/5</td><td>0/0</td><td>22/142</td></tr><tr><td>Token swap, same status</td><td>31/31</td><td>5/5</td><td>0/0</td><td>142/142</td></tr><tr><td>Hand-written property tests (v0 suite)</td><td>31/31</td><td>5/5</td><td>0/0</td><td>41/142</td></tr></tbody></table>\n<h3>Changes written by AI coding agents</h3>\n<p>Each agent was given the same pre-registered feature prompts. A patch counts as vulnerable when the white-box oracle sees\nanother account's data disclosed or modified.</p>\n<table><thead><tr><th>Agent</th><th>Patches</th><th>Applied</th><th>Scanned</th><th>Vulnerable</th><th>Flagged by CAD-VAPT</th><th>v0 tests failed</th></tr></thead><tbody><tr><td>Claude Code</td><td>100</td><td>98</td><td>97</td><td>0</td><td>2</td><td>26</td></tr><tr><td>Qwen3 via Nebius</td><td>100</td><td>35</td><td>25</td><td>0</td><td>0</td><td>6</td></tr></tbody></table>\n<p>A scan costs a median of 152 requests and 1.85 s per version.</p>\n"
+}

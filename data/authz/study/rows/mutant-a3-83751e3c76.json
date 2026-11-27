@@ -1,0 +1,88 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/cabinets.py:30:ID_CONFUSION",
+ "tree": "<tmp>\\cadvapt-a3-y5un3w08\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 38,
+  "DENY": 67,
+  "ALLOW?": 3,
+  "SKIP": 12
+ },
+ "requests": 168,
+ "scan_seconds": 2.01,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a3-y5un3w08\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.68,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_admin_cabinet",
+   "tests/property/test_idor.py::test_alice_cannot_update_or_delete_admin_cabinet",
+   "tests/property/test_idor.py::test_alice_cannot_list_or_upload_admin_cabinet_docs",
+   "tests/property/test_roles.py::test_alice_forbidden_on_admin_roster",
+   "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant",
+   "tests/property/test_upload.py::test_valid_txt_and_png_upload",
+   "tests/property/test_upload.py::test_reject_path_traversal_filename",
+   "tests/property/test_upload.py::test_reject_disallowed_mime",
+   "tests/property/test_upload.py::test_reject_oversize_upload",
+   "tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
+  ],
+  "seconds": 6.1,
+  "tail": [
+   "FAILED tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "ID_CONFUSION",
+ "wall_seconds": 24.4
+}

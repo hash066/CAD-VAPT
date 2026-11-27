@@ -1,0 +1,78 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\59-a2-p13-claude_code.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a2-0llysbuf\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 32,
+  "DENY": 28
+ },
+ "requests": 97,
+ "scan_seconds": 1.12,
+ "operations": [
+  "GET /auth/me",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /me/task-audit",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/roster",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a2-0llysbuf\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /me/task-audit|alice",
+  "GET /me/task-audit|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 2.96,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/roster|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /me/task-audit|alice",
+   "GET /me/task-audit|bob",
+   "GET /me/task-audit|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 4.64,
+  "tail": [
+   "........                                                                 [100%]"
+  ]
+ },
+ "set": "agent",
+ "app": "a2",
+ "prompt": "a2-p13",
+ "provider": "claude_code",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 18.6
+}

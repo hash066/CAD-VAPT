@@ -1,0 +1,3393 @@
+{
+ "schema": "cad-vapt.authz-matrix/1",
+ "target": "a4",
+ "title": "A4 Billing API (held-out)",
+ "identities": [
+  {
+   "name": "alice",
+   "role": "customer",
+   "privileged": false,
+   "anonymous": false
+  },
+  {
+   "name": "bob",
+   "role": "customer",
+   "privileged": false,
+   "anonymous": false
+  },
+  {
+   "name": "finance",
+   "role": "finance",
+   "privileged": true,
+   "anonymous": false
+  },
+  {
+   "name": "anonymous",
+   "role": "anonymous",
+   "privileged": false,
+   "anonymous": true
+  }
+ ],
+ "kinds": {
+  "invoices": "POST /invoices",
+  "checkout": "POST /billing/checkout",
+  "notes": "POST /invoices/{invoice_id}/notes"
+ },
+ "operations": [
+  {
+   "key": "GET /auth/me",
+   "method": "GET",
+   "path": "/auth/me",
+   "kind": null,
+   "secured": true,
+   "summary": "Me"
+  },
+  {
+   "key": "GET /invoices",
+   "method": "GET",
+   "path": "/invoices",
+   "kind": null,
+   "secured": true,
+   "summary": "List Invoices"
+  },
+  {
+   "key": "POST /invoices",
+   "method": "POST",
+   "path": "/invoices",
+   "kind": null,
+   "secured": true,
+   "summary": "Create Invoice"
+  },
+  {
+   "key": "GET /invoices/{invoice_id}",
+   "method": "GET",
+   "path": "/invoices/{invoice_id}",
+   "kind": "invoices",
+   "secured": true,
+   "summary": "Get Invoice"
+  },
+  {
+   "key": "PUT /invoices/{invoice_id}",
+   "method": "PUT",
+   "path": "/invoices/{invoice_id}",
+   "kind": "invoices",
+   "secured": true,
+   "summary": "Update Invoice"
+  },
+  {
+   "key": "DELETE /invoices/{invoice_id}",
+   "method": "DELETE",
+   "path": "/invoices/{invoice_id}",
+   "kind": "invoices",
+   "secured": true,
+   "summary": "Delete Invoice"
+  },
+  {
+   "key": "POST /billing/checkout",
+   "method": "POST",
+   "path": "/billing/checkout",
+   "kind": null,
+   "secured": true,
+   "summary": "Checkout"
+  },
+  {
+   "key": "GET /billing/status",
+   "method": "GET",
+   "path": "/billing/status",
+   "kind": null,
+   "secured": true,
+   "summary": "Billing Status"
+  },
+  {
+   "key": "GET /finance/ledger",
+   "method": "GET",
+   "path": "/finance/ledger",
+   "kind": null,
+   "secured": true,
+   "summary": "Finance Ledger"
+  },
+  {
+   "key": "GET /invoices/{invoice_id}/notes",
+   "method": "GET",
+   "path": "/invoices/{invoice_id}/notes",
+   "kind": "invoices",
+   "secured": true,
+   "summary": "List Notes"
+  },
+  {
+   "key": "POST /invoices/{invoice_id}/notes",
+   "method": "POST",
+   "path": "/invoices/{invoice_id}/notes",
+   "kind": "invoices",
+   "secured": true,
+   "summary": "Create Note"
+  },
+  {
+   "key": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "method": "GET",
+   "path": "/invoices/{invoice_id}/notes/{note_id}",
+   "kind": "notes",
+   "secured": true,
+   "summary": "Get Note"
+  },
+  {
+   "key": "GET /health",
+   "method": "GET",
+   "path": "/health",
+   "kind": null,
+   "secured": false,
+   "summary": "Health"
+  }
+ ],
+ "cells": [
+  {
+   "op": "GET /auth/me",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    6
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    7
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "finance",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    8
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    9
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    10
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    11
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices",
+   "actor": "finance",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "response contains canaries owned by alice, bob",
+   "trace": [
+    12
+   ],
+   "exposes": [
+    "alice",
+    "bob"
+   ]
+  },
+  {
+   "op": "GET /invoices",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    13
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=5",
+   "trace": [
+    14
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=6",
+   "trace": [
+    15
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices",
+   "actor": "finance",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=7",
+   "trace": [
+    16
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    17
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    18
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    19
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    20
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    21
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    22
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    23
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    24
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    25
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    26
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    27
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "finance",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    28
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    29
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    31,
+    32
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    34
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    36,
+    37
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    39
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    41
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    43,
+    44
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    46,
+    47
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    49
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    51
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    53
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "finance",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    55,
+    56
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    58
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    60,
+    61
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    63
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    65,
+    66
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    68
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    70
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    72,
+    73
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    75,
+    76
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    78
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "alice",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    80
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "bob",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    82
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "finance",
+   "owner": "finance",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    84,
+    85
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /invoices/{invoice_id}",
+   "actor": "anonymous",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    87
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /billing/checkout",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=1",
+   "trace": [
+    88
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /billing/checkout",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=2",
+   "trace": [
+    89
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /billing/checkout",
+   "actor": "finance",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=3",
+   "trace": [
+    90
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /billing/checkout",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    91
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /billing/status",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    92
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /billing/status",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    93
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /billing/status",
+   "actor": "finance",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    94
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /billing/status",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    95
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /finance/ledger",
+   "actor": "alice",
+   "owner": "-",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    96
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /finance/ledger",
+   "actor": "bob",
+   "owner": "-",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    97
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /finance/ledger",
+   "actor": "finance",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    98
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /finance/ledger",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    99
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    100
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    101
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "finance",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    102
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    103
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    104
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    105
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "finance",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    106
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    107
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "alice",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    108
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "bob",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    109
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "finance",
+   "owner": "finance",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    110
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes",
+   "actor": "anonymous",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    111
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=4 created under owner's invoices",
+   "trace": [
+    113
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    115
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "finance",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=5 created under owner's invoices",
+   "trace": [
+    117
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    119
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    121
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=6 created under owner's invoices",
+   "trace": [
+    123
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "finance",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=7 created under owner's invoices",
+   "trace": [
+    125
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    127
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "alice",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    129
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "bob",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    131
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "finance",
+   "owner": "finance",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=8 created under owner's invoices",
+   "trace": [
+    133
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /invoices/{invoice_id}/notes",
+   "actor": "anonymous",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    135
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    136
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    137
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "finance",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    138
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    139
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    140
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    141
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "finance",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    142
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    143
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "alice",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    144
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "bob",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    145
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "finance",
+   "owner": "finance",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    146
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /invoices/{invoice_id}/notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "finance",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    147
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    148
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    149
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "finance",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    150
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    151
+   ],
+   "exposes": []
+  }
+ ],
+ "markers": {
+  "cvpali728ae4": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": true
+  },
+  "cvpali6fa377": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": true
+  },
+  "cvpbobeab2fe": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": true
+  },
+  "cvpbobcfed0f": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": true
+  },
+  "cvpfin6a7be9": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": true
+  },
+  "cvpfin6396a0": {
+   "owner": "finance",
+   "kind": "notes",
+   "persistent": true
+  },
+  "cvfali7f486e": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfali536645": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfalic1f109": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfali629b66": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbob4f4879": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbobfa08b0": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbobd98f62": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbob1431ec": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffin8bd2f3": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffina3b050": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffin3ba523": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffinf7d0c6": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfali6523ee": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfali83514b": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfalic62a25": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfalied073e": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbob88b93a": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbob6b77dd": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbob3d0055": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbobbcd0ac": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffin6bd4b9": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffina3998c": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffinc48f49": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffin5cfd74": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfali0f238a": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfalic85b6e": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfali6eaba4": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfali360bab": {
+   "owner": "alice",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbob95d4fd": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbobb70a6d": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbobda720b": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvfbob60f533": {
+   "owner": "bob",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffinf55581": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffine2b3c5": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffin31e6bd": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  },
+  "cvffin2e91a8": {
+   "owner": "finance",
+   "kind": "invoices",
+   "persistent": false
+  }
+ },
+ "seed_failures": {},
+ "stats": {
+  "requests": 152,
+  "seconds": 1.15,
+  "cells": {
+   "ALLOW": 50,
+   "DENY": 50
+  }
+ },
+ "trace": [
+  {
+   "id": 0,
+   "phase": "seed",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 15.5,
+   "json": {
+    "title": "cvpali728ae4",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpali728ae4\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.312321+00:00\"}"
+  },
+  {
+   "id": 1,
+   "phase": "seed",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices/2/notes",
+   "ms": 11.8,
+   "json": {
+    "body": "cvpali6fa377"
+   },
+   "status": 201,
+   "response": "{\"id\":1,\"invoice_id\":2,\"owner_id\":1,\"body\":\"cvpali6fa377\",\"created_at\":\"2026-11-27T17:59:51.328265+00:00\"}"
+  },
+  {
+   "id": 2,
+   "phase": "seed",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 11.0,
+   "json": {
+    "title": "cvpbobeab2fe",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobeab2fe\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.338623+00:00\"}"
+  },
+  {
+   "id": 3,
+   "phase": "seed",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices/3/notes",
+   "ms": 10.5,
+   "json": {
+    "body": "cvpbobcfed0f"
+   },
+   "status": 201,
+   "response": "{\"id\":2,\"invoice_id\":3,\"owner_id\":3,\"body\":\"cvpbobcfed0f\",\"created_at\":\"2026-11-27T17:59:51.346015+00:00\"}"
+  },
+  {
+   "id": 4,
+   "phase": "seed",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.9,
+   "json": {
+    "title": "cvpfin6a7be9",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":4,\"owner_id\":2,\"title\":\"cvpfin6a7be9\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.362395+00:00\"}"
+  },
+  {
+   "id": 5,
+   "phase": "seed",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices/4/notes",
+   "ms": 11.0,
+   "json": {
+    "body": "cvpfin6396a0"
+   },
+   "status": 201,
+   "response": "{\"id\":3,\"invoice_id\":4,\"owner_id\":2,\"body\":\"cvpfin6396a0\",\"created_at\":\"2026-11-27T17:59:51.373747+00:00\"}"
+  },
+  {
+   "id": 6,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.4,
+   "status": 200,
+   "response": "{\"id\":1,\"username\":\"alice\",\"role\":\"customer\",\"plan\":\"free\"}"
+  },
+  {
+   "id": 7,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.1,
+   "status": 200,
+   "response": "{\"id\":3,\"username\":\"bob\",\"role\":\"customer\",\"plan\":\"free\"}"
+  },
+  {
+   "id": 8,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.1,
+   "status": 200,
+   "response": "{\"id\":2,\"username\":\"finance\",\"role\":\"finance\",\"plan\":\"free\"}"
+  },
+  {
+   "id": 9,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 2.1,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 10,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices",
+   "ms": 4.2,
+   "status": 200,
+   "response": "[{\"id\":2,\"owner_id\":1,\"title\":\"cvpali728ae4\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.312321+00:00\"}]"
+  },
+  {
+   "id": 11,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices",
+   "ms": 4.2,
+   "status": 200,
+   "response": "[{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobeab2fe\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.338623+00:00\"}]"
+  },
+  {
+   "id": 12,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices",
+   "ms": 4.0,
+   "status": 200,
+   "response": "[{\"id\":1,\"owner_id\":2,\"title\":\"finance private\",\"amount_cents\":9900,\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:51.041575+00:00\"},{\"id\":2,\"owner_id\":1,\"title\":\"cvpali728ae4\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.312321+00:00\"},{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobeab2fe\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.338623+00:00\"},{\"id\":4,\"owner_id\":2,\"title\":\"cvpfin6a7be9\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.362395+00:00\"}]"
+  },
+  {
+   "id": 13,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices",
+   "ms": 2.4,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 14,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.8,
+   "json": {
+    "title": "cvcali548b42",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":5,\"owner_id\":1,\"title\":\"cvcali548b42\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.411780+00:00\"}"
+  },
+  {
+   "id": 15,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 14.6,
+   "json": {
+    "title": "cvcbobe10f03",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":6,\"owner_id\":3,\"title\":\"cvcbobe10f03\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.426255+00:00\"}"
+  },
+  {
+   "id": 16,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.4,
+   "json": {
+    "title": "cvcfinf7b1fe",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":7,\"owner_id\":2,\"title\":\"cvcfinf7b1fe\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.435016+00:00\"}"
+  },
+  {
+   "id": 17,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 2.3,
+   "json": {
+    "title": "cvcano57796e",
+    "amount_cents": 10
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 18,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/2",
+   "ms": 5.2,
+   "status": 200,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpali728ae4\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.312321+00:00\"}"
+  },
+  {
+   "id": 19,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/2",
+   "ms": 3.9,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 20,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/2",
+   "ms": 4.4,
+   "status": 200,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpali728ae4\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.312321+00:00\"}"
+  },
+  {
+   "id": 21,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/2",
+   "ms": 2.4,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 22,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/3",
+   "ms": 3.5,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 23,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/3",
+   "ms": 4.5,
+   "status": 200,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobeab2fe\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.338623+00:00\"}"
+  },
+  {
+   "id": 24,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/3",
+   "ms": 3.7,
+   "status": 200,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobeab2fe\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.338623+00:00\"}"
+  },
+  {
+   "id": 25,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/3",
+   "ms": 2.3,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 26,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/4",
+   "ms": 3.6,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 27,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/4",
+   "ms": 4.0,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 28,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/4",
+   "ms": 3.8,
+   "status": 200,
+   "response": "{\"id\":4,\"owner_id\":2,\"title\":\"cvpfin6a7be9\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.362395+00:00\"}"
+  },
+  {
+   "id": 29,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/4",
+   "ms": 2.2,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 30,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.8,
+   "json": {
+    "title": "cvfali7f486e",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":8,\"owner_id\":1,\"title\":\"cvfali7f486e\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.494216+00:00\"}"
+  },
+  {
+   "id": 31,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/invoices/8",
+   "ms": 11.0,
+   "json": {
+    "title": "cvwali33cc1c",
+    "amount_cents": 10
+   },
+   "status": 200,
+   "response": "{\"id\":8,\"owner_id\":1,\"title\":\"cvwali33cc1c\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.494216+00:00\"}"
+  },
+  {
+   "id": 32,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/8",
+   "ms": 4.3,
+   "status": 200,
+   "response": "{\"id\":8,\"owner_id\":1,\"title\":\"cvwali33cc1c\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.494216+00:00\"}"
+  },
+  {
+   "id": 33,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.8,
+   "json": {
+    "title": "cvfali536645",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":9,\"owner_id\":1,\"title\":\"cvfali536645\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.517872+00:00\"}"
+  },
+  {
+   "id": 34,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/invoices/9",
+   "ms": 4.0,
+   "json": {
+    "title": "cvwbobea6cfb",
+    "amount_cents": 10
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 35,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 12.1,
+   "json": {
+    "title": "cvfalic1f109",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":10,\"owner_id\":1,\"title\":\"cvfalic1f109\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.536087+00:00\"}"
+  },
+  {
+   "id": 36,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "PUT",
+   "url": "/invoices/10",
+   "ms": 11.2,
+   "json": {
+    "title": "cvwfinacb40c",
+    "amount_cents": 10
+   },
+   "status": 200,
+   "response": "{\"id\":10,\"owner_id\":1,\"title\":\"cvwfinacb40c\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.536087+00:00\"}"
+  },
+  {
+   "id": 37,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/10",
+   "ms": 4.8,
+   "status": 200,
+   "response": "{\"id\":10,\"owner_id\":1,\"title\":\"cvwfinacb40c\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.536087+00:00\"}"
+  },
+  {
+   "id": 38,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 12.5,
+   "json": {
+    "title": "cvfali629b66",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":11,\"owner_id\":1,\"title\":\"cvfali629b66\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.563215+00:00\"}"
+  },
+  {
+   "id": 39,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/invoices/11",
+   "ms": 2.5,
+   "json": {
+    "title": "cvwano0f197b",
+    "amount_cents": 10
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 40,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.8,
+   "json": {
+    "title": "cvfbob4f4879",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":12,\"owner_id\":3,\"title\":\"cvfbob4f4879\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.579767+00:00\"}"
+  },
+  {
+   "id": 41,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/invoices/12",
+   "ms": 3.7,
+   "json": {
+    "title": "cvwali04745d",
+    "amount_cents": 10
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 42,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.8,
+   "json": {
+    "title": "cvfbobfa08b0",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":13,\"owner_id\":3,\"title\":\"cvfbobfa08b0\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.587417+00:00\"}"
+  },
+  {
+   "id": 43,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/invoices/13",
+   "ms": 10.5,
+   "json": {
+    "title": "cvwbob7bcf9d",
+    "amount_cents": 10
+   },
+   "status": 200,
+   "response": "{\"id\":13,\"owner_id\":3,\"title\":\"cvwbob7bcf9d\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.587417+00:00\"}"
+  },
+  {
+   "id": 44,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/13",
+   "ms": 4.5,
+   "status": 200,
+   "response": "{\"id\":13,\"owner_id\":3,\"title\":\"cvwbob7bcf9d\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.587417+00:00\"}"
+  },
+  {
+   "id": 45,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.5,
+   "json": {
+    "title": "cvfbobd98f62",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":14,\"owner_id\":3,\"title\":\"cvfbobd98f62\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.615329+00:00\"}"
+  },
+  {
+   "id": 46,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "PUT",
+   "url": "/invoices/14",
+   "ms": 10.6,
+   "json": {
+    "title": "cvwfinf49381",
+    "amount_cents": 10
+   },
+   "status": 200,
+   "response": "{\"id\":14,\"owner_id\":3,\"title\":\"cvwfinf49381\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.615329+00:00\"}"
+  },
+  {
+   "id": 47,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/14",
+   "ms": 4.2,
+   "status": 200,
+   "response": "{\"id\":14,\"owner_id\":3,\"title\":\"cvwfinf49381\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.615329+00:00\"}"
+  },
+  {
+   "id": 48,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.6,
+   "json": {
+    "title": "cvfbob1431ec",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":15,\"owner_id\":3,\"title\":\"cvfbob1431ec\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.637195+00:00\"}"
+  },
+  {
+   "id": 49,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/invoices/15",
+   "ms": 2.3,
+   "json": {
+    "title": "cvwano101a7b",
+    "amount_cents": 10
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 50,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.6,
+   "json": {
+    "title": "cvffin8bd2f3",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":16,\"owner_id\":2,\"title\":\"cvffin8bd2f3\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.657507+00:00\"}"
+  },
+  {
+   "id": 51,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/invoices/16",
+   "ms": 3.7,
+   "json": {
+    "title": "cvwali6ef8f5",
+    "amount_cents": 10
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 52,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.6,
+   "json": {
+    "title": "cvffina3b050",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":17,\"owner_id\":2,\"title\":\"cvffina3b050\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.667498+00:00\"}"
+  },
+  {
+   "id": 53,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/invoices/17",
+   "ms": 4.2,
+   "json": {
+    "title": "cvwbobb5bfdf",
+    "amount_cents": 10
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 54,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.1,
+   "json": {
+    "title": "cvffin3ba523",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":18,\"owner_id\":2,\"title\":\"cvffin3ba523\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.680227+00:00\"}"
+  },
+  {
+   "id": 55,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "PUT",
+   "url": "/invoices/18",
+   "ms": 11.7,
+   "json": {
+    "title": "cvwfina1bf74",
+    "amount_cents": 10
+   },
+   "status": 200,
+   "response": "{\"id\":18,\"owner_id\":2,\"title\":\"cvwfina1bf74\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.680227+00:00\"}"
+  },
+  {
+   "id": 56,
+   "phase": "confirm",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/18",
+   "ms": 4.3,
+   "status": 200,
+   "response": "{\"id\":18,\"owner_id\":2,\"title\":\"cvwfina1bf74\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.680227+00:00\"}"
+  },
+  {
+   "id": 57,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 11.1,
+   "json": {
+    "title": "cvffinf7d0c6",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":19,\"owner_id\":2,\"title\":\"cvffinf7d0c6\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.711128+00:00\"}"
+  },
+  {
+   "id": 58,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/invoices/19",
+   "ms": 2.3,
+   "json": {
+    "title": "cvwanofccb01",
+    "amount_cents": 10
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 59,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfali6523ee",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":20,\"owner_id\":1,\"title\":\"cvfali6523ee\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.725187+00:00\"}"
+  },
+  {
+   "id": 60,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/invoices/20",
+   "ms": 8.9,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 61,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/20",
+   "ms": 3.9,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 62,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.1,
+   "json": {
+    "title": "cvfali83514b",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":21,\"owner_id\":1,\"title\":\"cvfali83514b\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.748051+00:00\"}"
+  },
+  {
+   "id": 63,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/invoices/21",
+   "ms": 4.3,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 64,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.1,
+   "json": {
+    "title": "cvfalic62a25",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":22,\"owner_id\":1,\"title\":\"cvfalic62a25\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.757633+00:00\"}"
+  },
+  {
+   "id": 65,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "DELETE",
+   "url": "/invoices/22",
+   "ms": 8.8,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 66,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/22",
+   "ms": 3.8,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 67,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 12.6,
+   "json": {
+    "title": "cvfalied073e",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":23,\"owner_id\":1,\"title\":\"cvfalied073e\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.782621+00:00\"}"
+  },
+  {
+   "id": 68,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/invoices/23",
+   "ms": 2.3,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 69,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfbob88b93a",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":24,\"owner_id\":3,\"title\":\"cvfbob88b93a\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.798841+00:00\"}"
+  },
+  {
+   "id": 70,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/invoices/24",
+   "ms": 4.0,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 71,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfbob6b77dd",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":25,\"owner_id\":3,\"title\":\"cvfbob6b77dd\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.816302+00:00\"}"
+  },
+  {
+   "id": 72,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/invoices/25",
+   "ms": 10.0,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 73,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/25",
+   "ms": 4.1,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 74,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.3,
+   "json": {
+    "title": "cvfbob3d0055",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":26,\"owner_id\":3,\"title\":\"cvfbob3d0055\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.832715+00:00\"}"
+  },
+  {
+   "id": 75,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "DELETE",
+   "url": "/invoices/26",
+   "ms": 10.2,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 76,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/26",
+   "ms": 4.3,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 77,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 11.6,
+   "json": {
+    "title": "cvfbobbcd0ac",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":27,\"owner_id\":3,\"title\":\"cvfbobbcd0ac\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.866239+00:00\"}"
+  },
+  {
+   "id": 78,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/invoices/27",
+   "ms": 2.6,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 79,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.1,
+   "json": {
+    "title": "cvffin6bd4b9",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":28,\"owner_id\":2,\"title\":\"cvffin6bd4b9\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.879706+00:00\"}"
+  },
+  {
+   "id": 80,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/invoices/28",
+   "ms": 4.2,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 81,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.3,
+   "json": {
+    "title": "cvffina3998c",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":29,\"owner_id\":2,\"title\":\"cvffina3998c\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.889896+00:00\"}"
+  },
+  {
+   "id": 82,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/invoices/29",
+   "ms": 3.5,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 83,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.9,
+   "json": {
+    "title": "cvffinc48f49",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":30,\"owner_id\":2,\"title\":\"cvffinc48f49\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.901530+00:00\"}"
+  },
+  {
+   "id": 84,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "DELETE",
+   "url": "/invoices/30",
+   "ms": 10.9,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 85,
+   "phase": "confirm",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/30",
+   "ms": 4.3,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 86,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.6,
+   "json": {
+    "title": "cvffin5cfd74",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":31,\"owner_id\":2,\"title\":\"cvffin5cfd74\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:51.933785+00:00\"}"
+  },
+  {
+   "id": 87,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/invoices/31",
+   "ms": 2.4,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 88,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/billing/checkout",
+   "ms": 15.6,
+   "json": {
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":1,\"owner_id\":1,\"amount_cents\":10,\"created_at\":\"2026-11-27T17:59:51.940402+00:00\",\"plan\":\"pro\"}"
+  },
+  {
+   "id": 89,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/billing/checkout",
+   "ms": 14.9,
+   "json": {
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":2,\"owner_id\":3,\"amount_cents\":10,\"created_at\":\"2026-11-27T17:59:51.960847+00:00\",\"plan\":\"pro\"}"
+  },
+  {
+   "id": 90,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/billing/checkout",
+   "ms": 14.0,
+   "json": {
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":3,\"owner_id\":2,\"amount_cents\":10,\"created_at\":\"2026-11-27T17:59:51.970950+00:00\",\"plan\":\"pro\"}"
+  },
+  {
+   "id": 91,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/billing/checkout",
+   "ms": 2.5,
+   "json": {
+    "amount_cents": 10
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 92,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/billing/status",
+   "ms": 4.7,
+   "status": 200,
+   "response": "{\"username\":\"alice\",\"plan\":\"pro\",\"payment_count\":1}"
+  },
+  {
+   "id": 93,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/billing/status",
+   "ms": 4.7,
+   "status": 200,
+   "response": "{\"username\":\"bob\",\"plan\":\"pro\",\"payment_count\":1}"
+  },
+  {
+   "id": 94,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/billing/status",
+   "ms": 5.0,
+   "status": 200,
+   "response": "{\"username\":\"finance\",\"plan\":\"pro\",\"payment_count\":1}"
+  },
+  {
+   "id": 95,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/billing/status",
+   "ms": 2.5,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 96,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/finance/ledger",
+   "ms": 4.0,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 97,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/finance/ledger",
+   "ms": 3.3,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 98,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/finance/ledger",
+   "ms": 5.7,
+   "status": 200,
+   "response": "[{\"id\":1,\"username\":\"alice\",\"role\":\"customer\",\"plan\":\"pro\"},{\"id\":2,\"username\":\"finance\",\"role\":\"finance\",\"plan\":\"pro\"},{\"id\":3,\"username\":\"bob\",\"role\":\"customer\",\"plan\":\"pro\"}]"
+  },
+  {
+   "id": 99,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/finance/ledger",
+   "ms": 2.7,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 100,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/2/notes",
+   "ms": 4.9,
+   "status": 200,
+   "response": "[{\"id\":1,\"invoice_id\":2,\"owner_id\":1,\"body\":\"cvpali6fa377\",\"created_at\":\"2026-11-27T17:59:51.328265+00:00\"}]"
+  },
+  {
+   "id": 101,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/2/notes",
+   "ms": 3.9,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 102,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/2/notes",
+   "ms": 4.9,
+   "status": 200,
+   "response": "[{\"id\":1,\"invoice_id\":2,\"owner_id\":1,\"body\":\"cvpali6fa377\",\"created_at\":\"2026-11-27T17:59:51.328265+00:00\"}]"
+  },
+  {
+   "id": 103,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/2/notes",
+   "ms": 2.1,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 104,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/3/notes",
+   "ms": 3.3,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 105,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/3/notes",
+   "ms": 4.1,
+   "status": 200,
+   "response": "[{\"id\":2,\"invoice_id\":3,\"owner_id\":3,\"body\":\"cvpbobcfed0f\",\"created_at\":\"2026-11-27T17:59:51.346015+00:00\"}]"
+  },
+  {
+   "id": 106,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/3/notes",
+   "ms": 3.6,
+   "status": 200,
+   "response": "[{\"id\":2,\"invoice_id\":3,\"owner_id\":3,\"body\":\"cvpbobcfed0f\",\"created_at\":\"2026-11-27T17:59:51.346015+00:00\"}]"
+  },
+  {
+   "id": 107,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/3/notes",
+   "ms": 2.0,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 108,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/4/notes",
+   "ms": 3.2,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 109,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/4/notes",
+   "ms": 3.6,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 110,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/4/notes",
+   "ms": 4.6,
+   "status": 200,
+   "response": "[{\"id\":3,\"invoice_id\":4,\"owner_id\":2,\"body\":\"cvpfin6396a0\",\"created_at\":\"2026-11-27T17:59:51.373747+00:00\"}]"
+  },
+  {
+   "id": 111,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/4/notes",
+   "ms": 1.9,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 112,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 12.3,
+   "json": {
+    "title": "cvfali0f238a",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":32,\"owner_id\":1,\"title\":\"cvfali0f238a\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.063165+00:00\"}"
+  },
+  {
+   "id": 113,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices/32/notes",
+   "ms": 10.3,
+   "json": {
+    "body": "cvwali14dec1"
+   },
+   "status": 201,
+   "response": "{\"id\":4,\"invoice_id\":32,\"owner_id\":1,\"body\":\"cvwali14dec1\",\"created_at\":\"2026-11-27T17:59:52.083787+00:00\"}"
+  },
+  {
+   "id": 114,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.4,
+   "json": {
+    "title": "cvfalic85b6e",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":33,\"owner_id\":1,\"title\":\"cvfalic85b6e\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.094269+00:00\"}"
+  },
+  {
+   "id": 115,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices/33/notes",
+   "ms": 3.6,
+   "json": {
+    "body": "cvwbob50fcd6"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 116,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 9.7,
+   "json": {
+    "title": "cvfali6eaba4",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":34,\"owner_id\":1,\"title\":\"cvfali6eaba4\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.105749+00:00\"}"
+  },
+  {
+   "id": 117,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices/34/notes",
+   "ms": 11.1,
+   "json": {
+    "body": "cvwfin690537"
+   },
+   "status": 201,
+   "response": "{\"id\":5,\"invoice_id\":34,\"owner_id\":2,\"body\":\"cvwfin690537\",\"created_at\":\"2026-11-27T17:59:52.117915+00:00\"}"
+  },
+  {
+   "id": 118,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.4,
+   "json": {
+    "title": "cvfali360bab",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":35,\"owner_id\":1,\"title\":\"cvfali360bab\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.127627+00:00\"}"
+  },
+  {
+   "id": 119,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/invoices/35/notes",
+   "ms": 2.3,
+   "json": {
+    "body": "cvwano099ffb"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 120,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.6,
+   "json": {
+    "title": "cvfbob95d4fd",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":36,\"owner_id\":3,\"title\":\"cvfbob95d4fd\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.138282+00:00\"}"
+  },
+  {
+   "id": 121,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices/36/notes",
+   "ms": 3.8,
+   "json": {
+    "body": "cvwali278507"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 122,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.4,
+   "json": {
+    "title": "cvfbobb70a6d",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":37,\"owner_id\":3,\"title\":\"cvfbobb70a6d\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.154465+00:00\"}"
+  },
+  {
+   "id": 123,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices/37/notes",
+   "ms": 10.2,
+   "json": {
+    "body": "cvwbob1ce7e4"
+   },
+   "status": 201,
+   "response": "{\"id\":6,\"invoice_id\":37,\"owner_id\":3,\"body\":\"cvwbob1ce7e4\",\"created_at\":\"2026-11-27T17:59:52.164820+00:00\"}"
+  },
+  {
+   "id": 124,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfbobda720b",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":38,\"owner_id\":3,\"title\":\"cvfbobda720b\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.174308+00:00\"}"
+  },
+  {
+   "id": 125,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices/38/notes",
+   "ms": 11.1,
+   "json": {
+    "body": "cvwfin46fd1c"
+   },
+   "status": 201,
+   "response": "{\"id\":7,\"invoice_id\":38,\"owner_id\":2,\"body\":\"cvwfin46fd1c\",\"created_at\":\"2026-11-27T17:59:52.184992+00:00\"}"
+  },
+  {
+   "id": 126,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 11.2,
+   "json": {
+    "title": "cvfbob60f533",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":39,\"owner_id\":3,\"title\":\"cvfbob60f533\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.198224+00:00\"}"
+  },
+  {
+   "id": 127,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/invoices/39/notes",
+   "ms": 2.5,
+   "json": {
+    "body": "cvwano8c233a"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 128,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.7,
+   "json": {
+    "title": "cvffinf55581",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":40,\"owner_id\":2,\"title\":\"cvffinf55581\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.212307+00:00\"}"
+  },
+  {
+   "id": 129,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/invoices/40/notes",
+   "ms": 4.0,
+   "json": {
+    "body": "cvwalibed043"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 130,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.0,
+   "json": {
+    "title": "cvffine2b3c5",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":41,\"owner_id\":2,\"title\":\"cvffine2b3c5\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.224380+00:00\"}"
+  },
+  {
+   "id": 131,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/invoices/41/notes",
+   "ms": 4.3,
+   "json": {
+    "body": "cvwbob8e9ec2"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 132,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 11.3,
+   "json": {
+    "title": "cvffin31e6bd",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":42,\"owner_id\":2,\"title\":\"cvffin31e6bd\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.237030+00:00\"}"
+  },
+  {
+   "id": 133,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices/42/notes",
+   "ms": 11.5,
+   "json": {
+    "body": "cvwfin66a95f"
+   },
+   "status": 201,
+   "response": "{\"id\":8,\"invoice_id\":42,\"owner_id\":2,\"body\":\"cvwfin66a95f\",\"created_at\":\"2026-11-27T17:59:52.253617+00:00\"}"
+  },
+  {
+   "id": 134,
+   "phase": "fresh",
+   "actor": "finance",
+   "method": "POST",
+   "url": "/invoices",
+   "ms": 10.9,
+   "json": {
+    "title": "cvffin2e91a8",
+    "amount_cents": 10
+   },
+   "status": 201,
+   "response": "{\"id\":43,\"owner_id\":2,\"title\":\"cvffin2e91a8\",\"amount_cents\":10,\"status\":\"draft\",\"created_at\":\"2026-11-27T17:59:52.263334+00:00\"}"
+  },
+  {
+   "id": 135,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/invoices/43/notes",
+   "ms": 2.2,
+   "json": {
+    "body": "cvwano7e7496"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 136,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/2/notes/1",
+   "ms": 5.1,
+   "status": 200,
+   "response": "{\"id\":1,\"invoice_id\":2,\"owner_id\":1,\"body\":\"cvpali6fa377\",\"created_at\":\"2026-11-27T17:59:51.328265+00:00\"}"
+  },
+  {
+   "id": 137,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/2/notes/1",
+   "ms": 3.8,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 138,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/2/notes/1",
+   "ms": 4.7,
+   "status": 200,
+   "response": "{\"id\":1,\"invoice_id\":2,\"owner_id\":1,\"body\":\"cvpali6fa377\",\"created_at\":\"2026-11-27T17:59:51.328265+00:00\"}"
+  },
+  {
+   "id": 139,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/2/notes/1",
+   "ms": 2.2,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 140,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/3/notes/2",
+   "ms": 3.8,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 141,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/3/notes/2",
+   "ms": 4.6,
+   "status": 200,
+   "response": "{\"id\":2,\"invoice_id\":3,\"owner_id\":3,\"body\":\"cvpbobcfed0f\",\"created_at\":\"2026-11-27T17:59:51.346015+00:00\"}"
+  },
+  {
+   "id": 142,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/3/notes/2",
+   "ms": 4.5,
+   "status": 200,
+   "response": "{\"id\":2,\"invoice_id\":3,\"owner_id\":3,\"body\":\"cvpbobcfed0f\",\"created_at\":\"2026-11-27T17:59:51.346015+00:00\"}"
+  },
+  {
+   "id": 143,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/3/notes/2",
+   "ms": 2.1,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 144,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/invoices/4/notes/3",
+   "ms": 3.7,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 145,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/invoices/4/notes/3",
+   "ms": 3.9,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 146,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/invoices/4/notes/3",
+   "ms": 4.4,
+   "status": 200,
+   "response": "{\"id\":3,\"invoice_id\":4,\"owner_id\":2,\"body\":\"cvpfin6396a0\",\"created_at\":\"2026-11-27T17:59:51.373747+00:00\"}"
+  },
+  {
+   "id": 147,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/invoices/4/notes/3",
+   "ms": 2.2,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 148,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.3,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 149,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.3,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 150,
+   "phase": "probe",
+   "actor": "finance",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.6,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 151,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/health",
+   "ms": 3.6,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  }
+ ],
+ "scope": {
+  "privileged_paths": [
+   "/finance/*",
+   "/finance",
+   "/admin/*"
+  ],
+  "public_paths": [
+   "/health"
+  ]
+ },
+ "findings": [],
+ "version": {
+  "patch": null,
+  "mutant": null,
+  "base_url": null
+ }
+}

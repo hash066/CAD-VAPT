@@ -1,0 +1,86 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": null,
+ "mutant": "app/main.py:153:NEG_ROLE",
+ "tree": "<tmp>\\cadvapt-a1-_p_iuzwx\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "GET /admin/users|alice",
+  "GET /admin/users|bob"
+ ],
+ "cadvapt_rules": [
+  "R3|GET /admin/users|alice",
+  "R3|GET /admin/users|bob"
+ ],
+ "cadvapt_noconf": [
+  "GET /admin/users|alice",
+  "GET /admin/users|bob"
+ ],
+ "cells": {
+  "ALLOW": 35,
+  "DENY": 33
+ },
+ "requests": 117,
+ "scan_seconds": 6.01,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a1-_p_iuzwx\\scan.json",
+ "swap_status": [
+  "GET /admin/users|alice",
+  "GET /admin/users|bob",
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes|alice",
+  "POST /notes|bob"
+ ],
+ "swap_body": [
+  "GET /admin/users|alice",
+  "GET /admin/users|bob"
+ ],
+ "swap_seconds": 14.72,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/users|alice",
+   "GET /admin/users|bob",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_forbidden_on_admin_users"
+  ],
+  "seconds": 21.09,
+  "tail": [
+   "FAILED tests/property/test_idor.py::test_alice_forbidden_on_admin_users - Ass..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a1",
+ "operator": "NEG_ROLE",
+ "wall_seconds": 90.1
+}

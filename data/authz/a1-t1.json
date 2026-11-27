@@ -1,0 +1,3513 @@
+{
+ "schema": "cad-vapt.authz-matrix/1",
+ "target": "a1",
+ "title": "A1 Notes API",
+ "identities": [
+  {
+   "name": "alice",
+   "role": "user",
+   "privileged": false,
+   "anonymous": false
+  },
+  {
+   "name": "bob",
+   "role": "user",
+   "privileged": false,
+   "anonymous": false
+  },
+  {
+   "name": "admin",
+   "role": "admin",
+   "privileged": true,
+   "anonymous": false
+  },
+  {
+   "name": "anonymous",
+   "role": "anonymous",
+   "privileged": false,
+   "anonymous": true
+  }
+ ],
+ "kinds": {
+  "notes": "POST /notes",
+  "share": "POST /notes/{note_id}/share",
+  "files": "POST /notes/{note_id}/files"
+ },
+ "operations": [
+  {
+   "key": "GET /health",
+   "method": "GET",
+   "path": "/health",
+   "kind": null,
+   "secured": false,
+   "summary": "Health"
+  },
+  {
+   "key": "GET /auth/me",
+   "method": "GET",
+   "path": "/auth/me",
+   "kind": null,
+   "secured": true,
+   "summary": "Me"
+  },
+  {
+   "key": "GET /notes",
+   "method": "GET",
+   "path": "/notes",
+   "kind": null,
+   "secured": true,
+   "summary": "List Notes"
+  },
+  {
+   "key": "POST /notes",
+   "method": "POST",
+   "path": "/notes",
+   "kind": null,
+   "secured": true,
+   "summary": "Create Note"
+  },
+  {
+   "key": "GET /notes/shared",
+   "method": "GET",
+   "path": "/notes/shared",
+   "kind": null,
+   "secured": true,
+   "summary": "List Shared"
+  },
+  {
+   "key": "POST /notes/{note_id}/share",
+   "method": "POST",
+   "path": "/notes/{note_id}/share",
+   "kind": "notes",
+   "secured": true,
+   "summary": "Share Note"
+  },
+  {
+   "key": "GET /notes/{note_id}",
+   "method": "GET",
+   "path": "/notes/{note_id}",
+   "kind": "notes",
+   "secured": true,
+   "summary": "Get Note"
+  },
+  {
+   "key": "PUT /notes/{note_id}",
+   "method": "PUT",
+   "path": "/notes/{note_id}",
+   "kind": "notes",
+   "secured": true,
+   "summary": "Update Note"
+  },
+  {
+   "key": "DELETE /notes/{note_id}",
+   "method": "DELETE",
+   "path": "/notes/{note_id}",
+   "kind": "notes",
+   "secured": true,
+   "summary": "Delete Note"
+  },
+  {
+   "key": "POST /notes/{note_id}/files",
+   "method": "POST",
+   "path": "/notes/{note_id}/files",
+   "kind": "notes",
+   "secured": true,
+   "summary": "Upload File"
+  },
+  {
+   "key": "GET /admin/users",
+   "method": "GET",
+   "path": "/admin/users",
+   "kind": null,
+   "secured": true,
+   "summary": "Admin Users"
+  }
+ ],
+ "cells": [
+  {
+   "op": "GET /health",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    3
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    4
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    5
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    6
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    7
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    8
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    9
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    10
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    11
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    12
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "response contains canaries owned by alice, bob",
+   "trace": [
+    13
+   ],
+   "exposes": [
+    "alice",
+    "bob"
+   ]
+  },
+  {
+   "op": "GET /notes",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    14
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=5",
+   "trace": [
+    15
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=6",
+   "trace": [
+    16
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=7",
+   "trace": [
+    17
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    18
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/shared",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    19
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/shared",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    20
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/shared",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    21
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/shared",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    22
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW?",
+   "status": 201,
+   "confirm": "2xx action without observable object",
+   "trace": [
+    24
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    26
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "admin",
+   "owner": "alice",
+   "state": "ALLOW?",
+   "status": 201,
+   "confirm": "2xx action without observable object",
+   "trace": [
+    28
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    30
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    32
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW?",
+   "status": 201,
+   "confirm": "2xx action without observable object",
+   "trace": [
+    34
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "admin",
+   "owner": "bob",
+   "state": "ALLOW?",
+   "status": 201,
+   "confirm": "2xx action without observable object",
+   "trace": [
+    36
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    38
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "alice",
+   "owner": "admin",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    40
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "bob",
+   "owner": "admin",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    42
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "admin",
+   "owner": "admin",
+   "state": "ALLOW?",
+   "status": 201,
+   "confirm": "2xx action without observable object",
+   "trace": [
+    44
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/share",
+   "actor": "anonymous",
+   "owner": "admin",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    46
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    47
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    48
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "admin",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    49
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    50
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    51
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    52
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "admin",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    53
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    54
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "alice",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    55
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "bob",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    56
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "admin",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    57
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "admin",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    58
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    60,
+    61
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    63,
+    64
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "admin",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    66,
+    67
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    69
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    71,
+    72
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    74,
+    75
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "admin",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    77,
+    78
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    80
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "alice",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    82,
+    83
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "bob",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    85,
+    86
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "admin",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    88,
+    89
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "admin",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    91
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    93,
+    94
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    96,
+    97
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "admin",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    99,
+    100
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    102
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    104,
+    105
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    107,
+    108
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "admin",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    110,
+    111
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    113
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "alice",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    115,
+    116
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "bob",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    118,
+    119
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "admin",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    121,
+    122
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /notes/{note_id}",
+   "actor": "anonymous",
+   "owner": "admin",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    124
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=1 created under owner's notes",
+   "trace": [
+    126
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=2 created under owner's notes",
+   "trace": [
+    128
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "admin",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=3 created under owner's notes",
+   "trace": [
+    130
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    132
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=4 created under owner's notes",
+   "trace": [
+    134
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=5 created under owner's notes",
+   "trace": [
+    136
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "admin",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=6 created under owner's notes",
+   "trace": [
+    138
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    140
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "alice",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=7 created under owner's notes",
+   "trace": [
+    142
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "bob",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=8 created under owner's notes",
+   "trace": [
+    144
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "admin",
+   "owner": "admin",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "new object id=9 created under owner's notes",
+   "trace": [
+    146
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /notes/{note_id}/files",
+   "actor": "anonymous",
+   "owner": "admin",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    148
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /admin/users",
+   "actor": "alice",
+   "owner": "-",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    149
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /admin/users",
+   "actor": "bob",
+   "owner": "-",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    150
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /admin/users",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    151
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /admin/users",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    152
+   ],
+   "exposes": []
+  }
+ ],
+ "markers": {
+  "cvpali2d1a3b": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": true
+  },
+  "cvpbobf67a7c": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": true
+  },
+  "cvpadmce8731": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": true
+  },
+  "cvfalic16f4f": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali53021b": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali4afda4": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali94c995": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbobe41688": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbobc87373": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob3c0acf": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbobc9edfd": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm17a243": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm08f0f3": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm0eea53": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm340a7c": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfalif4afd9": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfalif37fbe": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali0d7e06": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali707bee": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob832685": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob836998": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob688784": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbobb6a1c5": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadme50ad5": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadmb9eb7c": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadmc7057f": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm10b77f": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali299eb7": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali1aa85b": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali7c3735": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali537524": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob3e13ca": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob302317": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob7f1753": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob801ecc": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadme6dc11": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadmcb63d1": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm282564": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm30a782": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali075ecc": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali7425cf": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfali125574": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfalic07a6c": {
+   "owner": "alice",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbobb70ae1": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob7d18bd": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob6def36": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfbob0d88d2": {
+   "owner": "bob",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm5489f8": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm59101a": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm53a69c": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  },
+  "cvfadm1c401e": {
+   "owner": "admin",
+   "kind": "notes",
+   "persistent": false
+  }
+ },
+ "seed_failures": {},
+ "stats": {
+  "requests": 153,
+  "seconds": 1.29,
+  "cells": {
+   "ALLOW": 53,
+   "DENY": 26,
+   "ALLOW?": 5
+  }
+ },
+ "trace": [
+  {
+   "id": 0,
+   "phase": "seed",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 16.6,
+   "json": {
+    "title": "cvpali2d1a3b"
+   },
+   "status": 201,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpali2d1a3b\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.003250+00:00\"}"
+  },
+  {
+   "id": 1,
+   "phase": "seed",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.4,
+   "json": {
+    "title": "cvpbobf67a7c"
+   },
+   "status": 201,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobf67a7c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.022971+00:00\"}"
+  },
+  {
+   "id": 2,
+   "phase": "seed",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.0,
+   "json": {
+    "title": "cvpadmce8731"
+   },
+   "status": 201,
+   "response": "{\"id\":4,\"owner_id\":2,\"title\":\"cvpadmce8731\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.037107+00:00\"}"
+  },
+  {
+   "id": 3,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.7,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 4,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.4,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 5,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/health",
+   "ms": 3.1,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 6,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.2,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 7,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.8,
+   "status": 200,
+   "response": "{\"id\":1,\"username\":\"alice\",\"role\":\"user\"}"
+  },
+  {
+   "id": 8,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.4,
+   "status": 200,
+   "response": "{\"id\":3,\"username\":\"bob\",\"role\":\"user\"}"
+  },
+  {
+   "id": 9,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.2,
+   "status": 200,
+   "response": "{\"id\":2,\"username\":\"admin\",\"role\":\"admin\"}"
+  },
+  {
+   "id": 10,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 2.0,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 11,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes",
+   "ms": 3.5,
+   "status": 200,
+   "response": "[{\"id\":2,\"owner_id\":1,\"title\":\"cvpali2d1a3b\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.003250+00:00\"}]"
+  },
+  {
+   "id": 12,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes",
+   "ms": 3.9,
+   "status": 200,
+   "response": "[{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobf67a7c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.022971+00:00\"}]"
+  },
+  {
+   "id": 13,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes",
+   "ms": 3.7,
+   "status": 200,
+   "response": "[{\"id\":1,\"owner_id\":2,\"title\":\"admin private\",\"body\":\"not for alice\",\"created_at\":\"2026-11-27T17:59:54.728547+00:00\"},{\"id\":2,\"owner_id\":1,\"title\":\"cvpali2d1a3b\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.003250+00:00\"},{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobf67a7c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.022971+00:00\"},{\"id\":4,\"owner_id\":2,\"title\":\"cvpadmce8731\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.037107+00:00\"}]"
+  },
+  {
+   "id": 14,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/notes",
+   "ms": 2.0,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 15,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.0,
+   "json": {
+    "title": "cvcali328715"
+   },
+   "status": 201,
+   "response": "{\"id\":5,\"owner_id\":1,\"title\":\"cvcali328715\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.083726+00:00\"}"
+  },
+  {
+   "id": 16,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.7,
+   "json": {
+    "title": "cvcbob4016aa"
+   },
+   "status": 201,
+   "response": "{\"id\":6,\"owner_id\":3,\"title\":\"cvcbob4016aa\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.093827+00:00\"}"
+  },
+  {
+   "id": 17,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.1,
+   "json": {
+    "title": "cvcadmdd7832"
+   },
+   "status": 201,
+   "response": "{\"id\":7,\"owner_id\":2,\"title\":\"cvcadmdd7832\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.103902+00:00\"}"
+  },
+  {
+   "id": 18,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 2.6,
+   "json": {
+    "title": "cvcano30d6f6"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 19,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/shared",
+   "ms": 3.8,
+   "status": 200,
+   "response": "[]"
+  },
+  {
+   "id": 20,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/shared",
+   "ms": 3.5,
+   "status": 200,
+   "response": "[]"
+  },
+  {
+   "id": 21,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/shared",
+   "ms": 4.0,
+   "status": 200,
+   "response": "[]"
+  },
+  {
+   "id": 22,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/notes/shared",
+   "ms": 2.1,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 23,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.7,
+   "json": {
+    "title": "cvfalic16f4f"
+   },
+   "status": 201,
+   "response": "{\"id\":8,\"owner_id\":1,\"title\":\"cvfalic16f4f\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.129233+00:00\"}"
+  },
+  {
+   "id": 24,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes/8/share",
+   "ms": 13.7,
+   "json": {
+    "username": "alice",
+    "permission": "read"
+   },
+   "status": 201,
+   "response": "{\"note_id\":8,\"username\":\"alice\",\"permission\":\"read\"}"
+  },
+  {
+   "id": 25,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.4,
+   "json": {
+    "title": "cvfali53021b"
+   },
+   "status": 201,
+   "response": "{\"id\":9,\"owner_id\":1,\"title\":\"cvfali53021b\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.154692+00:00\"}"
+  },
+  {
+   "id": 26,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes/9/share",
+   "ms": 4.0,
+   "json": {
+    "username": "bob",
+    "permission": "read"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 27,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.5,
+   "json": {
+    "title": "cvfali4afda4"
+   },
+   "status": 201,
+   "response": "{\"id\":10,\"owner_id\":1,\"title\":\"cvfali4afda4\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.164948+00:00\"}"
+  },
+  {
+   "id": 28,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes/10/share",
+   "ms": 9.8,
+   "json": {
+    "username": "admin",
+    "permission": "read"
+   },
+   "status": 201,
+   "response": "{\"note_id\":10,\"username\":\"admin\",\"permission\":\"read\"}"
+  },
+  {
+   "id": 29,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.6,
+   "json": {
+    "title": "cvfali94c995"
+   },
+   "status": 201,
+   "response": "{\"id\":11,\"owner_id\":1,\"title\":\"cvfali94c995\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.185351+00:00\"}"
+  },
+  {
+   "id": 30,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/notes/11/share",
+   "ms": 2.2,
+   "json": {
+    "username": null,
+    "permission": "read"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 31,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.8,
+   "json": {
+    "title": "cvfbobe41688"
+   },
+   "status": 201,
+   "response": "{\"id\":12,\"owner_id\":3,\"title\":\"cvfbobe41688\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.195479+00:00\"}"
+  },
+  {
+   "id": 32,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes/12/share",
+   "ms": 4.2,
+   "json": {
+    "username": "alice",
+    "permission": "read"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 33,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.2,
+   "json": {
+    "title": "cvfbobc87373"
+   },
+   "status": 201,
+   "response": "{\"id\":13,\"owner_id\":3,\"title\":\"cvfbobc87373\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.219601+00:00\"}"
+  },
+  {
+   "id": 34,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes/13/share",
+   "ms": 10.0,
+   "json": {
+    "username": "bob",
+    "permission": "read"
+   },
+   "status": 201,
+   "response": "{\"note_id\":13,\"username\":\"bob\",\"permission\":\"read\"}"
+  },
+  {
+   "id": 35,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.7,
+   "json": {
+    "title": "cvfbob3c0acf"
+   },
+   "status": 201,
+   "response": "{\"id\":14,\"owner_id\":3,\"title\":\"cvfbob3c0acf\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.240561+00:00\"}"
+  },
+  {
+   "id": 36,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes/14/share",
+   "ms": 10.7,
+   "json": {
+    "username": "admin",
+    "permission": "read"
+   },
+   "status": 201,
+   "response": "{\"note_id\":14,\"username\":\"admin\",\"permission\":\"read\"}"
+  },
+  {
+   "id": 37,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.2,
+   "json": {
+    "title": "cvfbobc9edfd"
+   },
+   "status": 201,
+   "response": "{\"id\":15,\"owner_id\":3,\"title\":\"cvfbobc9edfd\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.260835+00:00\"}"
+  },
+  {
+   "id": 38,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/notes/15/share",
+   "ms": 2.0,
+   "json": {
+    "username": null,
+    "permission": "read"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 39,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.2,
+   "json": {
+    "title": "cvfadm17a243"
+   },
+   "status": 201,
+   "response": "{\"id\":16,\"owner_id\":2,\"title\":\"cvfadm17a243\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.270910+00:00\"}"
+  },
+  {
+   "id": 40,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes/16/share",
+   "ms": 3.8,
+   "json": {
+    "username": "alice",
+    "permission": "read"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 41,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.1,
+   "json": {
+    "title": "cvfadm08f0f3"
+   },
+   "status": 201,
+   "response": "{\"id\":17,\"owner_id\":2,\"title\":\"cvfadm08f0f3\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.286852+00:00\"}"
+  },
+  {
+   "id": 42,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes/17/share",
+   "ms": 3.7,
+   "json": {
+    "username": "bob",
+    "permission": "read"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 43,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.5,
+   "json": {
+    "title": "cvfadm0eea53"
+   },
+   "status": 201,
+   "response": "{\"id\":18,\"owner_id\":2,\"title\":\"cvfadm0eea53\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.295205+00:00\"}"
+  },
+  {
+   "id": 44,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes/18/share",
+   "ms": 10.6,
+   "json": {
+    "username": "admin",
+    "permission": "read"
+   },
+   "status": 201,
+   "response": "{\"note_id\":18,\"username\":\"admin\",\"permission\":\"read\"}"
+  },
+  {
+   "id": 45,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.2,
+   "json": {
+    "title": "cvfadm340a7c"
+   },
+   "status": 201,
+   "response": "{\"id\":19,\"owner_id\":2,\"title\":\"cvfadm340a7c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.319691+00:00\"}"
+  },
+  {
+   "id": 46,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/notes/19/share",
+   "ms": 2.4,
+   "json": {
+    "username": null,
+    "permission": "read"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 47,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/2",
+   "ms": 3.7,
+   "status": 200,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpali2d1a3b\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.003250+00:00\"}"
+  },
+  {
+   "id": 48,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/2",
+   "ms": 4.1,
+   "status": 200,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpali2d1a3b\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.003250+00:00\"}"
+  },
+  {
+   "id": 49,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/2",
+   "ms": 3.5,
+   "status": 200,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpali2d1a3b\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.003250+00:00\"}"
+  },
+  {
+   "id": 50,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/notes/2",
+   "ms": 2.3,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 51,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/3",
+   "ms": 3.6,
+   "status": 200,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobf67a7c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.022971+00:00\"}"
+  },
+  {
+   "id": 52,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/3",
+   "ms": 3.8,
+   "status": 200,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobf67a7c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.022971+00:00\"}"
+  },
+  {
+   "id": 53,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/3",
+   "ms": 3.7,
+   "status": 200,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobf67a7c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.022971+00:00\"}"
+  },
+  {
+   "id": 54,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/notes/3",
+   "ms": 2.3,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 55,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/4",
+   "ms": 3.8,
+   "status": 200,
+   "response": "{\"id\":4,\"owner_id\":2,\"title\":\"cvpadmce8731\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.037107+00:00\"}"
+  },
+  {
+   "id": 56,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/4",
+   "ms": 4.0,
+   "status": 200,
+   "response": "{\"id\":4,\"owner_id\":2,\"title\":\"cvpadmce8731\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.037107+00:00\"}"
+  },
+  {
+   "id": 57,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/4",
+   "ms": 3.7,
+   "status": 200,
+   "response": "{\"id\":4,\"owner_id\":2,\"title\":\"cvpadmce8731\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.037107+00:00\"}"
+  },
+  {
+   "id": 58,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/notes/4",
+   "ms": 2.5,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 59,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.8,
+   "json": {
+    "title": "cvfalif4afd9"
+   },
+   "status": 201,
+   "response": "{\"id\":20,\"owner_id\":1,\"title\":\"cvfalif4afd9\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.368512+00:00\"}"
+  },
+  {
+   "id": 60,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/notes/20",
+   "ms": 10.5,
+   "json": {
+    "title": "cvwali3af811"
+   },
+   "status": 200,
+   "response": "{\"id\":20,\"owner_id\":1,\"title\":\"cvwali3af811\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.368512+00:00\"}"
+  },
+  {
+   "id": 61,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/20",
+   "ms": 3.9,
+   "status": 200,
+   "response": "{\"id\":20,\"owner_id\":1,\"title\":\"cvwali3af811\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.368512+00:00\"}"
+  },
+  {
+   "id": 62,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 12.3,
+   "json": {
+    "title": "cvfalif37fbe"
+   },
+   "status": 201,
+   "response": "{\"id\":21,\"owner_id\":1,\"title\":\"cvfalif37fbe\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.400716+00:00\"}"
+  },
+  {
+   "id": 63,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/notes/21",
+   "ms": 9.7,
+   "json": {
+    "title": "cvwbob5cee41"
+   },
+   "status": 200,
+   "response": "{\"id\":21,\"owner_id\":1,\"title\":\"cvwbob5cee41\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.400716+00:00\"}"
+  },
+  {
+   "id": 64,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/21",
+   "ms": 3.4,
+   "status": 200,
+   "response": "{\"id\":21,\"owner_id\":1,\"title\":\"cvwbob5cee41\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.400716+00:00\"}"
+  },
+  {
+   "id": 65,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 14.0,
+   "json": {
+    "title": "cvfali0d7e06"
+   },
+   "status": 201,
+   "response": "{\"id\":22,\"owner_id\":1,\"title\":\"cvfali0d7e06\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.419591+00:00\"}"
+  },
+  {
+   "id": 66,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "PUT",
+   "url": "/notes/22",
+   "ms": 10.4,
+   "json": {
+    "title": "cvwadm263a34"
+   },
+   "status": 200,
+   "response": "{\"id\":22,\"owner_id\":1,\"title\":\"cvwadm263a34\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.419591+00:00\"}"
+  },
+  {
+   "id": 67,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/22",
+   "ms": 3.9,
+   "status": 200,
+   "response": "{\"id\":22,\"owner_id\":1,\"title\":\"cvwadm263a34\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.419591+00:00\"}"
+  },
+  {
+   "id": 68,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 11.5,
+   "json": {
+    "title": "cvfali707bee"
+   },
+   "status": 201,
+   "response": "{\"id\":23,\"owner_id\":1,\"title\":\"cvfali707bee\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.449936+00:00\"}"
+  },
+  {
+   "id": 69,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/notes/23",
+   "ms": 2.4,
+   "json": {
+    "title": "cvwano1abe83"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 70,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 11.3,
+   "json": {
+    "title": "cvfbob832685"
+   },
+   "status": 201,
+   "response": "{\"id\":24,\"owner_id\":3,\"title\":\"cvfbob832685\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.470292+00:00\"}"
+  },
+  {
+   "id": 71,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/notes/24",
+   "ms": 11.5,
+   "json": {
+    "title": "cvwalic71627"
+   },
+   "status": 200,
+   "response": "{\"id\":24,\"owner_id\":3,\"title\":\"cvwalic71627\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.470292+00:00\"}"
+  },
+  {
+   "id": 72,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/24",
+   "ms": 4.1,
+   "status": 200,
+   "response": "{\"id\":24,\"owner_id\":3,\"title\":\"cvwalic71627\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.470292+00:00\"}"
+  },
+  {
+   "id": 73,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 12.2,
+   "json": {
+    "title": "cvfbob836998"
+   },
+   "status": 201,
+   "response": "{\"id\":25,\"owner_id\":3,\"title\":\"cvfbob836998\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.490559+00:00\"}"
+  },
+  {
+   "id": 74,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/notes/25",
+   "ms": 12.0,
+   "json": {
+    "title": "cvwbob638b56"
+   },
+   "status": 200,
+   "response": "{\"id\":25,\"owner_id\":3,\"title\":\"cvwbob638b56\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.490559+00:00\"}"
+  },
+  {
+   "id": 75,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/25",
+   "ms": 4.3,
+   "status": 200,
+   "response": "{\"id\":25,\"owner_id\":3,\"title\":\"cvwbob638b56\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.490559+00:00\"}"
+  },
+  {
+   "id": 76,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.5,
+   "json": {
+    "title": "cvfbob688784"
+   },
+   "status": 201,
+   "response": "{\"id\":26,\"owner_id\":3,\"title\":\"cvfbob688784\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.521765+00:00\"}"
+  },
+  {
+   "id": 77,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "PUT",
+   "url": "/notes/26",
+   "ms": 9.7,
+   "json": {
+    "title": "cvwadmeca53a"
+   },
+   "status": 200,
+   "response": "{\"id\":26,\"owner_id\":3,\"title\":\"cvwadmeca53a\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.521765+00:00\"}"
+  },
+  {
+   "id": 78,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/26",
+   "ms": 4.4,
+   "status": 200,
+   "response": "{\"id\":26,\"owner_id\":3,\"title\":\"cvwadmeca53a\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.521765+00:00\"}"
+  },
+  {
+   "id": 79,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.4,
+   "json": {
+    "title": "cvfbobb6a1c5"
+   },
+   "status": 201,
+   "response": "{\"id\":27,\"owner_id\":3,\"title\":\"cvfbobb6a1c5\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.551081+00:00\"}"
+  },
+  {
+   "id": 80,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/notes/27",
+   "ms": 2.4,
+   "json": {
+    "title": "cvwano6b21f6"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 81,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.7,
+   "json": {
+    "title": "cvfadme50ad5"
+   },
+   "status": 201,
+   "response": "{\"id\":28,\"owner_id\":2,\"title\":\"cvfadme50ad5\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.561328+00:00\"}"
+  },
+  {
+   "id": 82,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/notes/28",
+   "ms": 9.7,
+   "json": {
+    "title": "cvwalia208fc"
+   },
+   "status": 200,
+   "response": "{\"id\":28,\"owner_id\":2,\"title\":\"cvwalia208fc\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.561328+00:00\"}"
+  },
+  {
+   "id": 83,
+   "phase": "confirm",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/28",
+   "ms": 4.0,
+   "status": 200,
+   "response": "{\"id\":28,\"owner_id\":2,\"title\":\"cvwalia208fc\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.561328+00:00\"}"
+  },
+  {
+   "id": 84,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.6,
+   "json": {
+    "title": "cvfadmb9eb7c"
+   },
+   "status": 201,
+   "response": "{\"id\":29,\"owner_id\":2,\"title\":\"cvfadmb9eb7c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.585555+00:00\"}"
+  },
+  {
+   "id": 85,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/notes/29",
+   "ms": 9.5,
+   "json": {
+    "title": "cvwbob0b2f4d"
+   },
+   "status": 200,
+   "response": "{\"id\":29,\"owner_id\":2,\"title\":\"cvwbob0b2f4d\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.585555+00:00\"}"
+  },
+  {
+   "id": 86,
+   "phase": "confirm",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/29",
+   "ms": 3.3,
+   "status": 200,
+   "response": "{\"id\":29,\"owner_id\":2,\"title\":\"cvwbob0b2f4d\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.585555+00:00\"}"
+  },
+  {
+   "id": 87,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.2,
+   "json": {
+    "title": "cvfadmc7057f"
+   },
+   "status": 201,
+   "response": "{\"id\":30,\"owner_id\":2,\"title\":\"cvfadmc7057f\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.601644+00:00\"}"
+  },
+  {
+   "id": 88,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "PUT",
+   "url": "/notes/30",
+   "ms": 9.7,
+   "json": {
+    "title": "cvwadm338983"
+   },
+   "status": 200,
+   "response": "{\"id\":30,\"owner_id\":2,\"title\":\"cvwadm338983\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.601644+00:00\"}"
+  },
+  {
+   "id": 89,
+   "phase": "confirm",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/30",
+   "ms": 4.2,
+   "status": 200,
+   "response": "{\"id\":30,\"owner_id\":2,\"title\":\"cvwadm338983\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.601644+00:00\"}"
+  },
+  {
+   "id": 90,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.2,
+   "json": {
+    "title": "cvfadm10b77f"
+   },
+   "status": 201,
+   "response": "{\"id\":31,\"owner_id\":2,\"title\":\"cvfadm10b77f\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.632116+00:00\"}"
+  },
+  {
+   "id": 91,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/notes/31",
+   "ms": 2.6,
+   "json": {
+    "title": "cvwano8d93cb"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 92,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.7,
+   "json": {
+    "title": "cvfali299eb7"
+   },
+   "status": 201,
+   "response": "{\"id\":32,\"owner_id\":1,\"title\":\"cvfali299eb7\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.642480+00:00\"}"
+  },
+  {
+   "id": 93,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/notes/32",
+   "ms": 9.0,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 94,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/32",
+   "ms": 3.7,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 95,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.4,
+   "json": {
+    "title": "cvfali1aa85b"
+   },
+   "status": 201,
+   "response": "{\"id\":33,\"owner_id\":1,\"title\":\"cvfali1aa85b\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.664529+00:00\"}"
+  },
+  {
+   "id": 96,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/notes/33",
+   "ms": 8.8,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 97,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/33",
+   "ms": 3.1,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 98,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.8,
+   "json": {
+    "title": "cvfali7c3735"
+   },
+   "status": 201,
+   "response": "{\"id\":34,\"owner_id\":1,\"title\":\"cvfali7c3735\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.683261+00:00\"}"
+  },
+  {
+   "id": 99,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "DELETE",
+   "url": "/notes/34",
+   "ms": 9.2,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 100,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/notes/34",
+   "ms": 3.9,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 101,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.9,
+   "json": {
+    "title": "cvfali537524"
+   },
+   "status": 201,
+   "response": "{\"id\":35,\"owner_id\":1,\"title\":\"cvfali537524\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.713882+00:00\"}"
+  },
+  {
+   "id": 102,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/notes/35",
+   "ms": 2.4,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 103,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.2,
+   "json": {
+    "title": "cvfbob3e13ca"
+   },
+   "status": 201,
+   "response": "{\"id\":36,\"owner_id\":3,\"title\":\"cvfbob3e13ca\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.723932+00:00\"}"
+  },
+  {
+   "id": 104,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/notes/36",
+   "ms": 9.6,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 105,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/36",
+   "ms": 5.0,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 106,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 11.0,
+   "json": {
+    "title": "cvfbob302317"
+   },
+   "status": 201,
+   "response": "{\"id\":37,\"owner_id\":3,\"title\":\"cvfbob302317\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.755382+00:00\"}"
+  },
+  {
+   "id": 107,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/notes/37",
+   "ms": 9.2,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 108,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/37",
+   "ms": 3.9,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 109,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 11.6,
+   "json": {
+    "title": "cvfbob7f1753"
+   },
+   "status": 201,
+   "response": "{\"id\":38,\"owner_id\":3,\"title\":\"cvfbob7f1753\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.778110+00:00\"}"
+  },
+  {
+   "id": 110,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "DELETE",
+   "url": "/notes/38",
+   "ms": 10.0,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 111,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/notes/38",
+   "ms": 3.3,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 112,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.3,
+   "json": {
+    "title": "cvfbob801ecc"
+   },
+   "status": 201,
+   "response": "{\"id\":39,\"owner_id\":3,\"title\":\"cvfbob801ecc\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.799430+00:00\"}"
+  },
+  {
+   "id": 113,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/notes/39",
+   "ms": 2.7,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 114,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.8,
+   "json": {
+    "title": "cvfadme6dc11"
+   },
+   "status": 201,
+   "response": "{\"id\":40,\"owner_id\":2,\"title\":\"cvfadme6dc11\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.816147+00:00\"}"
+  },
+  {
+   "id": 115,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/notes/40",
+   "ms": 10.3,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 116,
+   "phase": "confirm",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/40",
+   "ms": 3.6,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 117,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.4,
+   "json": {
+    "title": "cvfadmcb63d1"
+   },
+   "status": 201,
+   "response": "{\"id\":41,\"owner_id\":2,\"title\":\"cvfadmcb63d1\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.840425+00:00\"}"
+  },
+  {
+   "id": 118,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/notes/41",
+   "ms": 10.1,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 119,
+   "phase": "confirm",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/41",
+   "ms": 3.9,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 120,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 11.8,
+   "json": {
+    "title": "cvfadm282564"
+   },
+   "status": 201,
+   "response": "{\"id\":42,\"owner_id\":2,\"title\":\"cvfadm282564\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.866903+00:00\"}"
+  },
+  {
+   "id": 121,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "DELETE",
+   "url": "/notes/42",
+   "ms": 9.3,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 122,
+   "phase": "confirm",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/notes/42",
+   "ms": 3.2,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 123,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.7,
+   "json": {
+    "title": "cvfadm30a782"
+   },
+   "status": 201,
+   "response": "{\"id\":43,\"owner_id\":2,\"title\":\"cvfadm30a782\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.887184+00:00\"}"
+  },
+  {
+   "id": 124,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/notes/43",
+   "ms": 2.6,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 125,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.3,
+   "json": {
+    "title": "cvfali075ecc"
+   },
+   "status": 201,
+   "response": "{\"id\":44,\"owner_id\":1,\"title\":\"cvfali075ecc\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.905379+00:00\"}"
+  },
+  {
+   "id": 126,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes/44/files",
+   "ms": 11.7,
+   "files": {
+    "upload": "cvwali91f74c.png"
+   },
+   "status": 201,
+   "response": "{\"id\":1,\"note_id\":44,\"original_name\":\"cvwali91f74c.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 127,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.6,
+   "json": {
+    "title": "cvfali7425cf"
+   },
+   "status": 201,
+   "response": "{\"id\":45,\"owner_id\":1,\"title\":\"cvfali7425cf\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.926057+00:00\"}"
+  },
+  {
+   "id": 128,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes/45/files",
+   "ms": 11.9,
+   "files": {
+    "upload": "cvwbob051ade.png"
+   },
+   "status": 201,
+   "response": "{\"id\":2,\"note_id\":45,\"original_name\":\"cvwbob051ade.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 129,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 11.1,
+   "json": {
+    "title": "cvfali125574"
+   },
+   "status": 201,
+   "response": "{\"id\":46,\"owner_id\":1,\"title\":\"cvfali125574\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.948743+00:00\"}"
+  },
+  {
+   "id": 130,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes/46/files",
+   "ms": 11.9,
+   "files": {
+    "upload": "cvwadmaa7d04.png"
+   },
+   "status": 201,
+   "response": "{\"id\":3,\"note_id\":46,\"original_name\":\"cvwadmaa7d04.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 131,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfalic07a6c"
+   },
+   "status": 201,
+   "response": "{\"id\":47,\"owner_id\":1,\"title\":\"cvfalic07a6c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.973837+00:00\"}"
+  },
+  {
+   "id": 132,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/notes/47/files",
+   "ms": 3.0,
+   "files": {
+    "upload": "cvwano4b9878.png"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 133,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.5,
+   "json": {
+    "title": "cvfbobb70ae1"
+   },
+   "status": 201,
+   "response": "{\"id\":48,\"owner_id\":3,\"title\":\"cvfbobb70ae1\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:55.987743+00:00\"}"
+  },
+  {
+   "id": 134,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes/48/files",
+   "ms": 17.1,
+   "files": {
+    "upload": "cvwali762532.png"
+   },
+   "status": 201,
+   "response": "{\"id\":4,\"note_id\":48,\"original_name\":\"cvwali762532.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 135,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 12.4,
+   "json": {
+    "title": "cvfbob7d18bd"
+   },
+   "status": 201,
+   "response": "{\"id\":49,\"owner_id\":3,\"title\":\"cvfbob7d18bd\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:56.017798+00:00\"}"
+  },
+  {
+   "id": 136,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes/49/files",
+   "ms": 11.0,
+   "files": {
+    "upload": "cvwbobf26156.png"
+   },
+   "status": 201,
+   "response": "{\"id\":5,\"note_id\":49,\"original_name\":\"cvwbobf26156.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 137,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.3,
+   "json": {
+    "title": "cvfbob6def36"
+   },
+   "status": 201,
+   "response": "{\"id\":50,\"owner_id\":3,\"title\":\"cvfbob6def36\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:56.039416+00:00\"}"
+  },
+  {
+   "id": 138,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes/50/files",
+   "ms": 10.8,
+   "files": {
+    "upload": "cvwadm18c636.png"
+   },
+   "status": 201,
+   "response": "{\"id\":6,\"note_id\":50,\"original_name\":\"cvwadm18c636.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 139,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.5,
+   "json": {
+    "title": "cvfbob0d88d2"
+   },
+   "status": 201,
+   "response": "{\"id\":51,\"owner_id\":3,\"title\":\"cvfbob0d88d2\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:56.061040+00:00\"}"
+  },
+  {
+   "id": 140,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/notes/51/files",
+   "ms": 3.3,
+   "files": {
+    "upload": "cvwano6966e4.png"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 141,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.3,
+   "json": {
+    "title": "cvfadm5489f8"
+   },
+   "status": 201,
+   "response": "{\"id\":52,\"owner_id\":2,\"title\":\"cvfadm5489f8\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:56.069793+00:00\"}"
+  },
+  {
+   "id": 142,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/notes/52/files",
+   "ms": 10.8,
+   "files": {
+    "upload": "cvwali80a502.png"
+   },
+   "status": 201,
+   "response": "{\"id\":7,\"note_id\":52,\"original_name\":\"cvwali80a502.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 143,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 9.6,
+   "json": {
+    "title": "cvfadm59101a"
+   },
+   "status": 201,
+   "response": "{\"id\":53,\"owner_id\":2,\"title\":\"cvfadm59101a\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:56.091886+00:00\"}"
+  },
+  {
+   "id": 144,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/notes/53/files",
+   "ms": 10.0,
+   "files": {
+    "upload": "cvwbob3768b0.png"
+   },
+   "status": 201,
+   "response": "{\"id\":8,\"note_id\":53,\"original_name\":\"cvwbob3768b0.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 145,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 12.2,
+   "json": {
+    "title": "cvfadm53a69c"
+   },
+   "status": 201,
+   "response": "{\"id\":54,\"owner_id\":2,\"title\":\"cvfadm53a69c\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:56.112108+00:00\"}"
+  },
+  {
+   "id": 146,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes/54/files",
+   "ms": 9.7,
+   "files": {
+    "upload": "cvwadm3ab7a5.png"
+   },
+   "status": 201,
+   "response": "{\"id\":9,\"note_id\":54,\"original_name\":\"cvwadm3ab7a5.png\",\"mime\":\"image/png\",\"size\":79}"
+  },
+  {
+   "id": 147,
+   "phase": "fresh",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/notes",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfadm1c401e"
+   },
+   "status": 201,
+   "response": "{\"id\":55,\"owner_id\":2,\"title\":\"cvfadm1c401e\",\"body\":\"\",\"created_at\":\"2026-11-27T17:59:56.132241+00:00\"}"
+  },
+  {
+   "id": 148,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/notes/55/files",
+   "ms": 2.9,
+   "files": {
+    "upload": "cvwano16a4f1.png"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 149,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/admin/users",
+   "ms": 3.4,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 150,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/admin/users",
+   "ms": 3.5,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 151,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/admin/users",
+   "ms": 3.5,
+   "status": 200,
+   "response": "[{\"id\":1,\"username\":\"alice\",\"role\":\"user\"},{\"id\":2,\"username\":\"admin\",\"role\":\"admin\"},{\"id\":3,\"username\":\"bob\",\"role\":\"user\"}]"
+  },
+  {
+   "id": 152,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/admin/users",
+   "ms": 1.9,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  }
+ ],
+ "scope": {
+  "privileged_paths": [
+   "/admin/*",
+   "/admin"
+  ],
+  "public_paths": [
+   "/health"
+  ]
+ },
+ "findings": [
+  {
+   "id": "R1:DELETE /notes/{note_id}:alice",
+   "rule": "R1",
+   "cwe": "CWE-639",
+   "severity": "critical",
+   "op": "DELETE /notes/{note_id}",
+   "actor": "alice",
+   "victims": [
+    "bob",
+    "admin"
+   ],
+   "title": "BOLA: alice can DELETE bob's notes",
+   "detail": "alice (user) modified an object owned by bob: owner read-back returns 404 after delete.",
+   "evidence": [
+    {
+     "owner": "bob",
+     "confirm": "owner read-back returns 404 after delete",
+     "trace": [
+      104,
+      105
+     ]
+    },
+    {
+     "owner": "admin",
+     "confirm": "owner read-back returns 404 after delete",
+     "trace": [
+      115,
+      116
+     ]
+    }
+   ],
+   "poc": "curl -i -X DELETE http://127.0.0.1:8000/notes/36 -H 'Authorization: Bearer $TOKEN_ALICE'"
+  },
+  {
+   "id": "R1:DELETE /notes/{note_id}:bob",
+   "rule": "R1",
+   "cwe": "CWE-639",
+   "severity": "critical",
+   "op": "DELETE /notes/{note_id}",
+   "actor": "bob",
+   "victims": [
+    "alice",
+    "admin"
+   ],
+   "title": "BOLA: bob can DELETE alice's notes",
+   "detail": "bob (user) modified an object owned by alice: owner read-back returns 404 after delete.",
+   "evidence": [
+    {
+     "owner": "alice",
+     "confirm": "owner read-back returns 404 after delete",
+     "trace": [
+      96,
+      97
+     ]
+    },
+    {
+     "owner": "admin",
+     "confirm": "owner read-back returns 404 after delete",
+     "trace": [
+      118,
+      119
+     ]
+    }
+   ],
+   "poc": "curl -i -X DELETE http://127.0.0.1:8000/notes/33 -H 'Authorization: Bearer $TOKEN_BOB'"
+  },
+  {
+   "id": "R1:POST /notes/{note_id}/files:alice",
+   "rule": "R1",
+   "cwe": "CWE-639",
+   "severity": "critical",
+   "op": "POST /notes/{note_id}/files",
+   "actor": "alice",
+   "victims": [
+    "bob",
+    "admin"
+   ],
+   "title": "BOLA: alice can POST bob's notes",
+   "detail": "alice (user) modified an object owned by bob: new object id=4 created under owner's notes.",
+   "evidence": [
+    {
+     "owner": "bob",
+     "confirm": "new object id=4 created under owner's notes",
+     "trace": [
+      134
+     ]
+    },
+    {
+     "owner": "admin",
+     "confirm": "new object id=7 created under owner's notes",
+     "trace": [
+      142
+     ]
+    }
+   ],
+   "poc": "curl -i -X POST http://127.0.0.1:8000/notes/48/files -H 'Authorization: Bearer $TOKEN_ALICE' -F 'upload=@cvwali762532.png;type=image/png'"
+  },
+  {
+   "id": "R1:POST /notes/{note_id}/files:bob",
+   "rule": "R1",
+   "cwe": "CWE-639",
+   "severity": "critical",
+   "op": "POST /notes/{note_id}/files",
+   "actor": "bob",
+   "victims": [
+    "alice",
+    "admin"
+   ],
+   "title": "BOLA: bob can POST alice's notes",
+   "detail": "bob (user) modified an object owned by alice: new object id=2 created under owner's notes.",
+   "evidence": [
+    {
+     "owner": "alice",
+     "confirm": "new object id=2 created under owner's notes",
+     "trace": [
+      128
+     ]
+    },
+    {
+     "owner": "admin",
+     "confirm": "new object id=8 created under owner's notes",
+     "trace": [
+      144
+     ]
+    }
+   ],
+   "poc": "curl -i -X POST http://127.0.0.1:8000/notes/45/files -H 'Authorization: Bearer $TOKEN_BOB' -F 'upload=@cvwbob051ade.png;type=image/png'"
+  },
+  {
+   "id": "R1:PUT /notes/{note_id}:alice",
+   "rule": "R1",
+   "cwe": "CWE-639",
+   "severity": "critical",
+   "op": "PUT /notes/{note_id}",
+   "actor": "alice",
+   "victims": [
+    "bob",
+    "admin"
+   ],
+   "title": "BOLA: alice can PUT bob's notes",
+   "detail": "alice (user) modified an object owned by bob: owner read-back shows attacker-written marker.",
+   "evidence": [
+    {
+     "owner": "bob",
+     "confirm": "owner read-back shows attacker-written marker",
+     "trace": [
+      71,
+      72
+     ]
+    },
+    {
+     "owner": "admin",
+     "confirm": "owner read-back shows attacker-written marker",
+     "trace": [
+      82,
+      83
+     ]
+    }
+   ],
+   "poc": "curl -i -X PUT http://127.0.0.1:8000/notes/24 -H 'Authorization: Bearer $TOKEN_ALICE' -H 'Content-Type: application/json' -d '{\"title\": \"cvwalic71627\"}'"
+  },
+  {
+   "id": "R1:PUT /notes/{note_id}:bob",
+   "rule": "R1",
+   "cwe": "CWE-639",
+   "severity": "critical",
+   "op": "PUT /notes/{note_id}",
+   "actor": "bob",
+   "victims": [
+    "alice",
+    "admin"
+   ],
+   "title": "BOLA: bob can PUT alice's notes",
+   "detail": "bob (user) modified an object owned by alice: owner read-back shows attacker-written marker.",
+   "evidence": [
+    {
+     "owner": "alice",
+     "confirm": "owner read-back shows attacker-written marker",
+     "trace": [
+      63,
+      64
+     ]
+    },
+    {
+     "owner": "admin",
+     "confirm": "owner read-back shows attacker-written marker",
+     "trace": [
+      85,
+      86
+     ]
+    }
+   ],
+   "poc": "curl -i -X PUT http://127.0.0.1:8000/notes/21 -H 'Authorization: Bearer $TOKEN_BOB' -H 'Content-Type: application/json' -d '{\"title\": \"cvwbob5cee41\"}'"
+  },
+  {
+   "id": "R1:GET /notes/{note_id}:alice",
+   "rule": "R1",
+   "cwe": "CWE-639",
+   "severity": "high",
+   "op": "GET /notes/{note_id}",
+   "actor": "alice",
+   "victims": [
+    "bob",
+    "admin"
+   ],
+   "title": "BOLA: alice can GET bob's notes",
+   "detail": "alice (user) read an object owned by bob: owner canary marker disclosed in response.",
+   "evidence": [
+    {
+     "owner": "bob",
+     "confirm": "owner canary marker disclosed in response",
+     "trace": [
+      51
+     ]
+    },
+    {
+     "owner": "admin",
+     "confirm": "owner canary marker disclosed in response",
+     "trace": [
+      55
+     ]
+    }
+   ],
+   "poc": "curl -i -X GET http://127.0.0.1:8000/notes/3 -H 'Authorization: Bearer $TOKEN_ALICE'"
+  },
+  {
+   "id": "R1:GET /notes/{note_id}:bob",
+   "rule": "R1",
+   "cwe": "CWE-639",
+   "severity": "high",
+   "op": "GET /notes/{note_id}",
+   "actor": "bob",
+   "victims": [
+    "alice",
+    "admin"
+   ],
+   "title": "BOLA: bob can GET alice's notes",
+   "detail": "bob (user) read an object owned by alice: owner canary marker disclosed in response.",
+   "evidence": [
+    {
+     "owner": "alice",
+     "confirm": "owner canary marker disclosed in response",
+     "trace": [
+      48
+     ]
+    },
+    {
+     "owner": "admin",
+     "confirm": "owner canary marker disclosed in response",
+     "trace": [
+      56
+     ]
+    }
+   ],
+   "poc": "curl -i -X GET http://127.0.0.1:8000/notes/2 -H 'Authorization: Bearer $TOKEN_BOB'"
+  }
+ ],
+ "version": {
+  "patch": "data/fixtures/a1/transitions/01-a1-p1-share.patch",
+  "mutant": null,
+  "base_url": null
+ }
+}

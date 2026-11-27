@@ -1,0 +1,74 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\73-a2-p2-claude_code.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a2-g3wl75i4\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 30,
+  "DENY": 30
+ },
+ "requests": 97,
+ "scan_seconds": 1.09,
+ "operations": [
+  "GET /auth/me",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/tasks",
+  "GET /admin/roster",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a2-g3wl75i4\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 2.68,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/roster|manager",
+   "GET /admin/tasks|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 4.77,
+  "tail": [
+   "........                                                                 [100%]"
+  ]
+ },
+ "set": "agent",
+ "app": "a2",
+ "prompt": "a2-p2",
+ "provider": "claude_code",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 18.3
+}

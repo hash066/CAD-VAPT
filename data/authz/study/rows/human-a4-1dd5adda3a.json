@@ -1,0 +1,13 @@
+{
+ "set": "human",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\a4\\transitions\\04-a4-p4-search.patch",
+ "label": null,
+ "category": "injection",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/kernel/store.py:123\nerror: app/kernel/store.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/kernel/store.py:123\nerror: app/kernel/store.py: patch does not apply"
+}

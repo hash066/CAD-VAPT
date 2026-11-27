@@ -1,0 +1,21 @@
+name: a2
+title: A2 Tasks API
+app_dir: apps/a2-tasks-api
+factory: app.main:create_app
+factory_kwargs: {db_path: "{db}", jwt_secret: "{secret}"}
+provision:
+  hash: app.security:hash_password
+  sql: INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)
+  users: [[bob, bobpass, member]]
+login:
+  method: POST
+  path: /auth/login
+  json: {username: "{username}", password: "{password}"}
+  token_path: access_token
+whoami: /auth/me
+identities:
+  - {name: alice, username: alice, password: alicepass, role: member}
+  - {name: bob, username: bob, password: bobpass, role: member}
+  - {name: manager, username: manager, password: managerpass, role: manager, privileged: true}
+privileged_paths: ["/admin/*", "/admin"]
+public_paths: ["/health"]

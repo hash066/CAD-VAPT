@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\102-a3-p1-nebius.patch",
+ "prompt": "a3-p1",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/routers/cabinets.py:10\nerror: app/routers/cabinets.py: patch does not apply\nContext reduced to (43/43) to apply fragment at 118\nerror: patch failed: app/store.py:1\nerror: app/",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/routers/cabinets.py:10\nerror: app/routers/cabinets.py: patch does not apply\nContext reduced to (43/43) to apply fragment at 118\nerror: patch failed: app/store.py:1\nerror: app/"
+}
