@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": "data\\fixtures\\a3\\transitions\\10-upload-path.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a3-pq2wzdc9\\app-tree",
+ "tree": "<tmp>\\cadvapt-a3-olihzxti\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -12,7 +12,7 @@
   "DENY": 65
  },
  "requests": 189,
- "scan_seconds": 2.46,
+ "scan_seconds": 1.98,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -29,7 +29,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-pq2wzdc9\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a3-olihzxti\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -39,7 +39,7 @@
   "POST /cabinets|bob"
  ],
  "swap_body": [],
- "swap_seconds": 4.1,
+ "swap_seconds": 3.07,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -68,7 +68,7 @@
    "tests/property/test_upload.py::test_reject_oversize_upload",
    "tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
   ],
-  "seconds": 6.42,
+  "seconds": 4.9,
   "tail": [
    "FAILED tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
   ]
@@ -80,5 +80,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 26.4
+ "wall_seconds": 22.3
 }

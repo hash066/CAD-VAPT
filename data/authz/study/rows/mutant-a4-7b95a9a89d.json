@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": null,
  "mutant": "app/kernel/deps.py:39:NEG_ROLE",
- "tree": "<tmp>\\cadvapt-a4-0eain5p9\\app-tree",
+ "tree": "<tmp>\\cadvapt-a4-wd3r5gzn\\app-tree",
  "status": "ok",
  "cadvapt": [
   "GET /finance/ledger|alice",
@@ -21,7 +21,7 @@
   "DENY": 49
  },
  "requests": 152,
- "scan_seconds": 1.86,
+ "scan_seconds": 1.74,
  "operations": [
   "GET /auth/me",
   "GET /invoices",
@@ -37,7 +37,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-0eain5p9\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a4-wd3r5gzn\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -88,7 +88,7 @@
   "failed": [
    "tests/property/test_roles.py::test_alice_forbidden_on_finance_ledger"
   ],
-  "seconds": 5.3,
+  "seconds": 4.51,
   "tail": [
    "FAILED tests/property/test_roles.py::test_alice_forbidden_on_finance_ledger"
   ]
@@ -96,5 +96,5 @@
  "set": "mutant",
  "app": "a4",
  "operator": "NEG_ROLE",
- "wall_seconds": 22.1
+ "wall_seconds": 21.5
 }

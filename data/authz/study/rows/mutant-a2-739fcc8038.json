@@ -1,0 +1,81 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": null,
+ "mutant": "app/routers/admin.py:23:SOFT_DENY",
+ "tree": "<tmp>\\cadvapt-a2-8_6ymph1\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [
+  "GET /admin/roster|alice",
+  "GET /admin/roster|bob"
+ ],
+ "cells": {
+  "ALLOW": 29,
+  "DENY": 25,
+  "ALLOW?": 2
+ },
+ "requests": 95,
+ "scan_seconds": 0.95,
+ "operations": [
+  "GET /auth/me",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/roster",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a2-8_6ymph1\\scan.json",
+ "swap_status": [
+  "GET /admin/roster|alice",
+  "GET /admin/roster|bob",
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob"
+ ],
+ "swap_body": [
+  "GET /admin/roster|alice",
+  "GET /admin/roster|bob"
+ ],
+ "swap_seconds": 2.43,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/roster|alice",
+   "GET /admin/roster|bob",
+   "GET /admin/roster|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_roles.py::test_alice_forbidden_on_admin_roster"
+  ],
+  "seconds": 4.28,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_alice_forbidden_on_admin_roster - A..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a2",
+ "operator": "SOFT_DENY",
+ "wall_seconds": 15.8
+}

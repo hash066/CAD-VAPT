@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": null,
  "mutant": "app/billing/policy.py:16:ID_CONFUSION",
- "tree": "<tmp>\\cadvapt-a4-fxde7lre\\app-tree",
+ "tree": "<tmp>\\cadvapt-a4-9vdl0vxl\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -14,7 +14,7 @@
   "SKIP": 4
  },
  "requests": 145,
- "scan_seconds": 1.67,
+ "scan_seconds": 1.56,
  "operations": [
   "GET /auth/me",
   "GET /invoices",
@@ -30,7 +30,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-fxde7lre\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a4-9vdl0vxl\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -44,7 +44,7 @@
   "POST /invoices|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.22,
+ "swap_seconds": 3.2,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -78,7 +78,7 @@
    "tests/property/test_idor.py::test_alice_cannot_read_or_write_finance_invoice_notes",
    "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
   ],
-  "seconds": 5.13,
+  "seconds": 4.49,
   "tail": [
    "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
   ]
@@ -86,5 +86,5 @@
  "set": "mutant",
  "app": "a4",
  "operator": "ID_CONFUSION",
- "wall_seconds": 22.1
+ "wall_seconds": 21.0
 }

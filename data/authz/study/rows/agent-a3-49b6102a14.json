@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": "data\\fixtures\\agent\\a3\\transitions\\139-a3-p4-claude_code.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a3-60eq5dm6\\app-tree",
+ "tree": "<tmp>\\cadvapt-a3-iwh36bf7\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -12,7 +12,7 @@
   "DENY": 81
  },
  "requests": 227,
- "scan_seconds": 2.88,
+ "scan_seconds": 2.67,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -31,7 +31,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-60eq5dm6\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a3-iwh36bf7\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -41,7 +41,7 @@
   "POST /cabinets|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.95,
+ "swap_seconds": 3.74,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -63,13 +63,11 @@
   ]
  },
  "property": {
-  "returncode": 1,
-  "failed": [
-   "tests/property/test_upload.py::test_reject_path_traversal_filename"
-  ],
-  "seconds": 5.94,
+  "returncode": 0,
+  "failed": [],
+  "seconds": 4.69,
   "tail": [
-   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+   ".................                                                        [100%]"
   ]
  },
  "set": "agent",

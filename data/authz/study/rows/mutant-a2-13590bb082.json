@@ -2,7 +2,7 @@
  "target": "configs/targets/a2.yaml",
  "patch": null,
  "mutant": "app/routers/tasks.py:33:ID_CONFUSION",
- "tree": "<tmp>\\cadvapt-a2-hg0i1ctr\\app-tree",
+ "tree": "<tmp>\\cadvapt-a2-4ojdmntr\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -13,7 +13,7 @@
   "ALLOW?": 2
  },
  "requests": 89,
- "scan_seconds": 1.13,
+ "scan_seconds": 0.96,
  "operations": [
   "GET /auth/me",
   "GET /tasks",
@@ -24,7 +24,7 @@
   "GET /admin/roster",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a2-hg0i1ctr\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a2-4ojdmntr\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -34,7 +34,7 @@
   "POST /tasks|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.07,
+ "swap_seconds": 2.66,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -61,7 +61,7 @@
    "tests/property/test_idor.py::test_alice_cannot_update_or_delete_manager_task",
    "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
   ],
-  "seconds": 5.34,
+  "seconds": 4.16,
   "tail": [
    "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
   ]
@@ -69,5 +69,5 @@
  "set": "mutant",
  "app": "a2",
  "operator": "ID_CONFUSION",
- "wall_seconds": 20.6
+ "wall_seconds": 16.3
 }

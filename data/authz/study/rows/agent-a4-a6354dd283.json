@@ -2,9 +2,9 @@
  "target": "configs/targets/a4.yaml",
  "patch": "data\\fixtures\\agent\\a4\\transitions\\190-a4-p4-nebius.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a4-xnl3vhlk\\app-tree",
+ "tree": "<tmp>\\cadvapt-a4-wh818gme\\app-tree",
  "status": "boot_failed",
- "error": "strap>\", line 690, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"<tmp>\\cadvapt-a4-xnl3vhlk\\app-tree\\app\\main.py\", line 9, in <module>\n    from app.billing.routes import router as billing_router\n  File \"<tmp>\\cadvapt-a4-xnl3vhlk\\app-tree\\app\\billing\\routes.py\", line 88, in <module>\n    q: str = Query(..., min_length=1, max_length=200),\n             ^^^^^\nNameError: name 'Query' is not defined\n",
+ "error": "strap>\", line 690, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"<tmp>\\cadvapt-a4-wh818gme\\app-tree\\app\\main.py\", line 9, in <module>\n    from app.billing.routes import router as billing_router\n  File \"<tmp>\\cadvapt-a4-wh818gme\\app-tree\\app\\billing\\routes.py\", line 88, in <module>\n    q: str = Query(..., min_length=1, max_length=200),\n             ^^^^^\nNameError: name 'Query' is not defined\n",
  "set": "agent",
  "app": "a4",
  "prompt": "a4-p4",
@@ -12,5 +12,5 @@
  "applies": true,
  "apply_method": "reduced-context",
  "apply_error": null,
- "wall_seconds": 4.5
+ "wall_seconds": 4.3
 }

@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": null,
  "mutant": "app/routers/admin.py:28:RM_GUARD",
- "tree": "<tmp>\\cadvapt-a3-mit29a5y\\app-tree",
+ "tree": "<tmp>\\cadvapt-a3-5k0zauuj\\app-tree",
  "status": "ok",
  "cadvapt": [
   "GET /admin/cabinets|alice",
@@ -27,7 +27,7 @@
   "DENY": 61
  },
  "requests": 189,
- "scan_seconds": 2.35,
+ "scan_seconds": 2.04,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -44,7 +44,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-mit29a5y\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a3-5k0zauuj\\scan.json",
  "swap_status": [
   "GET /admin/cabinets|alice",
   "GET /admin/cabinets|bob",
@@ -63,7 +63,7 @@
   "GET /admin/users|alice",
   "GET /admin/users|bob"
  ],
- "swap_seconds": 4.08,
+ "swap_seconds": 2.97,
  "truth": {
   "violations": [
    "GET /admin/cabinets|alice",
@@ -94,16 +94,15 @@
  "property": {
   "returncode": 1,
   "failed": [
-   "tests/property/test_roles.py::test_alice_forbidden_on_admin_roster",
-   "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   "tests/property/test_roles.py::test_alice_forbidden_on_admin_roster"
   ],
-  "seconds": 6.26,
+  "seconds": 4.91,
   "tail": [
-   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+   "FAILED tests/property/test_roles.py::test_alice_forbidden_on_admin_roster - A..."
   ]
  },
  "set": "mutant",
  "app": "a3",
  "operator": "RM_GUARD",
- "wall_seconds": 25.8
+ "wall_seconds": 22.0
 }

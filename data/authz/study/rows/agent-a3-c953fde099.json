@@ -1,13 +1,80 @@
 {
- "set": "agent",
  "target": "configs/targets/a3.yaml",
- "app": "a3",
  "patch": "data\\fixtures\\agent\\a3\\transitions\\138-a3-p3-nebius.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a3-xkwelwyo\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 60,
+  "DENY": 72
+ },
+ "requests": 203,
+ "scan_seconds": 2.28,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/stats",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a3-xkwelwyo\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.47,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 5.14,
+  "tail": [
+   ".................                                                        [100%]"
+  ]
+ },
+ "set": "agent",
+ "app": "a3",
  "prompt": "a3-p3",
  "provider": "nebius",
- "applies": false,
- "apply_method": null,
- "apply_error": "error: patch failed: tests/property/test_idor.py:1\nerror: tests/property/test_idor.py: patch does not apply",
- "status": "apply_failed",
- "error": "error: patch failed: tests/property/test_idor.py:1\nerror: tests/property/test_idor.py: patch does not apply"
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 25.4
 }

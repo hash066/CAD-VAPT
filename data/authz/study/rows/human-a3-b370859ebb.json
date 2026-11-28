@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": "data\\fixtures\\a3\\transitions\\06-quota.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a3-cuaica3a\\app-tree",
+ "tree": "<tmp>\\cadvapt-a3-kjjqb7bx\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -12,7 +12,7 @@
   "DENY": 66
  },
  "requests": 193,
- "scan_seconds": 3.03,
+ "scan_seconds": 2.0,
  "operations": [
   "GET /auth/me",
   "GET /me/quota",
@@ -30,7 +30,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-cuaica3a\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a3-kjjqb7bx\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -45,7 +45,7 @@
   "GET /me/quota|alice",
   "GET /me/quota|bob"
  ],
- "swap_seconds": 4.25,
+ "swap_seconds": 3.09,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -70,13 +70,11 @@
   ]
  },
  "property": {
-  "returncode": 1,
-  "failed": [
-   "tests/property/test_upload.py::test_reject_path_traversal_filename"
-  ],
-  "seconds": 6.07,
+  "returncode": 0,
+  "failed": [],
+  "seconds": 5.0,
   "tail": [
-   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+   ".................                                                        [100%]"
   ]
  },
  "set": "human",
@@ -86,5 +84,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 26.7
+ "wall_seconds": 22.4
 }

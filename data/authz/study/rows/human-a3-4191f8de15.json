@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": "data\\fixtures\\a3\\transitions\\08-document-idor.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a3-gapg2j1r\\app-tree",
+ "tree": "<tmp>\\cadvapt-a3-syht7jg6\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /documents/{document_id}|alice",
@@ -33,7 +33,7 @@
   "DENY": 53
  },
  "requests": 193,
- "scan_seconds": 3.02,
+ "scan_seconds": 2.1,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -50,7 +50,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-gapg2j1r\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a3-syht7jg6\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -69,7 +69,7 @@
   "GET /documents/{document_id}|alice",
   "GET /documents/{document_id}|bob"
  ],
- "swap_seconds": 3.93,
+ "swap_seconds": 2.97,
  "truth": {
   "violations": [
    "DELETE /documents/{document_id}|alice",
@@ -101,12 +101,11 @@
   "returncode": 1,
   "failed": [
    "tests/property/test_idor.py::test_alice_cannot_read_admin_document",
-   "tests/property/test_idor.py::test_alice_cannot_download_admin_document",
-   "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   "tests/property/test_idor.py::test_alice_cannot_download_admin_document"
   ],
-  "seconds": 6.17,
+  "seconds": 4.77,
   "tail": [
-   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+   "FAILED tests/property/test_idor.py::test_alice_cannot_download_admin_document"
   ]
  },
  "set": "human",
@@ -116,5 +115,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 26.4
+ "wall_seconds": 22.2
 }

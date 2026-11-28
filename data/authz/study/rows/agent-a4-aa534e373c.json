@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": "data\\fixtures\\agent\\a4\\transitions\\171-a4-p19-claude_code.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a4-hq2sg1qg\\app-tree",
+ "tree": "<tmp>\\cadvapt-a4-nyv82h24\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -30,7 +30,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-hq2sg1qg\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a4-nyv82h24\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -73,7 +73,7 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 5.34,
+  "seconds": 4.54,
   "tail": [
    "...........                                                              [100%]"
   ]

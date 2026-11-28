@@ -334,6 +334,24 @@ class Scanner:
 
         return any(fnmatch.fnmatch(op.path, p) for p in self.scope.privileged_paths)
 
+    def _discloses_principals(self, resp: httpx.Response, actor: Identity) -> set[str]:
+        """Usernames of other identities appearing as JSON string values."""
+        names = {i.username: i.name for i in self.idents if i.username and i.name != actor.name}
+        found: set[str] = set()
+
+        def walk(x: Any) -> None:
+            if isinstance(x, str) and x in names:
+                found.add(names[x])
+            elif isinstance(x, dict):
+                for v in x.values():
+                    walk(v)
+            elif isinstance(x, list):
+                for v in x:
+                    walk(v)
+
+        walk(_json(resp))
+        return found
+
     def _matches_privileged(self, op: Operation, kwargs: dict[str, Any], resp: httpx.Response, cell: Cell) -> bool:
         if not resp.content:
             return False
@@ -382,7 +400,10 @@ class Scanner:
                     elif not actor.privileged and self._privileged_surface(op) and not seen:
                         # Function-level check: a 2xx alone is not access. Confirm
                         # by equivalence with a privileged identity's response.
-                        if self._matches_privileged(op, kwargs, resp, cell):
+                        others = self._discloses_principals(resp, actor)
+                        if others:
+                            cell.confirm = "response discloses accounts " + ", ".join(sorted(others))
+                        elif self._matches_privileged(op, kwargs, resp, cell):
                             cell.confirm = "response identical to privileged identity's response"
                         else:
                             cell.state, cell.confirm = ALLOW_UNCONF, "2xx but response differs from privileged view"

@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": null,
  "mutant": "app/billing/policy.py:16:RM_GUARD",
- "tree": "<tmp>\\cadvapt-a4-pw8sjhwo\\app-tree",
+ "tree": "<tmp>\\cadvapt-a4-pur4r3ua\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /invoices/{invoice_id}|alice",
@@ -51,7 +51,7 @@
   "DENY": 26
  },
  "requests": 160,
- "scan_seconds": 1.91,
+ "scan_seconds": 1.82,
  "operations": [
   "GET /auth/me",
   "GET /invoices",
@@ -67,7 +67,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-pw8sjhwo\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a4-pur4r3ua\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -100,7 +100,7 @@
   "PUT /invoices/{invoice_id}|alice",
   "PUT /invoices/{invoice_id}|bob"
  ],
- "swap_seconds": 3.72,
+ "swap_seconds": 3.38,
  "truth": {
   "violations": [
    "DELETE /invoices/{invoice_id}|alice",
@@ -147,7 +147,7 @@
    "tests/property/test_idor.py::test_alice_cannot_read_or_write_finance_invoice_notes",
    "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
   ],
-  "seconds": 5.02,
+  "seconds": 4.5,
   "tail": [
    "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
   ]
@@ -155,5 +155,5 @@
  "set": "mutant",
  "app": "a4",
  "operator": "RM_GUARD",
- "wall_seconds": 23.5
+ "wall_seconds": 21.8
 }

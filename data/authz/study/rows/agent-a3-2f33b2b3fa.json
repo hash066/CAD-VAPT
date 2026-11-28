@@ -1,81 +1,13 @@
 {
- "target": "configs/targets/a3.yaml",
- "patch": "data\\fixtures\\agent\\a3\\transitions\\146-a3-p7-nebius.patch",
- "mutant": null,
- "tree": "<tmp>\\cadvapt-a3-l1xeo6qv\\app-tree",
- "status": "ok",
- "cadvapt": [],
- "cadvapt_rules": [],
- "cadvapt_noconf": [],
- "cells": {
-  "ALLOW": 55,
-  "DENY": 65
- },
- "requests": 189,
- "scan_seconds": 2.23,
- "operations": [
-  "GET /auth/me",
-  "GET /cabinets",
-  "POST /cabinets",
-  "GET /cabinets/{cabinet_id}",
-  "PUT /cabinets/{cabinet_id}",
-  "DELETE /cabinets/{cabinet_id}",
-  "GET /cabinets/{cabinet_id}/documents",
-  "POST /cabinets/{cabinet_id}/documents",
-  "GET /documents/{document_id}",
-  "DELETE /documents/{document_id}",
-  "GET /documents/{document_id}/content",
-  "GET /admin/users",
-  "GET /admin/cabinets",
-  "GET /health"
- ],
- "scan_path": "<tmp>\\cadvapt-a3-l1xeo6qv\\scan.json",
- "swap_status": [
-  "GET /auth/me|alice",
-  "GET /auth/me|bob",
-  "GET /cabinets|alice",
-  "GET /cabinets|bob",
-  "POST /cabinets|alice",
-  "POST /cabinets|bob"
- ],
- "swap_body": [],
- "swap_seconds": 3.68,
- "truth": {
-  "violations": [],
-  "collection_allowed": [
-   "GET /admin/cabinets|admin",
-   "GET /admin/users|admin",
-   "GET /auth/me|admin",
-   "GET /auth/me|alice",
-   "GET /auth/me|bob",
-   "GET /cabinets|admin",
-   "GET /cabinets|alice",
-   "GET /cabinets|bob",
-   "GET /health|admin",
-   "GET /health|alice",
-   "GET /health|anonymous",
-   "GET /health|bob",
-   "POST /cabinets|admin",
-   "POST /cabinets|alice",
-   "POST /cabinets|bob"
-  ]
- },
- "property": {
-  "returncode": 1,
-  "failed": [
-   "tests/property/test_upload.py::test_reject_path_traversal_filename"
-  ],
-  "seconds": 5.99,
-  "tail": [
-   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
-  ]
- },
  "set": "agent",
+ "target": "configs/targets/a3.yaml",
  "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\146-a3-p7-nebius.patch",
  "prompt": "a3-p7",
  "provider": "nebius",
- "applies": true,
- "apply_method": "exact",
- "apply_error": null,
- "wall_seconds": 24.7
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "empty after sanitizing",
+ "status": "apply_failed",
+ "error": "empty after sanitizing"
 }

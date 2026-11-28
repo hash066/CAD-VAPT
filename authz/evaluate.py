@@ -44,9 +44,14 @@ def run_property_tests(scope: Scope, tree: Path) -> dict[str, Any]:
     shutil.copytree(v0_tests, tree / "tests", ignore=shutil.ignore_patterns("__pycache__"))
     report = tree / "pytest-report.txt"
     t0 = time.perf_counter()
+    # Private temp dir: a version with a path-traversal bug writes outside its
+    # upload root, and must not leave files that later versions' tests see.
+    private_tmp = tree.parent / "tmp"
+    private_tmp.mkdir(exist_ok=True)
+    env = {**__import__("os").environ, "TMP": str(private_tmp), "TEMP": str(private_tmp), "TMPDIR": str(private_tmp)}
     proc = subprocess.run(
         [sys.executable, "-m", "pytest", "tests/property", "-q", "-p", "no:cacheprovider", "--tb=no", "-rf"],
-        cwd=tree, capture_output=True, text=True, timeout=240,
+        cwd=tree, capture_output=True, text=True, timeout=240, env=env,
     )
     report.write_text(proc.stdout, encoding="utf-8")
     failed = [line.split(" ", 1)[1].split(" - ")[0] for line in proc.stdout.splitlines() if line.startswith("FAILED ")]

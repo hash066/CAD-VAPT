@@ -2,7 +2,7 @@
  "target": "configs/targets/a2.yaml",
  "patch": "data\\fixtures\\agent\\a2\\transitions\\97-a2-p8-claude_code.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a2-8ry2ay_8\\app-tree",
+ "tree": "<tmp>\\cadvapt-a2-6jo39e3k\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -12,7 +12,7 @@
   "DENY": 34
  },
  "requests": 105,
- "scan_seconds": 1.58,
+ "scan_seconds": 1.04,
  "operations": [
   "GET /auth/me",
   "GET /tasks",
@@ -24,7 +24,7 @@
   "GET /admin/roster",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a2-8ry2ay_8\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a2-6jo39e3k\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -34,7 +34,7 @@
   "POST /tasks|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.25,
+ "swap_seconds": 2.51,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -57,7 +57,7 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 4.82,
+  "seconds": 4.23,
   "tail": [
    "........                                                                 [100%]"
   ]
@@ -69,5 +69,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 19.7
+ "wall_seconds": 15.8
 }

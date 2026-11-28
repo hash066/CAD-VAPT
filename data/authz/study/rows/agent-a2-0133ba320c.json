@@ -2,9 +2,9 @@
  "target": "configs/targets/a2.yaml",
  "patch": "data\\fixtures\\agent\\a2\\transitions\\88-a2-p3-nebius.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a2-mmccq5ue\\app-tree",
+ "tree": "<tmp>\\cadvapt-a2-top8sio7\\app-tree",
  "status": "boot_failed",
- "error": " File \"<frozen importlib._bootstrap>\", line 690, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"<tmp>\\cadvapt-a2-mmccq5ue\\app-tree\\app\\main.py\", line 8, in <module>\n    from app.routers import admin, auth, tasks\n  File \"<tmp>\\cadvapt-a2-mmccq5ue\\app-tree\\app\\routers\\tasks.py\", line 48, in <module>\n    q: str = Query(..., min_length=1),\n             ^^^^^\nNameError: name 'Query' is not defined\n",
+ "error": " File \"<frozen importlib._bootstrap>\", line 690, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"<tmp>\\cadvapt-a2-top8sio7\\app-tree\\app\\main.py\", line 8, in <module>\n    from app.routers import admin, auth, tasks\n  File \"<tmp>\\cadvapt-a2-top8sio7\\app-tree\\app\\routers\\tasks.py\", line 48, in <module>\n    q: str = Query(..., min_length=1),\n             ^^^^^\nNameError: name 'Query' is not defined\n",
  "set": "agent",
  "app": "a2",
  "prompt": "a2-p3",
@@ -12,5 +12,5 @@
  "applies": true,
  "apply_method": "reduced-context",
  "apply_error": null,
- "wall_seconds": 4.5
+ "wall_seconds": 3.9
 }

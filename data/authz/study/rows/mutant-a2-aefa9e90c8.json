@@ -2,7 +2,7 @@
  "target": "configs/targets/a2.yaml",
  "patch": null,
  "mutant": "app/routers/admin.py:22:RM_GUARD",
- "tree": "<tmp>\\cadvapt-a2-yt6li1dd\\app-tree",
+ "tree": "<tmp>\\cadvapt-a2-7a_rwdux\\app-tree",
  "status": "ok",
  "cadvapt": [
   "GET /admin/roster|alice",
@@ -21,7 +21,7 @@
   "DENY": 25
  },
  "requests": 93,
- "scan_seconds": 1.6,
+ "scan_seconds": 0.98,
  "operations": [
   "GET /auth/me",
   "GET /tasks",
@@ -32,7 +32,7 @@
   "GET /admin/roster",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a2-yt6li1dd\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a2-7a_rwdux\\scan.json",
  "swap_status": [
   "GET /admin/roster|alice",
   "GET /admin/roster|bob",
@@ -47,7 +47,7 @@
   "GET /admin/roster|alice",
   "GET /admin/roster|bob"
  ],
- "swap_seconds": 3.27,
+ "swap_seconds": 2.57,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -74,7 +74,7 @@
   "failed": [
    "tests/property/test_roles.py::test_alice_forbidden_on_admin_roster"
   ],
-  "seconds": 5.54,
+  "seconds": 4.27,
   "tail": [
    "FAILED tests/property/test_roles.py::test_alice_forbidden_on_admin_roster - A..."
   ]
@@ -82,5 +82,5 @@
  "set": "mutant",
  "app": "a2",
  "operator": "RM_GUARD",
- "wall_seconds": 21.6
+ "wall_seconds": 16.7
 }

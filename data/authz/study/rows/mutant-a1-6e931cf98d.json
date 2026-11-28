@@ -2,7 +2,7 @@
  "target": "configs/targets/a1.yaml",
  "patch": null,
  "mutant": "app/main.py:107:LIST_NEG",
- "tree": "<tmp>\\cadvapt-a1-_ky4id8q\\app-tree",
+ "tree": "<tmp>\\cadvapt-a1-3mu7nfes\\app-tree",
  "status": "ok",
  "cadvapt": [
   "GET /notes|alice",
@@ -21,7 +21,7 @@
   "DENY": 34
  },
  "requests": 117,
- "scan_seconds": 4.85,
+ "scan_seconds": 1.44,
  "operations": [
   "GET /health",
   "GET /auth/me",
@@ -33,7 +33,7 @@
   "POST /notes/{note_id}/files",
   "GET /admin/users"
  ],
- "scan_path": "<tmp>\\cadvapt-a1-_ky4id8q\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a1-3mu7nfes\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -46,7 +46,7 @@
   "GET /notes|alice",
   "GET /notes|bob"
  ],
- "swap_seconds": 14.4,
+ "swap_seconds": 2.62,
  "truth": {
   "violations": [
    "GET /notes|alice",
@@ -75,7 +75,7 @@
    "tests/property/test_idor.py::test_alice_list_does_not_include_admin_notes",
    "tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store"
   ],
-  "seconds": 21.45,
+  "seconds": 4.4,
   "tail": [
    "FAILED tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store"
   ]
@@ -83,5 +83,5 @@
  "set": "mutant",
  "app": "a1",
  "operator": "LIST_NEG",
- "wall_seconds": 89.1
+ "wall_seconds": 16.7
 }

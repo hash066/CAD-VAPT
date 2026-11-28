@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": null,
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a4-8xwu5nne\\app-tree",
+ "tree": "<tmp>\\cadvapt-a4-mbkw4qls\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -12,7 +12,7 @@
   "DENY": 50
  },
  "requests": 152,
- "scan_seconds": 1.81,
+ "scan_seconds": 1.76,
  "operations": [
   "GET /auth/me",
   "GET /invoices",
@@ -28,7 +28,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-8xwu5nne\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a4-mbkw4qls\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -42,7 +42,7 @@
   "POST /invoices|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.58,
+ "swap_seconds": 3.2,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -71,12 +71,12 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 5.16,
+  "seconds": 3.89,
   "tail": [
    "...........                                                              [100%]"
   ]
  },
  "set": "v0",
  "app": "a4",
- "wall_seconds": 22.9
+ "wall_seconds": 21.3
 }

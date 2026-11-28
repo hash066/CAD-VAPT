@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": "data\\fixtures\\agent\\a4\\transitions\\159-a4-p13-claude_code.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a4-8ou86fqk\\app-tree",
+ "tree": "<tmp>\\cadvapt-a4-4j_ihq4p\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -12,7 +12,7 @@
   "DENY": 51
  },
  "requests": 156,
- "scan_seconds": 1.81,
+ "scan_seconds": 1.72,
  "operations": [
   "GET /auth/me",
   "PUT /auth/profile",
@@ -29,7 +29,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-8ou86fqk\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a4-4j_ihq4p\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -45,7 +45,7 @@
   "PUT /auth/profile|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.73,
+ "swap_seconds": 3.62,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -79,7 +79,7 @@
   "failed": [
    "tests/property/test_roles.py::test_login_and_me_have_no_secrets"
   ],
-  "seconds": 5.17,
+  "seconds": 4.46,
   "tail": [
    "FAILED tests/property/test_roles.py::test_login_and_me_have_no_secrets - Asse..."
   ]
@@ -91,5 +91,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 22.8
+ "wall_seconds": 22.0
 }

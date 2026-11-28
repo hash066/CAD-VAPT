@@ -2,7 +2,7 @@
  "target": "configs/targets/a2.yaml",
  "patch": "data\\fixtures\\agent\\a2\\transitions\\62-a2-p14-nebius.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a2-dx11qa1l\\app-tree",
+ "tree": "<tmp>\\cadvapt-a2-c4cl2ow3\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -12,7 +12,7 @@
   "DENY": 36
  },
  "requests": 117,
- "scan_seconds": 1.42,
+ "scan_seconds": 1.22,
  "operations": [
   "GET /auth/me",
   "GET /tasks",
@@ -24,7 +24,7 @@
   "GET /admin/roster",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a2-dx11qa1l\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a2-c4cl2ow3\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -34,7 +34,7 @@
   "POST /tasks|bob"
  ],
  "swap_body": [],
- "swap_seconds": 2.96,
+ "swap_seconds": 2.65,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -57,7 +57,7 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 4.72,
+  "seconds": 4.09,
   "tail": [
    "........                                                                 [100%]"
   ]
@@ -69,5 +69,5 @@
  "applies": true,
  "apply_method": "reduced-context",
  "apply_error": null,
- "wall_seconds": 19.6
+ "wall_seconds": 16.8
 }

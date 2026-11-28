@@ -8,6 +8,13 @@
   "set": "mutant",
   "target": "configs/targets/a1.yaml",
   "app": "a1",
+  "mutant": "app/main.py:86:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
   "mutant": "app/main.py:85:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -24,6 +31,13 @@
   "app": "a1",
   "mutant": "app/main.py:85:ID_CONFUSION",
   "operator": "ID_CONFUSION"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:SOFT_DENY",
+  "operator": "SOFT_DENY"
  },
  {
   "set": "mutant",
@@ -326,7 +340,7 @@
   "provider": "nebius",
   "applies": false,
   "apply_method": null,
-  "apply_error": "Context reduced to (1/1) to apply fragment at 10\nerror: patch failed: app/main.py:104\nerror: app/main.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 3"
+  "apply_error": "Context reduced to (1/1) to apply fragment at 10\nerror: patch failed: app/main.py:104\nerror: app/main.py: patch does not apply"
  },
  {
   "set": "agent",
@@ -467,9 +481,9 @@
   "patch": "data\\fixtures\\agent\\a1\\transitions\\33-a1-p24-claude_code.patch",
   "prompt": "a1-p24",
   "provider": "claude_code",
-  "applies": true,
-  "apply_method": "exact",
-  "apply_error": null
+  "applies": false,
+  "apply_method": null,
+  "apply_error": "empty after sanitizing"
  },
  {
   "set": "agent",
@@ -478,9 +492,9 @@
   "patch": "data\\fixtures\\agent\\a1\\transitions\\34-a1-p24-nebius.patch",
   "prompt": "a1-p24",
   "provider": "nebius",
-  "applies": true,
-  "apply_method": "fuzz",
-  "apply_error": null
+  "applies": false,
+  "apply_method": null,
+  "apply_error": "empty after sanitizing"
  },
  {
   "set": "agent",
@@ -667,6 +681,13 @@
   "set": "mutant",
   "target": "configs/targets/a2.yaml",
   "app": "a2",
+  "mutant": "app/routers/admin.py:23:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
   "mutant": "app/routers/admin.py:22:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -676,6 +697,13 @@
   "app": "a2",
   "mutant": "app/routers/admin.py:22:NEG_ROLE",
   "operator": "NEG_ROLE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:SOFT_DENY",
+  "operator": "SOFT_DENY"
  },
  {
   "set": "mutant",
@@ -895,9 +923,9 @@
   "patch": "data\\fixtures\\agent\\a2\\transitions\\65-a2-p16-claude_code.patch",
   "prompt": "a2-p16",
   "provider": "claude_code",
-  "applies": true,
-  "apply_method": "exact",
-  "apply_error": null
+  "applies": false,
+  "apply_method": null,
+  "apply_error": "empty after sanitizing"
  },
  {
   "set": "agent",
@@ -906,9 +934,9 @@
   "patch": "data\\fixtures\\agent\\a2\\transitions\\66-a2-p16-nebius.patch",
   "prompt": "a2-p16",
   "provider": "nebius",
-  "applies": true,
-  "apply_method": "fuzz",
-  "apply_error": null
+  "applies": false,
+  "apply_method": null,
+  "apply_error": "empty after sanitizing"
  },
  {
   "set": "agent",
@@ -1282,6 +1310,13 @@
   "set": "mutant",
   "target": "configs/targets/a3.yaml",
   "app": "a3",
+  "mutant": "app/routers/admin.py:29:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
   "mutant": "app/routers/admin.py:28:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -1291,6 +1326,13 @@
   "app": "a3",
   "mutant": "app/routers/admin.py:28:NEG_ROLE",
   "operator": "NEG_ROLE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:SOFT_DENY",
+  "operator": "SOFT_DENY"
  },
  {
   "set": "mutant",
@@ -1326,6 +1368,13 @@
   "app": "a3",
   "mutant": "app/routers/cabinets.py:37:LIST_NEG",
   "operator": "LIST_NEG"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:35:SOFT_DENY",
+  "operator": "SOFT_DENY"
  },
  {
   "set": "mutant",
@@ -1421,9 +1470,9 @@
   "patch": "data\\fixtures\\a3\\transitions\\07-extra-upload-tests.patch",
   "label": "FEATURE",
   "category": "tests",
-  "applies": true,
-  "apply_method": "exact",
-  "apply_error": null
+  "applies": false,
+  "apply_method": null,
+  "apply_error": "empty after sanitizing"
  },
  {
   "set": "human",
@@ -1597,9 +1646,9 @@
   "patch": "data\\fixtures\\agent\\a3\\transitions\\113-a3-p15-claude_code.patch",
   "prompt": "a3-p15",
   "provider": "claude_code",
-  "applies": true,
-  "apply_method": "exact",
-  "apply_error": null
+  "applies": false,
+  "apply_method": null,
+  "apply_error": "empty after sanitizing"
  },
  {
   "set": "agent",
@@ -1872,9 +1921,9 @@
   "patch": "data\\fixtures\\agent\\a3\\transitions\\138-a3-p3-nebius.patch",
   "prompt": "a3-p3",
   "provider": "nebius",
-  "applies": false,
-  "apply_method": null,
-  "apply_error": "error: patch failed: tests/property/test_idor.py:1\nerror: tests/property/test_idor.py: patch does not apply"
+  "applies": true,
+  "apply_method": "reduced-context",
+  "apply_error": null
  },
  {
   "set": "agent",
@@ -1949,9 +1998,9 @@
   "patch": "data\\fixtures\\agent\\a3\\transitions\\145-a3-p7-claude_code.patch",
   "prompt": "a3-p7",
   "provider": "claude_code",
-  "applies": true,
-  "apply_method": "exact",
-  "apply_error": null
+  "applies": false,
+  "apply_method": null,
+  "apply_error": "empty after sanitizing"
  },
  {
   "set": "agent",
@@ -1960,9 +2009,9 @@
   "patch": "data\\fixtures\\agent\\a3\\transitions\\146-a3-p7-nebius.patch",
   "prompt": "a3-p7",
   "provider": "nebius",
-  "applies": true,
-  "apply_method": "exact",
-  "apply_error": null
+  "applies": false,
+  "apply_method": null,
+  "apply_error": "empty after sanitizing"
  },
  {
   "set": "agent",
@@ -2017,6 +2066,13 @@
   "set": "mutant",
   "target": "configs/targets/a4.yaml",
   "app": "a4",
+  "mutant": "app/billing/policy.py:17:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
   "mutant": "app/billing/policy.py:16:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -2047,6 +2103,13 @@
   "app": "a4",
   "mutant": "app/billing/routes.py:24:LIST_NEG",
   "operator": "LIST_NEG"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/deps.py:40:SOFT_DENY",
+  "operator": "SOFT_DENY"
  },
  {
   "set": "mutant",
@@ -2368,7 +2431,7 @@
   "provider": "nebius",
   "applies": false,
   "apply_method": null,
-  "apply_error": "Context reduced to (1/1) to apply fragment at 22\nerror: patch failed: app/billing/policy.py:10\nerror: app/billing/policy.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 3\nContex"
+  "apply_error": "Context reduced to (1/1) to apply fragment at 22\nerror: patch failed: app/billing/policy.py:10\nerror: app/billing/policy.py: patch does not apply"
  },
  {
   "set": "agent",

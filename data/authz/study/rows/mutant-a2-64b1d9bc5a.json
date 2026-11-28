@@ -2,7 +2,7 @@
  "target": "configs/targets/a2.yaml",
  "patch": null,
  "mutant": "app/routers/tasks.py:33:RM_GUARD",
- "tree": "<tmp>\\cadvapt-a2-aidg7akl\\app-tree",
+ "tree": "<tmp>\\cadvapt-a2-pa713c9d\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /tasks/{task_id}|alice",
@@ -33,7 +33,7 @@
   "DENY": 15
  },
  "requests": 101,
- "scan_seconds": 1.31,
+ "scan_seconds": 1.14,
  "operations": [
   "GET /auth/me",
   "GET /tasks",
@@ -44,7 +44,7 @@
   "GET /admin/roster",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a2-aidg7akl\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a2-pa713c9d\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -63,7 +63,7 @@
   "PUT /tasks/{task_id}|alice",
   "PUT /tasks/{task_id}|bob"
  ],
- "swap_seconds": 3.32,
+ "swap_seconds": 2.67,
  "truth": {
   "violations": [
    "DELETE /tasks/{task_id}|alice",
@@ -97,7 +97,7 @@
    "tests/property/test_idor.py::test_alice_cannot_update_or_delete_manager_task",
    "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
   ],
-  "seconds": 6.02,
+  "seconds": 4.3,
   "tail": [
    "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
   ]
@@ -105,5 +105,5 @@
  "set": "mutant",
  "app": "a2",
  "operator": "RM_GUARD",
- "wall_seconds": 21.7
+ "wall_seconds": 16.7
 }

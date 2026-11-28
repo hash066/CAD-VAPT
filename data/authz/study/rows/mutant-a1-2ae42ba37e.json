@@ -2,7 +2,7 @@
  "target": "configs/targets/a1.yaml",
  "patch": null,
  "mutant": "app/main.py:153:RM_GUARD",
- "tree": "<tmp>\\cadvapt-a1-q0to3raz\\app-tree",
+ "tree": "<tmp>\\cadvapt-a1-nk4qsfiu\\app-tree",
  "status": "ok",
  "cadvapt": [
   "GET /admin/users|alice",
@@ -21,7 +21,7 @@
   "DENY": 32
  },
  "requests": 117,
- "scan_seconds": 4.96,
+ "scan_seconds": 1.41,
  "operations": [
   "GET /health",
   "GET /auth/me",
@@ -33,7 +33,7 @@
   "POST /notes/{note_id}/files",
   "GET /admin/users"
  ],
- "scan_path": "<tmp>\\cadvapt-a1-q0to3raz\\scan.json",
+ "scan_path": "<tmp>\\cadvapt-a1-nk4qsfiu\\scan.json",
  "swap_status": [
   "GET /admin/users|alice",
   "GET /admin/users|bob",
@@ -48,7 +48,7 @@
   "GET /admin/users|alice",
   "GET /admin/users|bob"
  ],
- "swap_seconds": 15.14,
+ "swap_seconds": 2.51,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -75,7 +75,7 @@
   "failed": [
    "tests/property/test_idor.py::test_alice_forbidden_on_admin_users"
   ],
-  "seconds": 23.6,
+  "seconds": 4.43,
   "tail": [
    "FAILED tests/property/test_idor.py::test_alice_forbidden_on_admin_users - Ass..."
   ]
@@ -83,5 +83,5 @@
  "set": "mutant",
  "app": "a1",
  "operator": "RM_GUARD",
- "wall_seconds": 91.3
+ "wall_seconds": 17.5
 }
