@@ -1,0 +1,90 @@
+{
+ "target": "configs/targets/a4.yaml",
+ "patch": null,
+ "mutant": "app/billing/policy.py:16:ID_CONFUSION",
+ "tree": "<tmp>\\cadvapt-a4-fxde7lre\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 37,
+  "DENY": 56,
+  "ALLOW?": 3,
+  "SKIP": 4
+ },
+ "requests": 145,
+ "scan_seconds": 1.67,
+ "operations": [
+  "GET /auth/me",
+  "GET /invoices",
+  "POST /invoices",
+  "GET /invoices/{invoice_id}",
+  "PUT /invoices/{invoice_id}",
+  "DELETE /invoices/{invoice_id}",
+  "POST /billing/checkout",
+  "GET /billing/status",
+  "GET /finance/ledger",
+  "GET /invoices/{invoice_id}/notes",
+  "POST /invoices/{invoice_id}/notes",
+  "GET /invoices/{invoice_id}/notes/{note_id}",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a4-fxde7lre\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /billing/status|alice",
+  "GET /billing/status|bob",
+  "GET /invoices|alice",
+  "GET /invoices|bob",
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /invoices|alice",
+  "POST /invoices|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.22,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|finance",
+   "GET /billing/status|alice",
+   "GET /billing/status|bob",
+   "GET /billing/status|finance",
+   "GET /finance/ledger|finance",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|finance",
+   "GET /invoices|alice",
+   "GET /invoices|bob",
+   "GET /invoices|finance",
+   "POST /billing/checkout|alice",
+   "POST /billing/checkout|bob",
+   "POST /billing/checkout|finance",
+   "POST /invoices|alice",
+   "POST /invoices|bob",
+   "POST /invoices|finance"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_finance_invoice",
+   "tests/property/test_idor.py::test_alice_cannot_update_or_delete_finance_invoice",
+   "tests/property/test_idor.py::test_alice_cannot_read_or_write_finance_invoice_notes",
+   "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
+  ],
+  "seconds": 5.13,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a4",
+ "operator": "ID_CONFUSION",
+ "wall_seconds": 22.1
+}

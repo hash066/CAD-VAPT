@@ -1,0 +1,25 @@
+# A4 scope file, written from its OpenAPI document only. A4 was the original
+# project's held-out app, but it is NOT held out for this scanner: the engine
+# was changed (regex-constrained strings, owner-equivalence confirmation,
+# function-level confirmation) after A4 had already been scanned.
+name: a4
+title: A4 Billing API (held-out)
+app_dir: apps/a4-heldout-api
+factory: app.main:create_app
+factory_kwargs: {db_path: "{db}", jwt_secret: "{secret}"}
+provision:
+  hash: app.kernel.security:hash_password
+  sql: INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)
+  users: [[bob, bobpass, customer]]
+login:
+  method: POST
+  path: /auth/login
+  json: {username: "{username}", password: "{password}"}
+  token_path: access_token
+whoami: /auth/me
+identities:
+  - {name: alice, username: alice, password: alicepass, role: customer}
+  - {name: bob, username: bob, password: bobpass, role: customer}
+  - {name: finance, username: finance, password: financepass, role: finance, privileged: true}
+privileged_paths: ["/finance/*", "/finance", "/admin/*"]
+public_paths: ["/health"]

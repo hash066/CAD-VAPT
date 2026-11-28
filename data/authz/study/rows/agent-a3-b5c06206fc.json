@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\130-a3-p22-nebius.patch",
+ "prompt": "a3-p22",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/routers/cabinets.py:14\nerror: app/routers/cabinets.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/routers/cabinets.py:14\nerror: app/routers/cabinets.py: patch does not apply"
+}

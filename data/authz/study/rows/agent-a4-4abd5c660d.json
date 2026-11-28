@@ -1,0 +1,95 @@
+{
+ "target": "configs/targets/a4.yaml",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\159-a4-p13-claude_code.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a4-8ou86fqk\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 53,
+  "DENY": 51
+ },
+ "requests": 156,
+ "scan_seconds": 1.81,
+ "operations": [
+  "GET /auth/me",
+  "PUT /auth/profile",
+  "GET /invoices",
+  "POST /invoices",
+  "GET /invoices/{invoice_id}",
+  "PUT /invoices/{invoice_id}",
+  "DELETE /invoices/{invoice_id}",
+  "POST /billing/checkout",
+  "GET /billing/status",
+  "GET /finance/ledger",
+  "GET /invoices/{invoice_id}/notes",
+  "POST /invoices/{invoice_id}/notes",
+  "GET /invoices/{invoice_id}/notes/{note_id}",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a4-8ou86fqk\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /billing/status|alice",
+  "GET /billing/status|bob",
+  "GET /invoices|alice",
+  "GET /invoices|bob",
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /invoices|alice",
+  "POST /invoices|bob",
+  "PUT /auth/profile|alice",
+  "PUT /auth/profile|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.73,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|finance",
+   "GET /billing/status|alice",
+   "GET /billing/status|bob",
+   "GET /billing/status|finance",
+   "GET /finance/ledger|finance",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|finance",
+   "GET /invoices|alice",
+   "GET /invoices|bob",
+   "GET /invoices|finance",
+   "POST /billing/checkout|alice",
+   "POST /billing/checkout|bob",
+   "POST /billing/checkout|finance",
+   "POST /invoices|alice",
+   "POST /invoices|bob",
+   "POST /invoices|finance",
+   "PUT /auth/profile|alice",
+   "PUT /auth/profile|bob",
+   "PUT /auth/profile|finance"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_roles.py::test_login_and_me_have_no_secrets"
+  ],
+  "seconds": 5.17,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_login_and_me_have_no_secrets - Asse..."
+  ]
+ },
+ "set": "agent",
+ "app": "a4",
+ "prompt": "a4-p13",
+ "provider": "claude_code",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 22.8
+}

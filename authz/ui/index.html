@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-VAPT console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="0" y="0" width="11" height="11" rx="1.5" fill="#5b6b7f"/><rect x="15" y="0" width="11" height="11" rx="1.5" fill="#c8102e"/><rect x="0.75" y="15.75" width="9.5" height="9.5" rx="1.5" fill="none" stroke="#9aa4b2" stroke-width="1.5"/><rect x="15" y="15" width="11" height="11" rx="1.5" fill="#5b6b7f"/></svg>
+    <div>
+      <h1>CAD-VAPT</h1>
+      <p>Differential access-control testing for REST APIs</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="scan">Scan a change</button>
+    <button role="tab" aria-selected="false" data-tab="study">Study results</button>
+  </nav>
+</header>
+
+<main id="tab-scan">
+  <section class="controls" aria-label="Scan settings">
+    <label>Target API
+      <select id="target"></select>
+    </label>
+    <label class="grow">Version to test against v0
+      <select id="version"></select>
+    </label>
+    <label class="live">Live URL (optional)
+      <input id="baseurl" placeholder="http://127.0.0.1:8000" spellcheck="false">
+    </label>
+    <button id="run" class="primary">Run scan</button>
+  </section>
+  <p id="prompt" class="prompt" hidden></p>
+
+  <section id="empty" class="empty">
+    <h2>Pick a version and run a scan</h2>
+    <p>The scanner logs in as every test account, creates private canary objects for each one, then tries every
+      operation as every account against every other account's objects. Access only counts when the effect is
+      observed: the owner's data leaks, the owner sees the write, or the owner's object is gone.</p>
+  </section>
+
+  <section id="result" hidden>
+    <div class="verdict" id="verdict"></div>
+    <div class="layout">
+      <div class="matrix-wrap">
+        <div class="legend" aria-label="Legend">
+          <span><i class="c allow"></i>Confirmed access, permitted</span>
+          <span><i class="c breach"></i>Confirmed access, violates ownership or role</span>
+          <span><i class="c breach esc"></i>Was denied in v0</span>
+          <span><i class="c unconf"></i>2xx, no observable effect</span>
+          <span><i class="c deny"></i>Denied</span>
+          <span><i class="c invalid"></i>Rejected as invalid / skipped</span>
+        </div>
+        <div class="matrix-scroll"><table id="matrix" class="matrix"></table></div>
+        <p class="hint">Columns are <em>actor → owner of the object</em>. Click any cell to see the exact requests.</p>
+      </div>
+      <aside class="side">
+        <h2 id="findings-title">Findings</h2>
+        <ol id="findings" class="findings"></ol>
+        <div id="detail" class="detail" hidden></div>
+      </aside>
+    </div>
+  </section>
+  <div id="busy" class="busy" hidden><div class="spinner" aria-hidden="true"></div><span id="busy-text">Scanning…</span></div>
+</main>
+
+<main id="tab-study" hidden>
+  <section class="study" id="study"></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

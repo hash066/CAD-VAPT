@@ -1,0 +1,87 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": null,
+ "mutant": "app/main.py:107:LIST_CONFLATE",
+ "tree": "<tmp>\\cadvapt-a1-6skn9flm\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "GET /notes|alice",
+  "GET /notes|bob"
+ ],
+ "cadvapt_rules": [
+  "R4|GET /notes|alice",
+  "R4|GET /notes|bob"
+ ],
+ "cadvapt_noconf": [
+  "GET /notes|alice",
+  "GET /notes|bob"
+ ],
+ "cells": {
+  "ALLOW": 34,
+  "DENY": 34
+ },
+ "requests": 117,
+ "scan_seconds": 5.04,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a1-6skn9flm\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes|alice",
+  "POST /notes|bob"
+ ],
+ "swap_body": [
+  "GET /notes|alice",
+  "GET /notes|bob"
+ ],
+ "swap_seconds": 15.8,
+ "truth": {
+  "violations": [
+   "GET /notes|alice",
+   "GET /notes|bob"
+  ],
+  "collection_allowed": [
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_list_does_not_include_admin_notes",
+   "tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store"
+  ],
+  "seconds": 22.45,
+  "tail": [
+   "FAILED tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store"
+  ]
+ },
+ "set": "mutant",
+ "app": "a1",
+ "operator": "LIST_CONFLATE",
+ "wall_seconds": 90.7
+}

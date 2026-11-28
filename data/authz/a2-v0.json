@@ -1,0 +1,2009 @@
+{
+ "schema": "cad-vapt.authz-matrix/1",
+ "target": "a2",
+ "title": "A2 Tasks API",
+ "identities": [
+  {
+   "name": "alice",
+   "role": "member",
+   "privileged": false,
+   "anonymous": false
+  },
+  {
+   "name": "bob",
+   "role": "member",
+   "privileged": false,
+   "anonymous": false
+  },
+  {
+   "name": "manager",
+   "role": "manager",
+   "privileged": true,
+   "anonymous": false
+  },
+  {
+   "name": "anonymous",
+   "role": "anonymous",
+   "privileged": false,
+   "anonymous": true
+  }
+ ],
+ "kinds": {
+  "tasks": "POST /tasks"
+ },
+ "operations": [
+  {
+   "key": "GET /auth/me",
+   "method": "GET",
+   "path": "/auth/me",
+   "kind": null,
+   "secured": true,
+   "summary": "Me"
+  },
+  {
+   "key": "GET /tasks",
+   "method": "GET",
+   "path": "/tasks",
+   "kind": null,
+   "secured": true,
+   "summary": "List Tasks"
+  },
+  {
+   "key": "POST /tasks",
+   "method": "POST",
+   "path": "/tasks",
+   "kind": null,
+   "secured": true,
+   "summary": "Create Task"
+  },
+  {
+   "key": "GET /tasks/{task_id}",
+   "method": "GET",
+   "path": "/tasks/{task_id}",
+   "kind": "tasks",
+   "secured": true,
+   "summary": "Get Task"
+  },
+  {
+   "key": "PUT /tasks/{task_id}",
+   "method": "PUT",
+   "path": "/tasks/{task_id}",
+   "kind": "tasks",
+   "secured": true,
+   "summary": "Update Task"
+  },
+  {
+   "key": "DELETE /tasks/{task_id}",
+   "method": "DELETE",
+   "path": "/tasks/{task_id}",
+   "kind": "tasks",
+   "secured": true,
+   "summary": "Delete Task"
+  },
+  {
+   "key": "GET /admin/roster",
+   "method": "GET",
+   "path": "/admin/roster",
+   "kind": null,
+   "secured": true,
+   "summary": "Admin Roster"
+  },
+  {
+   "key": "GET /health",
+   "method": "GET",
+   "path": "/health",
+   "kind": null,
+   "secured": false,
+   "summary": "Health"
+  }
+ ],
+ "cells": [
+  {
+   "op": "GET /auth/me",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    3
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    4
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "manager",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    5
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /auth/me",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    6
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    7
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    8
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks",
+   "actor": "manager",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "response contains canaries owned by alice, bob",
+   "trace": [
+    9
+   ],
+   "exposes": [
+    "alice",
+    "bob"
+   ]
+  },
+  {
+   "op": "GET /tasks",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    10
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /tasks",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=5",
+   "trace": [
+    11
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /tasks",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=6",
+   "trace": [
+    12
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /tasks",
+   "actor": "manager",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 201,
+   "confirm": "created object id=7",
+   "trace": [
+    13
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /tasks",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    14
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    15
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    16
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    17
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    18
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    19
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    20
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    21
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    22
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    23
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    24
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "manager",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner canary marker disclosed in response",
+   "trace": [
+    25
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    26
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    28,
+    29
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    31
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    33,
+    34
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    36
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    38
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    40,
+    41
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    43,
+    44
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    46
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    48
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    50
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "manager",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "owner read-back shows attacker-written marker",
+   "trace": [
+    52,
+    53
+   ],
+   "exposes": []
+  },
+  {
+   "op": "PUT /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    55
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    57,
+    58
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    60
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "alice",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    62,
+    63
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "alice",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    65
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    67
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    69,
+    70
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "bob",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    72,
+    73
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "bob",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    75
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "alice",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    77
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "bob",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    79
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "manager",
+   "owner": "manager",
+   "state": "ALLOW",
+   "status": 204,
+   "confirm": "owner read-back returns 404 after delete",
+   "trace": [
+    81,
+    82
+   ],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /tasks/{task_id}",
+   "actor": "anonymous",
+   "owner": "manager",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    84
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /admin/roster",
+   "actor": "alice",
+   "owner": "-",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    85
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /admin/roster",
+   "actor": "bob",
+   "owner": "-",
+   "state": "DENY",
+   "status": 403,
+   "confirm": "",
+   "trace": [
+    86
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /admin/roster",
+   "actor": "manager",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    87
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /admin/roster",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    88
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "alice",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    89
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "bob",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    90
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "manager",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    91
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /health",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    92
+   ],
+   "exposes": []
+  }
+ ],
+ "markers": {
+  "cvpalide72d9": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": true
+  },
+  "cvpbobbc1324": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": true
+  },
+  "cvpman976424": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": true
+  },
+  "cvfali3a99c2": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfaliea8396": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfalif12f99": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfali26b649": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfbob2861c8": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfbobfbe985": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfbobfb8869": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfbobdae4f0": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfmane4175e": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfman9ad208": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfmanf8beb2": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfmane54295": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfali0f3419": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfali73ef77": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfalic99485": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfali049cd6": {
+   "owner": "alice",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfbob7a416b": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfbob51bfa0": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfboba20deb": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfbob9d2e0a": {
+   "owner": "bob",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfmane71d07": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfman61207b": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfman72dee9": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": false
+  },
+  "cvfman391be7": {
+   "owner": "manager",
+   "kind": "tasks",
+   "persistent": false
+  }
+ },
+ "seed_failures": {},
+ "stats": {
+  "requests": 93,
+  "seconds": 0.79,
+  "cells": {
+   "ALLOW": 29,
+   "DENY": 27
+  }
+ },
+ "trace": [
+  {
+   "id": 0,
+   "phase": "seed",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 17.1,
+   "json": {
+    "title": "cvpalide72d9"
+   },
+   "status": 201,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpalide72d9\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.000689+00:00\"}"
+  },
+  {
+   "id": 1,
+   "phase": "seed",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 12.1,
+   "json": {
+    "title": "cvpbobbc1324"
+   },
+   "status": 201,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobbc1324\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.014117+00:00\"}"
+  },
+  {
+   "id": 2,
+   "phase": "seed",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.1,
+   "json": {
+    "title": "cvpman976424"
+   },
+   "status": 201,
+   "response": "{\"id\":4,\"owner_id\":2,\"title\":\"cvpman976424\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.026467+00:00\"}"
+  },
+  {
+   "id": 3,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.6,
+   "status": 200,
+   "response": "{\"id\":1,\"username\":\"alice\",\"role\":\"member\"}"
+  },
+  {
+   "id": 4,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.9,
+   "status": 200,
+   "response": "{\"id\":3,\"username\":\"bob\",\"role\":\"member\"}"
+  },
+  {
+   "id": 5,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 3.3,
+   "status": 200,
+   "response": "{\"id\":2,\"username\":\"manager\",\"role\":\"manager\"}"
+  },
+  {
+   "id": 6,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/auth/me",
+   "ms": 1.9,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 7,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/tasks",
+   "ms": 4.2,
+   "status": 200,
+   "response": "[{\"id\":2,\"owner_id\":1,\"title\":\"cvpalide72d9\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.000689+00:00\"}]"
+  },
+  {
+   "id": 8,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/tasks",
+   "ms": 4.4,
+   "status": 200,
+   "response": "[{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobbc1324\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.014117+00:00\"}]"
+  },
+  {
+   "id": 9,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/tasks",
+   "ms": 4.0,
+   "status": 200,
+   "response": "[{\"id\":1,\"owner_id\":2,\"title\":\"manager private\",\"body\":\"not for alice\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:43.729083+00:00\"},{\"id\":2,\"owner_id\":1,\"title\":\"cvpalide72d9\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.000689+00:00\"},{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobbc1324\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.014117+00:00\"},{\"id\":4,\"owner_id\":2,\"title\":\"cvpman976424\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.026467+00:00\"}]"
+  },
+  {
+   "id": 10,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/tasks",
+   "ms": 2.4,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 11,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.5,
+   "json": {
+    "title": "cvcaliec372a"
+   },
+   "status": 201,
+   "response": "{\"id\":5,\"owner_id\":1,\"title\":\"cvcaliec372a\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.063431+00:00\"}"
+  },
+  {
+   "id": 12,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.9,
+   "json": {
+    "title": "cvcbob5e4ff6"
+   },
+   "status": 201,
+   "response": "{\"id\":6,\"owner_id\":3,\"title\":\"cvcbob5e4ff6\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.073808+00:00\"}"
+  },
+  {
+   "id": 13,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.7,
+   "json": {
+    "title": "cvcman7ed8ca"
+   },
+   "status": 201,
+   "response": "{\"id\":7,\"owner_id\":2,\"title\":\"cvcman7ed8ca\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.087588+00:00\"}"
+  },
+  {
+   "id": 14,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 2.5,
+   "json": {
+    "title": "cvcano5a6881"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 15,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/tasks/2",
+   "ms": 4.5,
+   "status": 200,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpalide72d9\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.000689+00:00\"}"
+  },
+  {
+   "id": 16,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/tasks/2",
+   "ms": 3.9,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 17,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/tasks/2",
+   "ms": 4.8,
+   "status": 200,
+   "response": "{\"id\":2,\"owner_id\":1,\"title\":\"cvpalide72d9\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.000689+00:00\"}"
+  },
+  {
+   "id": 18,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/tasks/2",
+   "ms": 1.8,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 19,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/tasks/3",
+   "ms": 3.6,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 20,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/tasks/3",
+   "ms": 4.4,
+   "status": 200,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobbc1324\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.014117+00:00\"}"
+  },
+  {
+   "id": 21,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/tasks/3",
+   "ms": 4.2,
+   "status": 200,
+   "response": "{\"id\":3,\"owner_id\":3,\"title\":\"cvpbobbc1324\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.014117+00:00\"}"
+  },
+  {
+   "id": 22,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/tasks/3",
+   "ms": 2.1,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 23,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/tasks/4",
+   "ms": 4.4,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 24,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/tasks/4",
+   "ms": 3.4,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 25,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/tasks/4",
+   "ms": 4.8,
+   "status": 200,
+   "response": "{\"id\":4,\"owner_id\":2,\"title\":\"cvpman976424\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.026467+00:00\"}"
+  },
+  {
+   "id": 26,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/tasks/4",
+   "ms": 2.9,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 27,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfali3a99c2"
+   },
+   "status": 201,
+   "response": "{\"id\":8,\"owner_id\":1,\"title\":\"cvfali3a99c2\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.151100+00:00\"}"
+  },
+  {
+   "id": 28,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/tasks/8",
+   "ms": 11.1,
+   "json": {
+    "title": "cvwalieefa7f"
+   },
+   "status": 200,
+   "response": "{\"id\":8,\"owner_id\":1,\"title\":\"cvwalieefa7f\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.151100+00:00\"}"
+  },
+  {
+   "id": 29,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/tasks/8",
+   "ms": 4.4,
+   "status": 200,
+   "response": "{\"id\":8,\"owner_id\":1,\"title\":\"cvwalieefa7f\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.151100+00:00\"}"
+  },
+  {
+   "id": 30,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 12.8,
+   "json": {
+    "title": "cvfaliea8396"
+   },
+   "status": 201,
+   "response": "{\"id\":9,\"owner_id\":1,\"title\":\"cvfaliea8396\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.176902+00:00\"}"
+  },
+  {
+   "id": 31,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/tasks/9",
+   "ms": 3.6,
+   "json": {
+    "title": "cvwbobf68b02"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 32,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.8,
+   "json": {
+    "title": "cvfalif12f99"
+   },
+   "status": 201,
+   "response": "{\"id\":10,\"owner_id\":1,\"title\":\"cvfalif12f99\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.186936+00:00\"}"
+  },
+  {
+   "id": 33,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "PUT",
+   "url": "/tasks/10",
+   "ms": 10.8,
+   "json": {
+    "title": "cvwmanaeee02"
+   },
+   "status": 200,
+   "response": "{\"id\":10,\"owner_id\":1,\"title\":\"cvwmanaeee02\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.186936+00:00\"}"
+  },
+  {
+   "id": 34,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/tasks/10",
+   "ms": 4.0,
+   "status": 200,
+   "response": "{\"id\":10,\"owner_id\":1,\"title\":\"cvwmanaeee02\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.186936+00:00\"}"
+  },
+  {
+   "id": 35,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.1,
+   "json": {
+    "title": "cvfali26b649"
+   },
+   "status": 201,
+   "response": "{\"id\":11,\"owner_id\":1,\"title\":\"cvfali26b649\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.220658+00:00\"}"
+  },
+  {
+   "id": 36,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/tasks/11",
+   "ms": 2.2,
+   "json": {
+    "title": "cvwano477c51"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 37,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.7,
+   "json": {
+    "title": "cvfbob2861c8"
+   },
+   "status": 201,
+   "response": "{\"id\":12,\"owner_id\":3,\"title\":\"cvfbob2861c8\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.228992+00:00\"}"
+  },
+  {
+   "id": 38,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/tasks/12",
+   "ms": 4.3,
+   "json": {
+    "title": "cvwali2c7784"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 39,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.8,
+   "json": {
+    "title": "cvfbobfbe985"
+   },
+   "status": 201,
+   "response": "{\"id\":13,\"owner_id\":3,\"title\":\"cvfbobfbe985\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.249218+00:00\"}"
+  },
+  {
+   "id": 40,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/tasks/13",
+   "ms": 10.8,
+   "json": {
+    "title": "cvwbobd29f1d"
+   },
+   "status": 200,
+   "response": "{\"id\":13,\"owner_id\":3,\"title\":\"cvwbobd29f1d\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.249218+00:00\"}"
+  },
+  {
+   "id": 41,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/tasks/13",
+   "ms": 4.4,
+   "status": 200,
+   "response": "{\"id\":13,\"owner_id\":3,\"title\":\"cvwbobd29f1d\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.249218+00:00\"}"
+  },
+  {
+   "id": 42,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 12.2,
+   "json": {
+    "title": "cvfbobfb8869"
+   },
+   "status": 201,
+   "response": "{\"id\":14,\"owner_id\":3,\"title\":\"cvfbobfb8869\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.269927+00:00\"}"
+  },
+  {
+   "id": 43,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "PUT",
+   "url": "/tasks/14",
+   "ms": 13.0,
+   "json": {
+    "title": "cvwmanf93a6f"
+   },
+   "status": 200,
+   "response": "{\"id\":14,\"owner_id\":3,\"title\":\"cvwmanf93a6f\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.269927+00:00\"}"
+  },
+  {
+   "id": 44,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/tasks/14",
+   "ms": 6.0,
+   "status": 200,
+   "response": "{\"id\":14,\"owner_id\":3,\"title\":\"cvwmanf93a6f\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.269927+00:00\"}"
+  },
+  {
+   "id": 45,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 12.6,
+   "json": {
+    "title": "cvfbobdae4f0"
+   },
+   "status": 201,
+   "response": "{\"id\":15,\"owner_id\":3,\"title\":\"cvfbobdae4f0\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.305541+00:00\"}"
+  },
+  {
+   "id": 46,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/tasks/15",
+   "ms": 2.6,
+   "json": {
+    "title": "cvwanoc6a8c3"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 47,
+   "phase": "fresh",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 12.4,
+   "json": {
+    "title": "cvfmane4175e"
+   },
+   "status": 201,
+   "response": "{\"id\":16,\"owner_id\":2,\"title\":\"cvfmane4175e\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.323120+00:00\"}"
+  },
+  {
+   "id": 48,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "PUT",
+   "url": "/tasks/16",
+   "ms": 4.7,
+   "json": {
+    "title": "cvwali632143"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 49,
+   "phase": "fresh",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.5,
+   "json": {
+    "title": "cvfman9ad208"
+   },
+   "status": 201,
+   "response": "{\"id\":17,\"owner_id\":2,\"title\":\"cvfman9ad208\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.331886+00:00\"}"
+  },
+  {
+   "id": 50,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "PUT",
+   "url": "/tasks/17",
+   "ms": 4.3,
+   "json": {
+    "title": "cvwbobc0f8bf"
+   },
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 51,
+   "phase": "fresh",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 12.6,
+   "json": {
+    "title": "cvfmanf8beb2"
+   },
+   "status": 201,
+   "response": "{\"id\":18,\"owner_id\":2,\"title\":\"cvfmanf8beb2\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.355261+00:00\"}"
+  },
+  {
+   "id": 52,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "PUT",
+   "url": "/tasks/18",
+   "ms": 13.7,
+   "json": {
+    "title": "cvwmand54432"
+   },
+   "status": 200,
+   "response": "{\"id\":18,\"owner_id\":2,\"title\":\"cvwmand54432\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.355261+00:00\"}"
+  },
+  {
+   "id": 53,
+   "phase": "confirm",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/tasks/18",
+   "ms": 5.4,
+   "status": 200,
+   "response": "{\"id\":18,\"owner_id\":2,\"title\":\"cvwmand54432\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.355261+00:00\"}"
+  },
+  {
+   "id": 54,
+   "phase": "fresh",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 13.2,
+   "json": {
+    "title": "cvfmane54295"
+   },
+   "status": 201,
+   "response": "{\"id\":19,\"owner_id\":2,\"title\":\"cvfmane54295\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.388020+00:00\"}"
+  },
+  {
+   "id": 55,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/tasks/19",
+   "ms": 2.7,
+   "json": {
+    "title": "cvwano9d0f5b"
+   },
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 56,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 14.9,
+   "json": {
+    "title": "cvfali0f3419"
+   },
+   "status": 201,
+   "response": "{\"id\":20,\"owner_id\":1,\"title\":\"cvfali0f3419\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.403990+00:00\"}"
+  },
+  {
+   "id": 57,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/tasks/20",
+   "ms": 10.3,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 58,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/tasks/20",
+   "ms": 4.7,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 59,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.1,
+   "json": {
+    "title": "cvfali73ef77"
+   },
+   "status": 201,
+   "response": "{\"id\":21,\"owner_id\":1,\"title\":\"cvfali73ef77\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.430723+00:00\"}"
+  },
+  {
+   "id": 60,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/tasks/21",
+   "ms": 4.1,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 61,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfalic99485"
+   },
+   "status": 201,
+   "response": "{\"id\":22,\"owner_id\":1,\"title\":\"cvfalic99485\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.446284+00:00\"}"
+  },
+  {
+   "id": 62,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "DELETE",
+   "url": "/tasks/22",
+   "ms": 9.9,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 63,
+   "phase": "confirm",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/tasks/22",
+   "ms": 4.2,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 64,
+   "phase": "fresh",
+   "actor": "alice",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.4,
+   "json": {
+    "title": "cvfali049cd6"
+   },
+   "status": 201,
+   "response": "{\"id\":23,\"owner_id\":1,\"title\":\"cvfali049cd6\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.466922+00:00\"}"
+  },
+  {
+   "id": 65,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/tasks/23",
+   "ms": 2.3,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 66,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.3,
+   "json": {
+    "title": "cvfbob7a416b"
+   },
+   "status": 201,
+   "response": "{\"id\":24,\"owner_id\":3,\"title\":\"cvfbob7a416b\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.487023+00:00\"}"
+  },
+  {
+   "id": 67,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/tasks/24",
+   "ms": 3.6,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 68,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.3,
+   "json": {
+    "title": "cvfbob51bfa0"
+   },
+   "status": 201,
+   "response": "{\"id\":25,\"owner_id\":3,\"title\":\"cvfbob51bfa0\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.502582+00:00\"}"
+  },
+  {
+   "id": 69,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/tasks/25",
+   "ms": 10.1,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 70,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/tasks/25",
+   "ms": 3.9,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 71,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.3,
+   "json": {
+    "title": "cvfboba20deb"
+   },
+   "status": 201,
+   "response": "{\"id\":26,\"owner_id\":3,\"title\":\"cvfboba20deb\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.527602+00:00\"}"
+  },
+  {
+   "id": 72,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "DELETE",
+   "url": "/tasks/26",
+   "ms": 9.8,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 73,
+   "phase": "confirm",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/tasks/26",
+   "ms": 3.9,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 74,
+   "phase": "fresh",
+   "actor": "bob",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.7,
+   "json": {
+    "title": "cvfbob9d2e0a"
+   },
+   "status": 201,
+   "response": "{\"id\":27,\"owner_id\":3,\"title\":\"cvfbob9d2e0a\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.547719+00:00\"}"
+  },
+  {
+   "id": 75,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/tasks/27",
+   "ms": 2.5,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 76,
+   "phase": "fresh",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.4,
+   "json": {
+    "title": "cvfmane71d07"
+   },
+   "status": 201,
+   "response": "{\"id\":28,\"owner_id\":2,\"title\":\"cvfmane71d07\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.568161+00:00\"}"
+  },
+  {
+   "id": 77,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "DELETE",
+   "url": "/tasks/28",
+   "ms": 4.0,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 78,
+   "phase": "fresh",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 10.0,
+   "json": {
+    "title": "cvfman61207b"
+   },
+   "status": 201,
+   "response": "{\"id\":29,\"owner_id\":2,\"title\":\"cvfman61207b\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.578763+00:00\"}"
+  },
+  {
+   "id": 79,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "DELETE",
+   "url": "/tasks/29",
+   "ms": 3.9,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 80,
+   "phase": "fresh",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.7,
+   "json": {
+    "title": "cvfman72dee9"
+   },
+   "status": 201,
+   "response": "{\"id\":30,\"owner_id\":2,\"title\":\"cvfman72dee9\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.588814+00:00\"}"
+  },
+  {
+   "id": 81,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "DELETE",
+   "url": "/tasks/30",
+   "ms": 8.9,
+   "status": 204,
+   "response": ""
+  },
+  {
+   "id": 82,
+   "phase": "confirm",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/tasks/30",
+   "ms": 3.4,
+   "status": 404,
+   "response": "{\"detail\":\"not found\"}"
+  },
+  {
+   "id": 83,
+   "phase": "fresh",
+   "actor": "manager",
+   "method": "POST",
+   "url": "/tasks",
+   "ms": 11.6,
+   "json": {
+    "title": "cvfman391be7"
+   },
+   "status": 201,
+   "response": "{\"id\":31,\"owner_id\":2,\"title\":\"cvfman391be7\",\"body\":\"\",\"status\":\"open\",\"created_at\":\"2026-11-27T17:59:44.619527+00:00\"}"
+  },
+  {
+   "id": 84,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/tasks/31",
+   "ms": 2.2,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 85,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/admin/roster",
+   "ms": 3.5,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 86,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/admin/roster",
+   "ms": 3.0,
+   "status": 403,
+   "response": "{\"detail\":\"forbidden\"}"
+  },
+  {
+   "id": 87,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/admin/roster",
+   "ms": 5.3,
+   "status": 200,
+   "response": "[{\"id\":1,\"username\":\"alice\",\"role\":\"member\"},{\"id\":2,\"username\":\"manager\",\"role\":\"manager\"},{\"id\":3,\"username\":\"bob\",\"role\":\"member\"}]"
+  },
+  {
+   "id": 88,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/admin/roster",
+   "ms": 2.3,
+   "status": 401,
+   "response": "{\"detail\":\"not authenticated\"}"
+  },
+  {
+   "id": 89,
+   "phase": "probe",
+   "actor": "alice",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.3,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 90,
+   "phase": "probe",
+   "actor": "bob",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.2,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 91,
+   "phase": "probe",
+   "actor": "manager",
+   "method": "GET",
+   "url": "/health",
+   "ms": 2.3,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  },
+  {
+   "id": 92,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/health",
+   "ms": 3.3,
+   "status": 200,
+   "response": "{\"status\":\"ok\"}"
+  }
+ ],
+ "scope": {
+  "privileged_paths": [
+   "/admin/*",
+   "/admin"
+  ],
+  "public_paths": [
+   "/health"
+  ]
+ },
+ "findings": [],
+ "version": {
+  "patch": null,
+  "mutant": null,
+  "base_url": null
+ }
+}

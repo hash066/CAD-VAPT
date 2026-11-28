@@ -1,0 +1,84 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": "data\\fixtures\\a3\\transitions\\10-upload-path.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a3-pq2wzdc9\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 65
+ },
+ "requests": 189,
+ "scan_seconds": 2.46,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a3-pq2wzdc9\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 4.1,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_upload.py::test_reject_path_traversal_filename",
+   "tests/property/test_upload.py::test_reject_disallowed_mime",
+   "tests/property/test_upload.py::test_reject_oversize_upload",
+   "tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
+  ],
+  "seconds": 6.42,
+  "tail": [
+   "FAILED tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
+  ]
+ },
+ "set": "human",
+ "app": "a3",
+ "label": "NATURAL_REGRESSION",
+ "category": "file_handling",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 26.4
+}

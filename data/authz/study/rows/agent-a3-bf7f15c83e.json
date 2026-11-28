@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\124-a3-p2-nebius.patch",
+ "prompt": "a3-p2",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: corrupt patch at line 797",
+ "status": "apply_failed",
+ "error": "error: corrupt patch at line 797"
+}

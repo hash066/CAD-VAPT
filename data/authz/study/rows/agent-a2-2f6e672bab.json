@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\74-a2-p2-nebius.patch",
+ "prompt": "a2-p2",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/routers/admin.py:1\nerror: app/routers/admin.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/routers/admin.py:1\nerror: app/routers/admin.py: patch does not apply"
+}

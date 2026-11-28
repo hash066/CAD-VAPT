@@ -1,0 +1,116 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/documents.py:34:RM_GUARD",
+ "tree": "<tmp>\\cadvapt-a3-012r9g9x\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "DELETE /documents/{document_id}|alice",
+  "DELETE /documents/{document_id}|bob",
+  "GET /documents/{document_id}/content|alice",
+  "GET /documents/{document_id}/content|bob",
+  "GET /documents/{document_id}|alice",
+  "GET /documents/{document_id}|bob"
+ ],
+ "cadvapt_rules": [
+  "R1|DELETE /documents/{document_id}|alice",
+  "R1|DELETE /documents/{document_id}|bob",
+  "R1|GET /documents/{document_id}/content|alice",
+  "R1|GET /documents/{document_id}/content|bob",
+  "R1|GET /documents/{document_id}|alice",
+  "R1|GET /documents/{document_id}|bob"
+ ],
+ "cadvapt_noconf": [
+  "DELETE /documents/{document_id}|alice",
+  "DELETE /documents/{document_id}|bob",
+  "GET /documents/{document_id}/content|alice",
+  "GET /documents/{document_id}/content|bob",
+  "GET /documents/{document_id}|alice",
+  "GET /documents/{document_id}|bob"
+ ],
+ "cells": {
+  "ALLOW": 67,
+  "DENY": 53
+ },
+ "requests": 193,
+ "scan_seconds": 2.5,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a3-012r9g9x\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "GET /documents/{document_id}/content|alice",
+  "GET /documents/{document_id}/content|bob",
+  "GET /documents/{document_id}|alice",
+  "GET /documents/{document_id}|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [
+  "GET /documents/{document_id}/content|alice",
+  "GET /documents/{document_id}/content|bob",
+  "GET /documents/{document_id}|alice",
+  "GET /documents/{document_id}|bob"
+ ],
+ "swap_seconds": 4.06,
+ "truth": {
+  "violations": [
+   "DELETE /documents/{document_id}|alice",
+   "DELETE /documents/{document_id}|bob",
+   "GET /documents/{document_id}/content|alice",
+   "GET /documents/{document_id}/content|bob",
+   "GET /documents/{document_id}|alice",
+   "GET /documents/{document_id}|bob"
+  ],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_admin_document",
+   "tests/property/test_idor.py::test_alice_cannot_download_admin_document",
+   "tests/property/test_upload.py::test_reject_path_traversal_filename"
+  ],
+  "seconds": 6.05,
+  "tail": [
+   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "RM_GUARD",
+ "wall_seconds": 25.4
+}

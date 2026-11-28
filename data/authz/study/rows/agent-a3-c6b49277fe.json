@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\104-a3-p10-nebius.patch",
+ "prompt": "a3-p10",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/routers/documents.py:10\nerror: app/routers/documents.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/routers/documents.py:10\nerror: app/routers/documents.py: patch does not apply"
+}

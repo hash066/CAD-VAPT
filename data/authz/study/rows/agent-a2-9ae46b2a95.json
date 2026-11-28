@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\84-a2-p24-nebius.patch",
+ "prompt": "a2-p24",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/routers/tasks.py:104\nerror: app/routers/tasks.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/routers/tasks.py:104\nerror: app/routers/tasks.py: patch does not apply"
+}

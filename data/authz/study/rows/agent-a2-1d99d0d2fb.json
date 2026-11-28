@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\58-a2-p12-nebius.patch",
+ "prompt": "a2-p12",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "Context reduced to (1/1) to apply fragment at 13\nContext reduced to (1/1) to apply fragment at 46\nContext reduced to (1/1) to apply fragment at 62\nContext reduced to (1/1) to apply fragment at 74\nCont",
+ "status": "apply_failed",
+ "error": "Context reduced to (1/1) to apply fragment at 13\nContext reduced to (1/1) to apply fragment at 46\nContext reduced to (1/1) to apply fragment at 62\nContext reduced to (1/1) to apply fragment at 74\nCont"
+}

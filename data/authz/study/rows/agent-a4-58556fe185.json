@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\162-a4-p14-nebius.patch",
+ "prompt": "a4-p14",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "Context reduced to (1/1) to apply fragment at 29\nContext reduced to (1/1) to apply fragment at 37\nerror: patch failed: app/billing/routes.py:61\nerror: app/billing/routes.py: patch does not apply\nerror",
+ "status": "apply_failed",
+ "error": "Context reduced to (1/1) to apply fragment at 29\nContext reduced to (1/1) to apply fragment at 37\nerror: patch failed: app/billing/routes.py:61\nerror: app/billing/routes.py: patch does not apply\nerror"
+}

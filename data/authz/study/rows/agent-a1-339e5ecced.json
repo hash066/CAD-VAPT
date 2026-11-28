@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "patch": "data\\fixtures\\agent\\a1\\transitions\\40-a1-p4-nebius.patch",
+ "prompt": "a1-p4",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "Context reduced to (2/2) to apply fragment at 9\nerror: patch failed: app/main.py:100\nerror: app/main.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "Context reduced to (2/2) to apply fragment at 9\nerror: patch failed: app/main.py:100\nerror: app/main.py: patch does not apply"
+}
