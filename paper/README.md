@@ -1,20 +1,38 @@
-# Paper pack (what you can submit today)
+# Paper
 
-| File | Role |
-|------|------|
-| `manuscript.md` | IEEE Access–style draft. **Exploratory.** Does not claim H1–H5 confirmed. |
-| `SUBMISSION.md` | Venue, word count, what humans must still sign |
-| `../docs/preregistration.md` | Locked protocol |
-| `../docs/literature-matrix.md` | Related work with [PR]/[PP]/[GL] labels |
-| `../docs/ethics-scope.md` | Scope for ethics appendix |
-| `../labeling/rubric.md` | Ground-truth protocol (humans, not ECC) |
-| `../docs/WHAT_IS_REAL.md` | What was actually executed |
+**The paper is `cadvapt-authz`** — one manuscript in three formats, same content:
 
-**Do not** paste `data/runs` skip JSON as “clean scans.” **Do not** report κ=1.00 as human agreement. **Do not** report 90% recall.
+| File | What it is | Use |
+|------|------------|-----|
+| **`cadvapt-authz.tex`** | **IEEE Access (IEEEtran) LaTeX** | **Compile on Overleaf → the PDF you submit.** |
+| `cadvapt-authz.md` | Markdown source (the editable master) | Edit here; the `.tex`/`.html` are generated from it. |
+| `cadvapt-authz.html` | Print-ready HTML | Open in a browser → Print → Save as PDF (quick preview). |
+| `refs_verified.md` | Per-reference verification log | Cited by the paper (Related work). |
 
-To refresh tables from local CSVs (gitignored):
+## Build the `.tex` / `.html` from the `.md`
 
 ```powershell
-$env:PYTHONPATH = "D:\Leave\EL\VAPT"
-python -m pipeline.metrics --out paper/metrics_from_csv.md
+python scripts/build_paper_tex.py    # -> paper/cadvapt-authz.tex
+python scripts/build_paper_html.py   # -> paper/cadvapt-authz.html
 ```
+
+## Compile the PDF (no local LaTeX needed)
+
+1. overleaf.com → **New Project → Blank Project**
+2. Paste `cadvapt-authz.tex` (or upload it); it compiles automatically (`IEEEtran` is built in).
+3. **Download → PDF.**
+
+Fill in the **institution name** and **author e-mails** in the author block, and
+strip the `[PENDING]` notes, before the real journal submission.
+
+## Supporting material (not the paper)
+
+- Preregistrations: `../docs/PREREG_EXTENSIONS.md`, `../docs/PREREG_REALCVE.md`
+- Reviewer-rebuttal map: `../docs/REBUTTAL_KIT.md`
+- Engine v2-vs-v3 real-app comparison + triage sheet: `../docs/REALAPP_V2_V3_COMPARISON.md`
+
+## `archive/`
+
+Earlier drafts and alternative write-ups (`manuscript.md`, `paper_v2.md`,
+`paper_v3.*`, `conference_paper.md`, `secute2027_tool_paper.md`, …). Kept for
+history; **not** the current paper.

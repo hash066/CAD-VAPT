@@ -18,6 +18,14 @@ A1 Notes API: 11 operations, 153 requests in 1.86s
   ...
 ```
 
+## Paper
+
+The research paper is in [`paper/`](paper/README.md). **The manuscript is
+`paper/cadvapt-authz.tex`** (IEEE Access / IEEEtran) — compile it on Overleaf to
+get the PDF. Its editable source is `paper/cadvapt-authz.md`. Supporting
+material (preregistrations, rebuttal kit, real-app comparison) is indexed in
+[`docs/`](docs/README.md).
+
 ## How it works
 
 1. **Log in** as every identity in the scope file (for example two ordinary users
