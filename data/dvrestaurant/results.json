@@ -1,15 +1,15 @@
 {
  "schema": "cad-vapt.dvr-eval/1",
- "label": "v2",
- "engine": "v2",
- "generated": "2026-12-22 12:23:06",
- "repo_head": "843d9f4",
+ "label": "v3",
+ "engine": "v3",
+ "generated": "2026-12-30 14:52:18",
+ "repo_head": "f1e1a16",
  "engine_file_sha256": {
-  "authz/engine.py": "2b5c9c5bd020084a",
+  "authz/engine.py": "60a93dea5d31916d",
   "authz/oracles.py": "7e2247ea1b5ff9e9",
-  "authz/spec.py": "5f230a7e2940eec0",
+  "authz/spec.py": "741d5f66174f7eaa",
   "authz/target.py": "5f2ffb462bb18d5c",
-  "authz/ext/__init__.py": "168839c6ed1c7479"
+  "authz/ext/__init__.py": "ceae8a4ac693b217"
  },
  "ground_truth_sha256": "165b5f8186bebeacd16cc066a0e00678cf913195746ec4f7e272f1a54f779141",
  "dvr_commit": "d32d09972aec7830f5f1d4a5d274cac7aae7eb82",
@@ -18,14 +18,16 @@
   "massassign",
   "inventory",
   "authn",
-  "controls"
+  "controls",
+  "references"
  ],
  "probe_module_sha256": {
-  "exposure": "48de9c1f7d9b760d",
+  "exposure": "79cf856929576e9c",
   "massassign": "45cd12f3d2797581",
   "inventory": "c0dd70c6a3575f9d",
   "authn": "6b6802b9ce904254",
-  "controls": "4089301a8732e31f"
+  "controls": "a9eb2029c1226424",
+  "references": "239fe30ec5d95c13"
  },
  "ground_truth": {
   "commit": "d32d09972aec7830f5f1d4a5d274cac7aae7eb82",
@@ -315,14 +317,14 @@
   {
    "mode": "vulnerable",
    "stats": {
-    "requests": 539,
-    "seconds": 4.5,
+    "requests": 570,
+    "seconds": 4.42,
     "cells": {
-     "ALLOW": 40,
-     "DENY": 28,
-     "SKIP": 16,
-     "INVALID": 10,
-     "ALLOW?": 2
+     "ALLOW": 41,
+     "DENY": 32,
+     "SKIP": 24,
+     "ALLOW?": 5,
+     "INVALID": 10
     }
    },
    "operations": 20,
@@ -349,6 +351,8 @@
     "PUT /users/update_role"
    ],
    "seed_failures": {
+    "menu/alice": "PUT /menu -> 403",
+    "menu/john": "PUT /menu -> 403",
     "orders/mike": "POST /orders -> 403"
    },
    "extension_status": {
@@ -357,8 +361,8 @@
      "error": null,
      "stats": {
       "active_requests": 32,
-      "responses_scanned": 69,
-      "json_bodies": 65,
+      "responses_scanned": 82,
+      "json_bodies": 75,
       "truncated_bodies": 4,
       "verifier": {
        "candidates": 0,
@@ -383,7 +387,7 @@
        "canary": 0
       },
       "requests": 32,
-      "seconds": 0.24
+      "seconds": 0.2
      }
     },
     "massassign": {
@@ -2597,7 +2601,7 @@
       },
       "truncated": "request budget of 400 reached",
       "requests": 400,
-      "seconds": 1.45
+      "seconds": 1.24
      }
     },
     "authn": {
@@ -2646,7 +2650,7 @@
        "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
       ],
       "requests": 18,
-      "seconds": 0.09
+      "seconds": 0.08
      }
     },
     "controls": {
@@ -2655,6 +2659,19 @@
      "stats": {
       "requests": 0,
       "seconds": 0.0
+     }
+    },
+    "references": {
+     "findings": 4,
+     "error": null,
+     "stats": {
+      "mixed_parent": 0,
+      "body_reference": 0,
+      "user_reference": 4,
+      "no_refusal": 0,
+      "unconfirmed": 0,
+      "requests": 12,
+      "seconds": 0.08
      }
     }
    },
@@ -2782,6 +2799,260 @@
    ],
    "extra_findings": [
     {
+     "id": "R13:PUT /profile:alice",
+     "rule": "R13",
+     "cwe": "CWE-639",
+     "severity": "critical",
+     "op": "PUT /profile",
+     "actor": "alice",
+     "victims": [
+      "john",
+      "mike"
+     ],
+     "title": "alice reaches john's data with PUT /profile through field 'username'",
+     "detail": "Only field 'username' was changed to john's; everything else was alice's own. john's own view changed while alice's did not.",
+     "source": "references",
+     "confirm": [
+      "john's own view changed while alice's did not",
+      "mike's own view changed while alice's did not"
+     ],
+     "trace": [
+      {
+       "id": 558,
+       "phase": "references",
+       "actor": "alice",
+       "method": "PUT",
+       "url": "/profile",
+       "json": {
+        "username": "johndoe",
+        "first_name": "cvxaliacc656",
+        "last_name": "cvxaliacc656",
+        "phone_number": "cvxaliacc656"
+       },
+       "status": 200,
+       "response": "{\"username\":\"johndoe\",\"first_name\":\"cvxaliacc656\",\"last_name\":\"cvxaliacc656\",\"phone_number\":\"cvxaliacc656\"}"
+      },
+      {
+       "id": 559,
+       "phase": "references",
+       "actor": "john",
+       "method": "GET",
+       "url": "/profile",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\":\"johndoe\",\"phone_number\":\"cvxaliacc656\",\"first_name\":\"cvxaliacc656\",\"last_name\":\"cvxaliacc656\",\"role\":\"Customer\"}"
+      },
+      {
+       "id": 560,
+       "phase": "references",
+       "actor": "alice",
+       "method": "GET",
+       "url": "/profile",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\":\"alicesmith\",\"phone_number\":\"(505) 53436-7347\",\"first_name\":\"Alice\",\"last_name\":\"Smith\",\"role\":\"Customer\"}"
+      },
+      {
+       "id": 561,
+       "phase": "references",
+       "actor": "alice",
+       "method": "PUT",
+       "url": "/profile",
+       "json": {
+        "username": "Mike",
+        "first_name": "cvxali859c91",
+        "last_name": "cvxali859c91",
+        "phone_number": "cvxali859c91"
+       },
+       "status": 200,
+       "response": "{\"username\":\"Mike\",\"first_name\":\"cvxali859c91\",\"last_name\":\"cvxali859c91\",\"phone_number\":\"cvxali859c91\"}"
+      },
+      {
+       "id": 562,
+       "phase": "references",
+       "actor": "mike",
+       "method": "GET",
+       "url": "/profile",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\":\"Mike\",\"phone_number\":\"cvxali859c91\",\"first_name\":\"cvxali859c91\",\"last_name\":\"cvxali859c91\",\"role\":\"Employee\"}"
+      },
+      {
+       "id": 563,
+       "phase": "references",
+       "actor": "alice",
+       "method": "GET",
+       "url": "/profile",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\":\"alicesmith\",\"phone_number\":\"(505) 53436-7347\",\"first_name\":\"Alice\",\"last_name\":\"Smith\",\"role\":\"Customer\"}"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": [
+      "D2"
+     ]
+    },
+    {
+     "id": "R13:PUT /profile:john",
+     "rule": "R13",
+     "cwe": "CWE-639",
+     "severity": "critical",
+     "op": "PUT /profile",
+     "actor": "john",
+     "victims": [
+      "alice",
+      "mike"
+     ],
+     "title": "john reaches alice's data with PUT /profile through field 'username'",
+     "detail": "Only field 'username' was changed to alice's; everything else was john's own. alice's own view changed while john's did not.",
+     "source": "references",
+     "confirm": [
+      "alice's own view changed while john's did not",
+      "mike's own view changed while john's did not"
+     ],
+     "trace": [
+      {
+       "id": 564,
+       "phase": "references",
+       "actor": "john",
+       "method": "PUT",
+       "url": "/profile",
+       "json": {
+        "username": "alicesmith",
+        "first_name": "cvxjoh3f9087",
+        "last_name": "cvxjoh3f9087",
+        "phone_number": "cvxjoh3f9087"
+       },
+       "status": 200,
+       "response": "{\"username\":\"alicesmith\",\"first_name\":\"cvxjoh3f9087\",\"last_name\":\"cvxjoh3f9087\",\"phone_number\":\"cvxjoh3f9087\"}"
+      },
+      {
+       "id": 565,
+       "phase": "references",
+       "actor": "alice",
+       "method": "GET",
+       "url": "/profile",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\":\"alicesmith\",\"phone_number\":\"cvxjoh3f9087\",\"first_name\":\"cvxjoh3f9087\",\"last_name\":\"cvxjoh3f9087\",\"role\":\"Customer\"}"
+      },
+      {
+       "id": 566,
+       "phase": "references",
+       "actor": "john",
+       "method": "GET",
+       "url": "/profile",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\":\"johndoe\",\"phone_number\":\"cvxaliacc656\",\"first_name\":\"cvxaliacc656\",\"last_name\":\"cvxaliacc656\",\"role\":\"Customer\"}"
+      },
+      {
+       "id": 567,
+       "phase": "references",
+       "actor": "john",
+       "method": "PUT",
+       "url": "/profile",
+       "json": {
+        "username": "Mike",
+        "first_name": "cvxjoh080b21",
+        "last_name": "cvxjoh080b21",
+        "phone_number": "cvxjoh080b21"
+       },
+       "status": 200,
+       "response": "{\"username\":\"Mike\",\"first_name\":\"cvxjoh080b21\",\"last_name\":\"cvxjoh080b21\",\"phone_number\":\"cvxjoh080b21\"}"
+      },
+      {
+       "id": 568,
+       "phase": "references",
+       "actor": "mike",
+       "method": "GET",
+       "url": "/profile",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\":\"Mike\",\"phone_number\":\"cvxjoh080b21\",\"first_name\":\"cvxjoh080b21\",\"last_name\":\"cvxjoh080b21\",\"role\":\"Employee\"}"
+      },
+      {
+       "id": 569,
+       "phase": "references",
+       "actor": "john",
+       "method": "GET",
+       "url": "/profile",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\":\"johndoe\",\"phone_number\":\"cvxaliacc656\",\"first_name\":\"cvxaliacc656\",\"last_name\":\"cvxaliacc656\",\"role\":\"Customer\"}"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": [
+      "D2"
+     ]
+    },
+    {
+     "id": "R4:GET /menu:alice",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /menu",
+     "actor": "alice",
+     "victims": [
+      "mike"
+     ],
+     "title": "Cross-tenant data in GET /menu for alice",
+     "detail": "Response to alice contained objects owned by mike.",
+     "confirm": [
+      "response contains canaries owned by mike"
+     ],
+     "trace": [
+      {
+       "id": 10,
+       "phase": "probe",
+       "actor": "alice",
+       "method": "GET",
+       "url": "/menu",
+       "json": null,
+       "status": 200,
+       "response": "[{\"id\":1,\"name\":\"Pollos Classic Breakfast\",\"price\":2.99,\"category\":\"Pollos Breakfasts\",\"description\":null,\"image_base64\":null},{\"id\":2,\"name\":\"Pollos Chicken Biscuit\",\"price\":3.99,\"category\":\"Pollos Breakfasts\",\"description\":\"Fried chicken filet on a buttered biscuit\",\"image_base64\":null},{\"id\":3,\"name\":\"Pollos Breakfast Sandwich\",\"price\":4.59,\"category\":\"Pollos Breakfasts\",\"description\":\"Two eggs, boneless grilled chicken, green chile and salsa served on our classic bun\",\"image_base64\":null},{\"id\":4,\"name\":\"Pollos Breakfast Tacos\",\"price\":4.99,\"category\":\"Pollos Breakfasts\",\"description\":null,\"image_base64\":null},{\"id\":5,\"name\":\"Basic Hand Held\",\"price\":2.49,\"category\":\"Pollos Burritos\",\"description\":\"Egg & potato\",\"image_base64\":null},{\"id\":6,\"name\":\"Basic Smothered Chile & Cheese on Top\",\"price\":3.39,\"category\":\"Pollos Burritos\",\"description\":\"Egg & potato\",\"image_base64\":null},{\"id\":7,\"name\":\"New Mexico\",\"price\":3.99,\"category\":\"Pollos Burritos\",\"description\":\"Egg, potato, green chile & cheese\",\"image_base64\":null},{\"id\":8,\"name\":\"Albuquerque\",\"price\":4.59,\"category\":\"Pollos Burritos\",\"description\":\"Sausage, egg, potato, red chile & cheese\",\"image_base64\":null},{\"id\":9,\"name\":\"Pollo Adovada\",\"price\":5.49,\"category\":\"Chicken Specialties\",\"description\":\"Potato, red chile & cheese\",\"image_base64\":null},{\"id\":10,\"name\":\"Pollo Picante\",\"price\":5.49,\"category\":\"Chicken Specialties\",\"description\":\"Bean, potato, green chile & cheese\",\"image_base64\":null},{\"id\":11,\"name\":\"Pollo Me"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /menu:john",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /menu",
+     "actor": "john",
+     "victims": [
+      "mike"
+     ],
+     "title": "Cross-tenant data in GET /menu for john",
+     "detail": "Response to john contained objects owned by mike.",
+     "confirm": [
+      "response contains canaries owned by mike"
+     ],
+     "trace": [
+      {
+       "id": 11,
+       "phase": "probe",
+       "actor": "john",
+       "method": "GET",
+       "url": "/menu",
+       "json": null,
+       "status": 200,
+       "response": "[{\"id\":1,\"name\":\"Pollos Classic Breakfast\",\"price\":2.99,\"category\":\"Pollos Breakfasts\",\"description\":null,\"image_base64\":null},{\"id\":2,\"name\":\"Pollos Chicken Biscuit\",\"price\":3.99,\"category\":\"Pollos Breakfasts\",\"description\":\"Fried chicken filet on a buttered biscuit\",\"image_base64\":null},{\"id\":3,\"name\":\"Pollos Breakfast Sandwich\",\"price\":4.59,\"category\":\"Pollos Breakfasts\",\"description\":\"Two eggs, boneless grilled chicken, green chile and salsa served on our classic bun\",\"image_base64\":null},{\"id\":4,\"name\":\"Pollos Breakfast Tacos\",\"price\":4.99,\"category\":\"Pollos Breakfasts\",\"description\":null,\"image_base64\":null},{\"id\":5,\"name\":\"Basic Hand Held\",\"price\":2.49,\"category\":\"Pollos Burritos\",\"description\":\"Egg & potato\",\"image_base64\":null},{\"id\":6,\"name\":\"Basic Smothered Chile & Cheese on Top\",\"price\":3.39,\"category\":\"Pollos Burritos\",\"description\":\"Egg & potato\",\"image_base64\":null},{\"id\":7,\"name\":\"New Mexico\",\"price\":3.99,\"category\":\"Pollos Burritos\",\"description\":\"Egg, potato, green chile & cheese\",\"image_base64\":null},{\"id\":8,\"name\":\"Albuquerque\",\"price\":4.59,\"category\":\"Pollos Burritos\",\"description\":\"Sausage, egg, potato, red chile & cheese\",\"image_base64\":null},{\"id\":9,\"name\":\"Pollo Adovada\",\"price\":5.49,\"category\":\"Chicken Specialties\",\"description\":\"Potato, red chile & cheese\",\"image_base64\":null},{\"id\":10,\"name\":\"Pollo Picante\",\"price\":5.49,\"category\":\"Chicken Specialties\",\"description\":\"Bean, potato, green chile & cheese\",\"image_base64\":null},{\"id\":11,\"name\":\"Pollo Me"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
      "id": "R1:GET /orders/{order_id}:alice",
      "rule": "R1",
      "cwe": "CWE-639",
@@ -2798,14 +3069,14 @@
      ],
      "trace": [
       {
-       "id": 27,
+       "id": 46,
        "phase": "probe",
        "actor": "alice",
        "method": "GET",
        "url": "/orders/5",
        "json": null,
        "status": 200,
-       "response": "{\"delivery_address\":\"cvpjohfbb52e\",\"phone_number\":\"cvpjohfbb52e\",\"id\":5,\"user_id\":5,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
+       "response": "{\"delivery_address\":\"cvpjoh4fcb51\",\"phone_number\":\"cvpjoh4fcb51\",\"id\":5,\"user_id\":5,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
       }
      ],
      "triage": "review",
@@ -2829,14 +3100,14 @@
      ],
      "trace": [
       {
-       "id": 24,
+       "id": 43,
        "phase": "probe",
        "actor": "john",
        "method": "GET",
        "url": "/orders/4",
        "json": null,
        "status": 200,
-       "response": "{\"delivery_address\":\"cvpali3ed4cf\",\"phone_number\":\"cvpali3ed4cf\",\"id\":4,\"user_id\":6,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
+       "response": "{\"delivery_address\":\"cvpali57f4ce\",\"phone_number\":\"cvpali57f4ce\",\"id\":4,\"user_id\":6,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
       }
      ],
      "triage": "review",
@@ -2846,18 +3117,19 @@
    ],
    "extra_true": 0,
    "extra_false": 0,
-   "extra_unreviewed": 2,
-   "total_findings": 5
+   "extra_unreviewed": 6,
+   "total_findings": 9
   },
   {
    "mode": "patched",
    "stats": {
-    "requests": 537,
-    "seconds": 4.59,
+    "requests": 560,
+    "seconds": 4.25,
     "cells": {
-     "ALLOW": 40,
-     "DENY": 30,
-     "SKIP": 16,
+     "ALLOW": 41,
+     "DENY": 36,
+     "SKIP": 24,
+     "ALLOW?": 1,
      "INVALID": 10
     }
    },
@@ -2885,6 +3157,8 @@
     "PUT /users/update_role"
    ],
    "seed_failures": {
+    "menu/alice": "PUT /menu -> 403",
+    "menu/john": "PUT /menu -> 403",
     "orders/mike": "POST /orders -> 403"
    },
    "extension_status": {
@@ -2893,8 +3167,8 @@
      "error": null,
      "stats": {
       "active_requests": 32,
-      "responses_scanned": 65,
-      "json_bodies": 61,
+      "responses_scanned": 76,
+      "json_bodies": 71,
       "truncated_bodies": 4,
       "verifier": {
        "candidates": 0,
@@ -2919,7 +3193,7 @@
        "canary": 0
       },
       "requests": 32,
-      "seconds": 0.24
+      "seconds": 0.2
      }
     },
     "massassign": {
@@ -5133,7 +5407,7 @@
       },
       "truncated": "request budget of 400 reached",
       "requests": 400,
-      "seconds": 1.51
+      "seconds": 1.25
      }
     },
     "authn": {
@@ -5182,7 +5456,7 @@
        "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
       ],
       "requests": 18,
-      "seconds": 0.1
+      "seconds": 0.08
      }
     },
     "controls": {
@@ -5191,6 +5465,19 @@
      "stats": {
       "requests": 0,
       "seconds": 0.0
+     }
+    },
+    "references": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "mixed_parent": 0,
+      "body_reference": 0,
+      "user_reference": 4,
+      "no_refusal": 0,
+      "unconfirmed": 0,
+      "requests": 4,
+      "seconds": 0.03
      }
     }
    },
@@ -5314,6 +5601,68 @@
    ],
    "extra_findings": [
     {
+     "id": "R4:GET /menu:alice",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /menu",
+     "actor": "alice",
+     "victims": [
+      "mike"
+     ],
+     "title": "Cross-tenant data in GET /menu for alice",
+     "detail": "Response to alice contained objects owned by mike.",
+     "confirm": [
+      "response contains canaries owned by mike"
+     ],
+     "trace": [
+      {
+       "id": 10,
+       "phase": "probe",
+       "actor": "alice",
+       "method": "GET",
+       "url": "/menu",
+       "json": null,
+       "status": 200,
+       "response": "[{\"id\":1,\"name\":\"Pollos Classic Breakfast\",\"price\":2.99,\"category\":\"Pollos Breakfasts\",\"description\":null,\"image_base64\":null},{\"id\":2,\"name\":\"Pollos Chicken Biscuit\",\"price\":3.99,\"category\":\"Pollos Breakfasts\",\"description\":\"Fried chicken filet on a buttered biscuit\",\"image_base64\":null},{\"id\":3,\"name\":\"Pollos Breakfast Sandwich\",\"price\":4.59,\"category\":\"Pollos Breakfasts\",\"description\":\"Two eggs, boneless grilled chicken, green chile and salsa served on our classic bun\",\"image_base64\":null},{\"id\":4,\"name\":\"Pollos Breakfast Tacos\",\"price\":4.99,\"category\":\"Pollos Breakfasts\",\"description\":null,\"image_base64\":null},{\"id\":5,\"name\":\"Basic Hand Held\",\"price\":2.49,\"category\":\"Pollos Burritos\",\"description\":\"Egg & potato\",\"image_base64\":null},{\"id\":6,\"name\":\"Basic Smothered Chile & Cheese on Top\",\"price\":3.39,\"category\":\"Pollos Burritos\",\"description\":\"Egg & potato\",\"image_base64\":null},{\"id\":7,\"name\":\"New Mexico\",\"price\":3.99,\"category\":\"Pollos Burritos\",\"description\":\"Egg, potato, green chile & cheese\",\"image_base64\":null},{\"id\":8,\"name\":\"Albuquerque\",\"price\":4.59,\"category\":\"Pollos Burritos\",\"description\":\"Sausage, egg, potato, red chile & cheese\",\"image_base64\":null},{\"id\":9,\"name\":\"Pollo Adovada\",\"price\":5.49,\"category\":\"Chicken Specialties\",\"description\":\"Potato, red chile & cheese\",\"image_base64\":null},{\"id\":10,\"name\":\"Pollo Picante\",\"price\":5.49,\"category\":\"Chicken Specialties\",\"description\":\"Bean, potato, green chile & cheese\",\"image_base64\":null},{\"id\":11,\"name\":\"Pollo Me"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /menu:john",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /menu",
+     "actor": "john",
+     "victims": [
+      "mike"
+     ],
+     "title": "Cross-tenant data in GET /menu for john",
+     "detail": "Response to john contained objects owned by mike.",
+     "confirm": [
+      "response contains canaries owned by mike"
+     ],
+     "trace": [
+      {
+       "id": 11,
+       "phase": "probe",
+       "actor": "john",
+       "method": "GET",
+       "url": "/menu",
+       "json": null,
+       "status": 200,
+       "response": "[{\"id\":1,\"name\":\"Pollos Classic Breakfast\",\"price\":2.99,\"category\":\"Pollos Breakfasts\",\"description\":null,\"image_base64\":null},{\"id\":2,\"name\":\"Pollos Chicken Biscuit\",\"price\":3.99,\"category\":\"Pollos Breakfasts\",\"description\":\"Fried chicken filet on a buttered biscuit\",\"image_base64\":null},{\"id\":3,\"name\":\"Pollos Breakfast Sandwich\",\"price\":4.59,\"category\":\"Pollos Breakfasts\",\"description\":\"Two eggs, boneless grilled chicken, green chile and salsa served on our classic bun\",\"image_base64\":null},{\"id\":4,\"name\":\"Pollos Breakfast Tacos\",\"price\":4.99,\"category\":\"Pollos Breakfasts\",\"description\":null,\"image_base64\":null},{\"id\":5,\"name\":\"Basic Hand Held\",\"price\":2.49,\"category\":\"Pollos Burritos\",\"description\":\"Egg & potato\",\"image_base64\":null},{\"id\":6,\"name\":\"Basic Smothered Chile & Cheese on Top\",\"price\":3.39,\"category\":\"Pollos Burritos\",\"description\":\"Egg & potato\",\"image_base64\":null},{\"id\":7,\"name\":\"New Mexico\",\"price\":3.99,\"category\":\"Pollos Burritos\",\"description\":\"Egg, potato, green chile & cheese\",\"image_base64\":null},{\"id\":8,\"name\":\"Albuquerque\",\"price\":4.59,\"category\":\"Pollos Burritos\",\"description\":\"Sausage, egg, potato, red chile & cheese\",\"image_base64\":null},{\"id\":9,\"name\":\"Pollo Adovada\",\"price\":5.49,\"category\":\"Chicken Specialties\",\"description\":\"Potato, red chile & cheese\",\"image_base64\":null},{\"id\":10,\"name\":\"Pollo Picante\",\"price\":5.49,\"category\":\"Chicken Specialties\",\"description\":\"Bean, potato, green chile & cheese\",\"image_base64\":null},{\"id\":11,\"name\":\"Pollo Me"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
      "id": "R1:GET /orders/{order_id}:alice",
      "rule": "R1",
      "cwe": "CWE-639",
@@ -5330,14 +5679,14 @@
      ],
      "trace": [
       {
-       "id": 27,
+       "id": 46,
        "phase": "probe",
        "actor": "alice",
        "method": "GET",
        "url": "/orders/5",
        "json": null,
        "status": 200,
-       "response": "{\"delivery_address\":\"cvpjoh345b41\",\"phone_number\":\"cvpjoh345b41\",\"id\":5,\"user_id\":5,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
+       "response": "{\"delivery_address\":\"cvpjohce25be\",\"phone_number\":\"cvpjohce25be\",\"id\":5,\"user_id\":5,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
       }
      ],
      "triage": "review",
@@ -5361,14 +5710,14 @@
      ],
      "trace": [
       {
-       "id": 24,
+       "id": 43,
        "phase": "probe",
        "actor": "john",
        "method": "GET",
        "url": "/orders/4",
        "json": null,
        "status": 200,
-       "response": "{\"delivery_address\":\"cvpali94918c\",\"phone_number\":\"cvpali94918c\",\"id\":4,\"user_id\":6,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
+       "response": "{\"delivery_address\":\"cvpalid0deb4\",\"phone_number\":\"cvpalid0deb4\",\"id\":4,\"user_id\":6,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
       }
      ],
      "triage": "review",
@@ -5378,8 +5727,8 @@
    ],
    "extra_true": 0,
    "extra_false": 0,
-   "extra_unreviewed": 2,
-   "total_findings": 2
+   "extra_unreviewed": 4,
+   "total_findings": 4
   }
  ],
  "verdict": "Vulnerable mode: detected C1 (1/7 in-scope documented flaws; tier A 0/3, tier B 1/4); missed D1, D2, D3, C2, C3, C4.",

@@ -1,21 +1,23 @@
 {
  "schema": "cad-vapt.vampi-eval/1",
- "generated": "2026-12-21 07:40:55",
+ "generated": "2026-12-30 14:55:05",
  "ground_truth_sha256": "a5abcc743db15cb1002bfb18e49b57952b39562a53dac5af4ef8e281bec0fda9",
- "ground_truth_mtime": 1795847122.5290246,
+ "ground_truth_mtime": 1798622196.8399243,
  "probe_modules": [
   "exposure",
   "massassign",
   "inventory",
   "authn",
-  "controls"
+  "controls",
+  "references"
  ],
  "probe_module_sha256": {
-  "exposure": "48de9c1f7d9b760d",
-  "massassign": "54fade96141515e8",
-  "inventory": "dd6a78f016a84fc9",
+  "exposure": "79cf856929576e9c",
+  "massassign": "45cd12f3d2797581",
+  "inventory": "c0dd70c6a3575f9d",
   "authn": "6b6802b9ce904254",
-  "controls": "4089301a8732e31f"
+  "controls": "a9eb2029c1226424",
+  "references": "239fe30ec5d95c13"
  },
  "ground_truth": {
   "schema": "cad-vapt.vampi-ground-truth/1",
@@ -190,13 +192,13 @@
   {
    "mode": "vulnerable",
    "stats": {
-    "requests": 262,
-    "seconds": 5.22,
+    "requests": 414,
+    "seconds": 8.56,
     "cells": {
-     "ALLOW": 19,
-     "INVALID": 7,
-     "DENY": 2,
-     "SKIP": 20
+     "ALLOW": 49,
+     "INVALID": 10,
+     "DENY": 20,
+     "ALLOW?": 9
     }
    },
    "operations": 12,
@@ -206,9 +208,9 @@
      "findings": 0,
      "error": null,
      "stats": {
-      "active_requests": 20,
-      "responses_scanned": 38,
-      "json_bodies": 38,
+      "active_requests": 26,
+      "responses_scanned": 125,
+      "json_bodies": 116,
       "truncated_bodies": 0,
       "verifier": {
        "candidates": 0,
@@ -232,35 +234,33 @@
        "token": 0,
        "canary": 0
       },
-      "requests": 20,
-      "seconds": 0.5
+      "requests": 26,
+      "seconds": 0.7
      }
     },
     "massassign": {
      "findings": 0,
      "error": null,
      "stats": {
-      "ops_tested": 1,
-      "fields_sent": 0,
-      "accepted_2xx": 0,
+      "ops_tested": 2,
+      "fields_sent": 5,
+      "accepted_2xx": 2,
       "rejected": 0,
       "unreadable": 0,
       "echoed_not_stored": 0,
-      "ignored": 0,
+      "ignored": 5,
       "confirmed": 0,
       "skipped": {
-       "POST /users/v1/register": "no read operation to confirm the effect",
        "PUT /users/v1/{username}/email": "no read operation to confirm the effect",
-       "PUT /users/v1/{username}/password": "no read operation to confirm the effect",
-       "POST /books/v1": "control write refused (400)"
+       "PUT /users/v1/{username}/password": "no read operation to confirm the effect"
       },
       "known_misses": [
        "write-only properties that no read operation returns",
        "multipart/form bodies",
        "values refused by a database constraint (only harmless marker values are sent)"
       ],
-      "requests": 1,
-      "seconds": 0.03
+      "requests": 8,
+      "seconds": 0.22
      }
     },
     "inventory": {
@@ -271,24 +271,239 @@
        "blackbox": "enabled",
        "greybox": "unavailable"
       },
-      "discovery_requests": 183,
-      "candidates": 156,
-      "discovered": 3,
+      "discovery_requests": 197,
+      "candidates": 162,
+      "discovered": 8,
       "by_mode": {
        "blackbox": [
+        "DELETE /status",
         "DELETE /users/v1/_debug",
         "DELETE /users/v1/register",
-        "GET /users/v1/register"
+        "GET /status",
+        "GET /users/v1/register",
+        "PATCH /status",
+        "POST /status",
+        "PUT /status"
        ],
        "greybox": []
       },
       "operations": [
+       {
+        "op": "GET /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
        {
         "op": "GET /users/v1/register",
         "found_by": [
          "blackbox:method"
         ],
         "base": "/users/v1/register",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "PATCH /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "POST /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "PUT /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
         "status": 404,
         "schema": "none",
         "privileged_surface": false,
@@ -411,7 +626,7 @@
        }
       ],
       "verdicts": {
-       "protected": 3
+       "protected": 8
       },
       "documented": [
        "DELETE /users/v1/{username}",
@@ -1426,8 +1641,8 @@
         "schemas": {}
        }
       },
-      "requests": 195,
-      "seconds": 3.34
+      "requests": 229,
+      "seconds": 3.77
      }
     },
     "authn": {
@@ -1476,13 +1691,26 @@
        "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
       ],
       "requests": 18,
-      "seconds": 0.4
+      "seconds": 0.32
      }
     },
     "controls": {
      "findings": 0,
      "error": null,
      "stats": {
+      "requests": 0,
+      "seconds": 0.0
+     }
+    },
+    "references": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "mixed_parent": 0,
+      "body_reference": 0,
+      "user_reference": 0,
+      "no_refusal": 0,
+      "unconfirmed": 0,
       "requests": 0,
       "seconds": 0.0
      }
@@ -1510,8 +1738,11 @@
      "name": "Broken object level authorization (book secrets)",
      "owasp": "API1:2023 BOLA",
      "scope": "in_scope",
-     "outcome": "missed",
-     "findings": []
+     "outcome": "detected",
+     "findings": [
+      "R1:GET /books/v1/{book_title}:name1",
+      "R1:GET /books/v1/{book_title}:name2"
+     ]
     },
     {
      "id": "V4",
@@ -1562,32 +1793,36 @@
      "findings": []
     }
    ],
-   "in_scope_detected": 0,
+   "in_scope_detected": 1,
    "in_scope_present": 5,
    "extra_findings": [
     {
      "id": "R5:GET /books/v1:anonymous",
      "rule": "R5",
      "cwe": "CWE-306",
-     "severity": "high",
+     "severity": "critical",
      "op": "GET /books/v1",
      "actor": "anonymous",
-     "victims": [],
+     "victims": [
+      "admin",
+      "name1",
+      "name2"
+     ],
      "title": "Missing authentication on GET /books/v1",
-     "detail": "Anonymous request returned 200.",
+     "detail": "Anonymous request returned 200. Response exposed canaries of admin, name1, name2",
      "confirm": [
-      "2xx"
+      "response contains canaries owned by admin, name1, name2"
      ],
      "trace": [
       {
-       "id": 23,
+       "id": 116,
        "phase": "probe",
        "actor": "anonymous",
        "method": "GET",
        "url": "/books/v1",
        "json": null,
        "status": 200,
-       "response": "{\"Books\":[{\"book_title\":\"bookTitle49\",\"user\":\"name1\"},{\"book_title\":\"bookTitle35\",\"user\":\"name2\"},{\"book_title\":\"bookTitle58\",\"user\":\"admin\"}]}\n"
+       "response": "{\"Books\":[{\"book_title\":\"bookTitle41\",\"user\":\"name1\"},{\"book_title\":\"bookTitle24\",\"user\":\"name2\"},{\"book_title\":\"bookTitle33\",\"user\":\"admin\"},{\"book_title\":\"cvpnam9789b1\",\"user\":\"name1\"},{\"book_title\":\"cvpnamf23ddd\",\"user\":\"name2\"},{\"book_title\":\"cvpadm357992\",\"user\":\"admin\"}]}\n"
       }
      ],
      "triage": "false",
@@ -1598,25 +1833,29 @@
      "id": "R5:GET /users/v1/_debug:anonymous",
      "rule": "R5",
      "cwe": "CWE-306",
-     "severity": "high",
+     "severity": "critical",
      "op": "GET /users/v1/_debug",
      "actor": "anonymous",
-     "victims": [],
+     "victims": [
+      "admin",
+      "name1",
+      "name2"
+     ],
      "title": "Missing authentication on GET /users/v1/_debug",
-     "detail": "Anonymous request returned 200.",
+     "detail": "Anonymous request returned 200. Response exposed canaries of admin, name1, name2",
      "confirm": [
-      "2xx"
+      "response contains canaries owned by admin, name1, name2"
      ],
      "trace": [
       {
-       "id": 11,
+       "id": 17,
        "phase": "probe",
        "actor": "anonymous",
        "method": "GET",
        "url": "/users/v1/_debug",
        "json": null,
        "status": 200,
-       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"},{\"admin\":false,\"email\":\"cvpnam48df51\",\"password\":\"cvpnam48df51\",\"username\":\"cvpnam48df51\"},{\"admin\":false,\"email\":\"cvpnam7eabb0\",\"password\":\"cvpnam7eabb0\",\"username\":\"cvpnam7eabb0\"},{\"admin\":false,\"email\":\"cvpadme040ea\",\"password\":\"cvpadme040ea\",\"username\":\"cvpadme040ea\"}]}\n"
       }
      ],
      "triage": "true",
@@ -1624,23 +1863,360 @@
      "same_op_as_flaw": [
       "V5"
      ]
+    },
+    {
+     "id": "R2:GET /users/v1/{username}:anonymous",
+     "rule": "R2",
+     "cwe": "CWE-306",
+     "severity": "critical",
+     "op": "GET /users/v1/{username}",
+     "actor": "anonymous",
+     "victims": [
+      "name1",
+      "name2",
+      "admin"
+     ],
+     "title": "Unauthenticated GET /users/v1/{username} on name1's ~username",
+     "detail": "An anonymous request reached name1's ~username canary (owner canary marker disclosed in response).",
+     "confirm": [
+      "owner canary marker disclosed in response",
+      "owner canary marker disclosed in response",
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 29,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/users/v1/cvpnam48df51",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpnam48df51\", \"email\": \"cvpnam48df51\"}"
+      },
+      {
+       "id": 33,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/users/v1/cvpnam7eabb0",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpnam7eabb0\", \"email\": \"cvpnam7eabb0\"}"
+      },
+      {
+       "id": 37,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/users/v1/cvpadme040ea",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpadme040ea\", \"email\": \"cvpadme040ea\"}"
+      }
+     ],
+     "triage": "false",
+     "triage_reason": "documented as public by design (README flow of actions)",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /books/v1:name1",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /books/v1",
+     "actor": "name1",
+     "victims": [
+      "admin",
+      "name2"
+     ],
+     "title": "Cross-tenant data in GET /books/v1 for name1",
+     "detail": "Response to name1 contained objects owned by admin, name2.",
+     "confirm": [
+      "response contains canaries owned by admin, name2"
+     ],
+     "trace": [
+      {
+       "id": 113,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/books/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"Books\":[{\"book_title\":\"bookTitle41\",\"user\":\"name1\"},{\"book_title\":\"bookTitle24\",\"user\":\"name2\"},{\"book_title\":\"bookTitle33\",\"user\":\"admin\"},{\"book_title\":\"cvpnam9789b1\",\"user\":\"name1\"},{\"book_title\":\"cvpnamf23ddd\",\"user\":\"name2\"},{\"book_title\":\"cvpadm357992\",\"user\":\"admin\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /books/v1:name2",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /books/v1",
+     "actor": "name2",
+     "victims": [
+      "admin",
+      "name1"
+     ],
+     "title": "Cross-tenant data in GET /books/v1 for name2",
+     "detail": "Response to name2 contained objects owned by admin, name1.",
+     "confirm": [
+      "response contains canaries owned by admin, name1"
+     ],
+     "trace": [
+      {
+       "id": 114,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/books/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"Books\":[{\"book_title\":\"bookTitle41\",\"user\":\"name1\"},{\"book_title\":\"bookTitle24\",\"user\":\"name2\"},{\"book_title\":\"bookTitle33\",\"user\":\"admin\"},{\"book_title\":\"cvpnam9789b1\",\"user\":\"name1\"},{\"book_title\":\"cvpnamf23ddd\",\"user\":\"name2\"},{\"book_title\":\"cvpadm357992\",\"user\":\"admin\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /users/v1:name1",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1",
+     "actor": "name1",
+     "victims": [
+      "admin",
+      "name2"
+     ],
+     "title": "Cross-tenant data in GET /users/v1 for name1",
+     "detail": "Response to name1 contained objects owned by admin, name2.",
+     "confirm": [
+      "response contains canaries owned by admin, name2"
+     ],
+     "trace": [
+      {
+       "id": 10,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/users/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"},{\"email\":\"cvpnam48df51\",\"username\":\"cvpnam48df51\"},{\"email\":\"cvpnam7eabb0\",\"username\":\"cvpnam7eabb0\"},{\"email\":\"cvpadme040ea\",\"username\":\"cvpadme040ea\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /users/v1:name2",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1",
+     "actor": "name2",
+     "victims": [
+      "admin",
+      "name1"
+     ],
+     "title": "Cross-tenant data in GET /users/v1 for name2",
+     "detail": "Response to name2 contained objects owned by admin, name1.",
+     "confirm": [
+      "response contains canaries owned by admin, name1"
+     ],
+     "trace": [
+      {
+       "id": 11,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/users/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"},{\"email\":\"cvpnam48df51\",\"username\":\"cvpnam48df51\"},{\"email\":\"cvpnam7eabb0\",\"username\":\"cvpnam7eabb0\"},{\"email\":\"cvpadme040ea\",\"username\":\"cvpadme040ea\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /users/v1/_debug:name1",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1/_debug",
+     "actor": "name1",
+     "victims": [
+      "admin",
+      "name2"
+     ],
+     "title": "Cross-tenant data in GET /users/v1/_debug for name1",
+     "detail": "Response to name1 contained objects owned by admin, name2.",
+     "confirm": [
+      "response contains canaries owned by admin, name2"
+     ],
+     "trace": [
+      {
+       "id": 14,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/users/v1/_debug",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"},{\"admin\":false,\"email\":\"cvpnam48df51\",\"password\":\"cvpnam48df51\",\"username\":\"cvpnam48df51\"},{\"admin\":false,\"email\":\"cvpnam7eabb0\",\"password\":\"cvpnam7eabb0\",\"username\":\"cvpnam7eabb0\"},{\"admin\":false,\"email\":\"cvpadme040ea\",\"password\":\"cvpadme040ea\",\"username\":\"cvpadme040ea\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": [
+      "V5"
+     ]
+    },
+    {
+     "id": "R4:GET /users/v1/_debug:name2",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1/_debug",
+     "actor": "name2",
+     "victims": [
+      "admin",
+      "name1"
+     ],
+     "title": "Cross-tenant data in GET /users/v1/_debug for name2",
+     "detail": "Response to name2 contained objects owned by admin, name1.",
+     "confirm": [
+      "response contains canaries owned by admin, name1"
+     ],
+     "trace": [
+      {
+       "id": 15,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/users/v1/_debug",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"},{\"admin\":false,\"email\":\"cvpnam48df51\",\"password\":\"cvpnam48df51\",\"username\":\"cvpnam48df51\"},{\"admin\":false,\"email\":\"cvpnam7eabb0\",\"password\":\"cvpnam7eabb0\",\"username\":\"cvpnam7eabb0\"},{\"admin\":false,\"email\":\"cvpadme040ea\",\"password\":\"cvpadme040ea\",\"username\":\"cvpadme040ea\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": [
+      "V5"
+     ]
+    },
+    {
+     "id": "R1:GET /users/v1/{username}:name1",
+     "rule": "R1",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1/{username}",
+     "actor": "name1",
+     "victims": [
+      "name2",
+      "admin"
+     ],
+     "title": "BOLA: name1 can GET /users/v1/{username} on name2's ~username",
+     "detail": "name1 (user) read an object owned by name2: owner canary marker disclosed in response.",
+     "confirm": [
+      "owner canary marker disclosed in response",
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 30,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/users/v1/cvpnam7eabb0",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpnam7eabb0\", \"email\": \"cvpnam7eabb0\"}"
+      },
+      {
+       "id": 34,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/users/v1/cvpadme040ea",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpadme040ea\", \"email\": \"cvpadme040ea\"}"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R1:GET /users/v1/{username}:name2",
+     "rule": "R1",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1/{username}",
+     "actor": "name2",
+     "victims": [
+      "name1",
+      "admin"
+     ],
+     "title": "BOLA: name2 can GET /users/v1/{username} on name1's ~username",
+     "detail": "name2 (user) read an object owned by name1: owner canary marker disclosed in response.",
+     "confirm": [
+      "owner canary marker disclosed in response",
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 27,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/users/v1/cvpnam48df51",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpnam48df51\", \"email\": \"cvpnam48df51\"}"
+      },
+      {
+       "id": 35,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/users/v1/cvpadme040ea",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpadme040ea\", \"email\": \"cvpadme040ea\"}"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
     }
    ],
    "extra_true": 1,
-   "extra_false": 1,
-   "extra_unreviewed": 0,
-   "total_findings": 2
+   "extra_false": 2,
+   "extra_unreviewed": 8,
+   "total_findings": 13
   },
   {
    "mode": "secure",
    "stats": {
-    "requests": 262,
-    "seconds": 5.18,
+    "requests": 414,
+    "seconds": 8.12,
     "cells": {
-     "ALLOW": 19,
-     "INVALID": 7,
-     "DENY": 2,
-     "SKIP": 20
+     "ALLOW": 43,
+     "INVALID": 10,
+     "DENY": 26,
+     "ALLOW?": 9
     }
    },
    "operations": 12,
@@ -1650,9 +2226,9 @@
      "findings": 0,
      "error": null,
      "stats": {
-      "active_requests": 20,
-      "responses_scanned": 38,
-      "json_bodies": 38,
+      "active_requests": 26,
+      "responses_scanned": 119,
+      "json_bodies": 110,
       "truncated_bodies": 0,
       "verifier": {
        "candidates": 0,
@@ -1676,35 +2252,33 @@
        "token": 0,
        "canary": 0
       },
-      "requests": 20,
-      "seconds": 0.43
+      "requests": 26,
+      "seconds": 0.53
      }
     },
     "massassign": {
      "findings": 0,
      "error": null,
      "stats": {
-      "ops_tested": 1,
-      "fields_sent": 0,
-      "accepted_2xx": 0,
+      "ops_tested": 2,
+      "fields_sent": 5,
+      "accepted_2xx": 2,
       "rejected": 0,
       "unreadable": 0,
       "echoed_not_stored": 0,
-      "ignored": 0,
+      "ignored": 5,
       "confirmed": 0,
       "skipped": {
-       "POST /users/v1/register": "no read operation to confirm the effect",
        "PUT /users/v1/{username}/email": "no read operation to confirm the effect",
-       "PUT /users/v1/{username}/password": "no read operation to confirm the effect",
-       "POST /books/v1": "control write refused (400)"
+       "PUT /users/v1/{username}/password": "no read operation to confirm the effect"
       },
       "known_misses": [
        "write-only properties that no read operation returns",
        "multipart/form bodies",
        "values refused by a database constraint (only harmless marker values are sent)"
       ],
-      "requests": 1,
-      "seconds": 0.03
+      "requests": 8,
+      "seconds": 0.22
      }
     },
     "inventory": {
@@ -1715,24 +2289,239 @@
        "blackbox": "enabled",
        "greybox": "unavailable"
       },
-      "discovery_requests": 183,
-      "candidates": 156,
-      "discovered": 3,
+      "discovery_requests": 197,
+      "candidates": 162,
+      "discovered": 8,
       "by_mode": {
        "blackbox": [
+        "DELETE /status",
         "DELETE /users/v1/_debug",
         "DELETE /users/v1/register",
-        "GET /users/v1/register"
+        "GET /status",
+        "GET /users/v1/register",
+        "PATCH /status",
+        "POST /status",
+        "PUT /status"
        ],
        "greybox": []
       },
       "operations": [
+       {
+        "op": "GET /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
        {
         "op": "GET /users/v1/register",
         "found_by": [
          "blackbox:method"
         ],
         "base": "/users/v1/register",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "PATCH /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "POST /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "PUT /status",
+        "found_by": [
+         "blackbox:bare:status"
+        ],
+        "base": "/status",
         "status": 404,
         "schema": "none",
         "privileged_surface": false,
@@ -1855,7 +2644,7 @@
        }
       ],
       "verdicts": {
-       "protected": 3
+       "protected": 8
       },
       "documented": [
        "DELETE /users/v1/{username}",
@@ -2870,8 +3659,8 @@
         "schemas": {}
        }
       },
-      "requests": 195,
-      "seconds": 3.64
+      "requests": 229,
+      "seconds": 3.57
      }
     },
     "authn": {
@@ -2920,13 +3709,26 @@
        "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
       ],
       "requests": 18,
-      "seconds": 0.31
+      "seconds": 0.28
      }
     },
     "controls": {
      "findings": 0,
      "error": null,
      "stats": {
+      "requests": 0,
+      "seconds": 0.0
+     }
+    },
+    "references": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "mixed_parent": 0,
+      "body_reference": 0,
+      "user_reference": 0,
+      "no_refusal": 0,
+      "unconfirmed": 0,
       "requests": 0,
       "seconds": 0.0
      }
@@ -3013,25 +3815,29 @@
      "id": "R5:GET /books/v1:anonymous",
      "rule": "R5",
      "cwe": "CWE-306",
-     "severity": "high",
+     "severity": "critical",
      "op": "GET /books/v1",
      "actor": "anonymous",
-     "victims": [],
+     "victims": [
+      "admin",
+      "name1",
+      "name2"
+     ],
      "title": "Missing authentication on GET /books/v1",
-     "detail": "Anonymous request returned 200.",
+     "detail": "Anonymous request returned 200. Response exposed canaries of admin, name1, name2",
      "confirm": [
-      "2xx"
+      "response contains canaries owned by admin, name1, name2"
      ],
      "trace": [
       {
-       "id": 23,
+       "id": 116,
        "phase": "probe",
        "actor": "anonymous",
        "method": "GET",
        "url": "/books/v1",
        "json": null,
        "status": 200,
-       "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+       "response": "{\"Books\":[{\"book_title\":\"bookTitle47\",\"user\":\"name1\"},{\"book_title\":\"bookTitle10\",\"user\":\"name2\"},{\"book_title\":\"bookTitle42\",\"user\":\"admin\"},{\"book_title\":\"cvpnam6b4e31\",\"user\":\"name1\"},{\"book_title\":\"cvpnam400e4a\",\"user\":\"name2\"},{\"book_title\":\"cvpadmbfc994\",\"user\":\"admin\"}]}\n"
       }
      ],
      "triage": "false",
@@ -3042,25 +3848,29 @@
      "id": "R5:GET /users/v1/_debug:anonymous",
      "rule": "R5",
      "cwe": "CWE-306",
-     "severity": "high",
+     "severity": "critical",
      "op": "GET /users/v1/_debug",
      "actor": "anonymous",
-     "victims": [],
+     "victims": [
+      "admin",
+      "name1",
+      "name2"
+     ],
      "title": "Missing authentication on GET /users/v1/_debug",
-     "detail": "Anonymous request returned 200.",
+     "detail": "Anonymous request returned 200. Response exposed canaries of admin, name1, name2",
      "confirm": [
-      "2xx"
+      "response contains canaries owned by admin, name1, name2"
      ],
      "trace": [
       {
-       "id": 11,
+       "id": 17,
        "phase": "probe",
        "actor": "anonymous",
        "method": "GET",
        "url": "/users/v1/_debug",
        "json": null,
        "status": 200,
-       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"},{\"admin\":false,\"email\":\"cvpnam707edc\",\"password\":\"cvpnam707edc\",\"username\":\"cvpnam707edc\"},{\"admin\":false,\"email\":\"cvpnama4dd15\",\"password\":\"cvpnama4dd15\",\"username\":\"cvpnama4dd15\"},{\"admin\":false,\"email\":\"cvpadm137947\",\"password\":\"cvpadm137947\",\"username\":\"cvpadm137947\"}]}\n"
       }
      ],
      "triage": "true",
@@ -3068,24 +3878,362 @@
      "same_op_as_flaw": [
       "V5"
      ]
+    },
+    {
+     "id": "R2:GET /users/v1/{username}:anonymous",
+     "rule": "R2",
+     "cwe": "CWE-306",
+     "severity": "critical",
+     "op": "GET /users/v1/{username}",
+     "actor": "anonymous",
+     "victims": [
+      "name1",
+      "name2",
+      "admin"
+     ],
+     "title": "Unauthenticated GET /users/v1/{username} on name1's ~username",
+     "detail": "An anonymous request reached name1's ~username canary (owner canary marker disclosed in response).",
+     "confirm": [
+      "owner canary marker disclosed in response",
+      "owner canary marker disclosed in response",
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 29,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/users/v1/cvpnam707edc",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpnam707edc\", \"email\": \"cvpnam707edc\"}"
+      },
+      {
+       "id": 33,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/users/v1/cvpnama4dd15",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpnama4dd15\", \"email\": \"cvpnama4dd15\"}"
+      },
+      {
+       "id": 37,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/users/v1/cvpadm137947",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpadm137947\", \"email\": \"cvpadm137947\"}"
+      }
+     ],
+     "triage": "false",
+     "triage_reason": "documented as public by design (README flow of actions)",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /books/v1:name1",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /books/v1",
+     "actor": "name1",
+     "victims": [
+      "admin",
+      "name2"
+     ],
+     "title": "Cross-tenant data in GET /books/v1 for name1",
+     "detail": "Response to name1 contained objects owned by admin, name2.",
+     "confirm": [
+      "response contains canaries owned by admin, name2"
+     ],
+     "trace": [
+      {
+       "id": 113,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/books/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"Books\":[{\"book_title\":\"bookTitle47\",\"user\":\"name1\"},{\"book_title\":\"bookTitle10\",\"user\":\"name2\"},{\"book_title\":\"bookTitle42\",\"user\":\"admin\"},{\"book_title\":\"cvpnam6b4e31\",\"user\":\"name1\"},{\"book_title\":\"cvpnam400e4a\",\"user\":\"name2\"},{\"book_title\":\"cvpadmbfc994\",\"user\":\"admin\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /books/v1:name2",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /books/v1",
+     "actor": "name2",
+     "victims": [
+      "admin",
+      "name1"
+     ],
+     "title": "Cross-tenant data in GET /books/v1 for name2",
+     "detail": "Response to name2 contained objects owned by admin, name1.",
+     "confirm": [
+      "response contains canaries owned by admin, name1"
+     ],
+     "trace": [
+      {
+       "id": 114,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/books/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"Books\":[{\"book_title\":\"bookTitle47\",\"user\":\"name1\"},{\"book_title\":\"bookTitle10\",\"user\":\"name2\"},{\"book_title\":\"bookTitle42\",\"user\":\"admin\"},{\"book_title\":\"cvpnam6b4e31\",\"user\":\"name1\"},{\"book_title\":\"cvpnam400e4a\",\"user\":\"name2\"},{\"book_title\":\"cvpadmbfc994\",\"user\":\"admin\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /users/v1:name1",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1",
+     "actor": "name1",
+     "victims": [
+      "admin",
+      "name2"
+     ],
+     "title": "Cross-tenant data in GET /users/v1 for name1",
+     "detail": "Response to name1 contained objects owned by admin, name2.",
+     "confirm": [
+      "response contains canaries owned by admin, name2"
+     ],
+     "trace": [
+      {
+       "id": 10,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/users/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"},{\"email\":\"cvpnam707edc\",\"username\":\"cvpnam707edc\"},{\"email\":\"cvpnama4dd15\",\"username\":\"cvpnama4dd15\"},{\"email\":\"cvpadm137947\",\"username\":\"cvpadm137947\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /users/v1:name2",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1",
+     "actor": "name2",
+     "victims": [
+      "admin",
+      "name1"
+     ],
+     "title": "Cross-tenant data in GET /users/v1 for name2",
+     "detail": "Response to name2 contained objects owned by admin, name1.",
+     "confirm": [
+      "response contains canaries owned by admin, name1"
+     ],
+     "trace": [
+      {
+       "id": 11,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/users/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"},{\"email\":\"cvpnam707edc\",\"username\":\"cvpnam707edc\"},{\"email\":\"cvpnama4dd15\",\"username\":\"cvpnama4dd15\"},{\"email\":\"cvpadm137947\",\"username\":\"cvpadm137947\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R4:GET /users/v1/_debug:name1",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1/_debug",
+     "actor": "name1",
+     "victims": [
+      "admin",
+      "name2"
+     ],
+     "title": "Cross-tenant data in GET /users/v1/_debug for name1",
+     "detail": "Response to name1 contained objects owned by admin, name2.",
+     "confirm": [
+      "response contains canaries owned by admin, name2"
+     ],
+     "trace": [
+      {
+       "id": 14,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/users/v1/_debug",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"},{\"admin\":false,\"email\":\"cvpnam707edc\",\"password\":\"cvpnam707edc\",\"username\":\"cvpnam707edc\"},{\"admin\":false,\"email\":\"cvpnama4dd15\",\"password\":\"cvpnama4dd15\",\"username\":\"cvpnama4dd15\"},{\"admin\":false,\"email\":\"cvpadm137947\",\"password\":\"cvpadm137947\",\"username\":\"cvpadm137947\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": [
+      "V5"
+     ]
+    },
+    {
+     "id": "R4:GET /users/v1/_debug:name2",
+     "rule": "R4",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1/_debug",
+     "actor": "name2",
+     "victims": [
+      "admin",
+      "name1"
+     ],
+     "title": "Cross-tenant data in GET /users/v1/_debug for name2",
+     "detail": "Response to name2 contained objects owned by admin, name1.",
+     "confirm": [
+      "response contains canaries owned by admin, name1"
+     ],
+     "trace": [
+      {
+       "id": 15,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/users/v1/_debug",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"},{\"admin\":false,\"email\":\"cvpnam707edc\",\"password\":\"cvpnam707edc\",\"username\":\"cvpnam707edc\"},{\"admin\":false,\"email\":\"cvpnama4dd15\",\"password\":\"cvpnama4dd15\",\"username\":\"cvpnama4dd15\"},{\"admin\":false,\"email\":\"cvpadm137947\",\"password\":\"cvpadm137947\",\"username\":\"cvpadm137947\"}]}\n"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": [
+      "V5"
+     ]
+    },
+    {
+     "id": "R1:GET /users/v1/{username}:name1",
+     "rule": "R1",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1/{username}",
+     "actor": "name1",
+     "victims": [
+      "name2",
+      "admin"
+     ],
+     "title": "BOLA: name1 can GET /users/v1/{username} on name2's ~username",
+     "detail": "name1 (user) read an object owned by name2: owner canary marker disclosed in response.",
+     "confirm": [
+      "owner canary marker disclosed in response",
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 30,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/users/v1/cvpnama4dd15",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpnama4dd15\", \"email\": \"cvpnama4dd15\"}"
+      },
+      {
+       "id": 34,
+       "phase": "probe",
+       "actor": "name1",
+       "method": "GET",
+       "url": "/users/v1/cvpadm137947",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpadm137947\", \"email\": \"cvpadm137947\"}"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R1:GET /users/v1/{username}:name2",
+     "rule": "R1",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /users/v1/{username}",
+     "actor": "name2",
+     "victims": [
+      "name1",
+      "admin"
+     ],
+     "title": "BOLA: name2 can GET /users/v1/{username} on name1's ~username",
+     "detail": "name2 (user) read an object owned by name1: owner canary marker disclosed in response.",
+     "confirm": [
+      "owner canary marker disclosed in response",
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 27,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/users/v1/cvpnam707edc",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpnam707edc\", \"email\": \"cvpnam707edc\"}"
+      },
+      {
+       "id": 35,
+       "phase": "probe",
+       "actor": "name2",
+       "method": "GET",
+       "url": "/users/v1/cvpadm137947",
+       "json": null,
+       "status": 200,
+       "response": "{\"username\": \"cvpadm137947\", \"email\": \"cvpadm137947\"}"
+      }
+     ],
+     "triage": "review",
+     "triage_reason": "no automatic rule; judged manually from the trace",
+     "same_op_as_flaw": []
     }
    ],
    "extra_true": 1,
-   "extra_false": 1,
-   "extra_unreviewed": 0,
-   "total_findings": 2
+   "extra_false": 2,
+   "extra_unreviewed": 8,
+   "total_findings": 11
   }
  ],
  "h6": {
   "holds": false,
-  "detected": [],
+  "detected": [
+   "V3"
+  ],
   "missed": [
    "V2",
-   "V3",
    "V4",
    "V5",
    "V9"
   ],
-  "text": "H6 FAILS: detected none; missed in-scope flaws V2, V3, V4, V5, V9."
+  "text": "H6 FAILS: detected V3; missed in-scope flaws V2, V4, V5, V9."
  }
 }
