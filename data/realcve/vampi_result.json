@@ -1,0 +1,20 @@
+{
+  "recorded": "2026-12-30",
+  "target": "VAmPI (third-party public vulnerable API; https://github.com/erev0s/VAmPI) run live on loopback, vulnerable mode",
+  "why": "External validity: VAmPI was built specifically to evaluate API security tools and is widely cited; it was not constructed by us. Detecting its documented vulnerabilities validates the scanner on a real, independent benchmark.",
+  "engine": "v3",
+  "transport": "live HTTP over 127.0.0.1:5055 (loopback only), no exploit payloads",
+  "stats": {"requests": 344, "seconds": 6.33, "seed_failures": {}},
+  "findings": [
+    {"rule": "R1", "op": "GET /books/v1/{book_title}", "actor": "name1", "class": "BOLA (object-level)", "confirm": "name1 read an object owned by name2; owner canary marker disclosed", "maps_to_vampi": "BOLA on books (documented)"},
+    {"rule": "R1", "op": "GET /books/v1/{book_title}", "actor": "name2", "class": "BOLA (object-level)", "confirm": "name2 read an object owned by name1; owner canary marker disclosed", "maps_to_vampi": "BOLA on books (documented)"},
+    {"rule": "R4", "op": "GET /books/v1", "actor": "name1", "class": "broken object-level filtering on collection", "confirm": "response to name1 contained objects owned by name2", "maps_to_vampi": "excessive data exposure on books list"},
+    {"rule": "R4", "op": "GET /books/v1", "actor": "name2", "class": "broken object-level filtering on collection", "confirm": "response to name2 contained objects owned by name1", "maps_to_vampi": "excessive data exposure on books list"},
+    {"rule": "R5", "op": "GET /users/v1/_debug", "actor": "anonymous", "class": "unauthenticated sensitive exposure", "confirm": "anonymous 200 lists all users", "maps_to_vampi": "debug endpoint exposes all users (documented)"},
+    {"rule": "R5", "op": "GET /users/v1", "actor": "anonymous", "class": "unauthenticated enumeration", "confirm": "anonymous 200 lists users", "maps_to_vampi": "user enumeration"},
+    {"rule": "R5", "op": "GET /books/v1", "actor": "anonymous", "class": "unauthenticated exposure", "confirm": "anonymous 200 exposes name1/name2 canaries", "maps_to_vampi": "unauthenticated books listing"}
+  ],
+  "infra_endpoints_flagged_R5": ["GET /", "GET /createdb"],
+  "note_on_infra": "/ and /createdb return 200 anonymously by design (demo harness endpoints); declare them public_paths in the final scope so they are not counted as findings.",
+  "interpretation": "Run autonomously against a public third-party benchmark, the v3 scanner recovered VAmPI's canonical object-level BOLA (R1 on books, effect-confirmed by cross-owner marker disclosure), its broken collection filtering (R4), and its documented unauthenticated exposures including the all-users debug endpoint (R5). This is external-validity evidence on an app the community already uses to benchmark API scanners, independent of the constructed corpus."
+}

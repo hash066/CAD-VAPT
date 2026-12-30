@@ -1,0 +1,48 @@
+{
+  "recorded": "2026-12-30",
+  "what": "Autonomous v3 CAD-VAPT scanner run against the real, unmodified praisonai-platform package, in-process (starlette TestClient, loopback only, no network, no exploit payloads). Two non-privileged identities registered via the real /api/v1/auth/register endpoint; the scanner then logged in, seeded its own canaries, built the access-control matrix, and ran the R12 mixed-parent probe. Finding requires an observed cross-identity effect (marker disclosure, object now 404, or victim reads attacker's write), not a status code.",
+  "engine": "v3",
+  "advisory_anchor": {
+    "cve": "CVE-2026-47408",
+    "ghsa": "GHSA-27p4-pjqv-whgj",
+    "cwe": "CWE-639",
+    "endpoint": "GET /api/v1/workspaces/{workspace_id}/issues/{issue_id}/activity"
+  },
+  "vulnerable": {
+    "version": "0.1.1",
+    "total_requests": 1012,
+    "seconds": 11.31,
+    "r12_findings_total": 24,
+    "r12_endpoints_detected": 12,
+    "r12_endpoints": [
+      "DELETE /api/v1/workspaces/{workspace_id}/agents/{agent_id}",
+      "DELETE /api/v1/workspaces/{workspace_id}/issues/{issue_id}",
+      "DELETE /api/v1/workspaces/{workspace_id}/projects/{project_id}",
+      "PATCH /api/v1/workspaces/{workspace_id}/agents/{agent_id}",
+      "PATCH /api/v1/workspaces/{workspace_id}/issues/{issue_id}",
+      "PATCH /api/v1/workspaces/{workspace_id}/labels/{label_id}",
+      "PATCH /api/v1/workspaces/{workspace_id}/projects/{project_id}",
+      "POST /api/v1/workspaces/{workspace_id}/issues/{issue_id}/comments",
+      "GET /api/v1/workspaces/{workspace_id}/agents/{agent_id}",
+      "GET /api/v1/workspaces/{workspace_id}/issues/{issue_id}",
+      "GET /api/v1/workspaces/{workspace_id}/issues/{issue_id}/activity",
+      "GET /api/v1/workspaces/{workspace_id}/projects/{project_id}"
+    ],
+    "cve_activity_endpoint_flagged": true,
+    "confirmation_examples": {
+      "GET activity": "Only path parameter 'issue_id' was changed to the other actor's; everything else was the actor's own. The response discloses the other actor's marker.",
+      "DELETE issue": "Only 'issue_id' changed to the other actor's; the victim could read the object before and gets 404 now.",
+      "POST comment": "Only 'issue_id' changed; the victim now reads data written by the attacker."
+    },
+    "benign_residual": "R5 on GET /health for anonymous (public health check; to be declared a public_path)."
+  },
+  "patched": {
+    "version": "0.1.4",
+    "total_requests": 980,
+    "seconds": 14.12,
+    "r12_findings_total": 0,
+    "cve_activity_endpoint_flagged": false,
+    "benign_residual": "R5 on GET /health for anonymous only (same public health check; identical in both versions, so it cancels in the differential)."
+  },
+  "interpretation": "The v3 scanner autonomously detected 12 distinct cross-workspace IDOR endpoints (CWE-639, R12 mixed-parent) in the genuine vulnerable release, including the exact CVE-2026-47408 activity endpoint, and reported zero R12 findings on the patched release. On this real vulnerable-vs-patched pair the scanner achieves full detection with no R12 false positive, and every finding is effect-confirmed rather than status-code-inferred. 0.1.4 fixed the entire mixed-parent family (not only the single advised endpoint), which the differential shows cleanly."
+}

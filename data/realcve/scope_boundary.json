@@ -1,0 +1,33 @@
+{
+  "recorded": "2026-12-30",
+  "purpose": "Two real vulnerable-vs-patched pairs of praisonai-platform, used to state the scanner's scope precisely: it targets object-level (horizontal) broken access control and deliberately does not target vertical/function-level role escalation.",
+  "transport": "in-process ASGI (starlette TestClient), loopback only, no network, no exploit payloads",
+  "pair_1_object_level": {
+    "class": "object-level / horizontal (BOLA/IDOR)",
+    "cwe": "CWE-639",
+    "anchor_cve": "CVE-2026-47408",
+    "vulnerable_version": "0.1.1",
+    "patched_version": "0.1.4",
+    "v3_scanner_r12_findings": {"0.1.1": 24, "0.1.4": 0},
+    "endpoints_detected_vulnerable": 12,
+    "outcome": "DETECTED: scanner autonomously flagged the advised endpoint plus 11 sibling IDORs on 0.1.1 and zero on 0.1.4 (see scanner_run.json)."
+  },
+  "pair_2_role_level": {
+    "class": "vertical / function-level role escalation",
+    "cwe": "CWE-862/863",
+    "anchor_cves": ["CVE-2026-61440", "CVE-2026-61442", "CVE-2026-62179"],
+    "vulnerable_version": "0.1.8",
+    "patched_version": "0.1.9",
+    "patch_changed_routes": ["labels.py (added require_workspace_admin)", "projects.py (added ownership check on delete)", "dependencies.py"],
+    "confirmed_flaw": {
+      "endpoint": "PATCH /api/v1/workspaces/{workspace_id}/labels/{label_id}",
+      "scenario": "a plain workspace member rewrites a shared workspace label that 0.1.9 restricts to admins",
+      "0.1.8": {"member_patch_status": 200, "label_hijacked": true},
+      "0.1.9": {"member_patch_status": 403, "label_hijacked": false}
+    },
+    "v3_scanner_r12_findings": {"0.1.8": 0, "0.1.9": 0},
+    "outcome": "OUT OF SCOPE (by design): the flaw is real (confirmed: member rewrites an admin-only label on 0.1.8, blocked on 0.1.9) but is vertical/function-level. The object-level R12/R13 probes correctly report nothing, because both actors legitimately share the workspace and the RBAC model, not an object reference, is what is bypassed. The scanner's two non-privileged, separate-container identities do not exercise an in-workspace role gradient."
+  },
+  "scope_statement": "CAD-VAPT (engine v3) detects object-level broken access control: an identity reaching another identity's object through its own path, a different reference, or a body/query field (R1-R5, R12, R13), confirmed by an observed cross-identity effect. Function-level / vertical role escalation within a shared container (a member performing an owner/admin-only action the RBAC model should deny) is explicitly out of current scope and is identified as future work: a role-gradient probe that provisions a low-role member inside a higher-role principal's container and tests privileged mutations.",
+  "why_this_matters_for_the_paper": "The two pairs together let the claim be scoped precisely rather than overstated: full autonomous detection on the object-level pair, and an honest, demonstrated boundary on the role-level pair. This pre-empts the reviewer question 'does this catch all broken access control?' with a concrete, measured answer."
+}

@@ -1,0 +1,31 @@
+{
+  "recorded": "2026-12-30",
+  "comparison": "CAD-VAPT (v3) vs OWASP ZAP 2.16.1 on the same live app (VAmPI, loopback, vulnerable mode)",
+  "method": {
+    "zap": "ZAP Automation Framework: OpenAPI import (15 endpoints) + spider + active scan + passive scan, authenticated as name1 via a global Authorization: Bearer header replacer. Headless (-cmd -autorun -silent).",
+    "cad_vapt": "v3 scanner, same live target, two identities (name1/name2), effect-confirmed differential matrix."
+  },
+  "zap_findings": {
+    "total_alert_types": 3,
+    "alerts": [
+      {"risk": "Low", "name": "Server Leaks Version Information via Server HTTP header", "instances": 24},
+      {"risk": "Low", "name": "X-Content-Type-Options Header Missing", "instances": 2},
+      {"risk": "Informational", "name": "Authentication Request Identified", "instances": 1}
+    ],
+    "access_control_or_authorization_alerts": 0
+  },
+  "cad_vapt_findings_on_vampi": {
+    "R1_BOLA_books_object_read": true,
+    "R4_broken_collection_filtering": true,
+    "R5_unauthenticated_exposure_incl_debug": true,
+    "access_control_or_authorization_findings": 7
+  },
+  "head_to_head": [
+    {"vulnerability": "Object-level BOLA (cross-user book read)", "cad_vapt": "detected, effect-confirmed", "zap": "missed"},
+    {"vulnerability": "Broken object-level filtering on list endpoint", "cad_vapt": "detected", "zap": "missed"},
+    {"vulnerability": "Unauthenticated exposure (/users/v1/_debug all users)", "cad_vapt": "detected", "zap": "missed"},
+    {"vulnerability": "Server version header leak", "cad_vapt": "out of scope (not an access-control rule)", "zap": "detected"},
+    {"vulnerability": "Missing X-Content-Type-Options header", "cad_vapt": "out of scope", "zap": "detected"}
+  ],
+  "interpretation": "On the identical live public app, OWASP ZAP's automated active scan reported only cosmetic/header issues and ZERO access-control or authorization findings, missing every object-level broken-access-control flaw that CAD-VAPT detected and effect-confirmed. This is the expected and well-documented blind spot of generic DAST for authorization logic, and it answers the strawman-baseline objection: the comparison is against the industry-standard tool, run in its standard automated mode with authentication, on the same target. The two tools are complementary (ZAP for injection/misconfiguration surface, CAD-VAPT for authorization logic), and CAD-VAPT's contribution is precisely the class ZAP does not cover."
+}

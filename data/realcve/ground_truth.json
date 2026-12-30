@@ -1,0 +1,2268 @@
+[
+ {
+  "ghsa": "GHSA-c995-4fw3-j39m",
+  "cve": null,
+  "package": "langflow",
+  "published": "2025-04-07",
+  "severity": "critical",
+  "cwes": [
+   "CWE-94",
+   "CWE-306"
+  ],
+  "range": "< 1.3.0",
+  "patched": "1.3.0",
+  "summary": "Duplicate Advisory: Langflow Vulnerable to Code Injection via the `/api/v1/validate/code` endpoint",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "withdrawn or duplicate"
+ },
+ {
+  "ghsa": "GHSA-c5cp-vx83-jhqx",
+  "cve": "CVE-2026-21445",
+  "package": "langflow",
+  "published": "2026-01-02",
+  "severity": "high",
+  "cwes": [
+   "CWE-306"
+  ],
+  "range": "<= 1.7.0.dev44",
+  "patched": "1.7.1",
+  "summary": "Langflow Missing Authentication on Critical API Endpoints",
+  "operations": [
+   "DELETE /api/v1/monitor/messages/session/{}",
+   "GET /api/v1/monitor/messages",
+   "GET /api/v1/monitor/transactions"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-vwmf-pq79-vjvx",
+  "cve": "CVE-2026-33017",
+  "package": "langflow",
+  "published": "2026-03-17",
+  "severity": "critical",
+  "cwes": [
+   "CWE-94",
+   "CWE-95",
+   "CWE-306"
+  ],
+  "range": "< 1.9.0",
+  "patched": "1.9.0",
+  "summary": "Unauthenticated Remote Code Execution in Langflow via Public Flow Build Endpoint",
+  "operations": [
+   "GET /api/v1/auto_login",
+   "POST /api/v1/build_public_tmp/{}/flow",
+   "POST /api/v1/flows"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-rf6x-r45m-xv3w",
+  "cve": "CVE-2026-33053",
+  "package": "langflow",
+  "published": "2026-03-18",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 1.9.0",
+  "patched": "1.9.0",
+  "summary": "Langflow is Missing Ownership Verification in API Key Deletion (IDOR)",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-g2j9-7rj2-gm6c",
+  "cve": "CVE-2026-33309",
+  "package": "langflow",
+  "published": "2026-03-19",
+  "severity": "critical",
+  "cwes": [
+   "CWE-22",
+   "CWE-73",
+   "CWE-94",
+   "CWE-284"
+  ],
+  "range": ">= 1.2.0, < 1.9.0",
+  "patched": "1.9.0",
+  "summary": "Langflow has an Arbitrary File Write (RCE) via v2 API",
+  "operations": [
+   "POST /api/v2/files"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-7grx-3xcx-2xv5",
+  "cve": "CVE-2026-33484",
+  "package": "langflow",
+  "published": "2026-03-20",
+  "severity": "high",
+  "cwes": [
+   "CWE-284",
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": ">= 1.0.0, < 1.9.0",
+  "patched": "1.9.0",
+  "summary": "langflow has Unauthenticated IDOR on Image Downloads",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-8c4j-f57c-35cf",
+  "cve": "CVE-2026-34046",
+  "package": "langflow",
+  "published": "2026-03-27",
+  "severity": "high",
+  "cwes": [
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": "<= 1.5.0",
+  "patched": "1.5.1",
+  "summary": "Langflow: Authenticated Users Can Read, Modify, and Delete Any Flow via Missing Ownership Check",
+  "operations": [
+   "DELETE /api/v1/flow/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-9c59-2mvc-vfr8",
+  "cve": "CVE-2026-33760",
+  "package": "langflow",
+  "published": "2026-06-16",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 1.9.0",
+  "patched": "1.9.0",
+  "summary": "Langflow: IDOR/BOLA in Monitor API \u00e2\u20ac\u201d Missing Ownership Enforcement on 7 Endpoints ",
+  "operations": [
+   "DELETE /api/v1/monitor/builds",
+   "DELETE /api/v1/monitor/messages",
+   "DELETE /api/v1/monitor/messages/session/{}",
+   "DELETE /builds",
+   "DELETE /messages",
+   "DELETE /messages/session/{}",
+   "GET /api/v1/monitor/builds",
+   "GET /api/v1/monitor/transactions",
+   "GET /builds",
+   "GET /monitor/messages",
+   "GET /transactions",
+   "PATCH /api/v1/monitor/messages/session/{}",
+   "PATCH /messages/session/{}",
+   "POST /api/v1/flows",
+   "POST /api/v1/login",
+   "PUT /api/v1/monitor/messages/{}",
+   "PUT /messages/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-x223-p2gf-v735",
+  "cve": "CVE-2026-55450",
+  "package": "langflow",
+  "published": "2026-06-17",
+  "severity": "critical",
+  "cwes": [
+   "CWE-200",
+   "CWE-306",
+   "CWE-400"
+  ],
+  "range": "< 1.9.1",
+  "patched": "1.9.1",
+  "summary": "Langflow: Unauthenticated file upload leads to DoS (space exhaustion) and information leak",
+  "operations": [
+   "POST /api/v1/upload/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-qrpv-q767-xqq2",
+  "cve": "CVE-2026-55255",
+  "package": "langflow",
+  "published": "2026-06-19",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 1.9.1",
+  "patched": "1.9.1",
+  "summary": "Langflow: IDOR Vulnerability in `/api/v1/responses` Endpoint Allows Authenticated Attackers to Access Another User's Flow",
+  "operations": [
+   "POST /api/v1/responses"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-9cc5-j3qq-69gv",
+  "cve": null,
+  "package": "langflow",
+  "published": "2026-07-17",
+  "severity": "critical",
+  "cwes": [
+   "CWE-306"
+  ],
+  "range": ">= 1.7.0, <= 1.9.0",
+  "patched": null,
+  "summary": "Duplicate Advisory: Unauthenticated Flow Execution via Webhook Authentication Bypass",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "withdrawn or duplicate"
+ },
+ {
+  "ghsa": "GHSA-cf6m-vc3m-7cgm",
+  "cve": "CVE-2026-8505",
+  "package": "langflow",
+  "published": "2026-10-05",
+  "severity": "critical",
+  "cwes": [
+   "CWE-306"
+  ],
+  "range": ">= 1.7.0, <= 1.9.0",
+  "patched": "1.9.1",
+  "summary": "Langflow: Unauthenticated Flow Execution via Webhook Authentication Bypass",
+  "operations": [
+   "POST /api/v1/webhook/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-4hmc-cfm3-w43c",
+  "cve": "CVE-2026-105699",
+  "package": "langflow",
+  "published": "2026-10-07",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": ">= 1.6.8, <= 1.9.0",
+  "patched": "1.9.1",
+  "summary": "Langflow has Authenticated Cross-Project File Disclosure via Unscoped MCP Resource Handlers",
+  "operations": [
+   "GET /api/v1/files/download",
+   "POST /api/v1/mcp/project/{}/streamable"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-gh98-4phw-6fmw",
+  "cve": "CVE-2026-105698",
+  "package": "langflow",
+  "published": "2026-10-07",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": ">= 1.0.0, < 1.10.1",
+  "patched": "1.10.1",
+  "summary": "Langflow : Cross-user flow access and vertex execution via deprecated /api/v1/build/{flow_id}/vertices endpoints",
+  "operations": [
+   "GET /api/v1/build",
+   "GET /api/v1/build/{}/{}/stream",
+   "POST /api/v1/build",
+   "POST /api/v1/build/{}/flow",
+   "POST /api/v1/build/{}/vertices",
+   "POST /api/v1/build/{}/vertices/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-xcvc-5hgv-phqg",
+  "cve": "CVE-2024-7041",
+  "package": "open-webui",
+  "published": "2024-10-09",
+  "severity": "medium",
+  "cwes": [
+   "CWE-250",
+   "CWE-639"
+  ],
+  "range": "< 0.6.3",
+  "patched": "0.6.3",
+  "summary": "open-webui Insecure Direct Object Reference (IDOR) vulnerability",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-9vf8-xgwm-97r8",
+  "cve": "CVE-2024-8053",
+  "package": "open-webui",
+  "published": "2025-03-20",
+  "severity": "high",
+  "cwes": [
+   "CWE-287",
+   "CWE-306"
+  ],
+  "range": "< 0.5.13",
+  "patched": "0.5.13",
+  "summary": "Open WebUI lacks authentication for the `api/v1/utils/pdf` endpoint",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-c7fq-p62p-wvpc",
+  "cve": "CVE-2024-7045",
+  "package": "open-webui",
+  "published": "2025-03-20",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862",
+   "CWE-1100"
+  ],
+  "range": "<= 0.3.8",
+  "patched": null,
+  "summary": "Open WebUI Has Improper Access Control Leading to Arbitrary Prompt Read",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "no patched version"
+ },
+ {
+  "ghsa": "GHSA-cfvq-fj53-j2c7",
+  "cve": "CVE-2024-7040",
+  "package": "open-webui",
+  "published": "2025-03-20",
+  "severity": "medium",
+  "cwes": [
+   "CWE-284",
+   "CWE-639"
+  ],
+  "range": "<= 0.3.8",
+  "patched": null,
+  "summary": "Withdrawn Advisory: Open WebUI Access Control",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "withdrawn or duplicate"
+ },
+ {
+  "ghsa": "GHSA-gv26-qw3h-8qvp",
+  "cve": "CVE-2024-7046",
+  "package": "open-webui",
+  "published": "2025-03-20",
+  "severity": "medium",
+  "cwes": [
+   "CWE-475",
+   "CWE-862"
+  ],
+  "range": "<= 0.3.8",
+  "patched": null,
+  "summary": "Open WebUI Allows Viewing of Admin Details",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "no patched version"
+ },
+ {
+  "ghsa": "GHSA-jrhc-9qg9-4qfq",
+  "cve": "CVE-2024-7043",
+  "package": "open-webui",
+  "published": "2025-03-20",
+  "severity": "high",
+  "cwes": [
+   "CWE-821",
+   "CWE-862"
+  ],
+  "range": "< 0.3.16",
+  "patched": "0.3.16",
+  "summary": "Open WebUI Allows Arbitrary File Reading and Deletion",
+  "operations": [
+   "DELETE /api/v1/files/{}",
+   "GET /api/v1/files",
+   "GET /api/v1/files/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-pqwr-phvv-v49f",
+  "cve": "CVE-2024-7039",
+  "package": "open-webui",
+  "published": "2025-03-20",
+  "severity": "high",
+  "cwes": [
+   "CWE-269",
+   "CWE-863"
+  ],
+  "range": "<= 0.3.8",
+  "patched": null,
+  "summary": "Withdrawn Advisory: Open WebUI Allows Admin Deletion via API Endpoint",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "withdrawn or duplicate"
+ },
+ {
+  "ghsa": "GHSA-frv8-gffc-37px",
+  "cve": "CVE-2025-63681",
+  "package": "open-webui",
+  "published": "2025-12-04",
+  "severity": "low",
+  "cwes": [
+   "CWE-284"
+  ],
+  "range": "< 0.9.0",
+  "patched": "0.9.0",
+  "summary": "open-webui is Vulnerable to Incorrect Access Control",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-26gm-93rw-cchf",
+  "cve": "CVE-2026-29070",
+  "package": "open-webui",
+  "published": "2026-03-27",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "< 0.8.6",
+  "patched": "0.8.6",
+  "summary": "Open WebUI has unauthorized deletion of knowledge files",
+  "operations": [
+   "POST /api/v1/knowledge/{}/file/remove"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-jjp7-g2jw-wh3j",
+  "cve": "CVE-2026-28788",
+  "package": "open-webui",
+  "published": "2026-03-27",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.8.6",
+  "patched": "0.8.6",
+  "summary": "Open WebUI's process_files_batch() endpoint missing ownership check, allows unauthorized file overwrite",
+  "operations": [
+   "GET /api/v1/knowledge/{}/files",
+   "POST /api/v1/retrieval/process/files/batch"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-w9f8-gxf9-rhvw",
+  "cve": "CVE-2026-29071",
+  "package": "open-webui",
+  "published": "2026-03-27",
+  "severity": "low",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.8.5",
+  "patched": "0.8.6",
+  "summary": "Open WebUI's Insecure Direct Object Reference (IDOR) allows access to other users' memories",
+  "operations": [
+   "GET /api/v1/users/search",
+   "POST /api/v1/retrieval/query/collection"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-7429-hxcv-268m",
+  "cve": "CVE-2026-34222",
+  "package": "open-webui",
+  "published": "2026-04-01",
+  "severity": "high",
+  "cwes": [
+   "CWE-285"
+  ],
+  "range": "< 0.8.11",
+  "patched": "0.8.11",
+  "summary": "Open WebUI has Broken Access Control in Tool Valves",
+  "operations": [
+   "GET /api/v1/tools/id/{}/valves"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-45m8-cpm2-3v65",
+  "cve": "CVE-2026-44553",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "high",
+  "cwes": [
+   "CWE-384",
+   "CWE-613",
+   "CWE-863"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI: Stale Admin Role in Socket.IO Session Pool Enables Post-Demotion Cross-User Note Access",
+  "operations": [
+   "POST /api/v1/users/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-4vg5-rp28-gvjf",
+  "cve": "CVE-2026-44567",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "high",
+  "cwes": [
+   "CWE-602",
+   "CWE-862"
+  ],
+  "range": "<= 0.1.123",
+  "patched": "0.1.124",
+  "summary": "Open WebUI has Improper Authorization Control",
+  "operations": [
+   "GET /api/v1/auths",
+   "GET /ollama/api/tags",
+   "POST /api/v1/auths/signin",
+   "POST /api/v1/auths/signup"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-6c2x-gcp3-gp73",
+  "cve": "CVE-2026-44557",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-200",
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI vulnerable to Global Knowledge Base Enumeration via knowledge-bases Meta-Collection",
+  "operations": [
+   "POST /api/v1/retrieval/query/doc",
+   "POST /query/doc"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-7r82-qhg4-6wvj",
+  "cve": "CVE-2026-44554",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "high",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI has Knowledge Base Destruction and RAG Poisoning via Unauthorized Collection Overwrite",
+  "operations": [
+   "POST /api/v1/retrieval/process/web"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-7rjh-px4v-5w55",
+  "cve": "CVE-2026-44558",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI's Channel Access Grants Bypass filter_allowed_access_grants",
+  "operations": [
+   "POST /api/v1/channels",
+   "POST /api/v1/channels/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-9vvh-qmjx-p4q8",
+  "cve": "CVE-2026-44555",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "high",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI's Base Model Routing Bypasses Access Control via Model Chaining",
+  "operations": [
+   "POST /api/chat/completions",
+   "POST /api/v1/models/create"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-c7wp-3qh5-55pv",
+  "cve": "CVE-2026-44559",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI Missing Access Check on Channel Members Endpoint for Standard Channels",
+  "operations": [
+   "GET /api/v1/channels/{}/members"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-h36f-rqpx-j5wx",
+  "cve": "CVE-2026-44560",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI has Unauthorized File and Knowledge Base Content Access via RAG Vector Search",
+  "operations": [
+   "POST /api/chat/completions"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-hmgr-67hw-j2cq",
+  "cve": "CVE-2026-44561",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-284",
+   "CWE-863"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI: Deactivated Channel Members Retain Full Access to Group/DM Channels",
+  "operations": [
+   "DELETE /api/v1/channels/{}/messages/{}/delete",
+   "GET /api/v1/channels/{}/messages",
+   "POST /api/v1/channels/{}/messages/post",
+   "POST /api/v1/channels/{}/messages/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-hp5m-24vp-vq2q",
+  "cve": "CVE-2026-44556",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "high",
+  "cwes": [
+   "CWE-284",
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI's responses passthrough endpoint lacks access control authorization",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-hr43-rjmr-7wmm",
+  "cve": "CVE-2026-44550",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI's Mass Assignment via Pydantic extra='allow' Allows Creating Folders in Other Users' Accounts",
+  "operations": [
+   "GET /api/v1/folders",
+   "GET /api/v1/users/search",
+   "POST /api/v1/folders"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-mqq6-cqcx-38vg",
+  "cve": "CVE-2026-44562",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-283",
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI's Model Import Overwrites Any Model Without Ownership Check",
+  "operations": [
+   "POST /api/v1/models/import"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-rcvp-6fgw-c7fh",
+  "cve": "CVE-2026-44563",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI's Ollama Model Access Control Bypass via /api/generate, /api/embed, /api/embeddings, and /api/show",
+  "operations": [
+   "POST /ollama/api/embed",
+   "POST /ollama/api/generate",
+   "POST /ollama/api/show"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-vrfh-rj4q-rmhr",
+  "cve": "CVE-2026-44564",
+  "package": "open-webui",
+  "published": "2026-05-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Read-Only Open WebUI Users Can Modify Collaborative Documents via Socket.IO",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-hmjq-crxp-7rjw",
+  "cve": "CVE-2026-44570",
+  "package": "open-webui",
+  "published": "2026-05-11",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.6.19",
+  "patched": "0.6.19",
+  "summary": "Open WebUI has inconsistent authorization controls within memories API",
+  "operations": [
+   "DELETE /api/v1/memories/{}",
+   "GET /api/v1/memories",
+   "POST /api/v1/memories/query",
+   "POST /api/v1/memories/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-jgj3-r8hr-9pjw",
+  "cve": "CVE-2026-44571",
+  "package": "open-webui",
+  "published": "2026-05-11",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.5",
+  "patched": "0.8.6",
+  "summary": "Open WebUI's Improper Authorization in Standard Channels Allows Message Updates with Read Permission",
+  "operations": [
+   "POST /api/v1/channels/{}/messages/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-jxwr-g6r6-j3fx",
+  "cve": "CVE-2026-44569",
+  "package": "open-webui",
+  "published": "2026-05-11",
+  "severity": "high",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.6.18",
+  "patched": "0.6.19",
+  "summary": "Open WebUI's Insecure Message Access Breaks Authorization",
+  "operations": [
+   "DELETE /api/v1/channels/{}/messages/{}/delete",
+   "POST /api/v1/channels/{}/messages/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-26g9-27vm-x3q8",
+  "cve": "CVE-2026-45671",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI: shared-chat branch ignores access_type, allowing unauthorized file deletion",
+  "operations": [
+   "DELETE /api/v1/files/{}",
+   "GET /api/v1/files/{}",
+   "GET /api/v1/files/{}/content",
+   "GET /api/v1/files/{}/data/content",
+   "GET /api/v1/knowledge/{}/files",
+   "POST /api/v1/files/{}/data/content/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-482j-2pq6-q5w4",
+  "cve": "CVE-2026-45672",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "high",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": "<= 0.8.11",
+  "patched": "0.8.12",
+  "summary": "Open WebUI: Jupyter code execution works despite `ENABLE_CODE_EXECUTION=false` \u00e2\u20ac\u201d feature gate bypassed",
+  "operations": [
+   "POST /api/v1/utils/code/execute"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-4g37-7p2c-38r9",
+  "cve": "CVE-2026-45398",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.9.4",
+  "patched": "0.9.5",
+  "summary": "Open WebUI Vulnerable to IDOR: Retrieval API Bypasses Knowledge Base Access Controls",
+  "operations": [
+   "GET /api/models/list",
+   "POST /api/v1/auths/signin",
+   "POST /api/v1/files",
+   "POST /api/v1/retrieval/process/file",
+   "POST /api/v1/retrieval/process/files/batch",
+   "POST /api/v1/retrieval/process/text",
+   "POST /api/v1/retrieval/process/web",
+   "POST /api/v1/retrieval/process/youtube",
+   "POST /api/v1/retrieval/query/collection",
+   "POST /api/v1/retrieval/query/doc"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-4pcg-253r-rf9w",
+  "cve": "CVE-2026-45350",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "high",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.5",
+  "patched": "0.8.6",
+  "summary": "Open WebUI's chat completion API allows tool restrictions to be bypassed",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-57q6-fvp4-pqmm",
+  "cve": "CVE-2026-45339",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "medium",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": "< 0.9.0",
+  "patched": "0.9.0",
+  "summary": "Open WebUI's API key endpoint restrictions bypassed via `x-api-key` header \u00e2\u20ac\u201d full message processing on restricted endpoints",
+  "operations": [
+   "POST /api/v1/messages"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-5gc6-xhv4-2wg6",
+  "cve": "CVE-2026-45386",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.9.4",
+  "patched": "0.9.5",
+  "summary": "Open WebUI has an IDOR vulnerability in the pin_channel_message API endpoint",
+  "operations": [
+   "POST /api/v1/channels/create",
+   "POST /api/v1/channels/{}/messages/{}/pin"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-65pg-qhhw-mxwg",
+  "cve": "CVE-2026-45397",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "medium",
+  "cwes": [
+   "CWE-306"
+  ],
+  "range": "< 0.9.5",
+  "patched": "0.9.5",
+  "summary": "Open WebUI Vulnerable to Unauthenticated RAG Configuration Disclosure",
+  "operations": [
+   "GET /api/v1/retrieval"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-8jjp-r2w2-4v22",
+  "cve": "CVE-2026-45399",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "high",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI: Low-privilege authenticated users can enumerate and stop global background tasks, causing system-wide chat disruption",
+  "operations": [
+   "GET /api/tasks",
+   "GET /api/tasks/chat/{}",
+   "POST /api/tasks/chat/{}/stop",
+   "POST /api/tasks/stop/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-gfm2-xm6c-37qc",
+  "cve": "CVE-2026-45349",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.8.12",
+  "patched": "0.9.0",
+  "summary": "Open WebUI has Broken Access Control for Completions API",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-gm54-m39w-grjp",
+  "cve": "CVE-2026-45345",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "medium",
+  "cwes": [
+   "CWE-285"
+  ],
+  "range": "<= 0.5.6",
+  "patched": "0.5.7",
+  "summary": "Open WebUI missing authorization check at the model update function - models from other users can be updated",
+  "operations": [
+   "POST /api/v1/models/model/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-jx2x-j75f-xq3j",
+  "cve": "CVE-2026-45316",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "low",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": "<= 0.9.2",
+  "patched": "0.9.3",
+  "summary": "Open WebUI: Read-Only Users Can Toggle Note Pin Status via Incorrect Permission Check (Write via Read-Only Access)",
+  "operations": [
+   "POST /api/v1/notes/{}/access/update",
+   "POST /api/v1/notes/{}/pin",
+   "POST /api/v1/notes/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-m69w-p7m4-585j",
+  "cve": "CVE-2026-45667",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.7.2",
+  "patched": "0.8.0",
+  "summary": "Open WebUI: Unauthenticated endpoint can trigger embedding generation (cost/DoS)",
+  "operations": [
+   "GET /api/v1/memories/ef"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-r472-mw7m-967f",
+  "cve": "CVE-2026-45402",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.9.4",
+  "patched": "0.9.5",
+  "summary": "Open WebUI: Cross-User File Access via Unchecked file_id in Folder Knowledge and Knowledge-Base Attach Endpoints",
+  "operations": [
+   "POST /api/chat/completions",
+   "POST /api/v1/files/{}/data/content/update",
+   "POST /api/v1/folders/{}/update",
+   "POST /api/v1/knowledge/create",
+   "POST /api/v1/knowledge/{}/file/add"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-r8wh-8m7r-fh33",
+  "cve": "CVE-2026-45301",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "high",
+  "cwes": [
+   "CWE-284"
+  ],
+  "range": "<= 0.3.15",
+  "patched": "0.3.16",
+  "summary": "Open WebUI: Missing permission check in files API allows authenticated users to list, access and delete every uploaded file",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-v6qf-75pr-p96m",
+  "cve": "CVE-2026-45365",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "medium",
+  "cwes": [
+   "CWE-285"
+  ],
+  "range": "<= 0.8.10",
+  "patched": "0.8.11",
+  "summary": "Open WebUI: Authenticated users can bypass model access control via exposed query parameter [AI-ASSISTED]",
+  "operations": [
+   "POST /ollama/api/chat",
+   "POST /openai/chat/completions"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-wwhq-cx22-f7vv",
+  "cve": "CVE-2026-45385",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.9.5",
+  "patched": "0.9.5",
+  "summary": "Open WebUI has an IDOR vulnerability in the update_message_by_id API endpoint",
+  "operations": [
+   "POST /api/v1/channels/create",
+   "POST /api/v1/channels/{}/messages/post",
+   "POST /api/v1/channels/{}/messages/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-x3qm-p8hr-3c3h",
+  "cve": "CVE-2026-45666",
+  "package": "open-webui",
+  "published": "2026-05-14",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.8.10",
+  "patched": "0.8.11",
+  "summary": "Open WebUI has an Indirect Object Reference (IDOR) in user notes",
+  "operations": [
+   "GET /api/config",
+   "GET /api/v1/notes/{}",
+   "POST /api/v1/notes/{}/access/update",
+   "POST /api/v1/notes/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-4r4w-2wgp-w7cj",
+  "cve": "CVE-2026-54015",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "medium",
+  "cwes": [
+   "CWE-284",
+   "CWE-639"
+  ],
+  "range": "<= 0.9.5",
+  "patched": "0.9.6",
+  "summary": "Open WebUI Prompt history IDOR: unbound history_id allows cross-prompt read and deletion",
+  "operations": [
+   "DELETE /api/v1/prompts/id/ATTACKER_PROMPT_ID/history/VICTIM_HISTORY_ID",
+   "DELETE /api/v1/prompts/id/{}/history/{}",
+   "GET /api/v1/prompts/id/ATTACKER_PROMPT_ID/history/diff",
+   "GET /api/v1/prompts/id/{}/history/diff",
+   "POST /api/v1/prompts/id/{}/update/version"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-8788-j68r-3cgh",
+  "cve": "CVE-2026-54022",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "medium",
+  "cwes": [
+   "CWE-706",
+   "CWE-863"
+  ],
+  "range": "<= 0.8.10",
+  "patched": "0.8.11",
+  "summary": "Open WebUI: Any authenticated user can read other users' private notes via Socket.IO",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-9rpj-v7hf-vv2w",
+  "cve": "CVE-2026-54021",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "medium",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": "<= 0.9.5",
+  "patched": "0.9.6",
+  "summary": "Open WebUI: Authenticated users can target arbitrary configured Ollama backends via unguarded url_idx path parameter",
+  "operations": [
+   "POST /ollama/api/chat/{}",
+   "POST /ollama/api/embed/{}",
+   "POST /ollama/api/embeddings/{}",
+   "POST /ollama/api/generate/{}",
+   "POST /ollama/v1/chat/completions/{}",
+   "POST /ollama/v1/completions/{}",
+   "POST /ollama/v1/messages/{}",
+   "POST /ollama/v1/responses/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-cx9v-4qj2-jrw6",
+  "cve": "CVE-2026-54016",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": "<= 0.9.5",
+  "patched": "0.9.6",
+  "summary": "Open WebUI BOLA: `search_knowledge_files` Allows Unauthorized Knowledge Base File Enumeration",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-f3g7-59qc-pqg6",
+  "cve": "CVE-2026-54006",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.9.5",
+  "patched": "0.9.6",
+  "summary": "Open WebUI IDOR: Calendar event re-parenting allows writing events into another user's calendar",
+  "operations": [
+   "GET /api/v1/calendars",
+   "GET /events/{}",
+   "POST /api/v1/auths/add",
+   "POST /api/v1/calendars/events/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-p5cp-r7rg-qpxc",
+  "cve": "CVE-2026-54019",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862",
+   "CWE-943"
+  ],
+  "range": "<= 0.9.5",
+  "patched": "0.9.6",
+  "summary": "Open WebUI: RAG ACL Bypass in Milvus Multitenancy Mode",
+  "operations": [
+   "POST /api/v1/retrieval/query/collection",
+   "POST /api/v1/retrieval/query/doc"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-vjqm-6gcc-62cr",
+  "cve": "CVE-2026-54012",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "high",
+  "cwes": [
+   "CWE-284",
+   "CWE-285",
+   "CWE-862"
+  ],
+  "range": "<= 0.9.5",
+  "patched": "0.9.6",
+  "summary": "Open WebUI: Forged model meta.knowledge allows cross-user file read and deletion",
+  "operations": [
+   "DELETE /api/v1/files/{}",
+   "GET /api/v1/files/{}/content",
+   "POST /api/v1/models/import"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-vrhc-3fr6-pc3c",
+  "cve": "CVE-2026-54010",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "high",
+  "cwes": [
+   "CWE-284",
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": "<= 0.9.5",
+  "patched": "0.9.6",
+  "summary": "Open WebUI: Forged chat-file link allows cross-user file read and deletion",
+  "operations": [
+   "DELETE /api/v1/files/{}",
+   "GET /api/v1/files/VICTIM_FILE_ID/content",
+   "GET /api/v1/files/{}/content",
+   "POST /api/chat/completions",
+   "POST /api/v1/chat/completions"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-wch8-mhj5-9frg",
+  "cve": "CVE-2026-54009",
+  "package": "open-webui",
+  "published": "2026-06-17",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.9.5",
+  "patched": "0.9.6",
+  "summary": "Open WebUI: Cross-user file disclosure via /api/chat/completions image_url field",
+  "operations": [
+   "POST /api/chat/completions"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-2xwm-4h2q-ggfx",
+  "cve": "CVE-2026-59212",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "medium",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": ">= 0.9.6, < 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: Model meta.knowledge read-only file access can be upgraded to file write/delete",
+  "operations": [
+   "DELETE /api/v1/files/{}",
+   "POST /api/v1/files/{}/data/content/update",
+   "POST /api/v1/files/{}/rename"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-73x5-h92w-xc2j",
+  "cve": "CVE-2026-59215",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "low",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: Private channel messages can be disclosed through cross-channel thread parent_id binding",
+  "operations": [
+   "GET /api/v1/channels/{}/messages/{}/thread",
+   "GET /channels/{}/messages/{}/thread"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-74h3-cxq7-vc5q",
+  "cve": "CVE-2026-59216",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "high",
+  "cwes": [
+   "CWE-94",
+   "CWE-200",
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": "< 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: Cross-user code-interpreter and tool execution via unvalidated Socket.IO event-caller session_id",
+  "operations": [
+   "POST /api/v1/chat/completions",
+   "POST /api/v1/functions/create"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-7r7x-gjvr-448g",
+  "cve": "CVE-2026-59217",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": "< 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: Upload `metadata.knowledge_id` bypasses the knowledge-base write-access check (read-only users can add files to KB)",
+  "operations": [
+   "GET /api/v1/files/{}/content",
+   "GET /api/v1/knowledge/{}/files",
+   "POST /api/v1/files",
+   "POST /api/v1/knowledge/{}/file/add"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-gmfw-g93r-vg53",
+  "cve": "CVE-2026-59715",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "low",
+  "cwes": [
+   "CWE-306"
+  ],
+  "range": ">= 0.6.16, < 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: Unauthenticated WebSocket Access to Collaborative Document Handlers (ydoc:awareness:update, ydoc:document:leave)",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-m3qf-58wf-w979",
+  "cve": "CVE-2026-59225",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": ">= 0.8.12, < 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: Arena task endpoints can bypass underlying model access controls",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-mvx4-532p-xfm9",
+  "cve": "CVE-2026-59226",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "low",
+  "cwes": [
+   "CWE-285",
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": ">= 0.9.0, < 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: Scheduled automations continue after pending-user deactivation and stored model ACL revocation",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-rqj7-6wrp-6g2g",
+  "cve": "CVE-2026-59227",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": ">= 0.8.11, < 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: POST /api/v1/images/edit bypasses the global image-edit switch and the per-user image-generation permission",
+  "operations": [
+   "POST /api/v1/images/edit"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-x2ff-v5v8-m75m",
+  "cve": "CVE-2026-59714",
+  "package": "open-webui",
+  "published": "2026-07-24",
+  "severity": "high",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": ">= 0.9.5, < 0.10.0",
+  "patched": "0.10.0",
+  "summary": "Open WebUI: Cross-channel message overwrite via chat completion API (single-model and multimodel message_ids)",
+  "operations": [
+   "POST /api/chat/completions",
+   "POST /channels/{}/messages/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-3cg5-48j3-v4gv",
+  "cve": "CVE-2026-70494",
+  "package": "open-webui",
+  "published": "2026-08-04",
+  "severity": "high",
+  "cwes": [
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": ">= 0.10.0, < 0.11.0",
+  "patched": "0.11.0",
+  "summary": "Open WebUI: A folder write-collaborator can permanently delete the owner's chats by deleting a shared subfolder",
+  "operations": [
+   "DELETE /api/v1/folders/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-3vf6-64vr-3g56",
+  "cve": "CVE-2026-70483",
+  "package": "open-webui",
+  "published": "2026-08-04",
+  "severity": "low",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": ">= 0.9.6, < 0.11.0",
+  "patched": "0.11.0",
+  "summary": "Open WebUI: Any authenticated user can cancel another user's chat generation via the chat delete endpoint",
+  "operations": [
+   "DELETE /api/v1/chats/{}",
+   "GET /api/tasks/chat/{}",
+   "GET /api/v1/chats/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-5gpj-vj23-vhhv",
+  "cve": "CVE-2026-70490",
+  "package": "open-webui",
+  "published": "2026-08-04",
+  "severity": "medium",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": ">= 0.8.8, < 0.11.0",
+  "patched": "0.11.0",
+  "summary": "Open WebUI: Unapproved accounts can open terminal sessions via a WebSocket auth path missing the role check",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-6xhv-rxhv-pwm4",
+  "cve": "CVE-2026-70487",
+  "package": "open-webui",
+  "published": "2026-08-04",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": ">= 0.8.8, <= 0.10.2",
+  "patched": "0.11.0",
+  "summary": "Open WebUI: Cross-user file content disclosure via request-scoped direct model knowledge metadata",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-g423-grf7-98rv",
+  "cve": "CVE-2026-70484",
+  "package": "open-webui",
+  "published": "2026-08-04",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": ">= 0.7.0, < 0.11.0",
+  "patched": "0.11.0",
+  "summary": "Open WebUI: Users denied the image-generation permission can still generate images via chat completions",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-jxc9-xmc4-gr23",
+  "cve": "CVE-2026-70488",
+  "package": "open-webui",
+  "published": "2026-08-04",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639",
+   "CWE-863"
+  ],
+  "range": ">= 0.9.6, <= 0.10.2",
+  "patched": "0.11.0",
+  "summary": "Open WebUI: Deletion of directories and file embeddings in other knowledge bases via sync cleanup",
+  "operations": [
+   "POST /api/v1/knowledge/{}/sync/cleanup"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-mj5r-jf49-m3w7",
+  "cve": "CVE-2026-70481",
+  "package": "open-webui",
+  "published": "2026-08-04",
+  "severity": "medium",
+  "cwes": [
+   "CWE-284",
+   "CWE-862"
+  ],
+  "range": ">= 0.5.0, <= 0.10.2",
+  "patched": "0.11.0",
+  "summary": "Open WebUI: Any member with write access to a standard channel can edit or delete other members' messages",
+  "operations": [
+   "DELETE /api/v1/channels/{}/messages/{}/delete",
+   "POST /api/v1/channels/{}/messages/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-2724-6cpj-gf3v",
+  "cve": "CVE-2026-87998",
+  "package": "open-webui",
+  "published": "2026-09-10",
+  "severity": "high",
+  "cwes": [
+   "CWE-269",
+   "CWE-863"
+  ],
+  "range": ">= 0.10.0, < 0.11.1",
+  "patched": "0.11.1",
+  "summary": "Open WebUI: Non-admin users can delete admin-owned external knowledge connections via knowledge base deletion",
+  "operations": [
+   "DELETE /api/v1/knowledge/external/connections/{}",
+   "DELETE /api/v1/knowledge/{}/delete"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-3pf7-q2g3-wj28",
+  "cve": "CVE-2026-87997",
+  "package": "open-webui",
+  "published": "2026-09-10",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": ">= 0.10.0, < 0.11.1",
+  "patched": "0.11.1",
+  "summary": "Open WebUI: Any authenticated user can inject chats into another user's folder via chat completions",
+  "operations": [
+   "POST /api/chat/completions",
+   "POST /api/v1/chat/completions",
+   "POST /api/v1/chats/new"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-4qg5-cxx4-g927",
+  "cve": "CVE-2026-88005",
+  "package": "open-webui",
+  "published": "2026-09-10",
+  "severity": "medium",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": ">= 0.8.0, < 0.9.0",
+  "patched": "0.9.0",
+  "summary": "Open WebUI: Users denied by the OAuth domain allowlist or role policy can still sign in via token exchange",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-fmqh-xp37-5hr8",
+  "cve": "CVE-2026-87994",
+  "package": "open-webui",
+  "published": "2026-09-10",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": ">= 0.9.5, < 0.11.1",
+  "patched": "0.11.1",
+  "summary": "Open WebUI: Channel members can overwrite another member's message via the chat completions endpoint",
+  "operations": [
+   "POST /api/chat/completions",
+   "POST /api/v1/channels/{}/messages/{}/update"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-pcvc-8vrv-8q6w",
+  "cve": "CVE-2026-87017",
+  "package": "open-webui",
+  "published": "2026-09-10",
+  "severity": "medium",
+  "cwes": [
+   "CWE-200",
+   "CWE-863"
+  ],
+  "range": ">= 0.7.0, <= 0.11.0",
+  "patched": "0.11.1",
+  "summary": "Open WebUI: Inaccessible knowledge bases are exposed through the built-in knowledge tool on most vector backends",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-wjwr-xfp9-r66p",
+  "cve": "CVE-2026-87014",
+  "package": "open-webui",
+  "published": "2026-09-10",
+  "severity": "medium",
+  "cwes": [
+   "CWE-613",
+   "CWE-863"
+  ],
+  "range": ">= 0.9.0, < 0.11.1",
+  "patched": "0.11.1",
+  "summary": "Open WebUI: Admin demoted through SSO role sync keeps read and write access to all users' notes",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-wvm9-9g5j-623f",
+  "cve": "CVE-2026-88006",
+  "package": "open-webui",
+  "published": "2026-09-10",
+  "severity": "medium",
+  "cwes": [
+   "CWE-863"
+  ],
+  "range": ">= 0.8.0, < 0.11.1",
+  "patched": "0.11.1",
+  "summary": "Open WebUI: Users denied by the OAuth role policy can still sign in via token exchange",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "advisory names no HTTP operation"
+ },
+ {
+  "ghsa": "GHSA-27p4-pjqv-whgj",
+  "cve": "CVE-2026-47408",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: list_issue_activity returns activity log for any issue regardless of workspace ownership",
+  "operations": [
+   "GET /workspaces/W_attacker/issues/I_T/activity",
+   "GET /workspaces/{}/issues/{}/activity"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-4x6r-9v57-3gqw",
+  "cve": "CVE-2026-47406",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: IDOR in dependency endpoints allows cross-workspace issue linking, reading, and deletion due to missing ownership checks",
+  "operations": [
+   "GET /workspaces/W_attacker/issues/I1/dependencies",
+   "GET /workspaces/{}/issues/{}/dependencies",
+   "POST /workspaces/W_attacker/issues/I1/dependencies"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-5jx9-w35f-vp65",
+  "cve": "CVE-2026-47414",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Label endpoints' unchecked label_id/issue_id enable cross-workspace label IDOR (edit, delete, link)",
+  "operations": [
+   "DELETE /workspaces/W_attacker/issues/I_T/labels/L_legit",
+   "DELETE /workspaces/W_attacker/labels/L_T",
+   "GET /workspaces/W_attacker/issues/I_T/labels",
+   "PATCH /workspaces/W_attacker/labels/L_T",
+   "PATCH /workspaces/{}/labels/{}",
+   "POST /workspaces/W_attacker/issues/I_T/labels/L_T2"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-6h6v-6m7w-7vxx",
+  "cve": "CVE-2026-47399",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "high",
+  "cwes": [
+   "CWE-284",
+   "CWE-639"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "PraisonAI Platform workspace-scoped routes allow cross-workspace object access by global object ID",
+  "operations": [
+   "GET /api/v1/workspaces/{}/agents/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-c2m8-4gcg-v22g",
+  "cve": "CVE-2026-47416",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "critical",
+  "cwes": [
+   "CWE-269",
+   "CWE-862"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Any workspace member can promote themselves or others to owner via PATCH /workspaces/{id}/members/{user_id}",
+  "operations": [
+   "GET /auth/me",
+   "PATCH /workspaces/W/members/{}",
+   "PATCH /workspaces/{}/members/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-gv23-xrm3-8c62",
+  "cve": "CVE-2026-48169",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "high",
+  "cwes": [
+   "CWE-639",
+   "CWE-862"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "PraisonAI has Cross-Workspace IDOR and Privilege Escalation via Platform API",
+  "operations": [
+   "GET /api/v1/workspaces/{}/issues/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-h37g-4h4p-9x97",
+  "cve": "CVE-2026-47405",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "high",
+  "cwes": [
+   "CWE-284",
+   "CWE-862"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "PraisonAI Platform: Missing role checks let any workspace member become owner and control workspace membership",
+  "operations": [
+   "DELETE /workspaces/{}",
+   "DELETE /workspaces/{}/members/{}",
+   "PATCH /api/v1/workspaces/{}/members/{}",
+   "PATCH /workspaces/{}",
+   "PATCH /workspaces/{}/members/{}",
+   "POST /workspaces/{}/members"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-h8q5-cp56-rr65",
+  "cve": "CVE-2026-47407",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "critical",
+  "cwes": [
+   "CWE-269",
+   "CWE-639",
+   "CWE-863"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "PraisonAI Platform has a cross-workspace IDOR + member-role privilege escalation",
+  "operations": [
+   "DELETE /agents/{}",
+   "DELETE /issues/{}",
+   "DELETE /issues/{}/labels/{}",
+   "DELETE /labels/{}",
+   "DELETE /projects/{}",
+   "DELETE /workspaces/{}/members/{}",
+   "DELETE /{}",
+   "DELETE /{}/members/{}",
+   "GET /agents/{}",
+   "GET /api/v1/workspaces/{}/agents/{}",
+   "GET /issues/{}",
+   "GET /issues/{}/comments",
+   "GET /issues/{}/labels",
+   "GET /projects/{}",
+   "GET /projects/{}/stats",
+   "PATCH /agents/{}",
+   "PATCH /api/v1/workspaces/{}/agents/{}",
+   "PATCH /issues/{}",
+   "PATCH /labels/{}",
+   "PATCH /projects/{}",
+   "PATCH /workspaces/{}/members/{}",
+   "PATCH /{}",
+   "PATCH /{}/members/{}",
+   "POST /issues/{}/comments",
+   "POST /issues/{}/labels/{}",
+   "POST /{}/members"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-w388-2392-px73",
+  "cve": "CVE-2026-47409",
+  "package": "praisonai-platform",
+  "published": "2026-05-29",
+  "severity": "high",
+  "cwes": [
+   "CWE-269",
+   "CWE-862"
+  ],
+  "range": "<= 0.1.2",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Missing authorization on member removal enables full workspace takeover by any user regardless of role",
+  "operations": [
+   "DELETE /workspaces/W/members/O_id",
+   "DELETE /workspaces/{}/members/{}",
+   "GET /workspaces/W",
+   "GET /workspaces/W/members"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-8g2p-pqm3-fcfh",
+  "cve": "CVE-2026-47413",
+  "package": "praisonai-platform",
+  "published": "2026-06-01",
+  "severity": "critical",
+  "cwes": [
+   "CWE-269",
+   "CWE-862"
+  ],
+  "range": "< 0.1.4",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Any workspace member can add arbitrary user as owner via POST /workspaces/{id}/members",
+  "operations": [
+   "POST /workspaces/W/members",
+   "POST /workspaces/{}/members"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-943m-6wx2-rc2j",
+  "cve": "CVE-2026-47418",
+  "package": "praisonai-platform",
+  "published": "2026-06-01",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.1.4",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Project endpoints accept any project_id without workspace ownership check, cross-workspace read/update/delete IDOR",
+  "operations": [
+   "DELETE /workspaces/W_attacker/projects/P_T",
+   "DELETE /workspaces/{}/projects/{}",
+   "GET /workspaces/W_attacker/projects/P_T",
+   "GET /workspaces/W_attacker/projects/P_T/stats",
+   "PATCH /workspaces/W_attacker/projects/P_T"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-cp4f-5m9r-5jc2",
+  "cve": "CVE-2026-47417",
+  "package": "praisonai-platform",
+  "published": "2026-06-01",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.1.4",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Comment endpoints accept any issue_id without workspace ownership check, cross-workspace comment read and post IDOR",
+  "operations": [
+   "GET /workspaces/W_attacker/issues/I_T/comments",
+   "POST /workspaces/W_attacker/issues/I_T/comments",
+   "POST /workspaces/{}/issues/{}/comments"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-g8rr-7rj2-f627",
+  "cve": "CVE-2026-47412",
+  "package": "praisonai-platform",
+  "published": "2026-06-01",
+  "severity": "high",
+  "cwes": [
+   "CWE-269",
+   "CWE-862"
+  ],
+  "range": "< 0.1.4",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Any workspace member can delete the entire workspace via DELETE /workspaces/{id}",
+  "operations": [
+   "DELETE /workspaces/W",
+   "DELETE /workspaces/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-rcmc-q9rj-4wmq",
+  "cve": "CVE-2026-47411",
+  "package": "praisonai-platform",
+  "published": "2026-06-01",
+  "severity": "medium",
+  "cwes": [
+   "CWE-269",
+   "CWE-862"
+  ],
+  "range": "< 0.1.4",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Any workspace member can rewrite workspace name, description, and settings via PATCH /workspaces/{id}",
+  "operations": [
+   "PATCH /workspaces/W",
+   "PATCH /workspaces/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-xwq8-frcg-77q8",
+  "cve": "CVE-2026-47415",
+  "package": "praisonai-platform",
+  "published": "2026-06-01",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.1.4",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Issue endpoints accept any issue_id without workspace ownership check, cross-workspace read/update/delete IDOR",
+  "operations": [
+   "DELETE /workspaces/W_attacker/issues/I_T",
+   "DELETE /workspaces/{}/issues/{}",
+   "GET /workspaces/W_attacker/issues/I_T",
+   "PATCH /workspaces/W_attacker/issues/I_T"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-7p8g-6c6g-h9w7",
+  "cve": "CVE-2026-47419",
+  "package": "praisonai-platform",
+  "published": "2026-06-05",
+  "severity": "high",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.1.4",
+  "patched": "0.1.4",
+  "summary": "praisonai-platform: Agent endpoints accept any agent_id without workspace ownership check, cross-workspace read/update/delete IDOR",
+  "operations": [
+   "DELETE /workspaces/W_attacker/agents/A_T",
+   "DELETE /workspaces/{}/agents/{}",
+   "GET /workspaces/W_attacker/agents/A_T",
+   "PATCH /workspaces/W_attacker/agents/A_T"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-2fjj-qqg8-fg7x",
+  "cve": null,
+  "package": "praisonai-platform",
+  "published": "2026-06-18",
+  "severity": "medium",
+  "cwes": [
+   "CWE-639"
+  ],
+  "range": "< 0.1.8",
+  "patched": "0.1.8",
+  "summary": "praisonai-platform: Authorization Bypass Through User-Controlled Key",
+  "operations": [
+   "GET /workspaces/W_A/projects/P_A/stats",
+   "POST /workspaces/W_B/issues"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-rh39-9c67-59mh",
+  "cve": "CVE-2026-57121",
+  "package": "praisonai-platform",
+  "published": "2026-06-18",
+  "severity": "high",
+  "cwes": [
+   "CWE-285"
+  ],
+  "range": "= 0.1.4",
+  "patched": "0.1.6",
+  "summary": "PraisonAI: Missing ownership check on DELETE endpoints allows members to delete others' content in Platform API",
+  "operations": [
+   "DELETE /api/v1/workspaces/{}/agents/{}",
+   "DELETE /api/v1/workspaces/{}/issues/{}",
+   "DELETE /api/v1/workspaces/{}/issues/{}/dependencies/{}",
+   "DELETE /api/v1/workspaces/{}/issues/{}/labels/{}",
+   "DELETE /api/v1/workspaces/{}/labels/{}",
+   "DELETE /api/v1/workspaces/{}/projects/{}",
+   "GET /api/v1/workspaces/{}/projects/{}",
+   "POST /api/v1/auth/register",
+   "POST /api/v1/workspaces",
+   "POST /api/v1/workspaces/{}/members",
+   "POST /api/v1/workspaces/{}/projects"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-f996-h3c6-gcwg",
+  "cve": null,
+  "package": "praisonai-platform",
+  "published": "2026-07-11",
+  "severity": "high",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.1.8",
+  "patched": null,
+  "summary": "Duplicate Advisory: PraisonAI: Platform member PATCH routes allow owner resource rewrites and project lead reassignment delete bypass",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "withdrawn or duplicate"
+ },
+ {
+  "ghsa": "GHSA-vp55-5c2v-3597",
+  "cve": null,
+  "package": "praisonai-platform",
+  "published": "2026-07-15",
+  "severity": "high",
+  "cwes": [
+   "CWE-862"
+  ],
+  "range": "<= 0.1.8",
+  "patched": null,
+  "summary": "Duplicate Advisory: PraisonAI: Platform members can rewrite shared labels and owner issue labels without owner/admin authorization",
+  "operations": [],
+  "in_scope": false,
+  "excluded_because": "withdrawn or duplicate"
+ },
+ {
+  "ghsa": "GHSA-mxmx-rh57-jx58",
+  "cve": "CVE-2026-62179",
+  "package": "praisonai-platform",
+  "published": "2026-10-07",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": "<= 0.1.8",
+  "patched": "0.1.9",
+  "summary": "PraisonAI: Platform members can delete owner issue dependencies through member-owned related issues",
+  "operations": [
+   "DELETE /workspaces/{}/issues/{}/dependencies/{}",
+   "POST /workspaces/{}/issues/{}/dependencies"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-c78w-2q4r-68r7",
+  "cve": "CVE-2026-61442",
+  "package": "praisonai-platform",
+  "published": "2026-10-08",
+  "severity": "high",
+  "cwes": [
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": "<= 0.1.8",
+  "patched": "0.1.9",
+  "summary": "PraisonAI: Platform member PATCH routes allow owner resource rewrites and project lead reassignment delete bypass",
+  "operations": [
+   "PATCH /workspaces/{}/agents/{}",
+   "PATCH /workspaces/{}/issues/{}",
+   "PATCH /workspaces/{}/projects/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ },
+ {
+  "ghsa": "GHSA-xxgv-vgvj-qvxh",
+  "cve": "CVE-2026-61440",
+  "package": "praisonai-platform",
+  "published": "2026-10-08",
+  "severity": "medium",
+  "cwes": [
+   "CWE-862",
+   "CWE-863"
+  ],
+  "range": "<= 0.1.8",
+  "patched": "0.1.9",
+  "summary": "PraisonAI: Platform members can rewrite shared labels and owner issue labels without owner/admin authorization",
+  "operations": [
+   "DELETE /issues/{}/labels/{}",
+   "DELETE /workspaces/{}/issues/{}/labels/{}",
+   "DELETE /workspaces/{}/labels/{}",
+   "PATCH /labels/{}",
+   "PATCH /workspaces/{}/labels/{}",
+   "POST /issues/{}/labels/{}",
+   "POST /workspaces/{}/issues/{}/labels/{}"
+  ],
+  "in_scope": true,
+  "excluded_because": null
+ }
+]
