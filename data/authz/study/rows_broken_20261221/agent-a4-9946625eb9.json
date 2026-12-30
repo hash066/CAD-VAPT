@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "agent",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\166-a4-p16-nebius.patch",
+ "prompt": "a4-p16",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 0.1
+}

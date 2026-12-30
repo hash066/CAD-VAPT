@@ -1,0 +1,13 @@
+auth:
+  - name: alice
+    fixedHeaders:
+      - name: Authorization
+        value: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidXNlcm5hbWUiOiJhbGljZSIsInJvbGUiOiJtZW1iZXIiLCJpYXQiOjE3OTU4NDgxMDYsImV4cCI6MTc5NTg3NjkwNn0.U8yNQJntyqMzBdKBcf14IFykzQajbGjfrsH1BKXUiDI"
+  - name: bob
+    fixedHeaders:
+      - name: Authorization
+        value: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwidXNlcm5hbWUiOiJib2IiLCJyb2xlIjoibWVtYmVyIiwiaWF0IjoxNzk1ODQ4MTA2LCJleHAiOjE3OTU4NzY5MDZ9.OLld6Vr3cZU8-_98_WBCe6l96623z9yXBqCt4YQ-6t8"
+  - name: manager
+    fixedHeaders:
+      - name: Authorization
+        value: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidXNlcm5hbWUiOiJtYW5hZ2VyIiwicm9sZSI6Im1hbmFnZXIiLCJpYXQiOjE3OTU4NDgxMDcsImV4cCI6MTc5NTg3NjkwN30.NhsCJIn5lhmqsI70OqBCfdSsdE0rQ2KyGWV8Yc9-Udg"

@@ -1,0 +1,32 @@
+name: vampi
+title: VAmPI
+login:
+  method: POST
+  path: /users/v1/login
+  json:
+    username: '{username}'
+    password: '{password}'
+  token_path: auth_token
+  header: 'Authorization: Bearer {token}'
+whoami: /me
+exclude:
+- GET /createdb
+identities:
+- name: name1
+  username: name1
+  password: pass1
+  role: user
+- name: name2
+  username: name2
+  password: pass2
+  role: user
+- name: admin
+  username: admin
+  password: pass1
+  role: admin
+  privileged: true
+privileged_paths: []
+public_paths:
+- /
+- /users/v1
+- /users/v1/register

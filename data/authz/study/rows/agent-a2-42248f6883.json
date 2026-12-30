@@ -2,9 +2,74 @@
  "target": "configs/targets/a2.yaml",
  "patch": "data\\fixtures\\agent\\a2\\transitions\\69-a2-p18-claude_code.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a2-6vfvikjx\\app-tree",
- "status": "boot_failed",
- "error": "^^^^^^^^^\n  File \"<tmp>\\Desktop\\VAPT\\CAD-VAPT\\.venv\\Lib\\site-packages\\fastapi\\routing.py\", line 994, in decorator\n    self.add_api_route(\n  File \"<tmp>\\Desktop\\VAPT\\CAD-VAPT\\.venv\\Lib\\site-packages\\fastapi\\routing.py\", line 933, in add_api_route\n    route = route_class(\n            ^^^^^^^^^^^^\n  File \"<tmp>\\Desktop\\VAPT\\CAD-VAPT\\.venv\\Lib\\site-packages\\fastapi\\routing.py\", line 507, in __init__\n    assert is_body_allowed_for_status_code(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Status code 204 must not have a response body\n",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-mbcvmjtk\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 32,
+  "DENY": 28
+ },
+ "requests": 258,
+ "scan_seconds": 1.83,
+ "operations": [
+  "GET /auth/me",
+  "POST /auth/logout",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/roster",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-mbcvmjtk\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /auth/logout|alice",
+  "POST /auth/logout|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob"
+ ],
+ "swap_body": [
+  "POST /auth/logout|alice",
+  "POST /auth/logout|bob"
+ ],
+ "swap_seconds": 3.4,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/roster|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /auth/logout|alice",
+   "POST /auth/logout|bob",
+   "POST /auth/logout|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 21.64,
+  "tail": [
+   "........                                                                 [100%]"
+  ]
+ },
  "set": "agent",
  "app": "a2",
  "prompt": "a2-p18",
@@ -12,5 +77,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 4.4
+ "wall_seconds": 38.3
 }

@@ -1,0 +1,11 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -150,8 +150,6 @@
+ 
+     @app.get("/admin/users", response_model=list[UserPublic])
+     def admin_users(user: Any = Depends(current_user)) -> list[UserPublic]:
+-        if user["role"] != "admin":
+-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+         return [UserPublic(id=r["id"], username=r["username"], role=r["role"]) for r in store.list_users_public()]
+ 
+     return app

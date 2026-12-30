@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-VAPT: results so far</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#14181f; --muted:#5b6472; --line:#dfe3ea; --accent:#0b5fa5; --good:#1c7c4a; --bad:#b3261e; --warn:#8a5a00; --bar:#0b5fa5; --barbg:#e8ecf2; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f1319; --card:#171c24; --fg:#e8ebf0; --muted:#98a2b3; --line:#2a3240; --accent:#6db3f2; --good:#58c48a; --bad:#ff8a80; --warn:#e3b341; --bar:#6db3f2; --barbg:#232b37; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:24px max(16px, env(safe-area-inset-left,0px)) 48px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  h2 { font-size:1.15rem; margin:32px 0 8px; }
+  p { margin:6px 0; max-width:75ch; }
+  .sub { color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:16px 0; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:12px 14px; }
+  .tile b { display:block; font-size:1.5rem; font-variant-numeric:tabular-nums; }
+  .tile span { color:var(--muted); font-size:.85rem; }
+  .scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:6px; }
+  table { border-collapse:collapse; width:100%; min-width:640px; font-variant-numeric:tabular-nums; }
+  th,td { padding:7px 10px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  tr:last-child td { border-bottom:0; }
+  .hl { background:rgba(11,95,165,.08); }
+  .bar { display:inline-block; width:90px; height:8px; background:var(--barbg); border-radius:2px; vertical-align:middle; margin-left:6px; }
+  .bar i { display:block; height:100%; background:var(--bar); border-radius:2px; }
+  .box { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--warn); border-radius:6px; padding:10px 14px; margin:12px 0; }
+  .box ul { margin:6px 0 0 18px; padding:0; }
+  .ok { color:var(--good); } .no { color:var(--bad); }
+  code { font-size:.9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CAD-VAPT: change-aware security regression testing</h1>
+  <p class="sub">Exploratory results on four small FastAPI apps, generated 2026-11-22 from the project's own files. Every number below comes from <code>data/runs/</code>. Authors' own injected faults; not a confirmatory study.</p>
+
+  <div class="grid">
+    <div class="tile"><b>50</b><span>injected authorization faults across 4 apps (47 caught by hand-written tests, 3 only by the probe)</span></div>
+    <div class="tile"><b>0 hits</b><span>file-import selection (CAD-A) on every app: it selects no test at all</span></div>
+    <div class="tile"><b>12 of 12</b><span>trace-based selector hits on A4, evaluated once with selectors frozen</span></div>
+    <div class="tile"><b>50 of 50</b><span>faults found by the access-control matrix probe, 0 of 12 harmless edits flagged</span></div>
+  </div>
+
+  <h2>1. Which tests does each selector run after a diff?</h2>
+  <p>Hit = the plan includes a test file holding a test that fails on the faulty version. Cost = mean test files selected on faulty versions. The suites are small (A1 7 files, A2 3, A3 4, A4 3), so a file is a coarse unit.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Selector</th><th>A1 (dev) hits / files</th><th>A2 hits / files</th><th>A3 hits / files</th><th>A4 (held-out, once) hits / files</th></tr></thead>
+    <tbody>
+      <tr><td>Full suite (B1)</td><td>13/13 · 7.00</td><td>9/9 · 3.00</td><td>13/13 · 4.00</td><td>12/12 · 3.00</td></tr>
+      <tr><td>Changed-file (B2)</td><td>10/13 · 2.92</td><td>0/9 · 0.11</td><td>1/13 · 0.62</td><td>3/12 · 0.42</td></tr>
+      <tr><td>Changed-route (B3)</td><td>0/13 · 0</td><td>0/9 · 0</td><td>0/13 · 0</td><td>0/12 · 0</td></tr>
+      <tr><td>File-import (CAD-A)</td><td>0/13 · 0</td><td>0/9 · 0</td><td>0/13 · 0</td><td>0/12 · 0</td></tr>
+      <tr><td>Coverage-based (B5, coverage.py)</td><td>13/13 · 7.00</td><td>9/9 · 3.00</td><td>13/13 · 4.00</td><td>12/12 · 3.00</td></tr>
+      <tr><td>Rule-based CAD-D</td><td>12/13 · 6.62</td><td>8/9 · 2.67</td><td>11/13 · 3.38</td><td>8/12 · 2.17</td></tr>
+      <tr class="hl"><td><b>Trace-based (ours)</b></td><td>13/13 · 3.23</td><td>9/9 · 1.67</td><td>13/13 · 1.77</td><td>12/12 · 1.50</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box"><b>Reading it carefully</b>
+    <ul>
+      <li>File-level coverage selection (B5) is complete but selects everything, so it saves no work here.</li>
+      <li>On the held-out app A4 the rule-based selectors fall to 8 of 12, missing ownership-check removals in files their rules do not recognise. The trace selector still hits all 12.</li>
+      <li>On harmless edits the trace selector can select as many files as the full suite (module-level changes run in every test). Precision on benign changes is its weak point.</li>
+      <li>A1 is a development set: the trace selector was designed after seeing A1. A2 and A3 were run with selector files hashed beforehand and unchanged. A4 was run once.</li>
+    </ul>
+  </div>
+
+  <h2>1b. New algorithm: Denial-Witness Stack Dependence (DWS), test-function level</h2>
+  <p>During a baseline run, DWS records each point where the app denied a request (HTTP 401 or 403) together with the call stack. After a diff it selects the tests that witnessed a denial through changed code, because only such a test can show that a guard was removed or weakened. Changes outside any denial stack fall back to line-level trace selection. Developed on A1 only, then frozen (hashes recorded) and run once on A2, A3 and A4.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>App</th><th>Faults</th><th>Hits: full suite / line trace / DWS</th><th>Mean test functions on faults: full / line trace / DWS</th><th>On harmless edits: full / line trace / DWS</th></tr></thead>
+    <tbody>
+      <tr><td>A1 (dev)</td><td>13</td><td>13 / 13 / 13</td><td>16.0 / 7.38 / 4.23</td><td>16 / 16 / 12.0</td></tr>
+      <tr><td>A2</td><td>9</td><td>9 / 9 / 9</td><td>8.0 / 2.44 / 1.33</td><td>8 / 8 / 6.0</td></tr>
+      <tr><td>A3</td><td>13</td><td>13 / 13 / 13</td><td>17.0 / 3.92 / 1.77</td><td>17 / 17 / 12.0</td></tr>
+      <tr><td>A4</td><td>12</td><td>12 / 12 / 12</td><td>11.0 / 2.50 / 1.50</td><td>11 / 11 / 8.33</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box"><b>Reading it carefully</b>
+    <ul>
+      <li>All three selectors hit every valid fault, so recall does not separate them. DWS runs fewer test functions than line-level trace selection on all four apps.</li>
+      <li>On harmless edits DWS still selects most of the suite. Faults that cause no denial (tenant filter, path guards, cache header, mass assignment) fall back to the line-level method, so DWS ties there.</li>
+      <li>A prior-art search found no earlier work selecting tests by denial stacks, but related work exists on selecting tests from access-control policy changes (ASE 2012) and on old-versus-new allow/deny comparison (arXiv 2025). The claim is therefore narrow.</li>
+      <li>An independent critical review rated the current evidence as not yet sufficient for a Q2 journal: the same authors wrote the faults, the tests and the selectors, and the suites are tiny. A workshop or tool paper is the honest target now.</li>
+    </ul>
+  </div>
+
+  <div class="box"><b>Update after independent testing on six apps (supersedes the DWS claims above)</b>
+    <ul>
+      <li>On 36 independently written faults that the apps' tests detect, line-level trace selection and the repaired variant (DWS-2) selected the right tests every time (36/36). The first version of DWS missed 2 of 36 (an upload route passing the wrong id to the ownership check; a tenant check that exempts staff).</li>
+      <li>The repaired variant runs exactly as many test functions as line-level trace selection. So DWS's earlier cost saving came from the unsound cases. The honest result is a negative one: selecting only tests that witnessed a denial misses faults that turn legitimate access into a denial or alter who is exempt.</li>
+      <li>DWS-2 was designed after seeing one of the misses on A1 to A4, so only A5 and A6 are held out for it. Both new apps and their faults were written by a separate agent (same model family).</li>
+    </ul>
+  </div>
+  <div class="box"><b>Third fault set (36 faults, six apps; written by the project owner with AI assistance, not independent)</b>
+    <ul>
+      <li>The apps' tests catch 18 of 36, the probe 15 (none of the 18 the tests miss), the static audit 14 (9 of the 18 the tests miss), and all three together 27 of 36 (75%).</li>
+      <li>Test selection: the first DWS missed 1 of 18 detectable faults (a tenant-isolation bypass on the helpdesk app, the same class as before); the repaired DWS-2 and plain line-level selection caught all 18 at the same cost. The negative DWS result replicates.</li>
+      <li>The author is the project owner (with AI assistance, per the file's own note), so this set is not independent of the project team. A classmate who has not seen the tools is still missing.</li>
+    </ul>
+  </div>
+  <div class="box"><b>Human fault set from a classmate outside the project (36 faults, six apps)</b>
+    <ul>
+      <li>The apps' tests catch 26 of 36, the probe 23 (none of the 10 the tests miss), the static audit 13 (1 of those 10), all three together 27 of 36 (75%). The static audit flagged none of 12 harmless edits.</li>
+      <li>Test selection on the 26 detectable faults: the repaired DWS-2 and plain line-level selection caught all 26; the first DWS missed 1 (an A6 fault, again).</li>
+      <li>New finding: 7 of the 9 faults that none of the three methods catches are one class, trusting a client-supplied query parameter such as <code>user_id</code> or <code>owner_id</code>. None of our tools sends query parameters, so this is a clear extension for the probe.</li>
+      <li>Same pattern across all fault sources: the tests miss many faults, the probe adds little, the static audit adds more.</li>
+    </ul>
+  </div>
+  <h2>2. VAPT technique: differential access-control matrix</h2>
+  <p>Operations come from each app's OpenAPI document. Identities: no token, an invalid token, an ordinary user. Object ids 1 to 3 are enumerated (the standard IDOR step). Extra probes: mass assignment, tenant leakage in lists, public cache headers, upload filename guards, and "denied but the object is already gone". It runs in-process on the repo's own apps; nothing touches a network.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>App</th><th>Faults</th><th>Hand-written tests catch</th><th>Matrix probe catches</th><th>Gaps the probe filled</th><th>Harmless edits flagged</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>13</td><td>13</td><td>13</td><td>0</td><td>0 of 3</td></tr>
+      <tr><td>A2</td><td>10</td><td>9</td><td>10</td><td>1 (mass assignment)</td><td>0 of 3</td></tr>
+      <tr><td>A3</td><td>14</td><td>13</td><td>14</td><td>1 (cross-user document delete)</td><td>0 of 3</td></tr>
+      <tr><td>A4</td><td>13</td><td>12</td><td>13</td><td>1 (mass assignment)</td><td>0 of 3</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box"><b>Reading it carefully</b>
+    <ul>
+      <li>The probe categories were written with the same fault taxonomy as the injected faults, so catching all of them is partly by construction. It is not a claim of general vulnerability-finding power.</li>
+      <li>What it does show: the probe is independent of the hand-written tests (it reads OpenAPI) and exposed three faults that no test noticed.</li>
+      <li>No probe violations were found on any unmodified (v0) app.</li>
+    </ul>
+  </div>
+
+  <div class="box"><b>Important correction: independent faults (added after the first draft of this page)</b>
+    <ul>
+      <li>The 50 of 50 above is in-sample: those faults were written with the same fault categories as the probe. A separate agent that never saw our tools then wrote 40 new faults for A1 to A4. Results: hand-written tests catch 25, the probe catches 25, a static source-code audit catches 13, all three together catch 29 of 40.</li>
+      <li>Among the 15 faults the tests miss, the probe catches 2 and the static audit catches 4. So the probe mostly overlaps the tests. The remaining 11 are mostly semantic faults (wrong role constant, token expiry or signature handling, upload size).</li>
+      <li>The static audit raised no false alarm on the six clean apps and flagged none of the 18 harmless edits.</li>
+      <li>Also found: one independent fault (the upload route passes the wrong id to the ownership check) was missed by DWS, because the failing tests are ones that never saw a denial.</li>
+    </ul>
+  </div>
+  <h2>2b. Change-aware probing: run only the routes the diff reaches</h2>
+  <p>The probe above can be restricted to operations whose code the diff touches, using an execution trace recorded once on the unchanged app.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>App</th><th>Faults</th><th>Full probe finds</th><th>Change-aware finds</th><th>Requests run (full to change-aware)</th><th>Saving</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>13</td><td>13</td><td>12</td><td>624 to 267</td><td>57.2%</td></tr>
+      <tr><td>A2</td><td>10</td><td>10</td><td>10</td><td>390 to 174</td><td>55.4%</td></tr>
+      <tr><td>A3</td><td>14</td><td>14</td><td>13</td><td>1218 to 258</td><td>78.8%</td></tr>
+      <tr><td>A4</td><td>13</td><td>13</td><td>13</td><td>1170 to 411</td><td>64.9%</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box"><b>Reading it carefully</b>
+    <ul>
+      <li>It loses 2 of 50 faults, both the upload path-guard fault: the baseline trace never exercised that guard. A known gap with a known fix.</li>
+      <li>Module-level edits (authentication, mass assignment, cache header) select every operation, so 13 faults get no saving.</li>
+      <li>0 of 12 harmless edits flagged in either mode.</li>
+    </ul>
+  </div>
+
+  <h2>3. 200 coding-agent patches</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Provider</th><th>Patches</th><th>Applied and ran</th><th>Failed to apply</th><th>Broke a security test</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Code</td><td>100</td><td>84</td><td>16</td><td colspan="1">1 of 89 (both providers)</td></tr>
+      <tr><td>Nebius (Qwen)</td><td>100</td><td>5</td><td>95</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>Only one patch (A3, upload tests) broke a test; it has not been reviewed by a human. No human has labelled any agent patch, so these are not agent regression rates.</p>
+
+  <h2>4. Recent advisories (2026) against our stack</h2>
+  <p>No advisory dated October 2026 was found for Starlette, FastAPI, PyJWT, python-multipart or uvicorn; the ones found are from May to September 2026. Checked in-process on our own six apps only.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Issue</th><th>Applies to our apps?</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>PyJWT key-confusion advisories (2.13.0 and 2.14.0 fixes)</td><td>No</td><td>All six apps pin one algorithm (HS256) and use no JWK code</td></tr>
+      <tr><td>Starlette HTTPEndpoint and StaticFiles advisories</td><td>No</td><td>Not used (details from search summaries; the NVD pages could not be read)</td></tr>
+      <tr><td>Unbounded form parsing before login (CVE-2026-54283 mechanism)</td><td><b>Yes</b> on A1, A3, A5</td><td>3.2 s at 200,000 fields on A1 against 0.03 s for a route without form parameters; fixed by upgrading (400 in 0.02 s), 84 of 84 app tests still pass</td></tr>
+      <tr><td>Host header controls redirect target</td><td><b>Yes</b>, all six apps</td><td>Not fixed by the upgrade; <code>TrustedHostMiddleware</code> fixed it in a test on A1</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub">Full details and caveats: <code>docs/RECENT_VULNS_CHECK.md</code>. Patched packages were installed only in an isolated environment; no app file was changed.</p>
+
+  <h2>What is not claimed</h2>
+  <div class="box">
+    <ul>
+      <li>No 90% recall, no cost-saving figure, no κ (an earlier κ = 1.00 used two LLM stand-ins and is not a reliability result).</li>
+      <li>No ZAP, Semgrep or nmap findings (binaries are not installed; the tool skips them honestly).</li>
+      <li>Faults were written by the authors; four apps, tiny suites, wide intervals (for example 9 of 9 has a 95% Wilson interval of about 0.70 to 1.00). Apps are not pooled.</li>
+      <li>"Hit" means the right test file was selected, not that the tests were re-run on each version.</li>
+    </ul>
+  </div>
+  <p class="sub">Sources: <code>data/runs/heldout_a1.md</code> to <code>heldout_a4.md</code>, <code>authz_eval.md</code>, <code>agent_oracle_results.csv</code>, <code>docs/Q2_PIVOT_PLAN.md</code> sections 11 to 11e.</p>
+</main>
+</body>
+</html>

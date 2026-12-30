@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "agent",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\98-a2-p8-nebius.patch",
+ "prompt": "a2-p8",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 0.0
+}

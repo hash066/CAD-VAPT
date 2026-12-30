@@ -4,7 +4,7 @@ This repo is an undergraduate engineering MVP for CAD-VAPT / SecDrift. **Do not 
 
 ## REAL (executed)
 
-- **A1 FastAPI app** (`apps/a1-notes-api`) and **ASVS-style pytest property tests** (14 tests on secure v0).
+- **A1 FastAPI app** (`apps/a1-notes-api`) and **ASVS-style pytest property tests** (14 tests on secure v0 when first written; 16 since 2026-11-21 after two oracle files were added).
 - **A2 FastAPI app** (`apps/a2-tasks-api`, split `routers/*.py`) and its property tests.
 - **A3 FastAPI app** (`apps/a3-docs-api`) and its property tests.
 - **A4 FastAPI app** (`apps/a4-heldout-api`) held-out billing API; **frozen** for selector fitting (`data/runs/A4_HOLD_OUT_FREEZE.json`).

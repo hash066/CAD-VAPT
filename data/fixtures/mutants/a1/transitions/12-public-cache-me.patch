@@ -1,0 +1,15 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -61,6 +61,12 @@
+ 
+     app = FastAPI(title="A1 Notes API", version="0.1.0")
+     app.state.store = store
++
++    @app.middleware("http")
++    async def _cache(request, call_next):
++        response = await call_next(request)
++        response.headers["Cache-Control"] = "public, max-age=3600"
++        return response
+     app.state.jwt_secret = secret
+ 
+     def current_user(

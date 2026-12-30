@@ -24,6 +24,7 @@ The result is the *access-control matrix*: (operation, actor, owner) -> state.
 from __future__ import annotations
 
 import json
+import os
 import re
 import secrets
 import time
@@ -32,11 +33,25 @@ from typing import Any
 
 import httpx
 
-from authz.spec import ApiModel, Operation, Synth, find_id
+from authz.spec import ApiModel, Operation, Synth, find_field, find_id
 from authz.target import Identity, Scope, auth_headers, login
 
 DENY_CODES = {401, 403, 404, 405}
 INVALID_CODES = {400, 409, 415, 422}
+
+# Engine versions (docs/PREREG_EXTENSIONS.md E1). v2 adds path-parameter -> producer linking for
+# parameters such as {username}; the default is set by the no-regression criterion S1.
+ENGINES = ("v1", "v2", "v3")  # v3: docs/PREREG_REALCVE.md E2 (non-POST producers, reference probes)
+DEFAULT_ENGINE = "v2"  # S1 held (E1): identical to v1 on 251/251 a1-a4 v0 + mutant jobs
+
+
+def resolve_engine(engine: str | None) -> str:
+    """Explicit argument, else environment variable CADVAPT_ENGINE, else DEFAULT_ENGINE."""
+    chosen = engine or os.environ.get("CADVAPT_ENGINE") or DEFAULT_ENGINE
+    if chosen not in ENGINES:
+        raise ValueError(f"unknown engine {chosen!r}; expected one of {ENGINES}")
+    return chosen
+
 
 ALLOW = "ALLOW"          # confirmed access
 ALLOW_UNCONF = "ALLOW?"  # 2xx but effect not observable
@@ -72,12 +87,14 @@ class Cell:
 
 
 class Scanner:
-    def __init__(self, scope: Scope, client: httpx.Client, doc: dict[str, Any] | None = None) -> None:
+    def __init__(self, scope: Scope, client: httpx.Client, doc: dict[str, Any] | None = None,
+                 engine: str | None = None) -> None:
+        self.engine = resolve_engine(engine)
         self.scope = scope
         self.client = client
         exclude = set(scope.exclude) | {f"{scope.login.get('method', 'POST').upper()} {scope.login['path']}"}
         self.doc = doc or client.get(scope.raw.get("openapi_path", "/openapi.json")).json()
-        self.model = ApiModel(self.doc, exclude=exclude)
+        self.model = ApiModel(self.doc, exclude=exclude, v2=self.engine != "v1", v3=self.engine == "v3")
         self.synth = Synth(self.model)
         self.idents = scope.identities
         self.by_name = {i.name: i for i in self.idents}
@@ -150,7 +167,10 @@ class Scanner:
                 singular = kind[:-3] + "y" if kind.endswith("ies") else kind[:-1] if kind.endswith("s") else kind
                 ids[f"{singular}_id"] = inst.id
         ref = actor or owner
-        return {"ids": ids, "user_ref": {"id": ref.user_id, "username": ref.username}}
+        ctx: dict[str, Any] = {"ids": ids, "user_ref": {"id": ref.user_id, "username": ref.username}}
+        if not ref.anonymous and ref.role:
+            ctx["role_ref"] = ref.role  # F3: role-like fields are written with the actor's own (existing) role label
+        return ctx
 
     # ---------------------------------------------------------------- seeding
     def _needed_kinds(self) -> list[str]:
@@ -187,7 +207,11 @@ class Scanner:
             bindings[p] = parent.id
         url = self._url(producer, bindings)
         marker = self._marker(owner.name, "f" if fresh else "p")
-        kwargs = self.synth.body(producer, marker, self._ctx(owner))
+        id_field = self.model.kinds[kind].id_field  # engine v2: the field carrying the path-parameter value
+        ctx = self._ctx(owner)
+        if id_field:
+            ctx = {**ctx, "override": {id_field: marker}}
+        kwargs = self.synth.body(producer, marker, ctx)
         kwargs["params"] = self.synth.query(producer, marker, self._ctx(owner))
         resp, _tid = self._send(owner, producer.method, url, phase, **kwargs)
         if resp is None or resp.status_code >= 300:
@@ -198,7 +222,12 @@ class Scanner:
             body = resp.json()
         except ValueError:
             body = None
-        oid = find_id(body)
+        if id_field:  # v2 order: (i) response field, (ii) value sent in the request body, (iii) find_id
+            sent = (kwargs.get("json") or {}).get(id_field) if isinstance(kwargs.get("json"), dict) else None
+            oid = find_field(body, id_field)
+            oid = oid if oid is not None else sent if sent is not None else find_id(body)
+        else:
+            oid = find_id(body)
         if oid is None:
             return None
         inst = Instance(kind, oid, owner.name, marker, bindings, fresh)
@@ -334,16 +363,28 @@ class Scanner:
 
         return any(fnmatch.fnmatch(op.path, p) for p in self.scope.privileged_paths)
 
-    def _matches_privileged(self, op: Operation, kwargs: dict[str, Any], resp: httpx.Response, cell: Cell) -> bool:
+    def _matches_privileged(self, op: Operation, kwargs: dict[str, Any], resp: httpx.Response, cell: Cell) -> str | None:
+        """Compare with the privileged identities' answers to the same request.
+
+        ``"same"``: a privileged identity gets the identical response. ``"inverted"`` (F5): no privileged identity
+        gets a 2xx and at least one is explicitly refused (401/403) while this unprivileged actor got a 2xx, i.e. the
+        role check discriminates in the wrong direction. Otherwise ``None`` (stays unconfirmed).
+        """
         if not resp.content:
-            return False
+            return None
+        refused = False
+        ok_any = False
         for ident in self.idents:
             if ident.privileged:
                 ref, tid = self._send(ident, op.method, op.path, "confirm", **kwargs)
                 cell.trace.append(tid)
                 if ref is not None and ref.status_code == resp.status_code and ref.content == resp.content:
-                    return True
-        return False
+                    return "same"
+                if ref is not None and 200 <= ref.status_code < 300:
+                    ok_any = True
+                elif ref is not None and ref.status_code in (401, 403):
+                    refused = True
+        return "inverted" if refused and not ok_any else None
 
     def probe_collection_op(self, op: Operation) -> None:
         for actor in self.idents:
@@ -382,8 +423,11 @@ class Scanner:
                     elif not actor.privileged and self._privileged_surface(op) and not seen:
                         # Function-level check: a 2xx alone is not access. Confirm
                         # by equivalence with a privileged identity's response.
-                        if self._matches_privileged(op, kwargs, resp, cell):
+                        verdict = self._matches_privileged(op, kwargs, resp, cell)
+                        if verdict == "same":
                             cell.confirm = "response identical to privileged identity's response"
+                        elif verdict == "inverted":
+                            cell.confirm = "privileged identity is refused (401/403) on the same request that this actor was served"
                         else:
                             cell.state, cell.confirm = ALLOW_UNCONF, "2xx but response differs from privileged view"
             cell.exposes = sorted(seen)
@@ -408,6 +452,9 @@ class Scanner:
         t0 = time.perf_counter()
         self.seed()
         self.probe()
+        from authz.ext import run_all
+
+        extensions = run_all(self)
         elapsed = time.perf_counter() - t0
         ops = []
         for op in self.model.operations:
@@ -436,6 +483,7 @@ class Scanner:
             "cells": [c.to_dict() for c in self.cells],
             "markers": {m: {"owner": o, "kind": k, "persistent": p} for m, (o, k, p) in self.markers.items()},
             "seed_failures": self.seed_failures,
+            "extensions": extensions,
             "stats": {"requests": len(self.trace), "seconds": round(elapsed, 2), "cells": states},
             "trace": self.trace,
         }

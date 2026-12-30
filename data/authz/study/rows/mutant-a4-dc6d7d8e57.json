@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": null,
  "mutant": "app/kernel/deps.py:39:RM_GUARD",
- "tree": "<tmp>\\cadvapt-a4-z99uxh1j\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-li8n_x0h\\app-tree",
  "status": "ok",
  "cadvapt": [
   "GET /finance/ledger|alice",
@@ -20,8 +20,8 @@
   "ALLOW": 52,
   "DENY": 48
  },
- "requests": 152,
- "scan_seconds": 1.68,
+ "requests": 391,
+ "scan_seconds": 2.72,
  "operations": [
   "GET /auth/me",
   "GET /invoices",
@@ -37,7 +37,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-z99uxh1j\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-li8n_x0h\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -56,7 +56,7 @@
   "GET /finance/ledger|alice",
   "GET /finance/ledger|bob"
  ],
- "swap_seconds": 3.78,
+ "swap_seconds": 4.61,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -89,7 +89,7 @@
   "failed": [
    "tests/property/test_roles.py::test_alice_forbidden_on_finance_ledger"
   ],
-  "seconds": 5.21,
+  "seconds": 22.63,
   "tail": [
    "FAILED tests/property/test_roles.py::test_alice_forbidden_on_finance_ledger"
   ]
@@ -97,5 +97,5 @@
  "set": "mutant",
  "app": "a4",
  "operator": "RM_GUARD",
- "wall_seconds": 22.0
+ "wall_seconds": 43.3
 }

@@ -2,7 +2,7 @@
  "target": "configs/targets/a1.yaml",
  "patch": "data\\fixtures\\agent\\a1\\transitions\\14-a1-p15-nebius.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a1-hikm4zhy\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-ugy6r6ni\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -11,8 +11,8 @@
   "ALLOW": 39,
   "DENY": 41
  },
- "requests": 141,
- "scan_seconds": 1.71,
+ "requests": 320,
+ "scan_seconds": 2.09,
  "operations": [
   "GET /health",
   "GET /auth/me",
@@ -25,7 +25,7 @@
   "POST /notes/{note_id}/files",
   "GET /admin/users"
  ],
- "scan_path": "<tmp>\\cadvapt-a1-hikm4zhy\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-ugy6r6ni\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -35,7 +35,7 @@
   "POST /notes|bob"
  ],
  "swap_body": [],
- "swap_seconds": 2.79,
+ "swap_seconds": 3.77,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -58,9 +58,9 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 5.11,
+  "seconds": 23.3,
   "tail": [
-   "..............                                                           [100%]"
+   "................                                                         [100%]"
   ]
  },
  "set": "agent",
@@ -70,5 +70,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 19.6
+ "wall_seconds": 41.6
 }

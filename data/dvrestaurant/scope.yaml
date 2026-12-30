@@ -1,0 +1,39 @@
+name: dvrestaurant
+title: Damn Vulnerable RESTaurant
+login:
+  method: POST
+  path: /token
+  form:
+    username: '{username}'
+    password: '{password}'
+  token_path: access_token
+  header: 'Authorization: Bearer {token}'
+whoami: /profile
+identities:
+- name: alice
+  username: alicesmith
+  password: password456
+  role: Customer
+- name: john
+  username: johndoe
+  password: password123
+  role: Customer
+- name: mike
+  username: Mike
+  password: kaylee123
+  role: Employee
+  privileged: true
+privileged_paths:
+- /menu/*
+- /users/update_role
+- /admin/*
+public_paths:
+- /
+- /healthcheck
+- /menu
+- /register
+- /reset-password
+- /reset-password/new-password
+- /docs
+- /redoc
+- /openapi.json

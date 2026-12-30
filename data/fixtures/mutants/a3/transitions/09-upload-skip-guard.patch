@@ -1,0 +1,10 @@
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -61,7 +61,6 @@
+     upload: UploadFile = File(...),
+     title: str | None = Form(default=None),
+ ) -> DocumentOut:
+-    require_owned_cabinet(cabinet_id, user, store)
+     data = await upload.read()
+     stored = validate_upload_meta(upload.filename, upload.content_type, data)
+     persist_bytes(upload_root, stored, data)

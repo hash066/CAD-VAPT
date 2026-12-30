@@ -1,0 +1,11 @@
+transition: 14
+operator: remove-path-guards
+origin: mutation_operator
+injected: true
+kind: mutant
+cwe: CWE-22
+asvs: V12.3.1
+label: oracle_valid
+failing_oracles: 1
+notes_for_labellers: |
+  Machine-generated fault. Not a human label and not a natural regression.

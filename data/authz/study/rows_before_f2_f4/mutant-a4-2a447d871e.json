@@ -1,0 +1,97 @@
+{
+ "target": "configs/targets/a4.yaml",
+ "patch": null,
+ "mutant": "app/billing/routes.py:64:EMBED_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-y3xk_9wm\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /billing/checkout|finance"
+ ],
+ "cadvapt_rules": [
+  "R6|POST /billing/checkout|alice",
+  "R6|POST /billing/checkout|bob",
+  "R6|POST /billing/checkout|finance"
+ ],
+ "cadvapt_noconf": [
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /billing/checkout|finance"
+ ],
+ "cells": {
+  "ALLOW": 50,
+  "DENY": 50
+ },
+ "requests": 383,
+ "scan_seconds": 2.03,
+ "operations": [
+  "GET /auth/me",
+  "GET /invoices",
+  "POST /invoices",
+  "GET /invoices/{invoice_id}",
+  "PUT /invoices/{invoice_id}",
+  "DELETE /invoices/{invoice_id}",
+  "POST /billing/checkout",
+  "GET /billing/status",
+  "GET /finance/ledger",
+  "GET /invoices/{invoice_id}/notes",
+  "POST /invoices/{invoice_id}/notes",
+  "GET /invoices/{invoice_id}/notes/{note_id}",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-y3xk_9wm\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /billing/status|alice",
+  "GET /billing/status|bob",
+  "GET /invoices|alice",
+  "GET /invoices|bob",
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /invoices|alice",
+  "POST /invoices|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 2.92,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|finance",
+   "GET /billing/status|alice",
+   "GET /billing/status|bob",
+   "GET /billing/status|finance",
+   "GET /finance/ledger|finance",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|finance",
+   "GET /invoices|alice",
+   "GET /invoices|bob",
+   "GET /invoices|finance",
+   "POST /billing/checkout|alice",
+   "POST /billing/checkout|bob",
+   "POST /billing/checkout|finance",
+   "POST /invoices|alice",
+   "POST /invoices|bob",
+   "POST /invoices|finance"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_roles.py::test_checkout_is_own_account_only_and_has_no_secrets"
+  ],
+  "seconds": 15.08,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_checkout_is_own_account_only_and_has_no_secrets"
+  ]
+ },
+ "set": "mutant",
+ "app": "a4",
+ "operator": "EMBED_OWNER",
+ "wall_seconds": 31.9
+}

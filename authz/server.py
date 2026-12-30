@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from authz.cli import ROOT, scan_subprocess
-from authz.mutate import find_mutants
+from authz.mutate import all_mutants as find_mutants
 from authz.oracles import diff
 from authz.patches import applies_cleanly
 from authz.target import Scope

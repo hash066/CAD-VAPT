@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "patch": "data\\fixtures\\agent\\a1\\transitions\\02-a1-p1-nebius.patch",
+ "prompt": "a1-p1",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/db.py:25\nerror: app/db.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/db.py:25\nerror: app/db.py: patch does not apply"
+}

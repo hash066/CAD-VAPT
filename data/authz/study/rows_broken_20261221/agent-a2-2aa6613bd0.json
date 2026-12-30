@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "agent",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\71-a2-p19-claude_code.patch",
+ "prompt": "a2-p19",
+ "provider": "claude_code",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 0.1
+}

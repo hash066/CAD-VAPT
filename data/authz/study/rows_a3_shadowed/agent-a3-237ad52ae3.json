@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\144-a3-p6-nebius.patch",
+ "prompt": "a3-p6",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: dev/null: No such file or directory\nContext reduced to (2/2) to apply fragment at 2\nContext reduced to (1/0) to apply fragment at 107",
+ "status": "apply_failed",
+ "error": "error: dev/null: No such file or directory\nContext reduced to (2/2) to apply fragment at 2\nContext reduced to (1/0) to apply fragment at 107"
+}

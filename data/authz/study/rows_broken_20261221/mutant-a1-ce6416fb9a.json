@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "mutant": "app/main.py:86:ERR_200",
+ "operator": "ERR_200",
+ "wall_seconds": 4064.2
+}

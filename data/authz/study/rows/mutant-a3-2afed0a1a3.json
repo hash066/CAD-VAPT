@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": null,
  "mutant": "app/routers/documents.py:34:NEG_OWNER",
- "tree": "<tmp>\\cadvapt-a3-e11aoc1r\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-mu__15qc\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /documents/{document_id}|alice",
@@ -32,8 +32,8 @@
   "ALLOW": 61,
   "DENY": 59
  },
- "requests": 191,
- "scan_seconds": 2.38,
+ "requests": 415,
+ "scan_seconds": 2.15,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -50,7 +50,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-e11aoc1r\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-mu__15qc\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -69,7 +69,7 @@
   "GET /documents/{document_id}|alice",
   "GET /documents/{document_id}|bob"
  ],
- "swap_seconds": 3.83,
+ "swap_seconds": 3.4,
  "truth": {
   "violations": [
    "DELETE /documents/{document_id}|alice",
@@ -102,16 +102,15 @@
   "failed": [
    "tests/property/test_idor.py::test_alice_cannot_read_admin_document",
    "tests/property/test_idor.py::test_alice_cannot_download_admin_document",
-   "tests/property/test_upload.py::test_valid_txt_and_png_upload",
-   "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   "tests/property/test_upload.py::test_valid_txt_and_png_upload"
   ],
-  "seconds": 6.44,
+  "seconds": 18.66,
   "tail": [
-   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+   "FAILED tests/property/test_upload.py::test_valid_txt_and_png_upload - assert ..."
   ]
  },
  "set": "mutant",
  "app": "a3",
  "operator": "NEG_OWNER",
- "wall_seconds": 25.4
+ "wall_seconds": 36.8
 }

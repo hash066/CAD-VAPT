@@ -1,0 +1,81 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/admin.py:38:EMBED_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-6nfaxp8r\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "GET /admin/cabinets|admin"
+ ],
+ "cadvapt_rules": [
+  "R6|GET /admin/cabinets|admin"
+ ],
+ "cadvapt_noconf": [
+  "GET /admin/cabinets|admin"
+ ],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 65
+ },
+ "requests": 413,
+ "scan_seconds": 2.41,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-6nfaxp8r\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.17,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 15.51,
+  "tail": [
+   ".................                                                        [100%]"
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "EMBED_OWNER",
+ "wall_seconds": 33.7
+}

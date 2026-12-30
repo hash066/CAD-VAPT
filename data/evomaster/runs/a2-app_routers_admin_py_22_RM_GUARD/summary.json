@@ -1,0 +1,25 @@
+{
+ "id": "a2-app_routers_admin_py_22_RM_GUARD",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 76.0,
+ "faults": {
+  "DELETE /tasks/{task_id}": [
+   203
+  ],
+  "GET /tasks/{task_id}": [
+   203,
+   304
+  ],
+  "POST /auth/login": [
+   109
+  ],
+  "PUT /tasks/{task_id}": [
+   117,
+   203
+  ]
+ },
+ "requests": 2868,
+ "em_seconds": 67,
+ "tests": 65
+}

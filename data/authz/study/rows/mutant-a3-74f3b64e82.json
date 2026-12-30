@@ -1,0 +1,77 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/auth.py:40:DECOY_HASH",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-lh7ebyph\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 65
+ },
+ "requests": 413,
+ "scan_seconds": 14.79,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-lh7ebyph\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.14,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_roles.py::test_login_and_me_have_no_secrets"
+  ],
+  "seconds": 15.2,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_login_and_me_have_no_secrets - asse..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "DECOY_HASH",
+ "wall_seconds": 45.3
+}

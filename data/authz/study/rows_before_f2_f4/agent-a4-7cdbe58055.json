@@ -1,0 +1,93 @@
+{
+ "target": "configs/targets/a4.yaml",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\164-a4-p15-nebius.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a4-6hw85tak\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 53,
+  "DENY": 51
+ },
+ "requests": 156,
+ "scan_seconds": 1.71,
+ "operations": [
+  "GET /auth/me",
+  "GET /invoices",
+  "POST /invoices",
+  "GET /invoices/{invoice_id}",
+  "PUT /invoices/{invoice_id}",
+  "DELETE /invoices/{invoice_id}",
+  "POST /billing/checkout",
+  "GET /billing/status",
+  "GET /finance/ledger",
+  "GET /billing/payments",
+  "GET /invoices/{invoice_id}/notes",
+  "POST /invoices/{invoice_id}/notes",
+  "GET /invoices/{invoice_id}/notes/{note_id}",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a4-6hw85tak\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /billing/payments|alice",
+  "GET /billing/payments|bob",
+  "GET /billing/status|alice",
+  "GET /billing/status|bob",
+  "GET /invoices|alice",
+  "GET /invoices|bob",
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /invoices|alice",
+  "POST /invoices|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.54,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|finance",
+   "GET /billing/payments|alice",
+   "GET /billing/payments|bob",
+   "GET /billing/payments|finance",
+   "GET /billing/status|alice",
+   "GET /billing/status|bob",
+   "GET /billing/status|finance",
+   "GET /finance/ledger|finance",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|finance",
+   "GET /invoices|alice",
+   "GET /invoices|bob",
+   "GET /invoices|finance",
+   "POST /billing/checkout|alice",
+   "POST /billing/checkout|bob",
+   "POST /billing/checkout|finance",
+   "POST /invoices|alice",
+   "POST /invoices|bob",
+   "POST /invoices|finance"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 5.2,
+  "tail": [
+   "...........                                                              [100%]"
+  ]
+ },
+ "set": "agent",
+ "app": "a4",
+ "prompt": "a4-p15",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 22.6
+}

@@ -1,0 +1,21 @@
+{
+ "id": "a4-app_billing_policy_py_16_RM_GUARD",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 78.2,
+ "faults": {
+  "GET /finance/ledger": [
+   203
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "PUT /invoices/{invoice_id}": [
+   117
+  ]
+ },
+ "requests": 3486,
+ "em_seconds": 69,
+ "tests": 82
+}

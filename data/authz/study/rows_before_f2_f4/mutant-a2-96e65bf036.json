@@ -1,0 +1,74 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": null,
+ "mutant": "app/routers/tasks.py:58:MASS_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-nn4z6zfp\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "PUT /tasks/{task_id}|alice"
+ ],
+ "cadvapt_rules": [
+  "R7|PUT /tasks/{task_id}|alice"
+ ],
+ "cadvapt_noconf": [
+  "PUT /tasks/{task_id}|alice"
+ ],
+ "cells": {
+  "ALLOW": 29,
+  "DENY": 27
+ },
+ "requests": 231,
+ "scan_seconds": 2.13,
+ "operations": [
+  "GET /auth/me",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/roster",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-nn4z6zfp\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.11,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/roster|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 25.63,
+  "tail": [
+   "........                                                                 [100%]"
+  ]
+ },
+ "set": "mutant",
+ "app": "a2",
+ "operator": "MASS_OWNER",
+ "wall_seconds": 49.7
+}

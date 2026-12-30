@@ -2,9 +2,9 @@
  "target": "configs/targets/a4.yaml",
  "patch": "data\\fixtures\\agent\\a4\\transitions\\166-a4-p16-nebius.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a4-jdp6dhyp\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-tigmjkjc\\app-tree",
  "status": "boot_failed",
- "error": "rozen importlib._bootstrap>\", line 690, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"<tmp>\\cadvapt-a4-jdp6dhyp\\app-tree\\app\\main.py\", line 12, in <module>\n    from app.notes.routes import router as notes_router\n  File \"<tmp>\\cadvapt-a4-jdp6dhyp\\app-tree\\app\\notes\\routes.py\", line 34, in <module>\n    q: str = Query(..., min_length=1),\n             ^^^^^\nNameError: name 'Query' is not defined\n",
+ "error": "nlocked\n  File \"<frozen importlib._bootstrap>\", line 690, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-tigmjkjc\\app-tree\\app\\main.py\", line 12, in <module>\n    from app.notes.routes import router as notes_router\n  File \"C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-tigmjkjc\\app-tree\\app\\notes\\routes.py\", line 34, in <module>\n    q: str = Query(..., min_length=1),\n             ^^^^^\nNameError: name 'Query' is not defined\n",
  "set": "agent",
  "app": "a4",
  "prompt": "a4-p16",
@@ -12,5 +12,5 @@
  "applies": true,
  "apply_method": "reduced-context",
  "apply_error": null,
- "wall_seconds": 4.4
+ "wall_seconds": 5.6
 }

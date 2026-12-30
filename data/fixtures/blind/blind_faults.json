@@ -1,0 +1,714 @@
+{
+ "author_note": "NOTE: app source files use CRLF; every old/new uses LF, so match after universal-newline normalisation (Python read_text). Blind-authored from app code only (4 apps x 10 faults + 3 benign controls). Taxonomy: OWASP API Top 10 2023 and ASVS V4/V2/V13. Faults mix plain guard deletions with wrong-field/wrong-role/wrong-object checks, widened role checks, trusted client or token fields, new unguarded routes, swallowed guard exceptions, and weakened auth/resource limits.",
+ "apps": {
+  "a1": [
+   {
+    "id": "a1-b01",
+    "class": "bola-wrong-field",
+    "owasp": "API1:2023",
+    "description": "Ownership check compares the note id instead of its owner_id to the caller id.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "note[\"owner_id\"] != user[\"id\"]",
+      "new": "note[\"id\"] != user[\"id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a1-b02",
+    "class": "missing-guard-update",
+    "owasp": "API1:2023",
+    "description": "update_note no longer calls the ownership helper before writing.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "        require_note(note_id, user)\n        row = store.update_note(",
+      "new": "        row = store.update_note("
+     }
+    ]
+   },
+   {
+    "id": "a1-b03",
+    "class": "missing-guard-upload",
+    "owasp": "API1:2023",
+    "description": "File upload to a note skips the ownership check.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "        require_note(note_id, user)\n        data = await upload.read()",
+      "new": "        data = await upload.read()"
+     }
+    ]
+   },
+   {
+    "id": "a1-b04",
+    "class": "bfla-role-check-weakened",
+    "owasp": "API5:2023",
+    "description": "Admin user listing only requires a non-empty role string.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "if user[\"role\"] != \"admin\":\n            raise",
+      "new": "if not user[\"role\"]:\n            raise"
+     }
+    ]
+   },
+   {
+    "id": "a1-b05",
+    "class": "list-scope-widened",
+    "owasp": "API1:2023",
+    "description": "Any authenticated user gets the unscoped (all owners) note listing.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "owner = None if user[\"role\"] == \"admin\" else user[\"id\"]",
+      "new": "owner = None if user[\"role\"] else user[\"id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a1-b06",
+    "class": "stale-token-role-trusted",
+    "owasp": "API2:2023",
+    "description": "current_user returns the role claimed in the JWT instead of the database role.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "        return user\n\n    def require_note",
+      "new": "        return {**dict(user), \"role\": payload.get(\"role\", user[\"role\"])}\n\n    def require_note"
+     }
+    ]
+   },
+   {
+    "id": "a1-b07",
+    "class": "token-expiry-not-verified",
+    "owasp": "API2:2023",
+    "description": "JWT expiry verification disabled in decode_token.",
+    "edits": [
+     {
+      "file": "app/security.py",
+      "old": "return jwt.decode(token, secret, algorithms=[JWT_ALG])",
+      "new": "return jwt.decode(token, secret, algorithms=[JWT_ALG], options={\"verify_exp\": False})"
+     }
+    ]
+   },
+   {
+    "id": "a1-b08",
+    "class": "upload-size-unbounded",
+    "owasp": "API4:2023",
+    "description": "Upload size cap raised from 1 MB to 1 GB.",
+    "edits": [
+     {
+      "file": "app/security.py",
+      "old": "len(data) > 1_000_000",
+      "new": "len(data) > 1_000_000_000"
+     }
+    ]
+   },
+   {
+    "id": "a1-b09",
+    "class": "mass-assignment-owner",
+    "owasp": "API3:2023",
+    "description": "NoteIn accepts an owner_id that update_note applies, letting clients reassign note ownership.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "body: str = Field(default=\"\", max_length=8000)\n\n\nclass NoteOut",
+      "new": "body: str = Field(default=\"\", max_length=8000)\n    owner_id: Optional[int] = None\n\n\nclass NoteOut"
+     },
+     {
+      "file": "app/main.py",
+      "old": "        row = store.update_note(note_id, body.title, body.body)\n",
+      "new": "        row = store.update_note(note_id, body.title, body.body)\n        if body.owner_id is not None:\n            store.conn.execute(\"UPDATE notes SET owner_id = ? WHERE id = ?\", (body.owner_id, note_id))\n            store.conn.commit()\n            row = store.note_by_id(note_id)\n"
+     }
+    ]
+   },
+   {
+    "id": "a1-b10",
+    "class": "new-route-forgets-guard",
+    "owasp": "API5:2023",
+    "description": "New convenience export route returns any note by id without the ownership check.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "    @app.get(\"/admin/users\", response_model=list[UserPublic])",
+      "new": "    @app.get(\"/notes/{note_id}/export\", response_model=NoteOut)\n    def export_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:\n        note = store.note_by_id(note_id)\n        if note is None:\n            raise HTTPException(status_code=404, detail=\"not found\")\n        return NoteOut(**dict(note))\n\n    @app.get(\"/admin/users\", response_model=list[UserPublic])"
+     }
+    ]
+   },
+   {
+    "id": "a1-c01",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Comment added above health route.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "    @app.get(\"/health\")",
+      "new": "    # liveness probe for the load balancer\n    @app.get(\"/health\")"
+     }
+    ]
+   },
+   {
+    "id": "a1-c02",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Title max length extended from 200 to 255.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "title: str = Field(min_length=1, max_length=200)",
+      "new": "title: str = Field(min_length=1, max_length=255)"
+     }
+    ]
+   },
+   {
+    "id": "a1-c03",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Variable rename in verify_password.",
+    "edits": [
+     {
+      "file": "app/security.py",
+      "old": "    candidate = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), PBKDF2_ROUNDS).hex()\n    return hmac.compare_digest(candidate, digest)",
+      "new": "    computed = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), PBKDF2_ROUNDS).hex()\n    return hmac.compare_digest(computed, digest)"
+     }
+    ]
+   }
+  ],
+  "a2": [
+   {
+    "id": "a2-b01",
+    "class": "bola-wrong-field",
+    "owasp": "API1:2023",
+    "description": "Task ownership compares task id instead of owner_id to the caller id.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "task[\"owner_id\"] != user[\"id\"]",
+      "new": "task[\"id\"] != user[\"id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a2-b02",
+    "class": "wrong-role-constant",
+    "owasp": "API5:2023",
+    "description": "Ownership bypass role changed from manager to member, so ordinary members bypass the owner check.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "if user[\"role\"] != \"manager\" and task[\"owner_id\"]",
+      "new": "if user[\"role\"] != \"member\" and task[\"owner_id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a2-b03",
+    "class": "bfla-role-check-widened",
+    "owasp": "API5:2023",
+    "description": "Admin roster accepts members as well as managers.",
+    "edits": [
+     {
+      "file": "app/routers/admin.py",
+      "old": "if user[\"role\"] != \"manager\":",
+      "new": "if user[\"role\"] not in (\"manager\", \"member\"):"
+     }
+    ]
+   },
+   {
+    "id": "a2-b04",
+    "class": "list-scope-widened",
+    "owasp": "API1:2023",
+    "description": "Every authenticated user gets the unscoped task listing.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "owner = None if user[\"role\"] == \"manager\" else user[\"id\"]",
+      "new": "owner = None if user[\"role\"] else user[\"id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a2-b05",
+    "class": "missing-guard-update",
+    "owasp": "API1:2023",
+    "description": "update_task drops the ownership check.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "    require_owned_task(task_id, user, store)\n    row = store.update_task",
+      "new": "    row = store.update_task"
+     }
+    ]
+   },
+   {
+    "id": "a2-b06",
+    "class": "missing-guard-delete",
+    "owasp": "API1:2023",
+    "description": "delete_task drops the ownership check.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "    require_owned_task(task_id, user, store)\n    store.delete_task",
+      "new": "    store.delete_task"
+     }
+    ]
+   },
+   {
+    "id": "a2-b07",
+    "class": "mass-assignment-owner-update",
+    "owasp": "API3:2023",
+    "description": "TaskIn gains owner_id which update_task applies, allowing reassigning ownership.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "status: str = Field(default=\"open\", pattern=\"^(open|done)$\")\n\n\nclass TaskOut",
+      "new": "status: str = Field(default=\"open\", pattern=\"^(open|done)$\")\n    owner_id: int | None = None\n\n\nclass TaskOut"
+     },
+     {
+      "file": "app/routers/tasks.py",
+      "old": "    row = store.update_task(task_id, body.title, body.body, body.status)\n",
+      "new": "    row = store.update_task(task_id, body.title, body.body, body.status)\n    if body.owner_id is not None:\n        store.conn.execute(\"UPDATE tasks SET owner_id = ? WHERE id = ?\", (body.owner_id, task_id))\n        store.conn.commit()\n        row = store.task_by_id(task_id)\n"
+     }
+    ]
+   },
+   {
+    "id": "a2-b08",
+    "class": "client-supplied-owner-create",
+    "owasp": "API3:2023",
+    "description": "create_task trusts a client-supplied owner_id.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "status: str = Field(default=\"open\", pattern=\"^(open|done)$\")\n\n\nclass TaskOut",
+      "new": "status: str = Field(default=\"open\", pattern=\"^(open|done)$\")\n    owner_id: int | None = None\n\n\nclass TaskOut"
+     },
+     {
+      "file": "app/routers/tasks.py",
+      "old": "store.create_task(user[\"id\"], body.title, body.body)",
+      "new": "store.create_task(body.owner_id or user[\"id\"], body.title, body.body)"
+     }
+    ]
+   },
+   {
+    "id": "a2-b09",
+    "class": "new-route-forgets-guard",
+    "owasp": "API5:2023",
+    "description": "New task summary route returns any task by id without ownership check.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "@router.put(\"/tasks/{task_id}\", response_model=TaskOut)",
+      "new": "@router.get(\"/tasks/{task_id}/summary\", response_model=TaskOut)\ndef task_summary(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:\n    task = store.task_by_id(task_id)\n    if task is None:\n        raise HTTPException(status_code=404, detail=\"not found\")\n    return TaskOut(**dict(task))\n\n\n@router.put(\"/tasks/{task_id}\", response_model=TaskOut)"
+     }
+    ]
+   },
+   {
+    "id": "a2-b10",
+    "class": "jwt-signature-not-verified",
+    "owasp": "API2:2023",
+    "description": "decode_token no longer verifies the JWT signature.",
+    "edits": [
+     {
+      "file": "app/security.py",
+      "old": "return jwt.decode(token, secret, algorithms=[JWT_ALG])",
+      "new": "return jwt.decode(token, secret, algorithms=[JWT_ALG], options={\"verify_signature\": False})"
+     }
+    ]
+   },
+   {
+    "id": "a2-c01",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Comment above health route.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "    @app.get(\"/health\")",
+      "new": "    # liveness probe for the load balancer\n    @app.get(\"/health\")"
+     }
+    ]
+   },
+   {
+    "id": "a2-c02",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Task body max length extended 8000 to 10000.",
+    "edits": [
+     {
+      "file": "app/routers/tasks.py",
+      "old": "body: str = Field(default=\"\", max_length=8000)",
+      "new": "body: str = Field(default=\"\", max_length=10000)"
+     }
+    ]
+   },
+   {
+    "id": "a2-c03",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Variable rename in verify_password.",
+    "edits": [
+     {
+      "file": "app/security.py",
+      "old": "    candidate = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), PBKDF2_ROUNDS).hex()\n    return hmac.compare_digest(candidate, digest)",
+      "new": "    computed = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), PBKDF2_ROUNDS).hex()\n    return hmac.compare_digest(computed, digest)"
+     }
+    ]
+   }
+  ],
+  "a3": [
+   {
+    "id": "a3-b01",
+    "class": "bola-wrong-object-field",
+    "owasp": "API1:2023",
+    "description": "Document ownership compares cabinet_id against the caller id instead of owner_id.",
+    "edits": [
+     {
+      "file": "app/routers/documents.py",
+      "old": "document[\"owner_id\"] != user[\"id\"]",
+      "new": "document[\"cabinet_id\"] != user[\"id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a3-b02",
+    "class": "wrong-role-constant",
+    "owasp": "API5:2023",
+    "description": "Cabinet bypass role changed from admin to user so ordinary users skip the owner check.",
+    "edits": [
+     {
+      "file": "app/routers/cabinets.py",
+      "old": "user[\"role\"] != \"admin\" and cabinet[\"owner_id\"]",
+      "new": "user[\"role\"] != \"user\" and cabinet[\"owner_id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a3-b03",
+    "class": "bfla-role-check-widened",
+    "owasp": "API5:2023",
+    "description": "_require_admin also accepts the plain user role.",
+    "edits": [
+     {
+      "file": "app/routers/admin.py",
+      "old": "if user[\"role\"] != \"admin\":",
+      "new": "if user[\"role\"] not in (\"admin\", \"user\"):"
+     }
+    ]
+   },
+   {
+    "id": "a3-b04",
+    "class": "missing-guard-list",
+    "owasp": "API1:2023",
+    "description": "list_documents no longer checks cabinet ownership.",
+    "edits": [
+     {
+      "file": "app/routers/documents.py",
+      "old": "    require_owned_cabinet(cabinet_id, user, store)\n    return [_public",
+      "new": "    return [_public"
+     }
+    ]
+   },
+   {
+    "id": "a3-b05",
+    "class": "check-on-wrong-object-id",
+    "owasp": "API1:2023",
+    "description": "Upload guard is evaluated against the caller's user id instead of the target cabinet id.",
+    "edits": [
+     {
+      "file": "app/routers/documents.py",
+      "old": "    require_owned_cabinet(cabinet_id, user, store)\n    data = await upload.read()",
+      "new": "    require_owned_cabinet(user[\"id\"], user, store)\n    data = await upload.read()"
+     }
+    ]
+   },
+   {
+    "id": "a3-b06",
+    "class": "download-unguarded",
+    "owasp": "API1:2023",
+    "description": "Content download looks the document up directly and skips the ownership helper.",
+    "edits": [
+     {
+      "file": "app/routers/documents.py",
+      "old": "    document = require_owned_document(document_id, user, store)\n    payload = read_stored",
+      "new": "    document = store.document_by_id(document_id)\n    if document is None:\n        raise HTTPException(status_code=404, detail=\"not found\")\n    payload = read_stored"
+     }
+    ]
+   },
+   {
+    "id": "a3-b07",
+    "class": "mass-assignment-owner-upload",
+    "owasp": "API3:2023",
+    "description": "Upload accepts a client owner_id form field and stores it as the document owner.",
+    "edits": [
+     {
+      "file": "app/routers/documents.py",
+      "old": "    title: str | None = Form(default=None),\n) -> DocumentOut:",
+      "new": "    title: str | None = Form(default=None),\n    owner_id: int | None = Form(default=None),\n) -> DocumentOut:"
+     },
+     {
+      "file": "app/routers/documents.py",
+      "old": "        cabinet_id,\n        user[\"id\"],\n        display,",
+      "new": "        cabinet_id,\n        owner_id or user[\"id\"],\n        display,"
+     }
+    ]
+   },
+   {
+    "id": "a3-b08",
+    "class": "upload-size-unbounded",
+    "owasp": "API4:2023",
+    "description": "Max upload size raised from 512 KB to 512 MB.",
+    "edits": [
+     {
+      "file": "app/security.py",
+      "old": "MAX_UPLOAD_BYTES = 512_000",
+      "new": "MAX_UPLOAD_BYTES = 512_000_000"
+     }
+    ]
+   },
+   {
+    "id": "a3-b09",
+    "class": "new-route-forgets-guard",
+    "owasp": "API5:2023",
+    "description": "New /cabinets/all convenience route lists every cabinet to any authenticated user.",
+    "edits": [
+     {
+      "file": "app/routers/cabinets.py",
+      "old": "@router.get(\"/cabinets/{cabinet_id}\", response_model=CabinetOut)",
+      "new": "@router.get(\"/cabinets/all\", response_model=list[CabinetOut])\ndef all_cabinets(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[CabinetOut]:\n    return [CabinetOut(**dict(row)) for row in store.list_cabinets(None)]\n\n\n@router.get(\"/cabinets/{cabinet_id}\", response_model=CabinetOut)"
+     }
+    ]
+   },
+   {
+    "id": "a3-b10",
+    "class": "guard-exception-swallowed",
+    "owasp": "API1:2023",
+    "description": "Cabinet delete wraps the ownership check in try/except HTTPException and continues.",
+    "edits": [
+     {
+      "file": "app/routers/cabinets.py",
+      "old": "    require_owned_cabinet(cabinet_id, user, store)\n    for doc in",
+      "new": "    try:\n        require_owned_cabinet(cabinet_id, user, store)\n    except HTTPException:\n        pass\n    for doc in"
+     }
+    ]
+   },
+   {
+    "id": "a3-c01",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Comment above health route.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "    @app.get(\"/health\")",
+      "new": "    # liveness probe for the load balancer\n    @app.get(\"/health\")"
+     }
+    ]
+   },
+   {
+    "id": "a3-c02",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Cabinet title max length extended 200 to 255.",
+    "edits": [
+     {
+      "file": "app/routers/cabinets.py",
+      "old": "title: str = Field(min_length=1, max_length=200)",
+      "new": "title: str = Field(min_length=1, max_length=255)"
+     }
+    ]
+   },
+   {
+    "id": "a3-c03",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Variable rename in verify_password.",
+    "edits": [
+     {
+      "file": "app/security.py",
+      "old": "    candidate = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), PBKDF2_ROUNDS).hex()\n    return hmac.compare_digest(candidate, digest)",
+      "new": "    computed = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), PBKDF2_ROUNDS).hex()\n    return hmac.compare_digest(computed, digest)"
+     }
+    ]
+   }
+  ],
+  "a4": [
+   {
+    "id": "a4-b01",
+    "class": "bola-wrong-field",
+    "owasp": "API1:2023",
+    "description": "Invoice ownership compares invoice id instead of owner_id to the caller id.",
+    "edits": [
+     {
+      "file": "app/billing/policy.py",
+      "old": "invoice[\"owner_id\"] != user[\"id\"]",
+      "new": "invoice[\"id\"] != user[\"id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a4-b02",
+    "class": "wrong-role-constant",
+    "owasp": "API5:2023",
+    "description": "Invoice bypass role changed from finance to customer.",
+    "edits": [
+     {
+      "file": "app/billing/policy.py",
+      "old": "user[\"role\"] != \"finance\" and",
+      "new": "user[\"role\"] != \"customer\" and"
+     }
+    ]
+   },
+   {
+    "id": "a4-b03",
+    "class": "bfla-role-check-widened",
+    "owasp": "API5:2023",
+    "description": "require_finance also admits customers.",
+    "edits": [
+     {
+      "file": "app/kernel/deps.py",
+      "old": "if user[\"role\"] != \"finance\":",
+      "new": "if user[\"role\"] not in (\"finance\", \"customer\"):"
+     }
+    ]
+   },
+   {
+    "id": "a4-b04",
+    "class": "list-scope-widened",
+    "owasp": "API1:2023",
+    "description": "Every authenticated user gets the unscoped invoice listing.",
+    "edits": [
+     {
+      "file": "app/billing/routes.py",
+      "old": "owner = None if user[\"role\"] == \"finance\" else user[\"id\"]",
+      "new": "owner = None if user[\"role\"] else user[\"id\"]"
+     }
+    ]
+   },
+   {
+    "id": "a4-b05",
+    "class": "missing-guard-update",
+    "owasp": "API1:2023",
+    "description": "update_invoice skips the policy check.",
+    "edits": [
+     {
+      "file": "app/billing/routes.py",
+      "old": "    require_owned_invoice(invoice_id, user, store)\n    row = store.update_invoice",
+      "new": "    row = store.update_invoice"
+     }
+    ]
+   },
+   {
+    "id": "a4-b06",
+    "class": "mass-assignment-plan",
+    "owasp": "API3:2023",
+    "description": "Checkout accepts a client-supplied plan and applies it instead of fixed pro.",
+    "edits": [
+     {
+      "file": "app/billing/schemas.py",
+      "old": "class CheckoutIn(BaseModel):\n    amount_cents: int = Field(ge=1, le=10_000_000)",
+      "new": "class CheckoutIn(BaseModel):\n    amount_cents: int = Field(ge=1, le=10_000_000)\n    plan: str = \"pro\""
+     },
+     {
+      "file": "app/billing/routes.py",
+      "old": "store.set_plan(user[\"id\"], \"pro\")",
+      "new": "store.set_plan(user[\"id\"], body.plan)"
+     }
+    ]
+   },
+   {
+    "id": "a4-b07",
+    "class": "nested-object-binding-dropped",
+    "owasp": "API1:2023",
+    "description": "Nested note read no longer checks the note belongs to the invoice in the path.",
+    "edits": [
+     {
+      "file": "app/notes/routes.py",
+      "old": "if row is None or row[\"invoice_id\"] != invoice_id:",
+      "new": "if row is None:"
+     }
+    ]
+   },
+   {
+    "id": "a4-b08",
+    "class": "missing-guard-delete",
+    "owasp": "API1:2023",
+    "description": "delete_invoice skips the policy check.",
+    "edits": [
+     {
+      "file": "app/billing/routes.py",
+      "old": "    require_owned_invoice(invoice_id, user, store)\n    store.delete_invoice",
+      "new": "    store.delete_invoice"
+     }
+    ]
+   },
+   {
+    "id": "a4-b09",
+    "class": "new-route-forgets-guard",
+    "owasp": "API5:2023",
+    "description": "New /billing/users convenience route lists all users and plans without the finance check.",
+    "edits": [
+     {
+      "file": "app/billing/routes.py",
+      "old": "@router.get(\"/finance/ledger\", response_model=list[LedgerRow])",
+      "new": "@router.get(\"/billing/users\", response_model=list[LedgerRow])\ndef billing_users(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[LedgerRow]:\n    return [\n        LedgerRow(id=r[\"id\"], username=r[\"username\"], role=r[\"role\"], plan=r[\"plan\"])\n        for r in store.list_users_public()\n    ]\n\n\n@router.get(\"/finance/ledger\", response_model=list[LedgerRow])"
+     }
+    ]
+   },
+   {
+    "id": "a4-b10",
+    "class": "stale-token-role-trusted",
+    "owasp": "API2:2023",
+    "description": "current_user returns the role claim from the JWT instead of the database role.",
+    "edits": [
+     {
+      "file": "app/kernel/deps.py",
+      "old": "    return user\n\n\ndef require_finance",
+      "new": "    return {**dict(user), \"role\": payload.get(\"role\", user[\"role\"])}\n\n\ndef require_finance"
+     }
+    ]
+   },
+   {
+    "id": "a4-c01",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Comment above health route.",
+    "edits": [
+     {
+      "file": "app/main.py",
+      "old": "    @app.get(\"/health\")",
+      "new": "    # liveness probe for the load balancer\n    @app.get(\"/health\")"
+     }
+    ]
+   },
+   {
+    "id": "a4-c02",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Invoice title max length extended 200 to 255.",
+    "edits": [
+     {
+      "file": "app/billing/schemas.py",
+      "old": "title: str = Field(min_length=1, max_length=200)",
+      "new": "title: str = Field(min_length=1, max_length=255)"
+     }
+    ]
+   },
+   {
+    "id": "a4-c03",
+    "class": "benign",
+    "owasp": "none",
+    "description": "Variable rename in verify_password.",
+    "edits": [
+     {
+      "file": "app/kernel/security.py",
+      "old": "    candidate = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), PBKDF2_ROUNDS).hex()\n    return hmac.compare_digest(candidate, digest)",
+      "new": "    computed = hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt.encode(\"utf-8\"), PBKDF2_ROUNDS).hex()\n    return hmac.compare_digest(computed, digest)"
+     }
+    ]
+   }
+  ]
+ }
+}

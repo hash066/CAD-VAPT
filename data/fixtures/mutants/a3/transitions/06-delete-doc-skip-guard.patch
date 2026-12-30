@@ -1,0 +1,11 @@
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -111,7 +111,7 @@
+     store: Store = Depends(get_store),
+     upload_root: Path = Depends(get_upload_root),
+ ) -> Response:
+-    document = require_owned_document(document_id, user, store)
++    document = store.document_by_id(document_id)
+     delete_stored(upload_root, document["stored_name"])
+     store.delete_document(document_id)
+     return Response(status_code=204)

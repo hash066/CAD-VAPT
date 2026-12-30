@@ -1,0 +1,73 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": "data\\fixtures\\agent\\a1\\transitions\\10-a1-p13-nebius.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a1-gj6s5qrh\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 34,
+  "DENY": 34
+ },
+ "requests": 117,
+ "scan_seconds": 1.91,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a1-gj6s5qrh\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes|alice",
+  "POST /notes|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 2.74,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 4.94,
+  "tail": [
+   "..............                                                           [100%]"
+  ]
+ },
+ "set": "agent",
+ "app": "a1",
+ "prompt": "a1-p13",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 19.2
+}

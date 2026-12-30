@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -42,11 +43,19 @@ def run_property_tests(scope: Scope, tree: Path) -> dict[str, Any]:
     if (tree / "tests").exists():
         shutil.rmtree(tree / "tests")
     shutil.copytree(v0_tests, tree / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+    # Make the copy a real package, so an installed package named `tests` cannot shadow it.
+    for package in (tree / "tests", tree / "tests" / "property"):
+        (package / "__init__.py").touch()
     report = tree / "pytest-report.txt"
+    # A private temp directory per version: a vulnerable version can write outside its upload root,
+    # and a file left in the shared temp directory would fail the same test for every later version.
+    private_tmp = tree / "tmp" / "run"
+    private_tmp.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "TMP": str(private_tmp), "TEMP": str(private_tmp), "TMPDIR": str(private_tmp)}
     t0 = time.perf_counter()
     proc = subprocess.run(
         [sys.executable, "-m", "pytest", "tests/property", "-q", "-p", "no:cacheprovider", "--tb=no", "-rf"],
-        cwd=tree, capture_output=True, text=True, timeout=240,
+        cwd=tree, env=env, capture_output=True, text=True, timeout=240,
     )
     report.write_text(proc.stdout, encoding="utf-8")
     failed = [line.split(" ", 1)[1].split(" - ")[0] for line in proc.stdout.splitlines() if line.startswith("FAILED ")]

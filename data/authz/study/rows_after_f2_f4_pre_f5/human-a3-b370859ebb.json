@@ -1,0 +1,88 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": "data\\fixtures\\a3\\transitions\\06-quota.patch",
+ "mutant": null,
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-my1gs2bq\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 58,
+  "DENY": 66
+ },
+ "requests": 439,
+ "scan_seconds": 3.14,
+ "operations": [
+  "GET /auth/me",
+  "GET /me/quota",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-my1gs2bq\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "GET /me/quota|alice",
+  "GET /me/quota|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [
+  "GET /me/quota|alice",
+  "GET /me/quota|bob"
+ ],
+ "swap_seconds": 4.6,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /me/quota|admin",
+   "GET /me/quota|alice",
+   "GET /me/quota|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 2,
+  "failed": [],
+  "seconds": 22.52,
+  "tail": [
+   "!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!"
+  ]
+ },
+ "set": "human",
+ "app": "a3",
+ "label": "FEATURE",
+ "category": "feature",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 46.7
+}

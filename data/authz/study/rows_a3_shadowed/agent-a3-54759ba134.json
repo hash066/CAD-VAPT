@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\112-a3-p14-nebius.patch",
+ "prompt": "a3-p14",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/store.py:1\nerror: app/store.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/store.py:1\nerror: app/store.py: patch does not apply"
+}

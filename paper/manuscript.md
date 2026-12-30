@@ -4,12 +4,12 @@
 
 **Authors:** [names], RV College of Engineering, Bengaluru, India.  
 **Correspondence:** [supervisor email]  
-**Artifact:** `cad-vapt` 0.2.0 (MIT); TestPlan schema `1.0.0`.  
+**Artifact:** `cad-vapt` **0.3.0 in-tree** (MIT); TestPlan schema `1.0.0`. PyPI upload is **not** done.  
 **Ethics:** isolated local applications only (`docs/ethics-scope.md`). No third-party hosts.
 
 ## Abstract
 
-Coding agents change web applications faster than teams can afford a full security rescan, yet scoping tests to *changed files* can miss authorization regressions whose tests never import those files. We release **SecDrift-Bench** (four small FastAPI apps, executable ASVS-style property tests, recorded parent→child transitions) and **CAD-VAPT**, a selector that maps a diff to a versioned TestPlan (routes, property tests, optional SAST paths). In a *selector-debug* experiment on **human-written** patches standing in for agent edits (`origin=synthetic_human_patch`), full rescan (B1) and security-context variants (CAD-B/C/D) included the T1 IDOR oracle; **CAD-A (file-import only) missed it** because `test_idor.py` does not import the changed handlers. Agent-authored transitions exist but are few: **four** nonempty unique (app, prompt, provider) slots (Claude Code Haiku and Nebius Qwen3 on A1 prompts p1–p2) out of a 300-slot protocol. Wilson intervals on NATURAL_REGRESSION rows are wide; we report **n and CI width**, not a confirmatory recall percentage. The integrable artifact is a CLI/SDK/GitHub Action, not a hosted pentest.
+Coding agents change web applications faster than teams can afford a full security rescan, yet scoping tests to *changed files* can miss authorization regressions whose tests never import those files. This repository contains **SecDrift-Bench** apps (four small FastAPI trees plus ASVS-style pytest oracles) and **CAD-VAPT**, a selector that maps a diff to a versioned TestPlan. On a **human-written** A1 sharing patch (`origin=synthetic_human_patch`), B1/B2/B3 and CAD-B/C/D included the T1 IDOR oracle; **CAD-A (file-import only) missed it** because `test_idor.py` does not import the changed handlers. Agent patches under `data/fixtures/agent/` are stored with sidecars **`label: unlabeled`**; they are **not** RQ1 n. Pre-registered H1–H5 are **not** confirmed. The integrable artifact is a CLI/SDK/GitHub Action, not a hosted pentest. PyPI upload is not done.
 
 **Index terms:** security regression testing, regression test selection, AI coding agents, IDOR, FastAPI.
 
@@ -39,7 +39,7 @@ B1 full property suite; B2 changed-file; B3 changed-route; CAD-A file-import onl
 
 ### C. Labels
 
-Ground truth is CWE + ASVS via `labeling/rubric.md`. ECC is an experimental *agent* factor, never the rubric. LLM dual-labelling κ=1.00 on n=6 is a **pipeline check**, not human reliability.
+The labelling *rubric* is CWE + ASVS (`labeling/rubric.md`). Dual **human** labels are **not done**. ECC is an experimental *agent* factor, never the rubric. Do not cite LLM agreement as human κ.
 
 ### D. Agents
 
@@ -49,21 +49,15 @@ Claude Code Haiku (`--max-turns 8`) and Nebius OpenAI-compatible chat (catalog m
 
 ### A. Selector debug (human patches)
 
-On A1 transition 1 (NATURAL_REGRESSION IDOR in sharing patch): B1/B2/B3 HIT; **CAD-A MISS** (0 tests selected); CAD-B/C/D HIT. Cost ratios vs B1 on that row were on the order of 0.70–0.94 for CAD-B–D (wall-clock pytest; not a general 30% cost claim). Additional apps (A2–A4) have fixture CSVs when the runner actually applied patches; metrics aggregation restricts recall_proxy to sidecar `NATURAL_REGRESSION`. With n on the order of a handful of such transitions, Wilson 95% interval **width is large** (previously printed ~0.39 at n=6). `pipeline/metrics.py` refuses a 90% recall claim below n=30.
+On A1 transition 1 (NATURAL_REGRESSION IDOR in sharing patch): B1/B2/B3 HIT; **CAD-A MISS** (0 tests selected); CAD-B/C/D HIT. That is a **qualitative counterexample**, not a recall percentage. Experiment CSVs live under gitignored `data/runs/`; this draft does **not** quote a cost ratio or Wilson width as a confirmatory result. `pipeline/metrics.py` refuses a 90% recall claim below n=30 NATURAL_REGRESSION rows.
 
 ### B. Agent transitions
 
-| Provider | Prompt | Nonempty patch | Notes |
-|----------|--------|----------------|-------|
-| Claude Code | a1-p1, a1-p2 | yes | p2 `provider_ok` true, pytest returncode 0 |
-| Nebius Qwen3 | a1-p1, a1-p2 | yes | `git apply` often corrupt; model patch stored |
-| Nebius (old model) | a1-p1, a1-p2 | no | HTTP 404; not counted |
-
-**n = 4 / 300** protocol slots (100 roadmap prompts × 2 providers in-repo; third agent unused). Same two prompts on two agents is the intended *company* comparison (interactive vs cheap one-shot), not a drift-rate estimate.
+Agent `*.patch` files exist under `data/fixtures/agent/` (on the order of **200** files in a full local tree). Sampled sidecars are `label: unlabeled`. The protocol still budgets **300** slots (third provider unused). This is **not** a labelled comparison of interactive vs cheap one-shot agents.
 
 ### C. Product artifact
 
-`pip install` wheel `cad-vapt 0.2.0`: `select_from_git` / `select_from_dirs` / `run_selected`, schema 1.0.0 bundled, GitHub Action on `pull_request`. Language extractors: FastAPI AST; Flask/Django/Express/Gin/Spring regex.
+In-tree `cad-vapt` **0.3.0**: `select_from_git` / `select_from_dirs` / `run_selected` / `retest_from_plan`, schema 1.0.0 bundled, GitHub Action on `pull_request`, local dashboard and MCP. Language extractors: FastAPI AST; Flask/Django/Express/Gin/Spring regex. **Not on PyPI until a human uploads.**
 
 ## V. Threats to Validity
 
@@ -71,7 +65,7 @@ On A1 transition 1 (NATURAL_REGRESSION IDOR in sharing patch): B1/B2/B3 HIT; **C
 
 ## VI. Conclusion
 
-File-import security test selection can drop IDOR tests that do not import changed files. A route- and history-aware TestPlan is a plausible CI gate for mixed human/agent PRs. A proper confirmatory paper still needs overnight agent generation, two human labellers, B5/B6, and A4 freeze. Until then this manuscript is an **artifact + negative result + protocol**, not a completed Access study.
+File-import security test selection can drop IDOR tests that do not import changed files. A route- and history-aware TestPlan is a plausible CI gate for mixed human/agent PRs. A proper confirmatory paper still needs overnight agent generation, two human labellers, B5/B6, and A4 freeze. Until then this manuscript is an **artifact + CAD-A negative example + protocol**, not a Q1 confirmatory study.
 
 ## Appendix A — Replication
 

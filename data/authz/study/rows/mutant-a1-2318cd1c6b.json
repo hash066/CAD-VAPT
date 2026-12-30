@@ -1,0 +1,77 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": null,
+ "mutant": "app/main.py:111:MASS_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-j58l1bav\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "POST /notes|alice"
+ ],
+ "cadvapt_rules": [
+  "R7|POST /notes|alice"
+ ],
+ "cadvapt_noconf": [
+  "POST /notes|alice"
+ ],
+ "cells": {
+  "ALLOW": 34,
+  "DENY": 34
+ },
+ "requests": 279,
+ "scan_seconds": 2.62,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-j58l1bav\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes|alice",
+  "POST /notes|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 5.03,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_mass_assign.py::test_create_note_ignores_client_owner_and_admin_fields"
+  ],
+  "seconds": 27.18,
+  "tail": [
+   "FAILED tests/property/test_mass_assign.py::test_create_note_ignores_client_owner_and_admin_fields"
+  ]
+ },
+ "set": "mutant",
+ "app": "a1",
+ "operator": "MASS_OWNER",
+ "wall_seconds": 49.9
+}

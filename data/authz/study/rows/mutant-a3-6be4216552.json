@@ -1,0 +1,91 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/admin.py:29:OWN_DATA",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-vmg61l5a\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [
+  "GET /admin/cabinets|alice",
+  "GET /admin/cabinets|bob",
+  "GET /admin/users|alice",
+  "GET /admin/users|bob"
+ ],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 61,
+  "ALLOW?": 4
+ },
+ "requests": 417,
+ "scan_seconds": 2.16,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-vmg61l5a\\scan.json",
+ "swap_status": [
+  "GET /admin/cabinets|alice",
+  "GET /admin/cabinets|bob",
+  "GET /admin/users|alice",
+  "GET /admin/users|bob",
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.13,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/cabinets|alice",
+   "GET /admin/cabinets|bob",
+   "GET /admin/users|admin",
+   "GET /admin/users|alice",
+   "GET /admin/users|bob",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_roles.py::test_alice_forbidden_on_admin_roster"
+  ],
+  "seconds": 16.6,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_alice_forbidden_on_admin_roster - A..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "OWN_DATA",
+ "wall_seconds": 35.1
+}

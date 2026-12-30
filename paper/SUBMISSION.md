@@ -21,3 +21,7 @@ IEEE Access remains the **aspirational** journal from the validation report (JCR
 ## PyPI
 
 Build is local (`dist/`). Upload is **manual**: GitHub Action `Publish cad-vapt to PyPI` with input `publish`, after configuring a PyPI trusted publisher for `cad-vapt`, **or** `twine upload dist/*` with a token that is never committed.
+
+## Recommended target (read 2026-11-21)
+
+**SECUTE 2027** (security-testing workshop at ICST 2027): tool and data papers, max 5 pages incl. references, IEEE two-column, double-anonymous, submission deadline **1 Feb 2027 AoE**, notification 7 Mar, camera-ready 18 Mar. Dates came from the workshop page via a fetch; re-check them and the submission system (EasyChair vs main-conference system) before relying on them. Draft: `paper/secute2027_tool_paper.md`. ICSE 2027 demo track deadline (23 Oct 2026) has passed. The draft quotes only the A1 T1 result and states that no agent patch is human-labelled.

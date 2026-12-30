@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cad-vapt"
-version = "0.2.0"
+version = "0.3.0"
 description = "Change-aware security test selection for evolving (including AI-edited) web apps"
 readme = "docs/PYPI.md"
 license = "MIT"
@@ -21,7 +21,12 @@ classifiers = [
   "Topic :: Security",
   "Topic :: Software Development :: Quality Assurance",
 ]
-dependencies = ["pydantic>=2"]
+dependencies = ["pydantic>=2", "packaging>=23"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.0"]
+browser = ["playwright>=1.40", "httpx>=0.27", "fastapi>=0.100"]
+cockpit = ["fastapi>=0.100", "uvicorn>=0.23", "reportlab>=4.0"]
 
 [project.urls]
 Homepage = "https://github.com/hash066/CAD-VAPT"
@@ -29,11 +34,13 @@ Issues = "https://github.com/hash066/CAD-VAPT/issues"
 Documentation = "https://github.com/hash066/CAD-VAPT/blob/master/docs/INTEGRATION.md"
 
 [project.scripts]
-cad-vapt = "pipeline.select:main"
+cad-vapt = "cad_vapt.cli:main"
+cad-vapt-guard = "cad_vapt.guard:main"
 
 [tool.setuptools.packages.find]
-include = ["cad_vapt*", "pipeline*"]
+where = [".", "mcp"]
+include = ["cad_vapt*", "pipeline*", "cad_vapt_mcp*"]
 exclude = ["tests*", "apps*", "agents*", "analysis*", "examples*"]
 
 [tool.setuptools.package-data]
-cad_vapt = ["data/*.json"]
+cad_vapt = ["data/*.json", "advisories.json", "data/*.json"]

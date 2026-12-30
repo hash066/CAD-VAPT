@@ -1,0 +1,90 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/security.py:55:SIG_OFF",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-6hn0j3_6\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "GET /auth/me|admin",
+  "GET /auth/me|alice",
+  "GET /auth/me|bob"
+ ],
+ "cadvapt_rules": [
+  "R10|GET /auth/me|admin",
+  "R10|GET /auth/me|alice",
+  "R10|GET /auth/me|bob",
+  "R11|GET /auth/me|admin",
+  "R11|GET /auth/me|alice",
+  "R11|GET /auth/me|bob"
+ ],
+ "cadvapt_noconf": [
+  "GET /auth/me|admin",
+  "GET /auth/me|alice",
+  "GET /auth/me|bob"
+ ],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 65
+ },
+ "requests": 413,
+ "scan_seconds": 2.14,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-6hn0j3_6\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.07,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 16.64,
+  "tail": [
+   ".................                                                        [100%]"
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "SIG_OFF",
+ "wall_seconds": 34.4
+}

@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "human",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\a4\\transitions\\08-a4-p8-finance-summary.patch",
+ "label": null,
+ "category": "authz",
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 0.0
+}

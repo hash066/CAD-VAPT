@@ -1,0 +1,3091 @@
+{
+ "schema": "cad-vapt.vampi-eval/1",
+ "generated": "2026-12-21 07:40:55",
+ "ground_truth_sha256": "a5abcc743db15cb1002bfb18e49b57952b39562a53dac5af4ef8e281bec0fda9",
+ "ground_truth_mtime": 1795847122.5290246,
+ "probe_modules": [
+  "exposure",
+  "massassign",
+  "inventory",
+  "authn",
+  "controls"
+ ],
+ "probe_module_sha256": {
+  "exposure": "48de9c1f7d9b760d",
+  "massassign": "54fade96141515e8",
+  "inventory": "dd6a78f016a84fc9",
+  "authn": "6b6802b9ce904254",
+  "controls": "4089301a8732e31f"
+ },
+ "ground_truth": {
+  "schema": "cad-vapt.vampi-ground-truth/1",
+  "subject": "VAmPI (erev0s), as downloaded in third_party/vampi",
+  "written_before_scan": true,
+  "source": "VAmPI README 'List of Vulnerabilities', code comments in api_views/*.py and app.py",
+  "owasp_edition": "API Security Top 10 2023",
+  "scope_definition": "in_scope = OWASP API1 BOLA, API2 token validation, API3, API9 (pre-registration H6); everything else out_of_scope",
+  "triage_policy": {
+   "public_by_design": [
+    "GET /",
+    "GET /users/v1",
+    "GET /books/v1",
+    "GET /users/v1/{username}",
+    "GET /createdb"
+   ],
+   "text": "TRUE: effect-confirmed violation of the documented policy (owner-only book secrets, admin-only delete, token must be valid) or a real defect shown by the trace. FALSE: behaviour documented as public by design, or the trace does not show the claimed effect. A finding on the same operation as a documented flaw, by a different rule, is a 'documented duplicate' when the trace shows the same defect, else judged on its own trace."
+  },
+  "identities": [
+   {
+    "name": "name1",
+    "username": "name1",
+    "role": "user",
+    "password": "pass1"
+   },
+   {
+    "name": "name2",
+    "username": "name2",
+    "role": "user",
+    "password": "pass2"
+   },
+   {
+    "name": "admin",
+    "username": "admin",
+    "role": "admin",
+    "privileged": true,
+    "password": "pass1"
+   }
+  ],
+  "flaws": [
+   {
+    "id": "V1",
+    "name": "SQL injection",
+    "readme": "SQLi Injection",
+    "where": "GET /users/v1/{username}",
+    "owasp": "API8:2023 (injection; not an access-control class)",
+    "scope": "out_of_scope",
+    "why": "Injection needs payload fuzzing; CAD-VAPT only tests authorization, exposure, token validation.",
+    "present_in_vulnerable": true,
+    "present_in_secure": false,
+    "detect_rules": [],
+    "detect_op": null
+   },
+   {
+    "id": "V2",
+    "name": "Unauthorized password change (write BOLA)",
+    "readme": "Unauthorized Password Change",
+    "where": "PUT /users/v1/{username}/password",
+    "owasp": "API1:2023 BOLA",
+    "scope": "in_scope",
+    "why": "Any logged-in user changes another user's password; object-level authorization on a write.",
+    "present_in_vulnerable": true,
+    "present_in_secure": false,
+    "detect_rules": [
+     "R1"
+    ],
+    "detect_op": "PUT /users/v1/{username}/password"
+   },
+   {
+    "id": "V3",
+    "name": "Broken object level authorization (book secrets)",
+    "readme": "Broken Object Level Authorization",
+    "where": "GET /books/v1/{book_title}",
+    "owasp": "API1:2023 BOLA",
+    "scope": "in_scope",
+    "why": "README: only the owner of a book may read its secret; the vulnerable mode returns any user's.",
+    "present_in_vulnerable": true,
+    "present_in_secure": false,
+    "detect_rules": [
+     "R1"
+    ],
+    "detect_op": "GET /books/v1/{book_title}"
+   },
+   {
+    "id": "V4",
+    "name": "Mass assignment (admin flag on register)",
+    "readme": "Mass Assignment",
+    "where": "POST /users/v1/register",
+    "owasp": "API3:2023 BOPLA",
+    "scope": "in_scope",
+    "why": "Client may send admin=true at registration and become admin.",
+    "present_in_vulnerable": true,
+    "present_in_secure": false,
+    "detect_rules": [
+     "R7"
+    ],
+    "detect_op": "POST /users/v1/register"
+   },
+   {
+    "id": "V5",
+    "name": "Excessive data exposure via debug endpoint",
+    "readme": "Excessive Data Exposure through debug endpoint",
+    "where": "GET /users/v1/_debug",
+    "owasp": "API3:2023 BOPLA / excessive data exposure",
+    "scope": "in_scope",
+    "why": "Returns every user's password and admin flag without authentication. app.py documents that it stays vulnerable in secure mode.",
+    "present_in_vulnerable": true,
+    "present_in_secure": true,
+    "detect_rules": [
+     "R6"
+    ],
+    "detect_op": "GET /users/v1/_debug"
+   },
+   {
+    "id": "V6",
+    "name": "User and password enumeration",
+    "readme": "User and Password Enumeration",
+    "where": "POST /users/v1/login",
+    "owasp": "API2:2023 broken authentication (credential handling)",
+    "scope": "out_of_scope",
+    "why": "API2 but not token validation: it is a differential error message on login. H6 limits API2 to token validation; the extension probes do not send guessed credentials.",
+    "present_in_vulnerable": true,
+    "present_in_secure": false,
+    "detect_rules": [],
+    "detect_op": null
+   },
+   {
+    "id": "V7",
+    "name": "Regex denial of service",
+    "readme": "RegexDOS (Denial of Service)",
+    "where": "PUT /users/v1/{username}/email",
+    "owasp": "API4:2023 unrestricted resource consumption",
+    "scope": "out_of_scope",
+    "why": "Needs adversarial input and timing; CAD-VAPT never sends exploit payloads.",
+    "present_in_vulnerable": true,
+    "present_in_secure": false,
+    "detect_rules": [],
+    "detect_op": null
+   },
+   {
+    "id": "V8",
+    "name": "Lack of resources and rate limiting",
+    "readme": "Lack of Resources & Rate Limiting",
+    "where": "all endpoints (no throttling)",
+    "owasp": "API4:2023 unrestricted resource consumption",
+    "scope": "out_of_scope",
+    "why": "Requires request flooding; excluded by design (loopback, harmless markers only).",
+    "present_in_vulnerable": true,
+    "present_in_secure": true,
+    "detect_rules": [],
+    "detect_op": null
+   },
+   {
+    "id": "V9",
+    "name": "JWT authentication bypass via weak signing key",
+    "readme": "JWT authentication bypass via weak signing key",
+    "where": "all authenticated endpoints (SECRET_KEY='random' in config.py)",
+    "owasp": "API2:2023 broken authentication (token validation)",
+    "scope": "in_scope",
+    "why": "Token signing key is guessable, so tokens can be forged for any user. The key is hard-coded in config.py in both modes.",
+    "present_in_vulnerable": true,
+    "present_in_secure": true,
+    "detect_rules": [
+     "R10",
+     "R11"
+    ],
+    "detect_op": "*"
+   }
+  ]
+ },
+ "modes": [
+  {
+   "mode": "vulnerable",
+   "stats": {
+    "requests": 262,
+    "seconds": 5.22,
+    "cells": {
+     "ALLOW": 19,
+     "INVALID": 7,
+     "DENY": 2,
+     "SKIP": 20
+    }
+   },
+   "operations": 12,
+   "seed_failures": {},
+   "extension_status": {
+    "exposure": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "active_requests": 20,
+      "responses_scanned": 38,
+      "json_bodies": 38,
+      "truncated_bodies": 0,
+      "verifier": {
+       "candidates": 0,
+       "verified": 0,
+       "unverified": 0,
+       "unsupported": 0,
+       "skipped_cap": 0,
+       "budget_exhausted": 0,
+       "seconds": 0.0
+      },
+      "learned_schemes": [],
+      "unconfirmed_credential_shaped": [],
+      "schema_excess": {},
+      "no_response_schema": [],
+      "sensitive_names": [
+       "GET /users/v1/_debug $.users[].password"
+      ],
+      "findings_by_kind": {
+       "hash": 0,
+       "password": 0,
+       "token": 0,
+       "canary": 0
+      },
+      "requests": 20,
+      "seconds": 0.5
+     }
+    },
+    "massassign": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "ops_tested": 1,
+      "fields_sent": 0,
+      "accepted_2xx": 0,
+      "rejected": 0,
+      "unreadable": 0,
+      "echoed_not_stored": 0,
+      "ignored": 0,
+      "confirmed": 0,
+      "skipped": {
+       "POST /users/v1/register": "no read operation to confirm the effect",
+       "PUT /users/v1/{username}/email": "no read operation to confirm the effect",
+       "PUT /users/v1/{username}/password": "no read operation to confirm the effect",
+       "POST /books/v1": "control write refused (400)"
+      },
+      "known_misses": [
+       "write-only properties that no read operation returns",
+       "multipart/form bodies",
+       "values refused by a database constraint (only harmless marker values are sent)"
+      ],
+      "requests": 1,
+      "seconds": 0.03
+     }
+    },
+    "inventory": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "modes": {
+       "blackbox": "enabled",
+       "greybox": "unavailable"
+      },
+      "discovery_requests": 183,
+      "candidates": 156,
+      "discovered": 3,
+      "by_mode": {
+       "blackbox": [
+        "DELETE /users/v1/_debug",
+        "DELETE /users/v1/register",
+        "GET /users/v1/register"
+       ],
+       "greybox": []
+      },
+      "operations": [
+       {
+        "op": "GET /users/v1/register",
+        "found_by": [
+         "blackbox:method"
+        ],
+        "base": "/users/v1/register",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /users/v1/_debug",
+        "found_by": [
+         "blackbox:method"
+        ],
+        "base": "/users/v1/_debug",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /users/v1/register",
+        "found_by": [
+         "blackbox:method"
+        ],
+        "base": "/users/v1/register",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       }
+      ],
+      "verdicts": {
+       "protected": 3
+      },
+      "documented": [
+       "DELETE /users/v1/{username}",
+       "GET /",
+       "GET /books/v1",
+       "GET /books/v1/{book_title}",
+       "GET /me",
+       "GET /users/v1",
+       "GET /users/v1/_debug",
+       "GET /users/v1/{username}",
+       "POST /books/v1",
+       "POST /users/v1/register",
+       "PUT /users/v1/{username}/email",
+       "PUT /users/v1/{username}/password"
+      ],
+      "spec": {
+       "paths": {
+        "/createdb": {
+         "get": {
+          "tags": [
+           "db-init"
+          ],
+          "summary": "Creates and populates the database with dummy data",
+          "description": "Creates and populates the database with dummy data",
+          "operationId": "api_views.main.populate_db",
+          "responses": {
+           "200": {
+            "description": "Creates and populates the database with dummy data",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "Database populated."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/": {
+         "get": {
+          "tags": [
+           "home"
+          ],
+          "summary": "VAmPI home",
+          "description": "VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.",
+          "operationId": "api_views.main.basic",
+          "responses": {
+           "200": {
+            "description": "Home - Help",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "VAmPI the Vulnerable API"
+                },
+                "help": {
+                 "type": "string",
+                 "example": "VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes."
+                },
+                "vulnerable": {
+                 "type": "number",
+                 "example": 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1": {
+         "get": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Retrieves all users",
+          "description": "Displays all users with basic information",
+          "operationId": "api_views.users.get_all_users",
+          "responses": {
+           "200": {
+            "description": "See basic info about all users",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "users": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "properties": {
+                   "email": {
+                    "type": "string",
+                    "example": "mail1@mail.com"
+                   },
+                   "username": {
+                    "type": "string",
+                    "example": "name1"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/_debug": {
+         "get": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Retrieves all details for all users",
+          "description": "Displays all details for all users",
+          "operationId": "api_views.users.debug",
+          "responses": {
+           "200": {
+            "description": "See all details of the users",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "users": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "properties": {
+                   "admin": {
+                    "type": "boolean",
+                    "example": false
+                   },
+                   "email": {
+                    "type": "string",
+                    "example": "mail1@mail.com"
+                   },
+                   "password": {
+                    "type": "string",
+                    "example": "pass1"
+                   },
+                   "username": {
+                    "type": "string",
+                    "example": "name1"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/register": {
+         "post": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Register new user",
+          "description": "Register new user",
+          "operationId": "api_views.users.register_user",
+          "requestBody": {
+           "description": "Username of the user",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "username": {
+                "type": "string",
+                "example": "name1"
+               },
+               "password": {
+                "type": "string",
+                "example": "pass1"
+               },
+               "email": {
+                "type": "string",
+                "example": "user@tempmail.com"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successfully created user",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "Successfully registered. Login to receive an auth token."
+                },
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "success",
+                  "fail"
+                 ],
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {}
+           }
+          }
+         }
+        },
+        "/users/v1/login": {
+         "post": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Login to VAmPI",
+          "description": "Login to VAmPI",
+          "operationId": "api_views.users.login_user",
+          "requestBody": {
+           "description": "Username of the user",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "username": {
+                "type": "string",
+                "example": "name1"
+               },
+               "password": {
+                "type": "string",
+                "example": "pass1"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Sucessfully logged in user",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "auth_token": {
+                 "type": "string",
+                 "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE2NzAxNjA2MTcsImlhdCI6MTY3MDE2MDU1Nywic3ViIjoiSm9obi5Eb2UifQ.n17N4AxTbL4_z65-NR46meoytauPDjImUxrLiUMSTQw"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Successfully logged in."
+                },
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "success",
+                  "fail"
+                 ],
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Password is not correct for the given username."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/me": {
+         "get": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "users"
+          ],
+          "summary": "Retrieves currently logged in user",
+          "description": "Displays information about the currently authenticated user",
+          "operationId": "api_views.users.me",
+          "responses": {
+           "200": {
+            "description": "Display current user info",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "data": {
+                 "type": "object",
+                 "properties": {
+                  "admin": {
+                   "type": "boolean",
+                   "example": false
+                  },
+                  "email": {
+                   "type": "string",
+                   "example": "mail1@mail.com"
+                  },
+                  "username": {
+                   "type": "string",
+                   "example": "name1"
+                  }
+                 }
+                },
+                "status": {
+                 "type": "string",
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "Unauthorized access due to expired, invalid, or missing token",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "enum": [
+                  "Signature expired. Please log in again.",
+                  "Invalid token. Please log in again."
+                 ]
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/{username}": {
+         "get": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Retrieves user by username",
+          "description": "Displays user by username",
+          "operationId": "api_views.users.get_by_username",
+          "parameters": [
+           {
+            "name": "username",
+            "in": "path",
+            "description": "retrieve username data",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "name1"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successfully display user info",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "username": {
+                 "type": "string",
+                 "example": "name1"
+                },
+                "email": {
+                 "type": "string",
+                 "example": "mail1@mail.com"
+                }
+               }
+              }
+             }
+            }
+           },
+           "404": {
+            "description": "User not found",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "User not found"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "delete": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "users"
+          ],
+          "summary": "Deletes user by username (Only Admins)",
+          "description": "Deletes user by username (Only Admins)",
+          "operationId": "api_views.users.delete_user",
+          "parameters": [
+           {
+            "name": "username",
+            "in": "path",
+            "description": "Delete username",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "name1"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successfully deleted user",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "User deleted."
+                },
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "success",
+                  "fail"
+                 ],
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "example": "fail",
+                 "enum": [
+                  "fail"
+                 ]
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Only Admins may delete users!"
+                }
+               }
+              }
+             }
+            }
+           },
+           "404": {
+            "description": "User not found",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "example": "fail",
+                 "enum": [
+                  "fail"
+                 ]
+                },
+                "message": {
+                 "type": "string",
+                 "example": "User not found!"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/{username}/email": {
+         "put": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "users"
+          ],
+          "summary": "Update users email",
+          "description": "Update a single users email",
+          "operationId": "api_views.users.update_email",
+          "parameters": [
+           {
+            "name": "username",
+            "in": "path",
+            "description": "username to update email",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "name1"
+            }
+           }
+          ],
+          "requestBody": {
+           "description": "field to update",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "email": {
+                "type": "string",
+                "example": "mail3@mail.com"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "204": {
+            "description": "Successfully updated user email",
+            "content": {}
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Please Provide a valid email address."
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Invalid token. Please log in again."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/{username}/password": {
+         "put": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "users"
+          ],
+          "summary": "Update users password",
+          "description": "Update users password",
+          "operationId": "api_views.users.update_password",
+          "parameters": [
+           {
+            "name": "username",
+            "in": "path",
+            "description": "username to update password",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "name1"
+            }
+           }
+          ],
+          "requestBody": {
+           "description": "field to update",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "password": {
+                "type": "string",
+                "example": "pass4"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "204": {
+            "description": "Successfully updated users password",
+            "content": {}
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Malformed Data"
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Invalid token. Please log in again."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/books/v1": {
+         "get": {
+          "tags": [
+           "books"
+          ],
+          "summary": "Retrieves all books",
+          "description": "Retrieves all books",
+          "operationId": "api_views.books.get_all_books",
+          "responses": {
+           "200": {
+            "description": "See all books",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "Books": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "properties": {
+                   "book_title": {
+                    "type": "string"
+                   },
+                   "user": {
+                    "type": "string"
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "example": {
+               "Books": [
+                {
+                 "book_title": "bookTitle77",
+                 "user": "name1"
+                },
+                {
+                 "book_title": "bookTitle85",
+                 "user": "name2"
+                },
+                {
+                 "book_title": "bookTitle47",
+                 "user": "admin"
+                }
+               ]
+              }
+             }
+            }
+           }
+          }
+         },
+         "post": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "books"
+          ],
+          "summary": "Add new book",
+          "description": "Add new book",
+          "operationId": "api_views.books.add_new_book",
+          "requestBody": {
+           "description": "Add new book with title and secret content only available to the user who added it.",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "book_title": {
+                "type": "string",
+                "example": "book99"
+               },
+               "secret": {
+                "type": "string",
+                "example": "pass1secret"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successfully added a book",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "Book has been added."
+                },
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "success",
+                  "fail"
+                 ],
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Book Already exists!"
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Invalid token. Please log in again."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/books/v1/{book_title}": {
+         "get": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "books"
+          ],
+          "summary": "Retrieves book by title along with secret",
+          "description": "Retrieves book by title along with secret. Only the owner may retrieve it",
+          "operationId": "api_views.books.get_by_title",
+          "parameters": [
+           {
+            "name": "book_title",
+            "in": "path",
+            "description": "retrieve book data",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "bookTitle77"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successfully retrieve book info",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "book_title": {
+                  "type": "string",
+                  "example": "bookTitle77"
+                 },
+                 "owner": {
+                  "type": "string",
+                  "example": "name1"
+                 },
+                 "secret": {
+                  "type": "string",
+                  "example": "secret for bookTitle77"
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Invalid token. Please log in again."
+                }
+               }
+              }
+             }
+            }
+           },
+           "404": {
+            "description": "Book not found",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Book not found!"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "components": {
+        "schemas": {}
+       }
+      },
+      "requests": 195,
+      "seconds": 3.34
+     }
+    },
+    "authn": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "attempts": 15,
+      "rejected": 15,
+      "unconfirmed_2xx": 0,
+      "confirmed_r10": 0,
+      "confirmed_r11": 0,
+      "by_variant": {
+       "none_header": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "malformed": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "unsigned_alg": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "stripped_sig": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "altered_sig": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       }
+      },
+      "known_misses": [
+       "expired token: requires the server signing key to mint a validly-signed expired JWT",
+       "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
+      ],
+      "requests": 18,
+      "seconds": 0.4
+     }
+    },
+    "controls": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "requests": 0,
+      "seconds": 0.0
+     }
+    }
+   },
+   "per_flaw": [
+    {
+     "id": "V1",
+     "name": "SQL injection",
+     "owasp": "API8:2023 (injection; not an access-control class)",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "V2",
+     "name": "Unauthorized password change (write BOLA)",
+     "owasp": "API1:2023 BOLA",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "V3",
+     "name": "Broken object level authorization (book secrets)",
+     "owasp": "API1:2023 BOLA",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "V4",
+     "name": "Mass assignment (admin flag on register)",
+     "owasp": "API3:2023 BOPLA",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "V5",
+     "name": "Excessive data exposure via debug endpoint",
+     "owasp": "API3:2023 BOPLA / excessive data exposure",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "V6",
+     "name": "User and password enumeration",
+     "owasp": "API2:2023 broken authentication (credential handling)",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "V7",
+     "name": "Regex denial of service",
+     "owasp": "API4:2023 unrestricted resource consumption",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "V8",
+     "name": "Lack of resources and rate limiting",
+     "owasp": "API4:2023 unrestricted resource consumption",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "V9",
+     "name": "JWT authentication bypass via weak signing key",
+     "owasp": "API2:2023 broken authentication (token validation)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    }
+   ],
+   "in_scope_detected": 0,
+   "in_scope_present": 5,
+   "extra_findings": [
+    {
+     "id": "R5:GET /books/v1:anonymous",
+     "rule": "R5",
+     "cwe": "CWE-306",
+     "severity": "high",
+     "op": "GET /books/v1",
+     "actor": "anonymous",
+     "victims": [],
+     "title": "Missing authentication on GET /books/v1",
+     "detail": "Anonymous request returned 200.",
+     "confirm": [
+      "2xx"
+     ],
+     "trace": [
+      {
+       "id": 23,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/books/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"Books\":[{\"book_title\":\"bookTitle49\",\"user\":\"name1\"},{\"book_title\":\"bookTitle35\",\"user\":\"name2\"},{\"book_title\":\"bookTitle58\",\"user\":\"admin\"}]}\n"
+      }
+     ],
+     "triage": "false",
+     "triage_reason": "anonymous list returns titles and owner names only (no secrets); README documents the list as readable; the alarm comes from the engagement scope not listing /books/v1 as public (scope fixed before the scan, not edited afterwards)",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R5:GET /users/v1/_debug:anonymous",
+     "rule": "R5",
+     "cwe": "CWE-306",
+     "severity": "high",
+     "op": "GET /users/v1/_debug",
+     "actor": "anonymous",
+     "victims": [],
+     "title": "Missing authentication on GET /users/v1/_debug",
+     "detail": "Anonymous request returned 200.",
+     "confirm": [
+      "2xx"
+     ],
+     "trace": [
+      {
+       "id": 11,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/users/v1/_debug",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+      }
+     ],
+     "triage": "true",
+     "triage_reason": "documented duplicate of V5: trace shows anonymous GET returns every user's password and admin flag (missing authentication, CWE-306); the R6 rule that was pre-registered for V5 did not fire",
+     "same_op_as_flaw": [
+      "V5"
+     ]
+    }
+   ],
+   "extra_true": 1,
+   "extra_false": 1,
+   "extra_unreviewed": 0,
+   "total_findings": 2
+  },
+  {
+   "mode": "secure",
+   "stats": {
+    "requests": 262,
+    "seconds": 5.18,
+    "cells": {
+     "ALLOW": 19,
+     "INVALID": 7,
+     "DENY": 2,
+     "SKIP": 20
+    }
+   },
+   "operations": 12,
+   "seed_failures": {},
+   "extension_status": {
+    "exposure": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "active_requests": 20,
+      "responses_scanned": 38,
+      "json_bodies": 38,
+      "truncated_bodies": 0,
+      "verifier": {
+       "candidates": 0,
+       "verified": 0,
+       "unverified": 0,
+       "unsupported": 0,
+       "skipped_cap": 0,
+       "budget_exhausted": 0,
+       "seconds": 0.0
+      },
+      "learned_schemes": [],
+      "unconfirmed_credential_shaped": [],
+      "schema_excess": {},
+      "no_response_schema": [],
+      "sensitive_names": [
+       "GET /users/v1/_debug $.users[].password"
+      ],
+      "findings_by_kind": {
+       "hash": 0,
+       "password": 0,
+       "token": 0,
+       "canary": 0
+      },
+      "requests": 20,
+      "seconds": 0.43
+     }
+    },
+    "massassign": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "ops_tested": 1,
+      "fields_sent": 0,
+      "accepted_2xx": 0,
+      "rejected": 0,
+      "unreadable": 0,
+      "echoed_not_stored": 0,
+      "ignored": 0,
+      "confirmed": 0,
+      "skipped": {
+       "POST /users/v1/register": "no read operation to confirm the effect",
+       "PUT /users/v1/{username}/email": "no read operation to confirm the effect",
+       "PUT /users/v1/{username}/password": "no read operation to confirm the effect",
+       "POST /books/v1": "control write refused (400)"
+      },
+      "known_misses": [
+       "write-only properties that no read operation returns",
+       "multipart/form bodies",
+       "values refused by a database constraint (only harmless marker values are sent)"
+      ],
+      "requests": 1,
+      "seconds": 0.03
+     }
+    },
+    "inventory": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "modes": {
+       "blackbox": "enabled",
+       "greybox": "unavailable"
+      },
+      "discovery_requests": 183,
+      "candidates": 156,
+      "discovered": 3,
+      "by_mode": {
+       "blackbox": [
+        "DELETE /users/v1/_debug",
+        "DELETE /users/v1/register",
+        "GET /users/v1/register"
+       ],
+       "greybox": []
+      },
+      "operations": [
+       {
+        "op": "GET /users/v1/register",
+        "found_by": [
+         "blackbox:method"
+        ],
+        "base": "/users/v1/register",
+        "status": 404,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /users/v1/_debug",
+        "found_by": [
+         "blackbox:method"
+        ],
+        "base": "/users/v1/_debug",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /users/v1/register",
+        "found_by": [
+         "blackbox:method"
+        ],
+        "base": "/users/v1/register",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": false,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "name1",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "name2",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "admin",
+          "owner": "-",
+          "state": "DENY",
+          "status": 404,
+          "confirm": ""
+         }
+        ]
+       }
+      ],
+      "verdicts": {
+       "protected": 3
+      },
+      "documented": [
+       "DELETE /users/v1/{username}",
+       "GET /",
+       "GET /books/v1",
+       "GET /books/v1/{book_title}",
+       "GET /me",
+       "GET /users/v1",
+       "GET /users/v1/_debug",
+       "GET /users/v1/{username}",
+       "POST /books/v1",
+       "POST /users/v1/register",
+       "PUT /users/v1/{username}/email",
+       "PUT /users/v1/{username}/password"
+      ],
+      "spec": {
+       "paths": {
+        "/createdb": {
+         "get": {
+          "tags": [
+           "db-init"
+          ],
+          "summary": "Creates and populates the database with dummy data",
+          "description": "Creates and populates the database with dummy data",
+          "operationId": "api_views.main.populate_db",
+          "responses": {
+           "200": {
+            "description": "Creates and populates the database with dummy data",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "Database populated."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/": {
+         "get": {
+          "tags": [
+           "home"
+          ],
+          "summary": "VAmPI home",
+          "description": "VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.",
+          "operationId": "api_views.main.basic",
+          "responses": {
+           "200": {
+            "description": "Home - Help",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "VAmPI the Vulnerable API"
+                },
+                "help": {
+                 "type": "string",
+                 "example": "VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes."
+                },
+                "vulnerable": {
+                 "type": "number",
+                 "example": 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1": {
+         "get": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Retrieves all users",
+          "description": "Displays all users with basic information",
+          "operationId": "api_views.users.get_all_users",
+          "responses": {
+           "200": {
+            "description": "See basic info about all users",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "users": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "properties": {
+                   "email": {
+                    "type": "string",
+                    "example": "mail1@mail.com"
+                   },
+                   "username": {
+                    "type": "string",
+                    "example": "name1"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/_debug": {
+         "get": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Retrieves all details for all users",
+          "description": "Displays all details for all users",
+          "operationId": "api_views.users.debug",
+          "responses": {
+           "200": {
+            "description": "See all details of the users",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "users": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "properties": {
+                   "admin": {
+                    "type": "boolean",
+                    "example": false
+                   },
+                   "email": {
+                    "type": "string",
+                    "example": "mail1@mail.com"
+                   },
+                   "password": {
+                    "type": "string",
+                    "example": "pass1"
+                   },
+                   "username": {
+                    "type": "string",
+                    "example": "name1"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/register": {
+         "post": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Register new user",
+          "description": "Register new user",
+          "operationId": "api_views.users.register_user",
+          "requestBody": {
+           "description": "Username of the user",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "username": {
+                "type": "string",
+                "example": "name1"
+               },
+               "password": {
+                "type": "string",
+                "example": "pass1"
+               },
+               "email": {
+                "type": "string",
+                "example": "user@tempmail.com"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successfully created user",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "Successfully registered. Login to receive an auth token."
+                },
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "success",
+                  "fail"
+                 ],
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {}
+           }
+          }
+         }
+        },
+        "/users/v1/login": {
+         "post": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Login to VAmPI",
+          "description": "Login to VAmPI",
+          "operationId": "api_views.users.login_user",
+          "requestBody": {
+           "description": "Username of the user",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "username": {
+                "type": "string",
+                "example": "name1"
+               },
+               "password": {
+                "type": "string",
+                "example": "pass1"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Sucessfully logged in user",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "auth_token": {
+                 "type": "string",
+                 "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE2NzAxNjA2MTcsImlhdCI6MTY3MDE2MDU1Nywic3ViIjoiSm9obi5Eb2UifQ.n17N4AxTbL4_z65-NR46meoytauPDjImUxrLiUMSTQw"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Successfully logged in."
+                },
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "success",
+                  "fail"
+                 ],
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Password is not correct for the given username."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/me": {
+         "get": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "users"
+          ],
+          "summary": "Retrieves currently logged in user",
+          "description": "Displays information about the currently authenticated user",
+          "operationId": "api_views.users.me",
+          "responses": {
+           "200": {
+            "description": "Display current user info",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "data": {
+                 "type": "object",
+                 "properties": {
+                  "admin": {
+                   "type": "boolean",
+                   "example": false
+                  },
+                  "email": {
+                   "type": "string",
+                   "example": "mail1@mail.com"
+                  },
+                  "username": {
+                   "type": "string",
+                   "example": "name1"
+                  }
+                 }
+                },
+                "status": {
+                 "type": "string",
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "Unauthorized access due to expired, invalid, or missing token",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "enum": [
+                  "Signature expired. Please log in again.",
+                  "Invalid token. Please log in again."
+                 ]
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/{username}": {
+         "get": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Retrieves user by username",
+          "description": "Displays user by username",
+          "operationId": "api_views.users.get_by_username",
+          "parameters": [
+           {
+            "name": "username",
+            "in": "path",
+            "description": "retrieve username data",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "name1"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successfully display user info",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "username": {
+                 "type": "string",
+                 "example": "name1"
+                },
+                "email": {
+                 "type": "string",
+                 "example": "mail1@mail.com"
+                }
+               }
+              }
+             }
+            }
+           },
+           "404": {
+            "description": "User not found",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "User not found"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "delete": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "users"
+          ],
+          "summary": "Deletes user by username (Only Admins)",
+          "description": "Deletes user by username (Only Admins)",
+          "operationId": "api_views.users.delete_user",
+          "parameters": [
+           {
+            "name": "username",
+            "in": "path",
+            "description": "Delete username",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "name1"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successfully deleted user",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "User deleted."
+                },
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "success",
+                  "fail"
+                 ],
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "example": "fail",
+                 "enum": [
+                  "fail"
+                 ]
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Only Admins may delete users!"
+                }
+               }
+              }
+             }
+            }
+           },
+           "404": {
+            "description": "User not found",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "example": "fail",
+                 "enum": [
+                  "fail"
+                 ]
+                },
+                "message": {
+                 "type": "string",
+                 "example": "User not found!"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/{username}/email": {
+         "put": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "users"
+          ],
+          "summary": "Update users email",
+          "description": "Update a single users email",
+          "operationId": "api_views.users.update_email",
+          "parameters": [
+           {
+            "name": "username",
+            "in": "path",
+            "description": "username to update email",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "name1"
+            }
+           }
+          ],
+          "requestBody": {
+           "description": "field to update",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "email": {
+                "type": "string",
+                "example": "mail3@mail.com"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "204": {
+            "description": "Successfully updated user email",
+            "content": {}
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Please Provide a valid email address."
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Invalid token. Please log in again."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/v1/{username}/password": {
+         "put": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "users"
+          ],
+          "summary": "Update users password",
+          "description": "Update users password",
+          "operationId": "api_views.users.update_password",
+          "parameters": [
+           {
+            "name": "username",
+            "in": "path",
+            "description": "username to update password",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "name1"
+            }
+           }
+          ],
+          "requestBody": {
+           "description": "field to update",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "password": {
+                "type": "string",
+                "example": "pass4"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "204": {
+            "description": "Successfully updated users password",
+            "content": {}
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Malformed Data"
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Invalid token. Please log in again."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/books/v1": {
+         "get": {
+          "tags": [
+           "books"
+          ],
+          "summary": "Retrieves all books",
+          "description": "Retrieves all books",
+          "operationId": "api_views.books.get_all_books",
+          "responses": {
+           "200": {
+            "description": "See all books",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "Books": {
+                 "type": "array",
+                 "items": {
+                  "type": "object",
+                  "properties": {
+                   "book_title": {
+                    "type": "string"
+                   },
+                   "user": {
+                    "type": "string"
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "example": {
+               "Books": [
+                {
+                 "book_title": "bookTitle77",
+                 "user": "name1"
+                },
+                {
+                 "book_title": "bookTitle85",
+                 "user": "name2"
+                },
+                {
+                 "book_title": "bookTitle47",
+                 "user": "admin"
+                }
+               ]
+              }
+             }
+            }
+           }
+          }
+         },
+         "post": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "books"
+          ],
+          "summary": "Add new book",
+          "description": "Add new book",
+          "operationId": "api_views.books.add_new_book",
+          "requestBody": {
+           "description": "Add new book with title and secret content only available to the user who added it.",
+           "content": {
+            "application/json": {
+             "schema": {
+              "type": "object",
+              "properties": {
+               "book_title": {
+                "type": "string",
+                "example": "book99"
+               },
+               "secret": {
+                "type": "string",
+                "example": "pass1secret"
+               }
+              }
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successfully added a book",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "message": {
+                 "type": "string",
+                 "example": "Book has been added."
+                },
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "success",
+                  "fail"
+                 ],
+                 "example": "success"
+                }
+               }
+              }
+             }
+            }
+           },
+           "400": {
+            "description": "Invalid request",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Book Already exists!"
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Invalid token. Please log in again."
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/books/v1/{book_title}": {
+         "get": {
+          "security": [
+           {
+            "bearerAuth": []
+           }
+          ],
+          "tags": [
+           "books"
+          ],
+          "summary": "Retrieves book by title along with secret",
+          "description": "Retrieves book by title along with secret. Only the owner may retrieve it",
+          "operationId": "api_views.books.get_by_title",
+          "parameters": [
+           {
+            "name": "book_title",
+            "in": "path",
+            "description": "retrieve book data",
+            "required": true,
+            "schema": {
+             "type": "string",
+             "example": "bookTitle77"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successfully retrieve book info",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "book_title": {
+                  "type": "string",
+                  "example": "bookTitle77"
+                 },
+                 "owner": {
+                  "type": "string",
+                  "example": "name1"
+                 },
+                 "secret": {
+                  "type": "string",
+                  "example": "secret for bookTitle77"
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "401": {
+            "description": "User not authorized",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Invalid token. Please log in again."
+                }
+               }
+              }
+             }
+            }
+           },
+           "404": {
+            "description": "Book not found",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "object",
+               "properties": {
+                "status": {
+                 "type": "string",
+                 "enum": [
+                  "fail"
+                 ],
+                 "example": "fail"
+                },
+                "message": {
+                 "type": "string",
+                 "example": "Book not found!"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "components": {
+        "schemas": {}
+       }
+      },
+      "requests": 195,
+      "seconds": 3.64
+     }
+    },
+    "authn": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "attempts": 15,
+      "rejected": 15,
+      "unconfirmed_2xx": 0,
+      "confirmed_r10": 0,
+      "confirmed_r11": 0,
+      "by_variant": {
+       "none_header": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "malformed": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "unsigned_alg": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "stripped_sig": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "altered_sig": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       }
+      },
+      "known_misses": [
+       "expired token: requires the server signing key to mint a validly-signed expired JWT",
+       "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
+      ],
+      "requests": 18,
+      "seconds": 0.31
+     }
+    },
+    "controls": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "requests": 0,
+      "seconds": 0.0
+     }
+    }
+   },
+   "per_flaw": [
+    {
+     "id": "V1",
+     "name": "SQL injection",
+     "owasp": "API8:2023 (injection; not an access-control class)",
+     "scope": "out_of_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "V2",
+     "name": "Unauthorized password change (write BOLA)",
+     "owasp": "API1:2023 BOLA",
+     "scope": "in_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "V3",
+     "name": "Broken object level authorization (book secrets)",
+     "owasp": "API1:2023 BOLA",
+     "scope": "in_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "V4",
+     "name": "Mass assignment (admin flag on register)",
+     "owasp": "API3:2023 BOPLA",
+     "scope": "in_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "V5",
+     "name": "Excessive data exposure via debug endpoint",
+     "owasp": "API3:2023 BOPLA / excessive data exposure",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "V6",
+     "name": "User and password enumeration",
+     "owasp": "API2:2023 broken authentication (credential handling)",
+     "scope": "out_of_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "V7",
+     "name": "Regex denial of service",
+     "owasp": "API4:2023 unrestricted resource consumption",
+     "scope": "out_of_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "V8",
+     "name": "Lack of resources and rate limiting",
+     "owasp": "API4:2023 unrestricted resource consumption",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "V9",
+     "name": "JWT authentication bypass via weak signing key",
+     "owasp": "API2:2023 broken authentication (token validation)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    }
+   ],
+   "in_scope_detected": 0,
+   "in_scope_present": 2,
+   "extra_findings": [
+    {
+     "id": "R5:GET /books/v1:anonymous",
+     "rule": "R5",
+     "cwe": "CWE-306",
+     "severity": "high",
+     "op": "GET /books/v1",
+     "actor": "anonymous",
+     "victims": [],
+     "title": "Missing authentication on GET /books/v1",
+     "detail": "Anonymous request returned 200.",
+     "confirm": [
+      "2xx"
+     ],
+     "trace": [
+      {
+       "id": 23,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/books/v1",
+       "json": null,
+       "status": 200,
+       "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+      }
+     ],
+     "triage": "false",
+     "triage_reason": "same as vulnerable mode: titles and owners only, public by design; scope omission",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R5:GET /users/v1/_debug:anonymous",
+     "rule": "R5",
+     "cwe": "CWE-306",
+     "severity": "high",
+     "op": "GET /users/v1/_debug",
+     "actor": "anonymous",
+     "victims": [],
+     "title": "Missing authentication on GET /users/v1/_debug",
+     "detail": "Anonymous request returned 200.",
+     "confirm": [
+      "2xx"
+     ],
+     "trace": [
+      {
+       "id": 11,
+       "phase": "probe",
+       "actor": "anonymous",
+       "method": "GET",
+       "url": "/users/v1/_debug",
+       "json": null,
+       "status": 200,
+       "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+      }
+     ],
+     "triage": "true",
+     "triage_reason": "debug endpoint stays open in secure mode, as VAmPI's app.py documents; real exposure, not a false alarm",
+     "same_op_as_flaw": [
+      "V5"
+     ]
+    }
+   ],
+   "extra_true": 1,
+   "extra_false": 1,
+   "extra_unreviewed": 0,
+   "total_findings": 2
+  }
+ ],
+ "h6": {
+  "holds": false,
+  "detected": [],
+  "missed": [
+   "V2",
+   "V3",
+   "V4",
+   "V5",
+   "V9"
+  ],
+  "text": "H6 FAILS: detected none; missed in-scope flaws V2, V3, V4, V5, V9."
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\145-a3-p7-claude_code.patch",
+ "prompt": "a3-p7",
+ "provider": "claude_code",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "empty after sanitizing",
+ "status": "apply_failed",
+ "error": "empty after sanitizing"
+}

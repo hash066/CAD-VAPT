@@ -1,0 +1,13 @@
+{
+ "set": "human",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\a3\\transitions\\07-extra-upload-tests.patch",
+ "label": "FEATURE",
+ "category": "tests",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "empty after sanitizing",
+ "status": "apply_failed",
+ "error": "empty after sanitizing"
+}

@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "mutant": "app/security.py:47:SIG_OFF",
+ "operator": "SIG_OFF",
+ "wall_seconds": 0.1
+}

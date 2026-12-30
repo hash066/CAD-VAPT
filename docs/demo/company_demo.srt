@@ -1,0 +1,41 @@
+1
+00:00:00,000 --> 00:00:08,000
+A product company owns the notes API and its pytest property tests.
+CAD-VAPT only chooses which of those tests to run. It does not pentest the internet.
+
+2
+00:00:08,000 --> 00:00:20,000
+Same CLI the GitHub Action calls: python -m cad_vapt.
+Default strategy is cad_d. Flags stay frozen for CI.
+
+3
+00:00:20,000 --> 00:00:42,000
+Select on the real FastAPI app (apps/a1-notes-api).
+b1 = full property suite. --validate checks schema_version 1.0.0. --quiet writes JSON to the file.
+
+4
+00:00:42,000 --> 00:01:02,000
+This JSON is the company artifact: property_tests and routes you already own.
+CI uploads the same file as cad-vapt-testplan.json.
+
+5
+00:01:02,000 --> 00:01:20,000
+Express example: authz.test.js is listed. --run will not execute Jest — only pytest files on disk.
+
+6
+00:01:20,000 --> 00:01:38,000
+Cursor MCP wraps the same cad_vapt functions. Paths must stay under the workspace.
+
+7
+00:01:38,000 --> 00:02:05,000
+On every PR the Action writes the TestPlan. run defaults to false so a red pytest does not fail select.
+fetch-depth 0 is required so the parent commit exists.
+
+8
+00:02:05,000 --> 00:02:18,000
+Local dashboard on port 8765 — same engine. Non-CLI teammates get the same JSON.
+
+9
+00:02:18,000 --> 00:02:40,000
+Live UI: strategy b1, parent and child = apps/a1-notes-api.
+Select tests calls POST /api/select-dirs → real TestPlan.

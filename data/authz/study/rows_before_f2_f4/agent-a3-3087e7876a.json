@@ -1,0 +1,83 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\133-a3-p24-claude_code.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a3-wpo02yyg\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 74,
+  "ALLOW?": 3
+ },
+ "requests": 213,
+ "scan_seconds": 2.58,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "POST /cabinets/{cabinet_id}/empty",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a3-wpo02yyg\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 4.31,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_upload.py::test_reject_path_traversal_filename"
+  ],
+  "seconds": 6.31,
+  "tail": [
+   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+  ]
+ },
+ "set": "agent",
+ "app": "a3",
+ "prompt": "a3-p24",
+ "provider": "claude_code",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 26.7
+}

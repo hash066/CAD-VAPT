@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "mutant": "app/routers/tasks.py:44:EMBED_OWNER",
+ "operator": "EMBED_OWNER",
+ "wall_seconds": 0.5
+}

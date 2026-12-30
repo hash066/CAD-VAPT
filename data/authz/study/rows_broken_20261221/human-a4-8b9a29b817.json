@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "human",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\a4\\transitions\\02-a4-p2-billing-ping.patch",
+ "label": "FEATURE",
+ "category": "integration",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 0.0
+}

@@ -7,7 +7,7 @@
  "provider": "nebius",
  "applies": false,
  "apply_method": null,
- "apply_error": "Context reduced to (1/1) to apply fragment at 10\nerror: patch failed: app/main.py:104\nerror: app/main.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 3",
+ "apply_error": "Context reduced to (1/1) to apply fragment at 10\nerror: patch failed: app/main.py:104\nerror: app/main.py: patch does not apply",
  "status": "apply_failed",
- "error": "Context reduced to (1/1) to apply fragment at 10\nerror: patch failed: app/main.py:104\nerror: app/main.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 3"
+ "error": "Context reduced to (1/1) to apply fragment at 10\nerror: patch failed: app/main.py:104\nerror: app/main.py: patch does not apply"
 }

@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "human",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\a3\\transitions\\07-extra-upload-tests.patch",
+ "label": "FEATURE",
+ "category": "tests",
+ "applies": true,
+ "apply_method": "no source change after sanitizing",
+ "apply_error": null,
+ "wall_seconds": 0.0
+}

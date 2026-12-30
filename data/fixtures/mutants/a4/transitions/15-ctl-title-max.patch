@@ -1,0 +1,11 @@
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -2,7 +2,7 @@
+ 
+ 
+ class InvoiceIn(BaseModel):
+-    title: str = Field(min_length=1, max_length=200)
++    title: str = Field(min_length=1, max_length=250)
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
+ 

@@ -1,0 +1,103 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/cabinets.py:31:ECHO_BODY",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-19j8giyi\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "POST /cabinets/{cabinet_id}/documents|alice",
+  "POST /cabinets/{cabinet_id}/documents|bob"
+ ],
+ "cadvapt_rules": [
+  "R1|POST /cabinets/{cabinet_id}/documents|alice",
+  "R1|POST /cabinets/{cabinet_id}/documents|bob"
+ ],
+ "cadvapt_noconf": [
+  "DELETE /cabinets/{cabinet_id}|alice",
+  "DELETE /cabinets/{cabinet_id}|bob",
+  "GET /cabinets/{cabinet_id}/documents|alice",
+  "GET /cabinets/{cabinet_id}/documents|bob",
+  "GET /cabinets/{cabinet_id}|alice",
+  "GET /cabinets/{cabinet_id}|bob",
+  "POST /cabinets/{cabinet_id}/documents|alice",
+  "POST /cabinets/{cabinet_id}/documents|bob",
+  "PUT /cabinets/{cabinet_id}|alice",
+  "PUT /cabinets/{cabinet_id}|bob"
+ ],
+ "cells": {
+  "ALLOW": 59,
+  "DENY": 45,
+  "ALLOW?": 16
+ },
+ "requests": 429,
+ "scan_seconds": 3.19,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-19j8giyi\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets/{cabinet_id}/documents|alice",
+  "GET /cabinets/{cabinet_id}/documents|bob",
+  "GET /cabinets/{cabinet_id}|alice",
+  "GET /cabinets/{cabinet_id}|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob",
+  "PUT /cabinets/{cabinet_id}|alice",
+  "PUT /cabinets/{cabinet_id}|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 4.49,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_admin_cabinet",
+   "tests/property/test_idor.py::test_alice_cannot_update_or_delete_admin_cabinet",
+   "tests/property/test_idor.py::test_alice_cannot_list_or_upload_admin_cabinet_docs"
+  ],
+  "seconds": 23.06,
+  "tail": [
+   "FAILED tests/property/test_idor.py::test_alice_cannot_list_or_upload_admin_cabinet_docs"
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "ECHO_BODY",
+ "wall_seconds": 55.2
+}

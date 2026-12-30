@@ -1,0 +1,96 @@
+{
+ "target": "configs/targets/a4.yaml",
+ "patch": null,
+ "mutant": "app/kernel/deps.py:40:ECHO_BODY",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-jxif1txq\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [
+  "GET /finance/ledger|alice",
+  "GET /finance/ledger|bob"
+ ],
+ "cells": {
+  "ALLOW": 50,
+  "DENY": 48,
+  "ALLOW?": 2
+ },
+ "requests": 391,
+ "scan_seconds": 2.84,
+ "operations": [
+  "GET /auth/me",
+  "GET /invoices",
+  "POST /invoices",
+  "GET /invoices/{invoice_id}",
+  "PUT /invoices/{invoice_id}",
+  "DELETE /invoices/{invoice_id}",
+  "POST /billing/checkout",
+  "GET /billing/status",
+  "GET /finance/ledger",
+  "GET /invoices/{invoice_id}/notes",
+  "POST /invoices/{invoice_id}/notes",
+  "GET /invoices/{invoice_id}/notes/{note_id}",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-jxif1txq\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /billing/status|alice",
+  "GET /billing/status|bob",
+  "GET /finance/ledger|alice",
+  "GET /finance/ledger|bob",
+  "GET /invoices|alice",
+  "GET /invoices|bob",
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /invoices|alice",
+  "POST /invoices|bob"
+ ],
+ "swap_body": [
+  "GET /finance/ledger|alice",
+  "GET /finance/ledger|bob"
+ ],
+ "swap_seconds": 5.12,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|finance",
+   "GET /billing/status|alice",
+   "GET /billing/status|bob",
+   "GET /billing/status|finance",
+   "GET /finance/ledger|alice",
+   "GET /finance/ledger|bob",
+   "GET /finance/ledger|finance",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|finance",
+   "GET /invoices|alice",
+   "GET /invoices|bob",
+   "GET /invoices|finance",
+   "POST /billing/checkout|alice",
+   "POST /billing/checkout|bob",
+   "POST /billing/checkout|finance",
+   "POST /invoices|alice",
+   "POST /invoices|bob",
+   "POST /invoices|finance"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_roles.py::test_alice_forbidden_on_finance_ledger"
+  ],
+  "seconds": 23.75,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_alice_forbidden_on_finance_ledger"
+  ]
+ },
+ "set": "mutant",
+ "app": "a4",
+ "operator": "ECHO_BODY",
+ "wall_seconds": 47.6
+}

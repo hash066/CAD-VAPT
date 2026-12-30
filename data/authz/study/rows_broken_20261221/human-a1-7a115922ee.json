@@ -1,0 +1,13 @@
+{
+ "set": "human",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "patch": "data\\fixtures\\a1\\transitions\\05-a1-p5-billing.patch",
+ "label": "FEATURE",
+ "category": "integration",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/db.py:61\nerror: app/db.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 156",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/db.py:61\nerror: app/db.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 156"
+}

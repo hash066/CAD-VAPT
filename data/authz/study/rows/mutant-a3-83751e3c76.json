@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": null,
  "mutant": "app/routers/cabinets.py:30:ID_CONFUSION",
- "tree": "<tmp>\\cadvapt-a3-y5un3w08\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-9vx9tv7j\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -13,8 +13,8 @@
   "ALLOW?": 3,
   "SKIP": 12
  },
- "requests": 168,
- "scan_seconds": 2.01,
+ "requests": 398,
+ "scan_seconds": 2.7,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -31,7 +31,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-y5un3w08\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-9vx9tv7j\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -41,7 +41,7 @@
   "POST /cabinets|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.68,
+ "swap_seconds": 4.82,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -76,7 +76,7 @@
    "tests/property/test_upload.py::test_reject_oversize_upload",
    "tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
   ],
-  "seconds": 6.1,
+  "seconds": 16.51,
   "tail": [
    "FAILED tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
   ]
@@ -84,5 +84,5 @@
  "set": "mutant",
  "app": "a3",
  "operator": "ID_CONFUSION",
- "wall_seconds": 24.4
+ "wall_seconds": 36.5
 }

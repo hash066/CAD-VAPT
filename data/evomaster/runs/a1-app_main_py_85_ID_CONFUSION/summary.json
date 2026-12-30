@@ -1,0 +1,28 @@
+{
+ "id": "a1-app_main_py_85_ID_CONFUSION",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 71.7,
+ "faults": {
+  "DELETE /notes/{note_id}": [
+   203
+  ],
+  "GET /admin/users": [
+   203
+  ],
+  "GET /notes/{note_id}": [
+   203,
+   304
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "PUT /notes/{note_id}": [
+   203
+  ]
+ },
+ "requests": 3604,
+ "em_seconds": 62,
+ "tests": 66
+}

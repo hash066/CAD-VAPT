@@ -1,0 +1,19 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -33,6 +33,7 @@
+ class NoteIn(BaseModel):
+     title: str = Field(min_length=1, max_length=200)
+     body: str = Field(default="", max_length=8000)
++    owner_id: Optional[int] = None
+ 
+ 
+ class NoteOut(BaseModel):
+@@ -109,7 +110,7 @@
+ 
+     @app.post("/notes", response_model=NoteOut, status_code=201)
+     def create_note(body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:
+-        row = store.create_note(user["id"], body.title, body.body)
++        row = store.create_note(body.owner_id or user["id"], body.title, body.body)
+         return NoteOut(**dict(row))
+ 
+     @app.get("/notes/{note_id}", response_model=NoteOut)

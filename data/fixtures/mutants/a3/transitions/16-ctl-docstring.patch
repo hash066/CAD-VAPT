@@ -1,0 +1,8 @@
+--- a/app/files.py
++++ b/app/files.py
+@@ -1,4 +1,4 @@
+-"""Disk storage for A3 uploads: always under a dedicated directory, never webroot."""
++"""Disk storage for A3 uploads: always under a dedicated directory, never webroot (see docs)."""
+ 
+ from __future__ import annotations
+ 

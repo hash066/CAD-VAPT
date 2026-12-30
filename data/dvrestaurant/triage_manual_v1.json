@@ -1,0 +1,22 @@
+{
+ "vulnerable": {
+  "R1:GET /orders/{order_id}:alice": {
+   "verdict": "true",
+   "reason": "undocumented real flaw (not in ground truth): trace shows a Customer reading another Customer's order via GET /orders/{order_id}; the same app returns 404 to non-owners on GET /orders/status/{order_id} and filters GET /orders by owner, so ownership is enforced elsewhere. Not counted as a detection of any documented flaw."
+  },
+  "R1:GET /orders/{order_id}:john": {
+   "verdict": "true",
+   "reason": "undocumented real flaw (not in ground truth): trace shows a Customer reading another Customer's order via GET /orders/{order_id}; the same app returns 404 to non-owners on GET /orders/status/{order_id} and filters GET /orders by owner, so ownership is enforced elsewhere. Not counted as a detection of any documented flaw."
+  }
+ },
+ "patched": {
+  "R1:GET /orders/{order_id}:alice": {
+   "verdict": "true",
+   "reason": "undocumented real flaw (not in ground truth): trace shows a Customer reading another Customer's order via GET /orders/{order_id}; the same app returns 404 to non-owners on GET /orders/status/{order_id} and filters GET /orders by owner, so ownership is enforced elsewhere. Not counted as a detection of any documented flaw."
+  },
+  "R1:GET /orders/{order_id}:john": {
+   "verdict": "true",
+   "reason": "undocumented real flaw (not in ground truth): trace shows a Customer reading another Customer's order via GET /orders/{order_id}; the same app returns 404 to non-owners on GET /orders/status/{order_id} and filters GET /orders by owner, so ownership is enforced elsewhere. Not counted as a detection of any documented flaw."
+  }
+ }
+}

@@ -1,0 +1,10 @@
+--- a/app/deps.py
++++ b/app/deps.py
+@@ -15,6 +15,7 @@
+ 
+ 
+ def get_store(request: Request) -> Store:
++    # app-scoped store
+     return request.app.state.store
+ 
+ 

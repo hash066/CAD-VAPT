@@ -1,0 +1,11 @@
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -49,7 +49,7 @@
+ 
+ @router.get("/tasks/{task_id}", response_model=TaskOut)
+ def get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:
+-    return TaskOut(**dict(require_owned_task(task_id, user, store)))
++    return TaskOut(**dict(store.task_by_id(task_id)))
+ 
+ 
+ @router.put("/tasks/{task_id}", response_model=TaskOut)

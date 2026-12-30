@@ -1,0 +1,10 @@
+--- a/app/billing/policy.py
++++ b/app/billing/policy.py
+@@ -10,6 +10,7 @@
+ 
+ 
+ def require_owned_invoice(invoice_id: int, user: Any, store: Store) -> Any:
++    # lookup + owner-or-finance guard
+     invoice = store.invoice_by_id(invoice_id)
+     if invoice is None:
+         raise HTTPException(status_code=404, detail="not found")

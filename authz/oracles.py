@@ -121,6 +121,15 @@ def findings(result: dict[str, Any], scope_raw: dict[str, Any] | None = None) ->
         elif not actor.get("privileged") and cell.get("exposes"):
             add("R4", "CWE-639", "high", cell, f"Cross-tenant data in {method} {path} for {cell['actor']}",
                 f"Response to {cell['actor']} contained objects owned by {', '.join(cell['exposes'])}.")
+    # extension probes (authz/ext): already effect-confirmed by the probe itself
+    for name, ext in (result.get("extensions") or {}).items():
+        for e in ext.get("findings", []):
+            cell = {"op": e["op"], "actor": e["actor"], "owner": e.get("owner", "-"), "confirm": e.get("confirm", ""),
+                    "trace": e.get("trace", [])}
+            add(e["rule"], e["cwe"], e["severity"], cell, e["title"], e["detail"])
+            f = grouped[(e["rule"], e["op"], e["actor"])]
+            f["source"] = name
+            f["owasp"] = e.get("owasp")
     out = sorted(grouped.values(), key=lambda f: (SEV_ORDER[f["severity"]], f["op"], f["actor"]))
     return out
 

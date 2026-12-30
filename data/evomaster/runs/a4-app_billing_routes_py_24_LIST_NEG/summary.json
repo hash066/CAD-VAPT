@@ -1,0 +1,34 @@
+{
+ "id": "a4-app_billing_routes_py_24_LIST_NEG",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 79.8,
+ "faults": {
+  "DELETE /invoices/{invoice_id}": [
+   203
+  ],
+  "GET /finance/ledger": [
+   203
+  ],
+  "GET /invoices/{invoice_id}": [
+   203
+  ],
+  "GET /invoices/{invoice_id}/notes": [
+   203
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "POST /invoices/{invoice_id}/notes": [
+   203
+  ],
+  "PUT /invoices/{invoice_id}": [
+   117,
+   203
+  ]
+ },
+ "requests": 3261,
+ "em_seconds": 71,
+ "tests": 92
+}

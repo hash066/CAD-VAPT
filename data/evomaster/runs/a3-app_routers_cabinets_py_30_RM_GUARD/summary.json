@@ -1,0 +1,21 @@
+{
+ "id": "a3-app_routers_cabinets_py_30_RM_GUARD",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 74.0,
+ "faults": {
+  "GET /admin/cabinets": [
+   203
+  ],
+  "GET /admin/users": [
+   203
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ]
+ },
+ "requests": 4709,
+ "em_seconds": 66,
+ "tests": 90
+}

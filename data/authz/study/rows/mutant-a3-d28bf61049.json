@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": null,
  "mutant": "app/routers/cabinets.py:30:NEG_OWNER",
- "tree": "<tmp>\\cadvapt-a3-b69hnq8j\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-8qadhm8m\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /cabinets/{cabinet_id}|alice",
@@ -46,8 +46,8 @@
   "ALLOW?": 8,
   "SKIP": 24
  },
- "requests": 161,
- "scan_seconds": 1.99,
+ "requests": 386,
+ "scan_seconds": 2.68,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -64,7 +64,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-b69hnq8j\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-8qadhm8m\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -89,7 +89,7 @@
   "PUT /cabinets/{cabinet_id}|alice",
   "PUT /cabinets/{cabinet_id}|bob"
  ],
- "swap_seconds": 3.57,
+ "swap_seconds": 4.19,
  "truth": {
   "violations": [
    "DELETE /cabinets/{cabinet_id}|alice",
@@ -135,7 +135,7 @@
    "tests/property/test_upload.py::test_reject_oversize_upload",
    "tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
   ],
-  "seconds": 6.04,
+  "seconds": 16.39,
   "tail": [
    "FAILED tests/property/test_upload.py::test_stored_bytes_stay_in_upload_root"
   ]
@@ -143,5 +143,5 @@
  "set": "mutant",
  "app": "a3",
  "operator": "NEG_OWNER",
- "wall_seconds": 24.4
+ "wall_seconds": 36.0
 }

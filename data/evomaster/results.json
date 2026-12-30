@@ -1,0 +1,1718 @@
+{
+ "budget_seconds": 60,
+ "evomaster_version": "6.2.0",
+ "seed": 20260101,
+ "access_codes": [
+  304,
+  305,
+  306,
+  307,
+  308
+ ],
+ "strict_codes": [
+  306,
+  307,
+  308
+ ],
+ "groups": {
+  "v0": {
+   "n": 4,
+   "cad_detected": 0,
+   "strict": 0,
+   "broad": 4,
+   "diff_strict": 0,
+   "strict_on_truth_op": 0,
+   "diff_on_truth_op": 0,
+   "em_secs": 75.0,
+   "cad_secs": 2.9,
+   "em_req": 3441.2,
+   "cad_req": 137.8,
+   "vulnerable": false
+  },
+  "mutant_vulnerable": {
+   "n": 31,
+   "cad_detected": 26,
+   "strict": 0,
+   "broad": 30,
+   "diff_strict": 0,
+   "strict_on_truth_op": 0,
+   "diff_on_truth_op": 0,
+   "em_secs": 74.5,
+   "cad_secs": 2.7,
+   "em_req": 3718.2,
+   "cad_req": 142.1,
+   "vulnerable": true
+  }
+ },
+ "versions": [
+  {
+   "id": "a1-v0",
+   "app": "a1",
+   "version": "v0",
+   "subset": "v0",
+   "operator": null,
+   "vulnerable": false,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 5.98,
+   "cadvapt_requests": 117,
+   "em_error": null,
+   "em_requests": 3588,
+   "em_wall_seconds": 73.7,
+   "em_faults": {
+    "DELETE /notes/{note_id}": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /notes/{note_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /notes/{note_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a1-app_main_py_107_LIST_CONFLATE",
+   "app": "a1",
+   "version": "app/main.py:107:LIST_CONFLATE",
+   "subset": "mutant_vulnerable",
+   "operator": "LIST_CONFLATE",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /notes"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 5.04,
+   "cadvapt_requests": 117,
+   "em_error": null,
+   "em_requests": 2947,
+   "em_wall_seconds": 75.5,
+   "em_faults": {
+    "DELETE /notes/{note_id}": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /notes/{note_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /notes/{note_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a1-app_main_py_107_LIST_NEG",
+   "app": "a1",
+   "version": "app/main.py:107:LIST_NEG",
+   "subset": "mutant_vulnerable",
+   "operator": "LIST_NEG",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /notes"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 4.85,
+   "cadvapt_requests": 117,
+   "em_error": null,
+   "em_requests": 2778,
+   "em_wall_seconds": 74.8,
+   "em_faults": {
+    "DELETE /notes/{note_id}": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /notes/{note_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /notes/{note_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a1-app_main_py_153_NEG_ROLE",
+   "app": "a1",
+   "version": "app/main.py:153:NEG_ROLE",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_ROLE",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /admin/users"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 6.01,
+   "cadvapt_requests": 117,
+   "em_error": null,
+   "em_requests": 2971,
+   "em_wall_seconds": 74.9,
+   "em_faults": {
+    "DELETE /notes/{note_id}": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /notes/{note_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /notes/{note_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a1-app_main_py_153_RM_GUARD",
+   "app": "a1",
+   "version": "app/main.py:153:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /admin/users"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 4.96,
+   "cadvapt_requests": 117,
+   "em_error": null,
+   "em_requests": 3578,
+   "em_wall_seconds": 73.6,
+   "em_faults": {
+    "DELETE /notes/{note_id}": [
+     203
+    ],
+    "GET /notes/{note_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109
+    ],
+    "PUT /notes/{note_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a1-app_main_py_85_ID_CONFUSION",
+   "app": "a1",
+   "version": "app/main.py:85:ID_CONFUSION",
+   "subset": "mutant_vulnerable",
+   "operator": "ID_CONFUSION",
+   "vulnerable": true,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 6.36,
+   "cadvapt_requests": 113,
+   "em_error": null,
+   "em_requests": 3604,
+   "em_wall_seconds": 71.7,
+   "em_faults": {
+    "DELETE /notes/{note_id}": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /notes/{note_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /notes/{note_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a1-app_main_py_85_NEG_OWNER",
+   "app": "a1",
+   "version": "app/main.py:85:NEG_OWNER",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_OWNER",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /notes/{note_id}",
+    "GET /notes/{note_id}",
+    "POST /notes/{note_id}/files",
+    "PUT /notes/{note_id}"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 4.96,
+   "cadvapt_requests": 121,
+   "em_error": null,
+   "em_requests": 4088,
+   "em_wall_seconds": 71.3,
+   "em_faults": {
+    "DELETE /notes/{note_id}": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /notes/{note_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /notes/{note_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a1-app_main_py_85_RM_GUARD",
+   "app": "a1",
+   "version": "app/main.py:85:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /notes/{note_id}",
+    "GET /notes/{note_id}",
+    "POST /notes/{note_id}/files",
+    "PUT /notes/{note_id}"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 6.51,
+   "cadvapt_requests": 125,
+   "em_error": null,
+   "em_requests": 2989,
+   "em_wall_seconds": 73.0,
+   "em_faults": {
+    "GET /admin/users": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a2-v0",
+   "app": "a2",
+   "version": "v0",
+   "subset": "v0",
+   "operator": null,
+   "vulnerable": false,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 1.63,
+   "cadvapt_requests": 93,
+   "em_error": null,
+   "em_requests": 3370,
+   "em_wall_seconds": 73.2,
+   "em_faults": {
+    "DELETE /tasks/{task_id}": [
+     203
+    ],
+    "GET /admin/roster": [
+     203
+    ],
+    "GET /tasks/{task_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /tasks/{task_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a2-app_routers_admin_py_22_NEG_ROLE",
+   "app": "a2",
+   "version": "app/routers/admin.py:22:NEG_ROLE",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_ROLE",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /admin/roster"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.55,
+   "cadvapt_requests": 93,
+   "em_error": null,
+   "em_requests": 1616,
+   "em_wall_seconds": 75.9,
+   "em_faults": {
+    "DELETE /tasks/{task_id}": [
+     203
+    ],
+    "GET /admin/roster": [
+     203
+    ],
+    "GET /tasks/{task_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /tasks/{task_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a2-app_routers_admin_py_22_RM_GUARD",
+   "app": "a2",
+   "version": "app/routers/admin.py:22:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /admin/roster"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.6,
+   "cadvapt_requests": 93,
+   "em_error": null,
+   "em_requests": 2868,
+   "em_wall_seconds": 76.0,
+   "em_faults": {
+    "DELETE /tasks/{task_id}": [
+     203
+    ],
+    "GET /tasks/{task_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109
+    ],
+    "PUT /tasks/{task_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a2-app_routers_tasks_py_33_ID_CONFUSION",
+   "app": "a2",
+   "version": "app/routers/tasks.py:33:ID_CONFUSION",
+   "subset": "mutant_vulnerable",
+   "operator": "ID_CONFUSION",
+   "vulnerable": true,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 1.13,
+   "cadvapt_requests": 89,
+   "em_error": null,
+   "em_requests": 4332,
+   "em_wall_seconds": 70.8,
+   "em_faults": {
+    "DELETE /tasks/{task_id}": [
+     203
+    ],
+    "GET /admin/roster": [
+     203
+    ],
+    "GET /tasks/{task_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /tasks/{task_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a2-app_routers_tasks_py_33_NEG_OWNER",
+   "app": "a2",
+   "version": "app/routers/tasks.py:33:NEG_OWNER",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_OWNER",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /tasks/{task_id}",
+    "GET /tasks/{task_id}",
+    "PUT /tasks/{task_id}"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.3,
+   "cadvapt_requests": 97,
+   "em_error": null,
+   "em_requests": 4349,
+   "em_wall_seconds": 69.5,
+   "em_faults": {
+    "DELETE /tasks/{task_id}": [
+     203
+    ],
+    "GET /admin/roster": [
+     203
+    ],
+    "GET /tasks/{task_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /tasks/{task_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a2-app_routers_tasks_py_33_RM_GUARD",
+   "app": "a2",
+   "version": "app/routers/tasks.py:33:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /tasks/{task_id}",
+    "GET /tasks/{task_id}",
+    "PUT /tasks/{task_id}"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.31,
+   "cadvapt_requests": 101,
+   "em_error": null,
+   "em_requests": 4124,
+   "em_wall_seconds": 70.6,
+   "em_faults": {
+    "GET /admin/roster": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a2-app_routers_tasks_py_40_LIST_CONFLATE",
+   "app": "a2",
+   "version": "app/routers/tasks.py:40:LIST_CONFLATE",
+   "subset": "mutant_vulnerable",
+   "operator": "LIST_CONFLATE",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /tasks"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.23,
+   "cadvapt_requests": 93,
+   "em_error": null,
+   "em_requests": 3118,
+   "em_wall_seconds": 72.0,
+   "em_faults": {
+    "DELETE /tasks/{task_id}": [
+     203
+    ],
+    "GET /admin/roster": [
+     203
+    ],
+    "GET /tasks/{task_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /tasks/{task_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a2-app_routers_tasks_py_40_LIST_NEG",
+   "app": "a2",
+   "version": "app/routers/tasks.py:40:LIST_NEG",
+   "subset": "mutant_vulnerable",
+   "operator": "LIST_NEG",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /tasks"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.22,
+   "cadvapt_requests": 93,
+   "em_error": null,
+   "em_requests": 2146,
+   "em_wall_seconds": 74.6,
+   "em_faults": {
+    "DELETE /tasks/{task_id}": [
+     203
+    ],
+    "GET /admin/roster": [
+     203
+    ],
+    "GET /tasks/{task_id}": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /tasks/{task_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-v0",
+   "app": "a3",
+   "version": "v0",
+   "subset": "v0",
+   "operator": null,
+   "vulnerable": false,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 2.35,
+   "cadvapt_requests": 189,
+   "em_error": null,
+   "em_requests": 3282,
+   "em_wall_seconds": 75.7,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_admin_py_28_NEG_ROLE",
+   "app": "a3",
+   "version": "app/routers/admin.py:28:NEG_ROLE",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_ROLE",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /admin/cabinets",
+    "GET /admin/users"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 2.36,
+   "cadvapt_requests": 189,
+   "em_error": null,
+   "em_requests": 4009,
+   "em_wall_seconds": 77.4,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_admin_py_28_RM_GUARD",
+   "app": "a3",
+   "version": "app/routers/admin.py:28:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /admin/cabinets",
+    "GET /admin/users"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 2.35,
+   "cadvapt_requests": 189,
+   "em_error": null,
+   "em_requests": 4703,
+   "em_wall_seconds": 74.5,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_cabinets_py_30_ID_CONFUSION",
+   "app": "a3",
+   "version": "app/routers/cabinets.py:30:ID_CONFUSION",
+   "subset": "mutant_vulnerable",
+   "operator": "ID_CONFUSION",
+   "vulnerable": true,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 2.01,
+   "cadvapt_requests": 168,
+   "em_error": null,
+   "em_requests": 5300,
+   "em_wall_seconds": 71.1,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "GET /documents/{document_id}/content": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_cabinets_py_30_NEG_OWNER",
+   "app": "a3",
+   "version": "app/routers/cabinets.py:30:NEG_OWNER",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_OWNER",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /cabinets/{cabinet_id}",
+    "GET /cabinets/{cabinet_id}",
+    "GET /cabinets/{cabinet_id}/documents",
+    "POST /cabinets/{cabinet_id}/documents",
+    "PUT /cabinets/{cabinet_id}"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.99,
+   "cadvapt_requests": 161,
+   "em_error": null,
+   "em_requests": 5166,
+   "em_wall_seconds": 70.1,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_cabinets_py_30_RM_GUARD",
+   "app": "a3",
+   "version": "app/routers/cabinets.py:30:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /cabinets/{cabinet_id}",
+    "GET /cabinets/{cabinet_id}",
+    "GET /cabinets/{cabinet_id}/documents",
+    "POST /cabinets/{cabinet_id}/documents",
+    "PUT /cabinets/{cabinet_id}"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 2.57,
+   "cadvapt_requests": 197,
+   "em_error": null,
+   "em_requests": 4709,
+   "em_wall_seconds": 74.0,
+   "em_faults": {
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_cabinets_py_37_LIST_CONFLATE",
+   "app": "a3",
+   "version": "app/routers/cabinets.py:37:LIST_CONFLATE",
+   "subset": "mutant_vulnerable",
+   "operator": "LIST_CONFLATE",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /cabinets"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 2.32,
+   "cadvapt_requests": 189,
+   "em_error": null,
+   "em_requests": 4573,
+   "em_wall_seconds": 77.7,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_cabinets_py_37_LIST_NEG",
+   "app": "a3",
+   "version": "app/routers/cabinets.py:37:LIST_NEG",
+   "subset": "mutant_vulnerable",
+   "operator": "LIST_NEG",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /cabinets"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 2.42,
+   "cadvapt_requests": 189,
+   "em_error": null,
+   "em_requests": 3062,
+   "em_wall_seconds": 73.2,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_documents_py_34_ID_CONFUSION",
+   "app": "a3",
+   "version": "app/routers/documents.py:34:ID_CONFUSION",
+   "subset": "mutant_vulnerable",
+   "operator": "ID_CONFUSION",
+   "vulnerable": true,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 2.28,
+   "cadvapt_requests": 187,
+   "em_error": null,
+   "em_requests": 4561,
+   "em_wall_seconds": 74.4,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_documents_py_34_NEG_OWNER",
+   "app": "a3",
+   "version": "app/routers/documents.py:34:NEG_OWNER",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_OWNER",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /documents/{document_id}",
+    "GET /documents/{document_id}",
+    "GET /documents/{document_id}/content"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 2.38,
+   "cadvapt_requests": 191,
+   "em_error": null,
+   "em_requests": 3739,
+   "em_wall_seconds": 75.2,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a3-app_routers_documents_py_34_RM_GUARD",
+   "app": "a3",
+   "version": "app/routers/documents.py:34:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /documents/{document_id}",
+    "GET /documents/{document_id}",
+    "GET /documents/{document_id}/content"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 2.5,
+   "cadvapt_requests": 193,
+   "em_error": null,
+   "em_requests": 3839,
+   "em_wall_seconds": 75.6,
+   "em_faults": {
+    "DELETE /cabinets/{cabinet_id}": [
+     203
+    ],
+    "GET /admin/cabinets": [
+     203
+    ],
+    "GET /admin/users": [
+     203
+    ],
+    "GET /cabinets/{cabinet_id}": [
+     203,
+     304
+    ],
+    "GET /cabinets/{cabinet_id}/documents": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /cabinets/{cabinet_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a4-v0",
+   "app": "a4",
+   "version": "v0",
+   "subset": "v0",
+   "operator": null,
+   "vulnerable": false,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 1.81,
+   "cadvapt_requests": 152,
+   "em_error": null,
+   "em_requests": 3525,
+   "em_wall_seconds": 77.2,
+   "em_faults": {
+    "DELETE /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /finance/ledger": [
+     203
+    ],
+    "GET /invoices/{invoice_id}": [
+     203,
+     304
+    ],
+    "GET /invoices/{invoice_id}/notes": [
+     203,
+     304
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "POST /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "PUT /invoices/{invoice_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a4-app_billing_policy_py_16_ID_CONFUSION",
+   "app": "a4",
+   "version": "app/billing/policy.py:16:ID_CONFUSION",
+   "subset": "mutant_vulnerable",
+   "operator": "ID_CONFUSION",
+   "vulnerable": true,
+   "truth_ops": [],
+   "cadvapt_detected": false,
+   "cadvapt_seconds": 1.67,
+   "cadvapt_requests": 145,
+   "em_error": null,
+   "em_requests": 3975,
+   "em_wall_seconds": 72.1,
+   "em_faults": {
+    "DELETE /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /finance/ledger": [
+     203
+    ],
+    "GET /invoices/{invoice_id}": [
+     203,
+     304
+    ],
+    "GET /invoices/{invoice_id}/notes": [
+     203,
+     304
+    ],
+    "GET /invoices/{invoice_id}/notes/{note_id}": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "POST /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "PUT /invoices/{invoice_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a4-app_billing_policy_py_16_NEG_OWNER",
+   "app": "a4",
+   "version": "app/billing/policy.py:16:NEG_OWNER",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_OWNER",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /invoices/{invoice_id}",
+    "GET /invoices/{invoice_id}",
+    "GET /invoices/{invoice_id}/notes",
+    "GET /invoices/{invoice_id}/notes/{note_id}",
+    "POST /invoices/{invoice_id}/notes",
+    "PUT /invoices/{invoice_id}"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.86,
+   "cadvapt_requests": 152,
+   "em_error": null,
+   "em_requests": 5152,
+   "em_wall_seconds": 74.3,
+   "em_faults": {
+    "DELETE /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /finance/ledger": [
+     203
+    ],
+    "GET /invoices/{invoice_id}": [
+     203,
+     304
+    ],
+    "GET /invoices/{invoice_id}/notes": [
+     203,
+     304
+    ],
+    "GET /invoices/{invoice_id}/notes/{note_id}": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "POST /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "PUT /invoices/{invoice_id}": [
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a4-app_billing_policy_py_16_RM_GUARD",
+   "app": "a4",
+   "version": "app/billing/policy.py:16:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "DELETE /invoices/{invoice_id}",
+    "GET /invoices/{invoice_id}",
+    "GET /invoices/{invoice_id}/notes",
+    "GET /invoices/{invoice_id}/notes/{note_id}",
+    "POST /invoices/{invoice_id}/notes",
+    "PUT /invoices/{invoice_id}"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.91,
+   "cadvapt_requests": 160,
+   "em_error": null,
+   "em_requests": 3486,
+   "em_wall_seconds": 78.2,
+   "em_faults": {
+    "GET /finance/ledger": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "PUT /invoices/{invoice_id}": [
+     117
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a4-app_billing_routes_py_24_LIST_CONFLATE",
+   "app": "a4",
+   "version": "app/billing/routes.py:24:LIST_CONFLATE",
+   "subset": "mutant_vulnerable",
+   "operator": "LIST_CONFLATE",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /invoices"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.64,
+   "cadvapt_requests": 152,
+   "em_error": null,
+   "em_requests": 3381,
+   "em_wall_seconds": 78.8,
+   "em_faults": {
+    "DELETE /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /finance/ledger": [
+     203
+    ],
+    "GET /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "POST /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "PUT /invoices/{invoice_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a4-app_billing_routes_py_24_LIST_NEG",
+   "app": "a4",
+   "version": "app/billing/routes.py:24:LIST_NEG",
+   "subset": "mutant_vulnerable",
+   "operator": "LIST_NEG",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /invoices"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.75,
+   "cadvapt_requests": 152,
+   "em_error": null,
+   "em_requests": 3261,
+   "em_wall_seconds": 79.8,
+   "em_faults": {
+    "DELETE /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /finance/ledger": [
+     203
+    ],
+    "GET /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "POST /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "PUT /invoices/{invoice_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a4-app_kernel_deps_py_39_NEG_ROLE",
+   "app": "a4",
+   "version": "app/kernel/deps.py:39:NEG_ROLE",
+   "subset": "mutant_vulnerable",
+   "operator": "NEG_ROLE",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /finance/ledger"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.86,
+   "cadvapt_requests": 152,
+   "em_error": null,
+   "em_requests": 3501,
+   "em_wall_seconds": 79.1,
+   "em_faults": {
+    "DELETE /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /finance/ledger": [
+     203
+    ],
+    "GET /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "POST /auth/login": [
+     109,
+     305
+    ],
+    "POST /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "PUT /invoices/{invoice_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": true,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  },
+  {
+   "id": "a4-app_kernel_deps_py_39_RM_GUARD",
+   "app": "a4",
+   "version": "app/kernel/deps.py:39:RM_GUARD",
+   "subset": "mutant_vulnerable",
+   "operator": "RM_GUARD",
+   "vulnerable": true,
+   "truth_ops": [
+    "GET /finance/ledger"
+   ],
+   "cadvapt_detected": true,
+   "cadvapt_seconds": 1.68,
+   "cadvapt_requests": 152,
+   "em_error": null,
+   "em_requests": 3339,
+   "em_wall_seconds": 78.8,
+   "em_faults": {
+    "DELETE /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /invoices/{invoice_id}": [
+     203
+    ],
+    "GET /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "POST /auth/login": [
+     109
+    ],
+    "POST /invoices/{invoice_id}/notes": [
+     203
+    ],
+    "PUT /invoices/{invoice_id}": [
+     117,
+     203
+    ]
+   },
+   "em": {
+    "strict": false,
+    "broad": false,
+    "diff_strict": false,
+    "strict_on_truth_op": false,
+    "diff_on_truth_op": false,
+    "strict_ops": [],
+    "diff_ops": []
+   }
+  }
+ ],
+ "errors": []
+}

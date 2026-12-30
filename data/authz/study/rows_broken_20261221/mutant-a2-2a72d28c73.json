@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "mutant": "app/routers/tasks.py:34:EMPTY_200",
+ "operator": "EMPTY_200",
+ "wall_seconds": 0.0
+}

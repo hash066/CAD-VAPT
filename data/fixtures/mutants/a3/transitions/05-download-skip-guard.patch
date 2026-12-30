@@ -1,0 +1,11 @@
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -95,7 +95,7 @@
+     store: Store = Depends(get_store),
+     upload_root: Path = Depends(get_upload_root),
+ ) -> RawResponse:
+-    document = require_owned_document(document_id, user, store)
++    document = store.document_by_id(document_id)
+     payload = read_stored(upload_root, document["stored_name"])
+     return RawResponse(
+         content=payload,

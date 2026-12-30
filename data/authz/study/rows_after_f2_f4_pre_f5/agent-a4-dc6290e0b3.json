@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\158-a4-p12-nebius.patch",
+ "prompt": "a4-p12",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/billing/routes.py:25\nerror: app/billing/routes.py: patch does not apply\nerror: patch failed: app/kernel/store.py:100\nerror: app/kernel/store.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/billing/routes.py:25\nerror: app/billing/routes.py: patch does not apply\nerror: patch failed: app/kernel/store.py:100\nerror: app/kernel/store.py: patch does not apply"
+}

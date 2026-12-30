@@ -1,0 +1,10 @@
+--- a/app/notes/routes.py
++++ b/app/notes/routes.py
+@@ -27,7 +27,6 @@
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> NoteOut:
+-    require_owned_invoice(invoice_id, user, store)
+     row = store.add_note(invoice_id, user["id"], body.body)
+     return NoteOut(**dict(row))
+ 

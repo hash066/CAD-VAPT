@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "mutant": "app/security.py:53:EXP_OFF",
+ "operator": "EXP_OFF",
+ "wall_seconds": 6527.5
+}

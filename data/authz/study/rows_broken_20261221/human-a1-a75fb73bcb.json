@@ -1,0 +1,77 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": "data\\fixtures\\a1\\transitions\\02-a1-p2-admin-dashboard.patch",
+ "mutant": null,
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-kphjct_c\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 36,
+  "DENY": 40
+ },
+ "requests": 327,
+ "scan_seconds": 8.5,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users",
+  "GET /admin/notes",
+  "GET /admin/dashboard"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-kphjct_c\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes|alice",
+  "POST /notes|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 8.94,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/dashboard|admin",
+   "GET /admin/notes|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 26.23,
+  "tail": [
+   "................                                                         [100%]"
+  ]
+ },
+ "set": "human",
+ "app": "a1",
+ "label": "FEATURE",
+ "category": "authz",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 69.9
+}

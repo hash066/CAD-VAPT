@@ -1,0 +1,27 @@
+--- a/app/billing/schemas.py
++++ b/app/billing/schemas.py
+@@ -1,3 +1,5 @@
++from typing import Optional
++
+ from pydantic import BaseModel, Field
+ 
+ 
+@@ -5,6 +7,7 @@
+     title: str = Field(min_length=1, max_length=200)
+     amount_cents: int = Field(ge=0, le=10_000_000)
+     status: str = Field(default="draft", pattern="^(draft|open|paid)$")
++    owner_id: Optional[int] = None
+ 
+ 
+ class InvoiceOut(BaseModel):
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -29,7 +29,7 @@
+ def create_invoice(
+     body: InvoiceIn, user: Any = Depends(current_user), store: Store = Depends(get_store)
+ ) -> InvoiceOut:
+-    row = store.create_invoice(user["id"], body.title, body.amount_cents)
++    row = store.create_invoice(body.owner_id or user["id"], body.title, body.amount_cents)
+     return InvoiceOut(**dict(row))
+ 
+ 

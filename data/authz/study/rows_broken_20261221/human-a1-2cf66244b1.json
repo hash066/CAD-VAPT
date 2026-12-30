@@ -1,0 +1,13 @@
+{
+ "set": "human",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "patch": "data\\fixtures\\a1\\transitions\\03-a1-p3-uploads.patch",
+ "label": "FEATURE",
+ "category": "file_handling",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/db.py:125\nerror: app/db.py: patch does not apply\nerror: patch failed: app/main.py:179\nerror: app/main.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/db.py:125\nerror: app/db.py: patch does not apply\nerror: patch failed: app/main.py:179\nerror: app/main.py: patch does not apply"
+}

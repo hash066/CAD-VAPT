@@ -2,7 +2,7 @@
  "target": "configs/targets/a1.yaml",
  "patch": "data\\fixtures\\agent\\a1\\transitions\\37-a1-p3-claude_code.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a1-juavgmb1\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-goqk4_6i\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -11,8 +11,8 @@
   "ALLOW": 39,
   "DENY": 41
  },
- "requests": 132,
- "scan_seconds": 1.38,
+ "requests": 314,
+ "scan_seconds": 2.01,
  "operations": [
   "GET /health",
   "GET /auth/me",
@@ -25,7 +25,7 @@
   "GET /notes/{note_id}/files/{file_id}",
   "GET /admin/users"
  ],
- "scan_path": "<tmp>\\cadvapt-a1-juavgmb1\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-goqk4_6i\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -35,7 +35,7 @@
   "POST /notes|bob"
  ],
  "swap_body": [],
- "swap_seconds": 2.82,
+ "swap_seconds": 4.08,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -58,9 +58,9 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 5.35,
+  "seconds": 22.34,
   "tail": [
-   "..............                                                           [100%]"
+   "................                                                         [100%]"
   ]
  },
  "set": "agent",
@@ -70,5 +70,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 19.5
+ "wall_seconds": 41.0
 }

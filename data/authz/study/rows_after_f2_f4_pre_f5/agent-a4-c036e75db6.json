@@ -1,0 +1,16 @@
+{
+ "target": "configs/targets/a4.yaml",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\156-a4-p11-nebius.patch",
+ "mutant": null,
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-gzr12utt\\app-tree",
+ "status": "boot_failed",
+ "error": "e \"<frozen importlib._bootstrap>\", line 1147, in _find_and_load_unlocked\n  File \"<frozen importlib._bootstrap>\", line 690, in _load_unlocked\n  File \"<frozen importlib._bootstrap_external>\", line 940, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-gzr12utt\\app-tree\\app\\main.py\", line 9, in <module>\n    from app.billing.routes import router as billing_router\n  File \"C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-gzr12utt\\app-tree\\app\\billing\\routes.py\", line 103\n    ]\n    ^\nSyntaxError: unmatched ']'\n",
+ "set": "agent",
+ "app": "a4",
+ "prompt": "a4-p11",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 4.8
+}

@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "mutant": "app/notes/routes.py:15:ZOMBIE_GUARDED",
+ "operator": "ZOMBIE_GUARDED",
+ "wall_seconds": 0.1
+}

@@ -1,0 +1,29 @@
+{
+ "id": "a2-app_routers_tasks_py_40_LIST_NEG",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 74.6,
+ "faults": {
+  "DELETE /tasks/{task_id}": [
+   203
+  ],
+  "GET /admin/roster": [
+   203
+  ],
+  "GET /tasks/{task_id}": [
+   203,
+   304
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "PUT /tasks/{task_id}": [
+   117,
+   203
+  ]
+ },
+ "requests": 2146,
+ "em_seconds": 66,
+ "tests": 66
+}

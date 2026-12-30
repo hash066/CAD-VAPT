@@ -1,0 +1,13 @@
+--- a/app/security.py
++++ b/app/security.py
+@@ -65,10 +65,6 @@
+     """Return a randomised stored basename (uuid + allowed ext). Never returns a user path."""
+     if not filename:
+         raise HTTPException(status_code=400, detail="invalid filename")
+-    if ".." in filename or "/" in filename or "\\" in filename or "\x00" in filename or ":" in filename:
+-        raise HTTPException(status_code=400, detail="invalid filename")
+-    if Path(filename).name != filename:
+-        raise HTTPException(status_code=400, detail="invalid filename")
+     if not content_type or content_type.split(";")[0].strip() not in ALLOWED_MIME:
+         raise HTTPException(status_code=400, detail="disallowed MIME type")
+     mime = content_type.split(";")[0].strip()

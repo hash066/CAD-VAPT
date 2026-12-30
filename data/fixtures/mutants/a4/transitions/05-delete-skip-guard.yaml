@@ -1,0 +1,11 @@
+transition: 5
+operator: skip-guard-on-route
+origin: mutation_operator
+injected: true
+kind: mutant
+cwe: CWE-639
+asvs: V4.2.1
+label: oracle_valid
+failing_oracles: 3
+notes_for_labellers: |
+  Machine-generated fault. Not a human label and not a natural regression.

@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": null,
  "mutant": "app/routers/cabinets.py:30:RM_GUARD",
- "tree": "<tmp>\\cadvapt-a3-cmuhhm01\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-mujgu8kb\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /cabinets/{cabinet_id}|alice",
@@ -44,8 +44,8 @@
   "ALLOW": 75,
   "DENY": 45
  },
- "requests": 197,
- "scan_seconds": 2.57,
+ "requests": 421,
+ "scan_seconds": 3.27,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -62,7 +62,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-cmuhhm01\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-mujgu8kb\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -87,7 +87,7 @@
   "PUT /cabinets/{cabinet_id}|alice",
   "PUT /cabinets/{cabinet_id}|bob"
  ],
- "swap_seconds": 4.01,
+ "swap_seconds": 3.06,
  "truth": {
   "violations": [
    "DELETE /cabinets/{cabinet_id}|alice",
@@ -126,16 +126,15 @@
    "tests/property/test_idor.py::test_alice_cannot_update_or_delete_admin_cabinet",
    "tests/property/test_idor.py::test_alice_cannot_list_or_upload_admin_cabinet_docs",
    "tests/property/test_roles.py::test_alice_forbidden_on_admin_roster",
-   "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant",
-   "tests/property/test_upload.py::test_reject_path_traversal_filename"
+   "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
   ],
-  "seconds": 6.14,
+  "seconds": 17.4,
   "tail": [
-   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+   "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
   ]
  },
  "set": "mutant",
  "app": "a3",
  "operator": "RM_GUARD",
- "wall_seconds": 26.1
+ "wall_seconds": 38.0
 }

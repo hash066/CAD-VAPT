@@ -1,0 +1,11 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": null,
+ "mutant": "app/main.py:115:SHADOW_GUARDED",
+ "status": "apply_failed",
+ "error": "",
+ "set": "mutant",
+ "app": "a1",
+ "operator": "SHADOW_GUARDED",
+ "wall_seconds": 1.5
+}

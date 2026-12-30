@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "mutant": "app/routers/tasks.py:45:MASS_OWNER",
+ "operator": "MASS_OWNER",
+ "wall_seconds": 0.5
+}

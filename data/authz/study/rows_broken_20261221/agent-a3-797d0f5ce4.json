@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\114-a3-p15-nebius.patch",
+ "prompt": "a3-p15",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "fuzz",
+ "apply_error": null,
+ "wall_seconds": 0.0
+}

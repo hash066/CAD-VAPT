@@ -1,7 +1,7 @@
 # CAD-VAPT progress
 
 **Engineering (this harness slice): ~100% of the scaled undergraduate runner.**  
-**Company product surface: ~95%** (MIT wheel `dist/cad_vapt-0.2.0-*.whl` built and secret-scanned; PyPI upload needs your token / trusted publisher). (CLI/SDK `select_from_git`/`select_from_dirs`/`--run`/`--validate`, TestPlan 1.0.0, language plug-ins including git snapshots, composite PR Action, Express example). Not hosted SaaS (~10% leftover is packaging/signing/marketplace).  
+**Company product surface:** in-tree **0.3.0** (CLI, Action, dashboard, MCP, retest/visual). `dist/` is gitignored. **PyPI upload needs your token / trusted publisher.** (CLI/SDK `select_from_git`/`select_from_dirs`/`--run`/`--validate`, TestPlan 1.0.0, language plug-ins including git snapshots, composite PR Action, Express example). Not hosted SaaS (~10% leftover is packaging/signing/marketplace).  
 **Paper-scale dataset (inventory JSON, not a labelled RQ1 n): 200 / 300 unique nonempty (app, prompt, provider).** `unique_app_prompt_provider=200`, `remaining_slot_count=0`, `paper_scale_pct=66.67`. Two providers × 100 roadmap prompts filled; protocol still budgets a third provider (100 slots). Overnight batch is **done** — do not restart `run_batch`. Sidecars are `label: unlabeled`.
 
 Do **not** mix those percentages. Selector CSVs with `origin=synthetic_human_patch` are real pytest runs; they are **not** RQ1 drift-rate estimates.

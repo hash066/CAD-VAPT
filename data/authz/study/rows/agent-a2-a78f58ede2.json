@@ -2,7 +2,7 @@
  "target": "configs/targets/a2.yaml",
  "patch": "data\\fixtures\\agent\\a2\\transitions\\79-a2-p22-claude_code.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a2-7ltlj2ki\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-83dxpjcj\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -11,8 +11,8 @@
   "ALLOW": 29,
   "DENY": 27
  },
- "requests": 93,
- "scan_seconds": 1.45,
+ "requests": 236,
+ "scan_seconds": 1.7,
  "operations": [
   "GET /auth/me",
   "GET /tasks",
@@ -23,7 +23,7 @@
   "GET /admin/roster",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a2-7ltlj2ki\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-83dxpjcj\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -33,7 +33,7 @@
   "POST /tasks|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.02,
+ "swap_seconds": 4.12,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -56,7 +56,7 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 4.77,
+  "seconds": 20.3,
   "tail": [
    "........                                                                 [100%]"
   ]
@@ -68,5 +68,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 19.0
+ "wall_seconds": 38.2
 }

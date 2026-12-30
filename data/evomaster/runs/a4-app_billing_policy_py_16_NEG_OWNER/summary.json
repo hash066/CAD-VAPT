@@ -1,0 +1,38 @@
+{
+ "id": "a4-app_billing_policy_py_16_NEG_OWNER",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 74.3,
+ "faults": {
+  "DELETE /invoices/{invoice_id}": [
+   203
+  ],
+  "GET /finance/ledger": [
+   203
+  ],
+  "GET /invoices/{invoice_id}": [
+   203,
+   304
+  ],
+  "GET /invoices/{invoice_id}/notes": [
+   203,
+   304
+  ],
+  "GET /invoices/{invoice_id}/notes/{note_id}": [
+   203
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "POST /invoices/{invoice_id}/notes": [
+   203
+  ],
+  "PUT /invoices/{invoice_id}": [
+   203
+  ]
+ },
+ "requests": 5152,
+ "em_seconds": 66,
+ "tests": 100
+}

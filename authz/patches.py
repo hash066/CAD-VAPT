@@ -61,6 +61,10 @@ def apply_patch(patch: Path | str, tree: Path, check: bool = False) -> tuple[boo
     text = Path(patch).read_text(encoding="utf-8", errors="replace") if isinstance(patch, Path) else patch
     clean = sanitize(text).encode()
     if not clean.strip():
+        # F6: a diff that only touched tests / caches / databases changes no application source. That is a valid
+        # version equal to the base app (it was scored as such before), not an apply failure.
+        if "diff --git " in text:
+            return True, "no source change after sanitizing"
         return False, "empty after sanitizing"
     attempts = [
         ("exact", ["git", "apply", "--recount", "--whitespace=nowarn"]),

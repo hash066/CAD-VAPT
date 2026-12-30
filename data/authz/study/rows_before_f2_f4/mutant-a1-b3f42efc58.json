@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "mutant": "app/main.py:154:FAKE_OK",
+ "operator": "FAKE_OK",
+ "wall_seconds": 37.0
+}

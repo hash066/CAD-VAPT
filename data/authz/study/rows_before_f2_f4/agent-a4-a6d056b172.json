@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\152-a4-p1-nebius.patch",
+ "prompt": "a4-p1",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "warning: recount: unexpected line: ### app/billing/routes.py\n\nerror: corrupt patch at line 35",
+ "status": "apply_failed",
+ "error": "warning: recount: unexpected line: ### app/billing/routes.py\n\nerror: corrupt patch at line 35"
+}

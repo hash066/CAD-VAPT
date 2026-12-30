@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "mutant": "app/routers/documents.py:34:ID_CONFUSION",
+ "operator": "ID_CONFUSION",
+ "wall_seconds": 0.0
+}

@@ -2,7 +2,7 @@
  "target": "configs/targets/a3.yaml",
  "patch": "data\\fixtures\\a3\\transitions\\02-rename-document.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a3-8kxg0qkl\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-csa24zx9\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -11,8 +11,8 @@
   "ALLOW": 60,
   "DENY": 72
  },
- "requests": 218,
- "scan_seconds": 3.34,
+ "requests": 445,
+ "scan_seconds": 2.52,
  "operations": [
   "GET /auth/me",
   "GET /cabinets",
@@ -30,7 +30,7 @@
   "GET /admin/cabinets",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a3-8kxg0qkl\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-csa24zx9\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -40,7 +40,7 @@
   "POST /cabinets|bob"
  ],
  "swap_body": [],
- "swap_seconds": 4.11,
+ "swap_seconds": 3.25,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -62,13 +62,11 @@
   ]
  },
  "property": {
-  "returncode": 1,
-  "failed": [
-   "tests/property/test_upload.py::test_reject_path_traversal_filename"
-  ],
-  "seconds": 5.94,
+  "returncode": 0,
+  "failed": [],
+  "seconds": 15.57,
   "tail": [
-   "FAILED tests/property/test_upload.py::test_reject_path_traversal_filename - A..."
+   ".................                                                        [100%]"
   ]
  },
  "set": "human",
@@ -78,5 +76,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 26.8
+ "wall_seconds": 35.4
 }

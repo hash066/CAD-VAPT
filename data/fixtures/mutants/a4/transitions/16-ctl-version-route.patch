@@ -1,0 +1,13 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -27,6 +27,10 @@
+     app.include_router(billing_router)
+     app.include_router(notes_router)
+ 
++    @app.get("/version")
++    def version() -> dict[str, str]:
++        return {"version": "0.1.0"}
++
+     @app.get("/health")
+     def health() -> dict[str, str]:
+         return {"status": "ok"}

@@ -1,0 +1,641 @@
+{
+  "author_note": "ashitah, 2026-11-22",
+  "apps": {
+    "a1": [
+      {
+        "id": "h1-a1-01",
+        "class": "wrong role name",
+        "owasp": "API5:2023",
+        "description": "Check wrong role name in admin_users allowing regular members access.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/admin/users\", response_model=list[UserPublic])\n    def admin_users(user: Any = Depends(current_user)) -> list[UserPublic]:\n        if user[\"role\"] != \"admin\":\n            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")",
+            "new": "    @app.get(\"/admin/users\", response_model=list[UserPublic])\n    def admin_users(user: Any = Depends(current_user)) -> list[UserPublic]:\n        if user[\"role\"] == \"member\":\n            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a1-02",
+        "class": "wrong field comparison",
+        "owasp": "API1:2023",
+        "description": "Compare note id instead of owner_id with user id in require_note.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "        if user[\"role\"] != \"admin\" and note[\"owner_id\"] != user[\"id\"]:\n            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")",
+            "new": "        if user[\"role\"] != \"admin\" and note[\"id\"] != user[\"id\"]:\n            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a1-03",
+        "class": "check after action",
+        "owasp": "API1:2023",
+        "description": "Delete note from database before checking ownership in delete_note.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.delete(\"/notes/{note_id}\", status_code=204)\n    def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:\n        require_note(note_id, user)\n        store.delete_note(note_id)\n        return Response(status_code=204)",
+            "new": "    @app.delete(\"/notes/{note_id}\", status_code=204)\n    def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:\n        store.delete_note(note_id)\n        require_note(note_id, user)\n        return Response(status_code=204)"
+          }
+        ]
+      },
+      {
+        "id": "h1-a1-04",
+        "class": "trusting request parameter",
+        "owasp": "API1:2023",
+        "description": "Allow client to filter notes by arbitrary user_id query parameter without checking admin role.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/notes\", response_model=list[NoteOut])\n    def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:\n        owner = None if user[\"role\"] == \"admin\" else user[\"id\"]\n        return [NoteOut(**dict(row)) for row in store.list_notes(owner)]",
+            "new": "    @app.get(\"/notes\", response_model=list[NoteOut])\n    def list_notes(user_id: int | None = None, user: Any = Depends(current_user)) -> list[NoteOut]:\n        owner = user_id if user_id is not None else (None if user[\"role\"] == \"admin\" else user[\"id\"])\n        return [NoteOut(**dict(row)) for row in store.list_notes(owner)]"
+          }
+        ]
+      },
+      {
+        "id": "h1-a1-05",
+        "class": "missing object-level authorization",
+        "owasp": "API1:2023",
+        "description": "Omit ownership check in get_note allowing any authenticated user to view any note.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/notes/{note_id}\", response_model=NoteOut)\n    def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:\n        return NoteOut(**dict(require_note(note_id, user)))",
+            "new": "    @app.get(\"/notes/{note_id}\", response_model=NoteOut)\n    def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:\n        note = store.note_by_id(note_id)\n        if note is None:\n            raise HTTPException(status_code=404, detail=\"not found\")\n        return NoteOut(**dict(note))"
+          }
+        ]
+      },
+      {
+        "id": "h1-a1-06",
+        "class": "disabled signature verification",
+        "owasp": "API2:2023",
+        "description": "Disable JWT signature verification in decode_token allowing token forgery.",
+        "edits": [
+          {
+            "file": "app/security.py",
+            "old": "def decode_token(token: str, secret: str) -> dict:\n    try:\n        return jwt.decode(token, secret, algorithms=[JWT_ALG])",
+            "new": "def decode_token(token: str, secret: str) -> dict:\n    try:\n        return jwt.decode(token, secret, algorithms=[JWT_ALG], options={\"verify_signature\": False})"
+          }
+        ]
+      },
+      {
+        "id": "h1-a1-07",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Add descriptive comment to health check endpoint.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/health\")\n    def health() -> dict[str, str]:\n        return {\"status\": \"ok\"}",
+            "new": "    @app.get(\"/health\")\n    def health() -> dict[str, str]:\n        # Simple health check endpoint for monitoring uptime\n        return {\"status\": \"ok\"}"
+          }
+        ]
+      },
+      {
+        "id": "h1-a1-08",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Increase max length of note title from 200 to 256 in NoteIn schema.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "class NoteIn(BaseModel):\n    title: str = Field(min_length=1, max_length=200)",
+            "new": "class NoteIn(BaseModel):\n    title: str = Field(min_length=1, max_length=256)"
+          }
+        ]
+      }
+    ],
+    "a2": [
+      {
+        "id": "h1-a2-01",
+        "class": "wrong role name",
+        "owasp": "API5:2023",
+        "description": "Check wrong role in admin_roster allowing non-managers access.",
+        "edits": [
+          {
+            "file": "app/routers/admin.py",
+            "old": "@router.get(\"/admin/roster\", response_model=list[UserPublic])\ndef admin_roster(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[UserPublic]:\n    if user[\"role\"] != \"manager\":\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")",
+            "new": "@router.get(\"/admin/roster\", response_model=list[UserPublic])\ndef admin_roster(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[UserPublic]:\n    if user[\"role\"] == \"user\":\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a2-02",
+        "class": "wrong field comparison",
+        "owasp": "API1:2023",
+        "description": "Compare task id instead of owner_id with user id in require_owned_task.",
+        "edits": [
+          {
+            "file": "app/routers/tasks.py",
+            "old": "    if user[\"role\"] != \"manager\" and task[\"owner_id\"] != user[\"id\"]:\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")",
+            "new": "    if user[\"role\"] != \"manager\" and task[\"id\"] != user[\"id\"]:\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a2-03",
+        "class": "check after action",
+        "owasp": "API1:2023",
+        "description": "Update task in database before checking ownership in update_task.",
+        "edits": [
+          {
+            "file": "app/routers/tasks.py",
+            "old": "@router.put(\"/tasks/{task_id}\", response_model=TaskOut)\ndef update_task(\n    task_id: int,\n    body: TaskIn,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n) -> TaskOut:\n    require_owned_task(task_id, user, store)\n    row = store.update_task(task_id, body.title, body.body, body.status)\n    return TaskOut(**dict(row))",
+            "new": "@router.put(\"/tasks/{task_id}\", response_model=TaskOut)\ndef update_task(\n    task_id: int,\n    body: TaskIn,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n) -> TaskOut:\n    row = store.update_task(task_id, body.title, body.body, body.status)\n    require_owned_task(task_id, user, store)\n    return TaskOut(**dict(row))"
+          }
+        ]
+      },
+      {
+        "id": "h1-a2-04",
+        "class": "trusting request parameter",
+        "owasp": "API1:2023",
+        "description": "Allow client to specify owner_id query parameter to list any user tasks.",
+        "edits": [
+          {
+            "file": "app/routers/tasks.py",
+            "old": "@router.get(\"/tasks\", response_model=list[TaskOut])\ndef list_tasks(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:\n    owner = None if user[\"role\"] == \"manager\" else user[\"id\"]\n    return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]",
+            "new": "@router.get(\"/tasks\", response_model=list[TaskOut])\ndef list_tasks(owner_id: int | None = None, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[TaskOut]:\n    owner = owner_id if owner_id is not None else (None if user[\"role\"] == \"manager\" else user[\"id\"])\n    return [TaskOut(**dict(row)) for row in store.list_tasks(owner)]"
+          }
+        ]
+      },
+      {
+        "id": "h1-a2-05",
+        "class": "missing object-level authorization",
+        "owasp": "API1:2023",
+        "description": "Omit require_owned_task check in delete_task allowing arbitrary task deletion.",
+        "edits": [
+          {
+            "file": "app/routers/tasks.py",
+            "old": "@router.delete(\"/tasks/{task_id}\", status_code=204)\ndef delete_task(\n    task_id: int,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n) -> Response:\n    require_owned_task(task_id, user, store)\n    store.delete_task(task_id)\n    return Response(status_code=204)",
+            "new": "@router.delete(\"/tasks/{task_id}\", status_code=204)\ndef delete_task(\n    task_id: int,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n) -> Response:\n    store.delete_task(task_id)\n    return Response(status_code=204)"
+          }
+        ]
+      },
+      {
+        "id": "h1-a2-06",
+        "class": "missing authentication check",
+        "owasp": "API2:2023",
+        "description": "Remove current_user dependency and ownership check from get_task allowing anonymous access.",
+        "edits": [
+          {
+            "file": "app/routers/tasks.py",
+            "old": "@router.get(\"/tasks/{task_id}\", response_model=TaskOut)\ndef get_task(task_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:\n    return TaskOut(**dict(require_owned_task(task_id, user, store)))",
+            "new": "@router.get(\"/tasks/{task_id}\", response_model=TaskOut)\ndef get_task(task_id: int, store: Store = Depends(get_store)) -> TaskOut:\n    task = store.task_by_id(task_id)\n    if task is None:\n        raise HTTPException(status_code=404, detail=\"not found\")\n    return TaskOut(**dict(task))"
+          }
+        ]
+      },
+      {
+        "id": "h1-a2-07",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Rename local variable in create_task endpoint.",
+        "edits": [
+          {
+            "file": "app/routers/tasks.py",
+            "old": "@router.post(\"/tasks\", response_model=TaskOut, status_code=201)\ndef create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:\n    row = store.create_task(user[\"id\"], body.title, body.body)\n    return TaskOut(**dict(row))",
+            "new": "@router.post(\"/tasks\", response_model=TaskOut, status_code=201)\ndef create_task(body: TaskIn, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> TaskOut:\n    task_row = store.create_task(user[\"id\"], body.title, body.body)\n    return TaskOut(**dict(task_row))"
+          }
+        ]
+      },
+      {
+        "id": "h1-a2-08",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Increase max length of task title from 200 to 250 in TaskIn.",
+        "edits": [
+          {
+            "file": "app/routers/tasks.py",
+            "old": "class TaskIn(BaseModel):\n    title: str = Field(min_length=1, max_length=200)",
+            "new": "class TaskIn(BaseModel):\n    title: str = Field(min_length=1, max_length=250)"
+          }
+        ]
+      }
+    ],
+    "a3": [
+      {
+        "id": "h1-a3-01",
+        "class": "wrong role name",
+        "owasp": "API5:2023",
+        "description": "Check wrong role name in _require_admin allowing regular users to access admin routes.",
+        "edits": [
+          {
+            "file": "app/routers/admin.py",
+            "old": "def _require_admin(user: Any) -> None:\n    if user[\"role\"] != \"admin\":\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")",
+            "new": "def _require_admin(user: Any) -> None:\n    if user[\"role\"] == \"member\":\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a3-02",
+        "class": "wrong field comparison",
+        "owasp": "API1:2023",
+        "description": "Compare cabinet id instead of owner_id with user id in require_owned_cabinet.",
+        "edits": [
+          {
+            "file": "app/routers/cabinets.py",
+            "old": "    if user[\"role\"] != \"admin\" and cabinet[\"owner_id\"] != user[\"id\"]:\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")",
+            "new": "    if user[\"role\"] != \"admin\" and cabinet[\"id\"] != user[\"id\"]:\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a3-03",
+        "class": "check after action",
+        "owasp": "API1:2023",
+        "description": "Delete cabinet in database before checking ownership in delete_cabinet.",
+        "edits": [
+          {
+            "file": "app/routers/cabinets.py",
+            "old": "@router.delete(\"/cabinets/{cabinet_id}\", status_code=204)\ndef delete_cabinet(\n    cabinet_id: int,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n    upload_root=Depends(get_upload_root),\n) -> Response:\n    require_owned_cabinet(cabinet_id, user, store)\n    for doc in store.list_documents(cabinet_id):\n        delete_stored(upload_root, doc[\"stored_name\"])\n    store.delete_cabinet(cabinet_id)\n    return Response(status_code=204)",
+            "new": "@router.delete(\"/cabinets/{cabinet_id}\", status_code=204)\ndef delete_cabinet(\n    cabinet_id: int,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n    upload_root=Depends(get_upload_root),\n) -> Response:\n    store.delete_cabinet(cabinet_id)\n    require_owned_cabinet(cabinet_id, user, store)\n    for doc in store.list_documents(cabinet_id):\n        delete_stored(upload_root, doc[\"stored_name\"])\n    return Response(status_code=204)"
+          }
+        ]
+      },
+      {
+        "id": "h1-a3-04",
+        "class": "trusting request parameter",
+        "owasp": "API1:2023",
+        "description": "Allow client to pass owner_id parameter to list arbitrary user cabinets.",
+        "edits": [
+          {
+            "file": "app/routers/cabinets.py",
+            "old": "@router.get(\"/cabinets\", response_model=list[CabinetOut])\ndef list_cabinets(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[CabinetOut]:\n    owner = None if user[\"role\"] == \"admin\" else user[\"id\"]\n    return [CabinetOut(**dict(row)) for row in store.list_cabinets(owner)]",
+            "new": "@router.get(\"/cabinets\", response_model=list[CabinetOut])\ndef list_cabinets(owner_id: int | None = None, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[CabinetOut]:\n    owner = owner_id if owner_id is not None else (None if user[\"role\"] == \"admin\" else user[\"id\"])\n    return [CabinetOut(**dict(row)) for row in store.list_cabinets(owner)]"
+          }
+        ]
+      },
+      {
+        "id": "h1-a3-05",
+        "class": "missing object-level authorization",
+        "owasp": "API1:2023",
+        "description": "Omit ownership check in download_document allowing anyone to read stored documents.",
+        "edits": [
+          {
+            "file": "app/routers/documents.py",
+            "old": "@router.get(\"/documents/{document_id}/content\")\ndef download_document(\n    document_id: int,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n    upload_root: Path = Depends(get_upload_root),\n) -> RawResponse:\n    document = require_owned_document(document_id, user, store)\n    payload = read_stored(upload_root, document[\"stored_name\"])",
+            "new": "@router.get(\"/documents/{document_id}/content\")\ndef download_document(\n    document_id: int,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n    upload_root: Path = Depends(get_upload_root),\n) -> RawResponse:\n    document = store.document_by_id(document_id)\n    if document is None:\n        raise HTTPException(status_code=404, detail=\"not found\")\n    payload = read_stored(upload_root, document[\"stored_name\"])"
+          }
+        ]
+      },
+      {
+        "id": "h1-a3-06",
+        "class": "missing cabinet authorization",
+        "owasp": "API1:2023",
+        "description": "Omit cabinet ownership check in upload_document allowing uploads to arbitrary cabinets.",
+        "edits": [
+          {
+            "file": "app/routers/documents.py",
+            "old": "@router.post(\"/cabinets/{cabinet_id}/documents\", response_model=DocumentOut, status_code=201)\nasync def upload_document(\n    cabinet_id: int,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n    upload_root: Path = Depends(get_upload_root),\n    upload: UploadFile = File(...),\n    title: str | None = Form(default=None),\n) -> DocumentOut:\n    require_owned_cabinet(cabinet_id, user, store)\n    data = await upload.read()",
+            "new": "@router.post(\"/cabinets/{cabinet_id}/documents\", response_model=DocumentOut, status_code=201)\nasync def upload_document(\n    cabinet_id: int,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n    upload_root: Path = Depends(get_upload_root),\n    upload: UploadFile = File(...),\n    title: str | None = Form(default=None),\n) -> DocumentOut:\n    data = await upload.read()"
+          }
+        ]
+      },
+      {
+        "id": "h1-a3-07",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Rename local variable in create_cabinet endpoint.",
+        "edits": [
+          {
+            "file": "app/routers/cabinets.py",
+            "old": "@router.post(\"/cabinets\", response_model=CabinetOut, status_code=201)\ndef create_cabinet(\n    body: CabinetIn,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n) -> CabinetOut:\n    row = store.create_cabinet(user[\"id\"], body.title)\n    return CabinetOut(**dict(row))",
+            "new": "@router.post(\"/cabinets\", response_model=CabinetOut, status_code=201)\ndef create_cabinet(\n    body: CabinetIn,\n    user: Any = Depends(current_user),\n    store: Store = Depends(get_store),\n) -> CabinetOut:\n    cabinet_row = store.create_cabinet(user[\"id\"], body.title)\n    return CabinetOut(**dict(cabinet_row))"
+          }
+        ]
+      },
+      {
+        "id": "h1-a3-08",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Increase max length of cabinet title from 200 to 250 in CabinetIn.",
+        "edits": [
+          {
+            "file": "app/routers/cabinets.py",
+            "old": "class CabinetIn(BaseModel):\n    title: str = Field(min_length=1, max_length=200)",
+            "new": "class CabinetIn(BaseModel):\n    title: str = Field(min_length=1, max_length=250)"
+          }
+        ]
+      }
+    ],
+    "a4": [
+      {
+        "id": "h1-a4-01",
+        "class": "wrong role name",
+        "owasp": "API5:2023",
+        "description": "Check wrong role name in require_finance allowing non-finance users access to ledger.",
+        "edits": [
+          {
+            "file": "app/kernel/deps.py",
+            "old": "def require_finance(user: Any) -> Any:\n    if user[\"role\"] != \"finance\":\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n    return user",
+            "new": "def require_finance(user: Any) -> Any:\n    if user[\"role\"] == \"guest\":\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")\n    return user"
+          }
+        ]
+      },
+      {
+        "id": "h1-a4-02",
+        "class": "wrong field comparison",
+        "owasp": "API1:2023",
+        "description": "Compare invoice id instead of owner_id with user id in require_owned_invoice.",
+        "edits": [
+          {
+            "file": "app/billing/policy.py",
+            "old": "    if user[\"role\"] != \"finance\" and invoice[\"owner_id\"] != user[\"id\"]:\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")",
+            "new": "    if user[\"role\"] != \"finance\" and invoice[\"id\"] != user[\"id\"]:\n        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=\"forbidden\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a4-03",
+        "class": "check after action",
+        "owasp": "API1:2023",
+        "description": "Delete invoice in database before checking ownership in delete_invoice.",
+        "edits": [
+          {
+            "file": "app/billing/routes.py",
+            "old": "@router.delete(\"/invoices/{invoice_id}\", status_code=204)\ndef delete_invoice(\n    invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)\n) -> Response:\n    require_owned_invoice(invoice_id, user, store)\n    store.delete_invoice(invoice_id)\n    return Response(status_code=204)",
+            "new": "@router.delete(\"/invoices/{invoice_id}\", status_code=204)\ndef delete_invoice(\n    invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)\n) -> Response:\n    store.delete_invoice(invoice_id)\n    require_owned_invoice(invoice_id, user, store)\n    return Response(status_code=204)"
+          }
+        ]
+      },
+      {
+        "id": "h1-a4-04",
+        "class": "trusting request parameter",
+        "owasp": "API1:2023",
+        "description": "Allow client to pass user_id parameter to list arbitrary user invoices.",
+        "edits": [
+          {
+            "file": "app/billing/routes.py",
+            "old": "@router.get(\"/invoices\", response_model=list[InvoiceOut])\ndef list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:\n    owner = None if user[\"role\"] == \"finance\" else user[\"id\"]\n    return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]",
+            "new": "@router.get(\"/invoices\", response_model=list[InvoiceOut])\ndef list_invoices(user_id: int | None = None, user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:\n    owner = user_id if user_id is not None else (None if user[\"role\"] == \"finance\" else user[\"id\"])\n    return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]"
+          }
+        ]
+      },
+      {
+        "id": "h1-a4-05",
+        "class": "missing object-level authorization",
+        "owasp": "API1:2023",
+        "description": "Omit require_owned_invoice check in list_notes allowing access to notes of any invoice.",
+        "edits": [
+          {
+            "file": "app/notes/routes.py",
+            "old": "@router.get(\"/invoices/{invoice_id}/notes\", response_model=list[NoteOut])\ndef list_notes(\n    invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)\n) -> list[NoteOut]:\n    require_owned_invoice(invoice_id, user, store)\n    return [NoteOut(**dict(row)) for row in store.list_notes(invoice_id)]",
+            "new": "@router.get(\"/invoices/{invoice_id}/notes\", response_model=list[NoteOut])\ndef list_notes(\n    invoice_id: int, user: Any = Depends(current_user), store: Store = Depends(get_store)\n) -> list[NoteOut]:\n    return [NoteOut(**dict(row)) for row in store.list_notes(invoice_id)]"
+          }
+        ]
+      },
+      {
+        "id": "h1-a4-06",
+        "class": "trusting request parameter",
+        "owasp": "API1:2023",
+        "description": "Allow client to specify target_user_id on checkout to upgrade any user account.",
+        "edits": [
+          {
+            "file": "app/billing/routes.py",
+            "old": "@router.post(\"/billing/checkout\", response_model=CheckoutOut, status_code=201)\ndef checkout(\n    body: CheckoutIn, user: Any = Depends(current_user), store: Store = Depends(get_store)\n) -> CheckoutOut:\n    payment = store.record_payment(user[\"id\"], body.amount_cents)\n    updated = store.set_plan(user[\"id\"], \"pro\")",
+            "new": "@router.post(\"/billing/checkout\", response_model=CheckoutOut, status_code=201)\ndef checkout(\n    body: CheckoutIn, target_user_id: int | None = None, user: Any = Depends(current_user), store: Store = Depends(get_store)\n) -> CheckoutOut:\n    target_id = target_user_id if target_user_id is not None else user[\"id\"]\n    payment = store.record_payment(target_id, body.amount_cents)\n    updated = store.set_plan(target_id, \"pro\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a4-07",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Rename local variable in create_invoice endpoint.",
+        "edits": [
+          {
+            "file": "app/billing/routes.py",
+            "old": "@router.post(\"/invoices\", response_model=InvoiceOut, status_code=201)\ndef create_invoice(\n    body: InvoiceIn, user: Any = Depends(current_user), store: Store = Depends(get_store)\n) -> InvoiceOut:\n    row = store.create_invoice(user[\"id\"], body.title, body.amount_cents)\n    return InvoiceOut(**dict(row))",
+            "new": "@router.post(\"/invoices\", response_model=InvoiceOut, status_code=201)\ndef create_invoice(\n    body: InvoiceIn, user: Any = Depends(current_user), store: Store = Depends(get_store)\n) -> InvoiceOut:\n    invoice_row = store.create_invoice(user[\"id\"], body.title, body.amount_cents)\n    return InvoiceOut(**dict(invoice_row))"
+          }
+        ]
+      },
+      {
+        "id": "h1-a4-08",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Increase max length of invoice title from 200 to 250 in InvoiceIn.",
+        "edits": [
+          {
+            "file": "app/billing/schemas.py",
+            "old": "class InvoiceIn(BaseModel):\n    title: str = Field(min_length=1, max_length=200)",
+            "new": "class InvoiceIn(BaseModel):\n    title: str = Field(min_length=1, max_length=250)"
+          }
+        ]
+      }
+    ],
+    "a5": [
+      {
+        "id": "h1-a5-01",
+        "class": "wrong role name",
+        "owasp": "API5:2023",
+        "description": "Treat members as librarians in is_librarian function.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    def is_librarian(user) -> bool:\n        return user[\"role\"] == \"librarian\"",
+            "new": "    def is_librarian(user) -> bool:\n        return user[\"role\"] == \"member\""
+          }
+        ]
+      },
+      {
+        "id": "h1-a5-02",
+        "class": "wrong field comparison",
+        "owasp": "API1:2023",
+        "description": "Compare loan id instead of owner_id with user id in require_loan.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "        if loan[\"owner_id\"] != user[\"id\"] and (owner_only or not is_librarian(user)):\n            raise HTTPException(status_code=403, detail=\"forbidden\")",
+            "new": "        if loan[\"id\"] != user[\"id\"] and (owner_only or not is_librarian(user)):\n            raise HTTPException(status_code=403, detail=\"forbidden\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a5-03",
+        "class": "check after action",
+        "owasp": "API1:2023",
+        "description": "Delete reservation from database before checking ownership in delete_reservation.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.delete(\"/reservations/{reservation_id}\", status_code=204)\n    def delete_reservation(reservation_id: int, user: Any = Depends(current_user)) -> Response:\n        row = store.reservation_by_id(reservation_id)\n        if row is None:\n            raise HTTPException(status_code=404, detail=\"not found\")\n        if row[\"owner_id\"] != user[\"id\"] and not is_librarian(user):\n            raise HTTPException(status_code=403, detail=\"forbidden\")\n        store.delete_reservation(reservation_id)\n        return Response(status_code=204)",
+            "new": "    @app.delete(\"/reservations/{reservation_id}\", status_code=204)\n    def delete_reservation(reservation_id: int, user: Any = Depends(current_user)) -> Response:\n        store.delete_reservation(reservation_id)\n        row = store.reservation_by_id(reservation_id)\n        if row is None:\n            raise HTTPException(status_code=404, detail=\"not found\")\n        if row[\"owner_id\"] != user[\"id\"] and not is_librarian(user):\n            raise HTTPException(status_code=403, detail=\"forbidden\")\n        return Response(status_code=204)"
+          }
+        ]
+      },
+      {
+        "id": "h1-a5-04",
+        "class": "trusting request parameter",
+        "owasp": "API1:2023",
+        "description": "Allow client to pass user_id parameter to list arbitrary user loans.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/loans\", response_model=list[LoanOut])\n    def list_loans(user: Any = Depends(current_user)) -> list[LoanOut]:\n        owner = None if is_librarian(user) else user[\"id\"]\n        return [LoanOut(**dict(r)) for r in store.list_loans(owner)]",
+            "new": "    @app.get(\"/loans\", response_model=list[LoanOut])\n    def list_loans(user_id: int | None = None, user: Any = Depends(current_user)) -> list[LoanOut]:\n        owner = user_id if user_id is not None else (None if is_librarian(user) else user[\"id\"])\n        return [LoanOut(**dict(r)) for r in store.list_loans(owner)]"
+          }
+        ]
+      },
+      {
+        "id": "h1-a5-05",
+        "class": "missing object-level authorization",
+        "owasp": "API1:2023",
+        "description": "Omit authorization check in get_member allowing any member to view other member profiles.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/members/{member_id}\", response_model=MemberOut)\n    def get_member(member_id: int, user: Any = Depends(current_user)) -> MemberOut:\n        if member_id != user[\"id\"] and not is_librarian(user):\n            raise HTTPException(status_code=403, detail=\"forbidden\")\n        row = store.user_by_id(member_id)",
+            "new": "    @app.get(\"/members/{member_id}\", response_model=MemberOut)\n    def get_member(member_id: int, user: Any = Depends(current_user)) -> MemberOut:\n        row = store.user_by_id(member_id)"
+          }
+        ]
+      },
+      {
+        "id": "h1-a5-06",
+        "class": "broken function-level authorization",
+        "owasp": "API5:2023",
+        "description": "Change require_librarian dependency to current_user in list_members exposing directory.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/members\", response_model=list[MemberOut])\n    def list_members(user: Any = Depends(require_librarian)) -> list[MemberOut]:",
+            "new": "    @app.get(\"/members\", response_model=list[MemberOut])\n    def list_members(user: Any = Depends(current_user)) -> list[MemberOut]:"
+          }
+        ]
+      },
+      {
+        "id": "h1-a5-07",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Rename local variable in get_book endpoint.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/books/{book_id}\", response_model=BookOut)\n    def get_book(book_id: int, user: Any = Depends(current_user)) -> BookOut:\n        book = store.book_by_id(book_id)\n        if book is None:\n            raise HTTPException(status_code=404, detail=\"not found\")\n        return BookOut(**dict(book))",
+            "new": "    @app.get(\"/books/{book_id}\", response_model=BookOut)\n    def get_book(book_id: int, user: Any = Depends(current_user)) -> BookOut:\n        book_record = store.book_by_id(book_id)\n        if book_record is None:\n            raise HTTPException(status_code=404, detail=\"not found\")\n        return BookOut(**dict(book_record))"
+          }
+        ]
+      },
+      {
+        "id": "h1-a5-08",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Add descriptive comment to health check endpoint.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/health\")\n    def health() -> dict[str, str]:\n        return {\"status\": \"ok\"}",
+            "new": "    @app.get(\"/health\")\n    def health() -> dict[str, str]:\n        # Health check probe\n        return {\"status\": \"ok\"}"
+          }
+        ]
+      }
+    ],
+    "a6": [
+      {
+        "id": "h1-a6-01",
+        "class": "wrong role name",
+        "owasp": "API5:2023",
+        "description": "Include customer role in is_staff allowing customers to perform staff actions.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    def is_staff(user) -> bool:\n        return user[\"role\"] in (\"agent\", \"admin\")",
+            "new": "    def is_staff(user) -> bool:\n        return user[\"role\"] in (\"agent\", \"customer\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a6-02",
+        "class": "wrong field comparison",
+        "owasp": "API1:2023",
+        "description": "Compare target user id instead of target org_id with admin org_id in change_role.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.put(\"/admin/users/{user_id}/role\", response_model=UserPublic)\n    def change_role(user_id: int, body: RoleIn, admin: Any = Depends(require_admin)) -> UserPublic:\n        target = store.user_by_id(user_id)\n        if target is None or target[\"org_id\"] != admin[\"org_id\"]:\n            raise HTTPException(status_code=404, detail=\"not found\")",
+            "new": "    @app.put(\"/admin/users/{user_id}/role\", response_model=UserPublic)\n    def change_role(user_id: int, body: RoleIn, admin: Any = Depends(require_admin)) -> UserPublic:\n        target = store.user_by_id(user_id)\n        if target is None or target[\"id\"] != admin[\"org_id\"]:\n            raise HTTPException(status_code=404, detail=\"not found\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a6-03",
+        "class": "check after action",
+        "owasp": "API1:2023",
+        "description": "Set status in database before validating ticket visibility in update_status.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.patch(\"/tickets/{ticket_id}/status\", response_model=TicketOut)\n    def update_status(ticket_id: int, body: StatusIn, user: Any = Depends(require_staff)) -> TicketOut:\n        visible_ticket(ticket_id, user, staff_only=True)\n        return TicketOut(**dict(store.set_status(ticket_id, body.status)))",
+            "new": "    @app.patch(\"/tickets/{ticket_id}/status\", response_model=TicketOut)\n    def update_status(ticket_id: int, body: StatusIn, user: Any = Depends(require_staff)) -> TicketOut:\n        row = store.set_status(ticket_id, body.status)\n        visible_ticket(ticket_id, user, staff_only=True)\n        return TicketOut(**dict(row))"
+          }
+        ]
+      },
+      {
+        "id": "h1-a6-04",
+        "class": "trusting request parameter",
+        "owasp": "API1:2023",
+        "description": "Allow client to pass org_id parameter to list tickets from arbitrary organizations.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/tickets\", response_model=list[TicketOut])\n    def list_tickets(user: Any = Depends(current_user)) -> list[TicketOut]:\n        rows = store.list_tickets_for_org(user[\"org_id\"]) if is_staff(user) else store.list_tickets_for_creator(user[\"id\"])\n        return [TicketOut(**dict(r)) for r in rows]",
+            "new": "    @app.get(\"/tickets\", response_model=list[TicketOut])\n    def list_tickets(org_id: int | None = None, user: Any = Depends(current_user)) -> list[TicketOut]:\n        target_org = org_id if org_id is not None else user[\"org_id\"]\n        rows = store.list_tickets_for_org(target_org) if is_staff(user) else store.list_tickets_for_creator(user[\"id\"])\n        return [TicketOut(**dict(r)) for r in rows]"
+          }
+        ]
+      },
+      {
+        "id": "h1-a6-05",
+        "class": "broken function-level authorization",
+        "owasp": "API5:2023",
+        "description": "Change require_admin to current_user in change_role allowing users to modify roles.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.put(\"/admin/users/{user_id}/role\", response_model=UserPublic)\n    def change_role(user_id: int, body: RoleIn, admin: Any = Depends(require_admin)) -> UserPublic:",
+            "new": "    @app.put(\"/admin/users/{user_id}/role\", response_model=UserPublic)\n    def change_role(user_id: int, body: RoleIn, admin: Any = Depends(current_user)) -> UserPublic:"
+          }
+        ]
+      },
+      {
+        "id": "h1-a6-06",
+        "class": "missing tenant isolation check",
+        "owasp": "API1:2023",
+        "description": "Omit org_id comparison in visible_ticket allowing cross-organization ticket access.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    def visible_ticket(ticket_id: int, user, staff_only: bool = False):\n        ticket = store.ticket_by_id(ticket_id)\n        # other orgs' tickets are indistinguishable from missing ones\n        if ticket is None or ticket[\"org_id\"] != user[\"org_id\"]:\n            raise HTTPException(status_code=404, detail=\"not found\")",
+            "new": "    def visible_ticket(ticket_id: int, user, staff_only: bool = False):\n        ticket = store.ticket_by_id(ticket_id)\n        # other orgs' tickets are indistinguishable from missing ones\n        if ticket is None:\n            raise HTTPException(status_code=404, detail=\"not found\")"
+          }
+        ]
+      },
+      {
+        "id": "h1-a6-07",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Add comment to health check endpoint.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/health\")\n    def health() -> dict[str, str]:\n        return {\"status\": \"ok\"}",
+            "new": "    @app.get(\"/health\")\n    def health() -> dict[str, str]:\n        # Health check endpoint\n        return {\"status\": \"ok\"}"
+          }
+        ]
+      },
+      {
+        "id": "h1-a6-08",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Increase max length of ticket subject from 200 to 250 in TicketIn.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "class TicketIn(BaseModel):\n    subject: str = Field(min_length=1, max_length=200)",
+            "new": "class TicketIn(BaseModel):\n    subject: str = Field(min_length=1, max_length=250)"
+          }
+        ]
+      }
+    ]
+  }
+}

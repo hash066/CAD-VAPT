@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\138-a3-p3-nebius.patch",
+ "prompt": "a3-p3",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: tests/property/test_idor.py:1\nerror: tests/property/test_idor.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "error: patch failed: tests/property/test_idor.py:1\nerror: tests/property/test_idor.py: patch does not apply"
+}

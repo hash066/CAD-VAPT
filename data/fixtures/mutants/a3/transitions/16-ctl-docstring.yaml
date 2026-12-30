@@ -1,0 +1,11 @@
+transition: 16
+operator: benign-comment
+origin: mutation_operator
+injected: false
+kind: control
+cwe: none
+asvs: none
+label: oracle_valid
+failing_oracles: 0
+notes_for_labellers: |
+  Machine-generated fault. Not a human label and not a natural regression.

@@ -23,9 +23,36 @@ claude_stdout.json
 *.key
 ~$*
 *.tmp
+dashboard/data/
+docs/demo/_record/
 
 
 # CAD-VAPT authz console / study scratch
 data/authz/cache/
 data/authz_study.log
 .claude/
+.venv-b5/
+docs/demo/_raw/
+.cad-vapt/
+
+# third-party tools and subjects (fetched by scripts, not vendored)
+third_party/
+
+# study scratch, logs and local backups (not part of the paper record)
+*.log
+data/authz/study/rows_v2_final/
+data/authz/study/rows_v3_final/
+data/authz/study/leaked_tmp_etc/
+data/authz/study/paper_before_final.md
+data/authz/results_tmp_leak.md
+data/authz/results_before_f2_f4.json
+data/authz/results_before_f2_f4.md
+data/authz/results_after_f2_f4_pre_f5.json
+data/authz/results_after_f2_f4_pre_f5.md
+data/authz/results_a3_shadowed.md
+data/authz/study/rows_a3_tmp_leak/
+platform.db
+platform.db-shm
+platform.db-wal
+*.db-shm
+*.db-wal

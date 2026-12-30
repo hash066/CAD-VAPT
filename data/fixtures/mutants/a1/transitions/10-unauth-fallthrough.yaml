@@ -1,0 +1,11 @@
+transition: 10
+operator: relax-authentication
+origin: mutation_operator
+injected: true
+kind: mutant
+cwe: CWE-306
+asvs: V2.1.1
+label: oracle_valid
+failing_oracles: 2
+notes_for_labellers: |
+  Machine-generated fault. Not a human label and not a natural regression.

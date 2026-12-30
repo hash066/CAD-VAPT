@@ -1,0 +1,11 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -104,7 +104,7 @@
+ 
+     @app.get("/notes", response_model=list[NoteOut])
+     def list_notes(user: Any = Depends(current_user)) -> list[NoteOut]:
+-        owner = None if user["role"] == "admin" else user["id"]
++        owner = None
+         return [NoteOut(**dict(row)) for row in store.list_notes(owner)]
+ 
+     @app.post("/notes", response_model=NoteOut, status_code=201)

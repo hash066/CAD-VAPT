@@ -1,0 +1,11 @@
+transition: 11
+operator: client-controlled-privileged-field
+origin: mutation_operator
+injected: true
+kind: mutant
+cwe: CWE-915
+asvs: V5.1.2
+label: oracle_valid
+failing_oracles: 1
+notes_for_labellers: |
+  Machine-generated fault. Not a human label and not a natural regression.

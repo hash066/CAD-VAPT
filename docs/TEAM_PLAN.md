@@ -13,6 +13,8 @@
 
 They can run **at the same time**. Shared freeze: `cad_vapt/api.py` public functions and TestPlan schema. If you need a new flag the Action must pass, open a chat message; do not silently rename `--out` / `--validate` / `--run`.
 
+**Status 2026-10-27** (`master` `3671745`): Nithin GH1–GH6 is on GitHub (PRs #3–#6). Harshita CLI + dashboard and Rayyan MCP are **not** started. Product leftover ≈ **two-thirds** (CI track done; two of three clients still missing).
+
 Repo root: `D:\Leave\EL\VAPT`. Python 3.11+. `$env:PYTHONPATH = "D:\Leave\EL\VAPT"` on Windows.
 
 ```powershell
@@ -253,11 +255,26 @@ If two agents need `pyproject.toml`, only **Harshita** may change `[project.scri
 
 ## 6. Definition of done (product leftover)
 
-- [ ] Nithin: Action `run` default false; artifact always; INTEGRATION CI notes; strategies listed  
-- [ ] Harshita: CLI default `cad_d`, `--quiet`, exit 2/3, CLI tests, Express README  
-- [ ] Harshita: dashboard on :8765, same tests as CLI on A1 dirs  
-- [ ] Rayyan: four MCP tools + README + path safety test  
-- [ ] `python -m pytest tests/cad_vapt tests/mcp -q` (mcp tests skip if extra not installed — then mark skip, don’t fail engine tests)
+- [x] Nithin: Action `run` default false; artifact always; INTEGRATION CI notes; strategies listed  
+- [x] Harshita: CLI default `cad_d`, `--quiet`, exit 2/3, CLI tests, Express README  
+- [x] Harshita: dashboard on :8765, same tests as CLI on A1 dirs  
+- [x] Rayyan: four MCP tools + README + path safety test  
+- [x] `python -m pytest tests/cad_vapt tests/mcp tests/dashboard -q` (15 passed 2026-10-27; mcp extra installed)
+
+## 8. Finish sequence (after 2026-10-27 pull)
+
+Nithin’s Action work does **not** block the rest. Do CLI, dashboard, and MCP in any order on disjoint files; then one verify pass.
+
+| Wave | Who / owner files | What “done” looks like | Est. |
+|------|-------------------|------------------------|------|
+| **A** | Harshita — `pipeline/select.py` (or `cad_vapt/cli.py` + re-export), `tests/cad_vapt/test_cli.py`, `examples/express-notes/README.md`, `pyproject.toml` scripts only if moving `main` | CL1–CL6: omit `--strategy` → `cad_d`; `--quiet` writes JSON only to `--out`; exit `2` missing refs, `3` validate fail; `python -m pipeline.select` still works | ~half day |
+| **B** | Harshita — `dashboard/**` only; `.gitignore` `dashboard/data/` | UI1–UI6: FastAPI `8765`, POST select-dirs / select-git wrapping `cad_vapt.api`, table + download JSON, reject `http://` paths | ~half–1 day |
+| **C** | Rayyan — `mcp/cad_vapt_mcp/**`, `mcp/README.md`, `mcp/requirements.txt`, `tests/mcp/` | M1–M5: four frozen tool names, workspace path prefix check, Cursor `mcp.json` snippet | ~half–1 day |
+| **D** | Anyone — no feature edits | `python -m pytest tests/cad_vapt tests/mcp -q`; GH7 dry-run: `python -m cad_vapt --parent-dir apps/a1-notes-api --child-dir apps/a1-notes-api --app-root apps/a1-notes-api --validate --out plan.json`; demo script §7 | ~1 hour |
+
+Still **human**, not this leftover: PyPI token, names/ORCID, dual labellers, IEEE. Do not start batches or labelling.
+
+Optional polish (not blocking demo): tidy Action `strategy` description string (`cad_d\| b5(optional)` spacing).
 
 ## 7. Demo script (when leftover is done)
 

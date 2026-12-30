@@ -1,0 +1,11 @@
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -30,7 +30,7 @@
+     task = store.task_by_id(task_id)
+     if task is None:
+         raise HTTPException(status_code=404, detail="not found")
+-    if user["role"] != "manager" and task["owner_id"] != user["id"]:
++    if user["role"] != "manager" and task["owner_id"] == user["id"]:
+         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return task
+ 

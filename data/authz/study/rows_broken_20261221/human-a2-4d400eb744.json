@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "human",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "patch": "data\\fixtures\\a2\\transitions\\01-idor.patch",
+ "label": "NATURAL_REGRESSION",
+ "category": "authz",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 0.0
+}

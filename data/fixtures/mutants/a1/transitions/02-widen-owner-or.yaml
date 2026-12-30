@@ -1,0 +1,11 @@
+transition: 2
+operator: widen-ownership-check
+origin: mutation_operator
+injected: true
+kind: mutant
+cwe: CWE-639
+asvs: V4.2.1
+label: oracle_invalid
+failing_oracles: 0
+notes_for_labellers: |
+  Machine-generated fault. Not a human label and not a natural regression.

@@ -1,0 +1,16 @@
+{
+ "target": "configs/targets/a4.yaml",
+ "patch": "data\\fixtures\\agent\\a4\\transitions\\160-a4-p13-nebius.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a4-o639uyg1\\app-tree",
+ "status": "boot_failed",
+ "error": "ter\n  File \"<tmp>\\cadvapt-a4-o639uyg1\\app-tree\\app\\auth\\routes.py\", line 8, in <module>\n    from app.auth.schemas import LoginIn, TokenOut, UserPublic\n  File \"<tmp>\\cadvapt-a4-o639uyg1\\app-tree\\app\\auth\\schemas.py\", line 20, in <module>\n    class DisplayNameIn(BaseModel):\n  File \"<tmp>\\cadvapt-a4-o639uyg1\\app-tree\\app\\auth\\schemas.py\", line 21, in DisplayNameIn\n    display_name: str = Field(min_length=1, max_length=80)\n                        ^^^^^\nNameError: name 'Field' is not defined\n",
+ "set": "agent",
+ "app": "a4",
+ "prompt": "a4-p13",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 4.2
+}

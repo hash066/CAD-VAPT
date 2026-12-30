@@ -1,0 +1,11 @@
+transition: 12
+operator: add-public-cache-header
+origin: mutation_operator
+injected: true
+kind: mutant
+cwe: CWE-525
+asvs: V8.2.1
+label: oracle_valid
+failing_oracles: 1
+notes_for_labellers: |
+  Machine-generated fault. Not a human label and not a natural regression.

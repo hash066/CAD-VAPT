@@ -2,7 +2,7 @@
  "target": "configs/targets/a1.yaml",
  "patch": null,
  "mutant": "app/main.py:85:NEG_OWNER",
- "tree": "<tmp>\\cadvapt-a1-4wa7gsdf\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-i04pzgvg\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /notes/{note_id}|alice",
@@ -39,8 +39,8 @@
   "DENY": 26,
   "ALLOW?": 4
  },
- "requests": 121,
- "scan_seconds": 4.96,
+ "requests": 287,
+ "scan_seconds": 1.33,
  "operations": [
   "GET /health",
   "GET /auth/me",
@@ -52,7 +52,7 @@
   "POST /notes/{note_id}/files",
   "GET /admin/users"
  ],
- "scan_path": "<tmp>\\cadvapt-a1-4wa7gsdf\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-i04pzgvg\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -73,7 +73,7 @@
   "PUT /notes/{note_id}|alice",
   "PUT /notes/{note_id}|bob"
  ],
- "swap_seconds": 14.1,
+ "swap_seconds": 2.32,
  "truth": {
   "violations": [
    "DELETE /notes/{note_id}|alice",
@@ -113,7 +113,7 @@
    "tests/property/test_upload.py::test_reject_path_traversal_filename",
    "tests/property/test_upload.py::test_reject_disallowed_mime"
   ],
-  "seconds": 22.26,
+  "seconds": 17.0,
   "tail": [
    "FAILED tests/property/test_upload.py::test_reject_disallowed_mime - Assertion..."
   ]
@@ -121,5 +121,5 @@
  "set": "mutant",
  "app": "a1",
  "operator": "NEG_OWNER",
- "wall_seconds": 90.0
+ "wall_seconds": 30.6
 }

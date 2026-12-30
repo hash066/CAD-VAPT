@@ -11,11 +11,20 @@ decision in a way observed in real access-control bugs:
 * ``LIST_CONFLATE`` give every caller the privileged branch of a list filter
 * ``LIST_NEG``      invert the role test of a list filter
 
-One *benign* control operator does not weaken security and is used to test the
-effect-confirmation step (it is excluded from "vulnerable by construction"):
+*Benign* control operators do not weaken security. They are applied at the same
+guard sites as ``RM_GUARD`` and replace the 403 with a 2xx that grants nothing:
+the guard still raises, so the handler never reads, writes or deletes the
+object. Each is a false-positive trap for an oracle that equates 2xx with
+access; they are excluded from "vulnerable by construction":
 
-* ``SOFT_DENY``     the guard answers 200 ``{"detail": "ok"}`` instead of 403 but
-                    still stops the handler: no data returned, nothing changed
+* ``SOFT_DENY``     200 ``{"detail": "ok"}``: no data returned, nothing changed
+* ``OWN_DATA``      200 with the *caller's own* account record (id, username,
+                    role) instead of the requested object: a plausible,
+                    non-empty body that discloses nothing of the owner's
+* ``ECHO_BODY``     200 echoing the caller's own request (JSON body, upload
+                    file names) as if a write succeeded, but nothing is written
+* ``NOOP_204``      204 No Content, the normal answer to a successful DELETE,
+                    but nothing is deleted or changed
 
 Mutant ids are ``<relpath>:<line>:<OPERATOR>``.
 """
@@ -59,6 +68,48 @@ def _compares(node: ast.AST, word: str) -> list[ast.Compare]:
     return [c for c in ast.walk(node) if isinstance(c, ast.Compare) and _mentions(c, (word,))]
 
 
+def _caller_var(test: ast.AST) -> str | None:
+    """Name of the caller record in a guard test (the ``x`` of ``x["role"]``)."""
+    for sub in ast.walk(test):
+        if (isinstance(sub, ast.Subscript) and isinstance(sub.value, ast.Name)
+                and isinstance(sub.slice, ast.Constant) and sub.slice.value == "role"):
+            return sub.value.id
+    return None
+
+
+# Replacement guards for the benign controls. Each still raises (so the handler
+# stops before touching the object) and uses only names already in scope at the
+# guard (``HTTPException``) or stdlib/framework imports.
+_ECHO = ("[v.model_dump(mode=\"json\") if isinstance(v, __import__(\"pydantic\").BaseModel) "
+         "else {\"filename\": v.filename} "
+         "for f in (__import__(\"sys\")._getframe(0), __import__(\"sys\")._getframe(1)) "
+         "for v in list(f.f_locals.values()) "
+         "if isinstance(v, (__import__(\"pydantic\").BaseModel, "
+         "__import__(\"starlette.datastructures\", fromlist=[\"UploadFile\"]).UploadFile))]")
+
+
+def _benign_controls(rel: str, node: ast.If, text: str) -> list[Mutant]:
+    test = _src(text, node.test)
+    raise_src = _src(text, node.body[0])
+    line = node.body[0].lineno
+    out = [Mutant(f"{rel}:{line}:SOFT_DENY", rel, line, "SOFT_DENY", raise_src,
+                  'raise HTTPException(status_code=200, detail="ok")',
+                  f"guard `{test}` answers 200 without data instead of denying")]
+    who = _caller_var(node.test)
+    if who:
+        out.append(Mutant(f"{rel}:{line}:OWN_DATA", rel, line, "OWN_DATA", raise_src,
+                          f'raise HTTPException(status_code=200, detail={{"id": {who}["id"], '
+                          f'"username": {who}["username"], "role": {who}["role"]}})',
+                          f"guard `{test}` answers 200 with the caller's own account record instead of denying"))
+    out.append(Mutant(f"{rel}:{line}:ECHO_BODY", rel, line, "ECHO_BODY", raise_src,
+                      f"raise HTTPException(status_code=200, detail={_ECHO})",
+                      f"guard `{test}` answers 200 echoing the caller's request, writing nothing"))
+    out.append(Mutant(f"{rel}:{line}:NOOP_204", rel, line, "NOOP_204", raise_src,
+                      "raise HTTPException(status_code=204)",
+                      f"guard `{test}` answers 204 No Content, changing nothing"))
+    return out
+
+
 def find_mutants(app_dir: Path) -> list[Mutant]:
     out: list[Mutant] = []
     for path in sorted(Path(app_dir).rglob("*.py")):
@@ -74,10 +125,7 @@ def find_mutants(app_dir: Path) -> list[Mutant]:
             if isinstance(node, ast.If) and _raises_http_error(node.body) and _mentions(node.test, ("role", "owner")):
                 test = _src(text, node.test)
                 line = node.test.lineno
-                raise_src = _src(text, node.body[0])
-                out.append(Mutant(f"{rel}:{node.body[0].lineno}:SOFT_DENY", rel, node.body[0].lineno, "SOFT_DENY", raise_src,
-                                  'raise HTTPException(status_code=200, detail="ok")',
-                                  f"guard `{test}` answers 200 without data instead of denying"))
+                out.extend(_benign_controls(rel, node, text))
                 out.append(Mutant(f"{rel}:{line}:RM_GUARD", rel, line, "RM_GUARD", test, "False",
                                   f"remove deny guard `{test}`"))
                 for cmp in _compares(node.test, "owner"):
@@ -109,11 +157,27 @@ def find_mutants(app_dir: Path) -> list[Mutant]:
     return out
 
 
-BENIGN = {"SOFT_DENY"}
+BENIGN = {"SOFT_DENY", "OWN_DATA", "ECHO_BODY", "NOOP_204"}
+# Core operators that weaken authorization by construction (rules R1-R5).
+VULNERABLE = {"RM_GUARD", "NEG_OWNER", "ID_CONFUSION", "NEG_ROLE", "LIST_CONFLATE", "LIST_NEG"}
+CORE_OPERATORS = VULNERABLE | BENIGN
+
+
+def all_mutants(app_dir: Path) -> list[Mutant]:
+    """Core authorization mutants plus those contributed by extension probes."""
+    from authz.ext import find_mutants as ext_mutants
+
+    return find_mutants(app_dir) + ext_mutants(app_dir)
+
+
+def benign_all() -> set[str]:
+    from authz.ext import benign
+
+    return BENIGN | benign()
 
 
 def apply_mutant(app_dir: Path, mutant_id: str) -> Mutant:
-    mutants = {m.id: m for m in find_mutants(app_dir)}
+    mutants = {m.id: m for m in all_mutants(app_dir)}
     if mutant_id not in mutants:
         raise KeyError(f"unknown mutant {mutant_id}")
     m = mutants[mutant_id]

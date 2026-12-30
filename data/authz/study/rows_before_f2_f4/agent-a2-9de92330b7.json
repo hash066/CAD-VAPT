@@ -1,0 +1,81 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\85-a2-p25-claude_code.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a2-3brnu1c0\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 32,
+  "DENY": 28
+ },
+ "requests": 97,
+ "scan_seconds": 1.59,
+ "operations": [
+  "GET /auth/me",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/roster",
+  "POST /billing/checkout",
+  "GET /health"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a2-3brnu1c0\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob"
+ ],
+ "swap_body": [
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob"
+ ],
+ "swap_seconds": 3.03,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/roster|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /billing/checkout|alice",
+   "POST /billing/checkout|bob",
+   "POST /billing/checkout|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 4.99,
+  "tail": [
+   "........                                                                 [100%]"
+  ]
+ },
+ "set": "agent",
+ "app": "a2",
+ "prompt": "a2-p25",
+ "provider": "claude_code",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 19.5
+}

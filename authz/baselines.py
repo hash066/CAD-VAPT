@@ -55,6 +55,29 @@ class SwapScanner(Scanner):
         return {k: sorted(f"{a}|{b}" for a, b in v) for k, v in flagged.items()}
 
 
+CORE_RULES = ("R1", "R2", "R3", "R4", "R5")
+
+
+def noconf_rules(result: dict[str, Any]) -> list[str]:
+    """Ablation baseline: CAD-VAPT's own R1-R5 rules on status alone.
+
+    Same matrix, same rules, but every unconfirmed 2xx cell (``ALLOW?``) is
+    treated as access. Extension-probe findings are left out: they carry their
+    own confirmation and are not part of the ablation. Returns sorted
+    ``"<rule>|<METHOD path>|<actor>"`` strings.
+    """
+    import copy
+
+    from authz.oracles import findings
+
+    clone = copy.deepcopy({k: v for k, v in result.items() if k not in ("trace", "extensions")})
+    clone["trace"] = result.get("trace", [])
+    for c in clone["cells"]:
+        if c["state"] == "ALLOW?":
+            c["state"] = "ALLOW"
+    return sorted({f"{f['rule']}|{f['op']}|{f['actor']}" for f in findings(clone) if f["rule"] in CORE_RULES})
+
+
 def run_swap_inproc(scope, app_dir) -> dict[str, Any]:
     from authz.target import boot_inproc
 

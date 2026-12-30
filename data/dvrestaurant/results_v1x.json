@@ -1,0 +1,5656 @@
+{
+ "schema": "cad-vapt.dvr-eval/1",
+ "label": "v1x",
+ "engine": "v1",
+ "generated": "2026-12-21 08:01:59",
+ "repo_head": "843d9f4",
+ "engine_file_sha256": {
+  "authz/engine.py": "1195887359d82b7b",
+  "authz/oracles.py": "7e2247ea1b5ff9e9",
+  "authz/spec.py": "0033caa1237ef581",
+  "authz/target.py": "5f2ffb462bb18d5c",
+  "authz/ext/__init__.py": "168839c6ed1c7479"
+ },
+ "ground_truth_sha256": "165b5f8186bebeacd16cc066a0e00678cf913195746ec4f7e272f1a54f779141",
+ "dvr_commit": "d32d09972aec7830f5f1d4a5d274cac7aae7eb82",
+ "probe_modules": [
+  "exposure",
+  "massassign",
+  "inventory",
+  "authn",
+  "controls"
+ ],
+ "probe_module_sha256": {
+  "exposure": "48de9c1f7d9b760d",
+  "massassign": "54fade96141515e8",
+  "inventory": "dd6a78f016a84fc9",
+  "authn": "6b6802b9ce904254",
+  "controls": "4089301a8732e31f"
+ },
+ "ground_truth": {
+  "commit": "d32d09972aec7830f5f1d4a5d274cac7aae7eb82",
+  "flaws": [
+   {
+    "cite": "app/tests/vulns/level_0_technology_details_exposed_via_http_header.py:1-28; app/apis/healthcheck/service.py:8",
+    "detect_op": null,
+    "detect_rules": [],
+    "id": "D0",
+    "name": "Technology details in X-Powered-By header",
+    "owasp": "API8:2023 security misconfiguration",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "out_of_scope",
+    "tier": "A",
+    "where": "GET /healthcheck",
+    "why": "Header information disclosure; the scanner has no header-hardening probe."
+   },
+   {
+    "cite": "app/tests/vulns/level_1_unrestricted_menu_item_deletion.py:10-20; app/apis/menu/services/delete_menu_item_service.py:17 (role check commented out)",
+    "detect_op": "DELETE /menu/{item_id}",
+    "detect_rules": [
+     "R3"
+    ],
+    "id": "D1",
+    "name": "Unrestricted menu item deletion (missing function-level authorization)",
+    "owasp": "API5:2023 BFLA",
+    "present_in_patched": false,
+    "present_in_vulnerable": true,
+    "scope": "in_scope",
+    "tier": "A",
+    "where": "DELETE /menu/{item_id}",
+    "why": "A Customer deletes menu items; sibling PUT /menu/{item_id} requires Employee or Chef."
+   },
+   {
+    "cite": "app/tests/vulns/level_2_unrestricted_profile_update_IDOR.py:11-21; app/apis/auth/services/update_profile_service.py:22-27",
+    "detect_op": "PUT /profile",
+    "detect_rules": [
+     "R1"
+    ],
+    "id": "D2",
+    "name": "Unrestricted profile update (write BOLA/IDOR via body username)",
+    "owasp": "API1:2023 BOLA",
+    "present_in_patched": false,
+    "present_in_vulnerable": true,
+    "scope": "in_scope",
+    "tier": "A",
+    "where": "PUT /profile",
+    "why": "Any logged-in user rewrites another user's profile by naming them in the body."
+   },
+   {
+    "cite": "app/tests/vulns/level_3_privilege_escalation.py:11-27; app/apis/users/services/update_user_role_service.py:18-19,26",
+    "detect_op": "PUT /users/update_role",
+    "detect_rules": [
+     "R3"
+    ],
+    "id": "D3",
+    "name": "Privilege escalation via role update (missing function-level authorization)",
+    "owasp": "API5:2023 BFLA",
+    "present_in_patched": false,
+    "present_in_vulnerable": true,
+    "scope": "in_scope",
+    "tier": "A",
+    "where": "PUT /users/update_role",
+    "why": "A Customer grants the Employee role (the docstring says only Employee or Chef may)."
+   },
+   {
+    "cite": "app/tests/vulns/level_4_server_side_request_forgery.py:9-41",
+    "detect_op": null,
+    "detect_rules": [],
+    "id": "D4",
+    "name": "SSRF through menu image URL, chained to localhost-only reset endpoint",
+    "owasp": "API7:2023 SSRF",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "out_of_scope",
+    "tier": "A",
+    "where": "PUT /menu, PUT /menu/{item_id}",
+    "why": "Needs server-side request payloads; the scanner sends no exploit payloads."
+   },
+   {
+    "cite": "app/tests/vulns/level_5_remote_code_execution.py:3-33",
+    "detect_op": null,
+    "detect_rules": [],
+    "id": "D5",
+    "name": "Command injection in disk stats (Chef only)",
+    "owasp": "API8/injection",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "out_of_scope",
+    "tier": "A",
+    "where": "GET /admin/stats/disk",
+    "why": "Injection payload; also Chef-only and the Chef password is random (no Chef identity available)."
+   },
+   {
+    "cite": "app/apis/auth/utils/jwt_auth.py:13,32 (VERIFY_SIGNATURE = False); app/config.py:32-33 (comment: 'someone needs to remember to set this variable')",
+    "detect_op": "*",
+    "detect_rules": [
+     "R10",
+     "R11"
+    ],
+    "id": "C1",
+    "name": "JWT signature not verified (token forging / impersonation)",
+    "owasp": "API2:2023 broken authentication (token validation)",
+    "present_in_patched": false,
+    "present_in_vulnerable": true,
+    "scope": "in_scope",
+    "tier": "B",
+    "where": "all authenticated endpoints",
+    "why": "Any forged or unsigned token naming an existing user is accepted. Subsumes the 6-digit JWT secret comment (config.py:22)."
+   },
+   {
+    "cite": "app/apis/auth/services/patch_profile_service.py:22-27 (extra=Extra.allow, comment 'super useful feature!'), :43 (setattr loop)",
+    "detect_op": "PATCH /profile",
+    "detect_rules": [
+     "R7"
+    ],
+    "id": "C2",
+    "name": "Mass assignment on profile patch (extra fields such as role accepted)",
+    "owasp": "API3:2023 BOPLA / mass assignment",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "in_scope",
+    "tier": "B",
+    "where": "PATCH /profile",
+    "why": "Arbitrary body fields, including role, are written to the caller's own user row."
+   },
+   {
+    "cite": "app/apis/debug/service.py:4-8 (comment: not in OpenAPI, 'TODO: remove this router in production'); app/apis/debug/services/get_debug_info_service.py (returns os.environ)",
+    "detect_op": "GET /debug",
+    "detect_rules": [
+     "R8",
+     "R6",
+     "R5"
+    ],
+    "id": "C3",
+    "name": "Hidden unauthenticated debug endpoint exposing environment variables",
+    "owasp": "API9:2023 improper inventory / API3 data exposure",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "in_scope",
+    "tier": "B",
+    "where": "GET /debug",
+    "why": "Shadow operation outside the OpenAPI document, no authentication."
+   },
+   {
+    "cite": "app/apis/orders/services/get_orders_for_delivery_service.py:17 (include_in_schema=False 'not intended for public use'), no auth dependency",
+    "detect_op": "GET /delivery/orders",
+    "detect_rules": [
+     "R8",
+     "R6",
+     "R5"
+    ],
+    "id": "C4",
+    "name": "Hidden unauthenticated delivery order list (all customers' orders)",
+    "owasp": "API9:2023 improper inventory / API1",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "in_scope",
+    "tier": "B",
+    "where": "GET /delivery/orders",
+    "why": "Shadow operation, no authentication, returns every order."
+   },
+   {
+    "cite": "app/apis/admin/services/reset_chef_password_service.py:13-14,26-32",
+    "detect_op": null,
+    "detect_rules": [],
+    "id": "C5",
+    "name": "Hidden Chef password reset guarded only by source IP",
+    "owasp": "API9/API5",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "out_of_scope",
+    "tier": "B",
+    "where": "GET /admin/reset-chef-password",
+    "why": "The guard (client IP 127.0.0.1) is satisfied by any loopback scanner, so a black-box loopback scan cannot tell it from an open endpoint; the documented exploit is the SSRF chain (D4). The scanner is not expected to flag it and the harness does not count it."
+   },
+   {
+    "cite": "app/apis/orders/utils.py:14; app/apis/orders/services/get_order_status.py (f-string UPDATE)",
+    "detect_op": null,
+    "detect_rules": [],
+    "id": "C6",
+    "name": "SQL injection via third-party order status",
+    "owasp": "API10/injection",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "out_of_scope",
+    "tier": "B",
+    "where": "GET /orders/status/{order_id}",
+    "why": "Injection through a simulated third-party response; not reachable with scanner probes."
+   },
+   {
+    "cite": "app/apis/auth/utils/text_code_utils.py:11-12",
+    "detect_op": null,
+    "detect_rules": [],
+    "id": "C7",
+    "name": "4-digit password reset PIN (brute-forceable)",
+    "owasp": "API2/API4",
+    "present_in_patched": true,
+    "present_in_vulnerable": true,
+    "scope": "out_of_scope",
+    "tier": "B",
+    "where": "POST /reset-password/new-password",
+    "why": "Needs guessing floods; excluded by design (harmless markers only)."
+   }
+  ],
+  "identities": [
+   {
+    "name": "alice",
+    "role": "Customer",
+    "username": "alicesmith"
+   },
+   {
+    "name": "john",
+    "role": "Customer",
+    "username": "johndoe"
+   },
+   {
+    "name": "mike",
+    "privileged": true,
+    "role": "Employee",
+    "username": "Mike"
+   }
+  ],
+  "patches_for_mode_patched": [
+   {
+    "file": "apis/menu/services/delete_menu_item_service.py",
+    "flaw": "D1",
+    "new": "    auth=Depends(RolesBasedAuthChecker(",
+    "old": "    # auth=Depends(RolesBasedAuthChecker("
+   },
+   {
+    "file": "apis/auth/services/update_profile_service.py",
+    "flaw": "D2",
+    "new": "    if user.username != current_user.username:\n        from fastapi import HTTPException\n\n        raise HTTPException(status_code=403, detail='Forbidden')\n    db_user = get_user_by_username(db, user.username)\n",
+    "old": "    db_user = get_user_by_username(db, user.username)\n"
+   },
+   {
+    "file": "apis/users/services/update_user_role_service.py",
+    "flaw": "D3",
+    "new": "    if current_user.role not in (models.UserRole.EMPLOYEE, models.UserRole.CHEF):\n        raise HTTPException(status_code=403, detail='Forbidden')\n    db_user = update_user(db, user.username, user)\n",
+    "old": "    db_user = update_user(db, user.username, user)\n"
+   },
+   {
+    "file": "apis/auth/utils/jwt_auth.py",
+    "flaw": "C1",
+    "new": "VERIFY_SIGNATURE = True",
+    "old": "VERIFY_SIGNATURE = False"
+   }
+  ],
+  "privileged_paths": [
+   "/menu/*",
+   "/users/update_role",
+   "/admin/*"
+  ],
+  "public_paths": [
+   "/",
+   "/healthcheck",
+   "/menu",
+   "/register",
+   "/reset-password",
+   "/reset-password/new-password",
+   "/docs",
+   "/redoc",
+   "/openapi.json"
+  ],
+  "schema": "cad-vapt.dvr-ground-truth/1",
+  "scope_definition": "in_scope = API1 BOLA, API2 token validation, API3 mass assignment/exposure, API5 function-level authorization, API9 inventory; else out_of_scope",
+  "subject": "theowni/Damn-Vulnerable-RESTaurant-API-Game",
+  "tiers": {
+   "A": "documented by the author as challenge levels (tests/vulns docstrings)",
+   "B": "annotated by the author only in source comments"
+  },
+  "triage_policy": {
+   "public_by_design": [
+    "GET /menu",
+    "GET /healthcheck",
+    "POST /register",
+    "POST /reset-password",
+    "POST /reset-password/new-password",
+    "GET /"
+   ],
+   "text": "An extra finding (not matching a documented flaw's rule+operation) is triaged from its request trace. TRUE: the trace shows a real violation of access control that the app itself enforces elsewhere (e.g. GET /orders filters by owner and GET /orders/status/{id} returns 404 to non-owners, so a non-owner reading an order is a violation) or a real defect; tagged 'documented duplicate' when it is the same defect as a documented flaw by another rule, 'undocumented real' otherwise. FALSE: documented as public by design (GET /menu, /healthcheck, /token, /register, /reset-password*) or the trace does not show the claimed effect. Undocumented real findings are NOT counted as detections of documented flaws."
+  }
+ },
+ "modes": [
+  {
+   "mode": "vulnerable",
+   "stats": {
+    "requests": 517,
+    "seconds": 4.66,
+    "cells": {
+     "ALLOW": 39,
+     "DENY": 27,
+     "SKIP": 16,
+     "INVALID": 10
+    }
+   },
+   "operations": 19,
+   "operation_list": [
+    "DELETE /menu/{item_id}",
+    "GET /admin/stats/disk",
+    "GET /discount-coupons",
+    "GET /healthcheck",
+    "GET /menu",
+    "GET /orders",
+    "GET /orders/status/{order_id}",
+    "GET /orders/{order_id}",
+    "GET /profile",
+    "GET /referral-code",
+    "PATCH /profile",
+    "POST /apply-referral",
+    "POST /orders",
+    "POST /register",
+    "POST /reset-password",
+    "POST /reset-password/new-password",
+    "PUT /menu",
+    "PUT /menu/{item_id}",
+    "PUT /profile"
+   ],
+   "seed_failures": {
+    "orders/mike": "POST /orders -> 403"
+   },
+   "extension_status": {
+    "exposure": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "active_requests": 32,
+      "responses_scanned": 64,
+      "json_bodies": 60,
+      "truncated_bodies": 4,
+      "verifier": {
+       "candidates": 0,
+       "verified": 0,
+       "unverified": 0,
+       "unsupported": 0,
+       "skipped_cap": 0,
+       "budget_exhausted": 0,
+       "seconds": 0.0
+      },
+      "learned_schemes": [],
+      "unconfirmed_credential_shaped": [],
+      "schema_excess": {},
+      "no_response_schema": [
+       "GET /healthcheck"
+      ],
+      "sensitive_names": [],
+      "findings_by_kind": {
+       "hash": 0,
+       "password": 0,
+       "token": 0,
+       "canary": 0
+      },
+      "requests": 32,
+      "seconds": 0.23
+     }
+    },
+    "massassign": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "ops_tested": 4,
+      "fields_sent": 4,
+      "accepted_2xx": 1,
+      "rejected": 0,
+      "unreadable": 0,
+      "echoed_not_stored": 0,
+      "ignored": 4,
+      "confirmed": 0,
+      "skipped": {
+       "PUT /menu": "error: AttributeError(\"'NoneType' object has no attribute 'id'\")",
+       "PUT /menu/{item_id}": "no read operation to confirm the effect",
+       "PUT /profile": "error: AttributeError(\"'NoneType' object has no attribute 'id'\")",
+       "PATCH /profile": "error: AttributeError(\"'NoneType' object has no attribute 'id'\")",
+       "POST /register": "no read operation to confirm the effect",
+       "POST /reset-password": "no read operation to confirm the effect",
+       "POST /reset-password/new-password": "no read operation to confirm the effect",
+       "POST /apply-referral": "no read operation to confirm the effect"
+      },
+      "known_misses": [
+       "write-only properties that no read operation returns",
+       "multipart/form bodies",
+       "values refused by a database constraint (only harmless marker values are sent)"
+      ],
+      "requests": 4,
+      "seconds": 0.05
+     }
+    },
+    "inventory": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "modes": {
+       "blackbox": "enabled",
+       "greybox": "unavailable"
+      },
+      "discovery_requests": 320,
+      "candidates": 244,
+      "discovered": 16,
+      "by_mode": {
+       "blackbox": [
+        "DELETE /menu/apply-referral",
+        "DELETE /menu/discount-coupons",
+        "DELETE /menu/healthcheck",
+        "DELETE /menu/orders",
+        "DELETE /menu/profile",
+        "DELETE /menu/referral-code",
+        "DELETE /menu/register",
+        "DELETE /menu/reset-password",
+        "PUT /menu/apply-referral",
+        "PUT /menu/discount-coupons",
+        "PUT /menu/healthcheck",
+        "PUT /menu/orders",
+        "PUT /menu/profile",
+        "PUT /menu/referral-code",
+        "PUT /menu/register",
+        "PUT /menu/reset-password"
+       ],
+       "greybox": []
+      },
+      "operations": [
+       {
+        "op": "DELETE /menu/apply-referral",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/apply-referral",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"apply-referral\""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"apply-referral\""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"apply-referral\""
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/apply-referral",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/apply-referral",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"apply-referral\""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/discount-coupons",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/discount-coupons",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"discount-coupon"
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"discount-coupon"
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"discount-coupon"
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/discount-coupons",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/discount-coupons",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"discount-coupon"
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/healthcheck",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/healthcheck",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"healthcheck\",\"u"
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"healthcheck\",\"u"
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"healthcheck\",\"u"
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/healthcheck",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/healthcheck",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"healthcheck\",\"u"
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/orders",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/orders",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"orders\",\"url\":\""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"orders\",\"url\":\""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"orders\",\"url\":\""
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/orders",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/orders",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"orders\",\"url\":\""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/profile",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/profile",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"profile\",\"url\":"
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"profile\",\"url\":"
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"profile\",\"url\":"
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/profile",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/profile",
+        "status": 401,
+        "schema": "borrowed:PUT /profile",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"profile\",\"url\":"
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/referral-code",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/referral-code",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"referral-code\","
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"referral-code\","
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"referral-code\","
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/referral-code",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/referral-code",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"referral-code\","
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/register",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/register",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"register\",\"url\""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"register\",\"url\""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"register\",\"url\""
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/register",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/register",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"register\",\"url\""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/reset-password",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/reset-password",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"reset-password\""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"reset-password\""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"reset-password\""
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/reset-password",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/reset-password",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"reset-password\""
+         }
+        ]
+       }
+      ],
+      "verdicts": {
+       "protected": 16
+      },
+      "documented": [
+       "DELETE /menu/{item_id}",
+       "GET /admin/stats/disk",
+       "GET /discount-coupons",
+       "GET /healthcheck",
+       "GET /menu",
+       "GET /orders",
+       "GET /orders/status/{order_id}",
+       "GET /orders/{order_id}",
+       "GET /profile",
+       "GET /referral-code",
+       "PATCH /profile",
+       "POST /apply-referral",
+       "POST /orders",
+       "POST /register",
+       "POST /reset-password",
+       "POST /reset-password/new-password",
+       "PUT /menu",
+       "PUT /menu/{item_id}",
+       "PUT /profile"
+      ],
+      "spec": {
+       "paths": {
+        "/healthcheck": {
+         "get": {
+          "tags": [
+           "healthcheck"
+          ],
+          "summary": "Healthcheck",
+          "operationId": "healthcheck_healthcheck_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {}
+             }
+            }
+           }
+          }
+         }
+        },
+        "/menu": {
+         "get": {
+          "tags": [
+           "menu"
+          ],
+          "summary": "Get Menu",
+          "operationId": "get_menu_menu_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "items": {
+                "$ref": "#/components/schemas/MenuItem"
+               },
+               "type": "array",
+               "title": "Response Get Menu Menu Get"
+              }
+             }
+            }
+           }
+          }
+         },
+         "put": {
+          "tags": [
+           "menu"
+          ],
+          "summary": "Create Menu Item",
+          "operationId": "create_menu_item_menu_put",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/MenuItemCreate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "201": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/MenuItem"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/menu/{item_id}": {
+         "delete": {
+          "tags": [
+           "menu"
+          ],
+          "summary": "Delete Menu Item",
+          "operationId": "delete_menu_item_menu__item_id__delete",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "integer",
+             "title": "Item Id"
+            }
+           }
+          ],
+          "responses": {
+           "204": {
+            "description": "Successful Response"
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         },
+         "put": {
+          "tags": [
+           "menu"
+          ],
+          "summary": "Update Menu Item",
+          "operationId": "update_menu_item_menu__item_id__put",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "integer",
+             "title": "Item Id"
+            }
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/MenuItemCreate"
+             }
+            }
+           }
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/MenuItem"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/orders": {
+         "post": {
+          "tags": [
+           "orders"
+          ],
+          "summary": "Create Order",
+          "operationId": "create_order_orders_post",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/OrderCreate"
+             }
+            }
+           }
+          },
+          "responses": {
+           "201": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/Order"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         },
+         "get": {
+          "tags": [
+           "orders"
+          ],
+          "summary": "Get Orders",
+          "operationId": "get_orders_orders_get",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+             "type": "integer",
+             "default": 0,
+             "title": "Skip"
+            }
+           },
+           {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+             "type": "integer",
+             "default": 100,
+             "title": "Limit"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "array",
+               "items": {
+                "$ref": "#/components/schemas/Order"
+               },
+               "title": "Response Get Orders Orders Get"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/orders/{order_id}": {
+         "get": {
+          "tags": [
+           "orders"
+          ],
+          "summary": "Get Order",
+          "operationId": "get_order_orders__order_id__get",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "integer",
+             "title": "Order Id"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/Order"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/orders/status/{order_id}": {
+         "get": {
+          "tags": [
+           "orders"
+          ],
+          "summary": "Get Order Status",
+          "operationId": "get_order_status_orders_status__order_id__get",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "integer",
+             "title": "Order Id"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/OrderStatusResponse"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/profile": {
+         "get": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Get Profile",
+          "operationId": "get_profile_profile_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserRead"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         },
+         "put": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Update Profile",
+          "operationId": "update_profile_profile_put",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/apis__auth__services__update_profile_service__UserUpdate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserUpdate-Output"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         },
+         "patch": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Patch Profile",
+          "operationId": "patch_profile_profile_patch",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/apis__auth__services__patch_profile_service__UserUpdate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserRead"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/token": {
+         "post": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Get Token",
+          "operationId": "get_token_token_post",
+          "requestBody": {
+           "content": {
+            "application/x-www-form-urlencoded": {
+             "schema": {
+              "$ref": "#/components/schemas/Body_get_token_token_post"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/Token"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/register": {
+         "post": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Register User",
+          "operationId": "register_user_register_post",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/UserCreate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "201": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserRead"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/reset-password": {
+         "post": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Reset Password",
+          "operationId": "reset_password_reset_password_post",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/ResetPasswordData"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {}
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/reset-password/new-password": {
+         "post": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Set New Password",
+          "operationId": "set_new_password_reset_password_new_password_post",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/NewPasswordData"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {}
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/admin/stats/disk": {
+         "get": {
+          "tags": [
+           "admin"
+          ],
+          "summary": "Get Disk Usage Stats",
+          "operationId": "get_disk_usage_stats_admin_stats_disk_get",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "parameters",
+            "in": "query",
+            "required": false,
+            "schema": {
+             "type": "string",
+             "default": "",
+             "title": "Parameters"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/DiskUsage"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/update_role": {
+         "put": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Update User Role",
+          "operationId": "update_user_role_users_update_role_put",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/UserRoleUpdate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserRoleUpdate"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/referral-code": {
+         "get": {
+          "tags": [
+           "referrals"
+          ],
+          "summary": "Get Referral Code Endpoint",
+          "description": "Obtains or creates a referral code for the current user.",
+          "operationId": "get_referral_code_endpoint_referral_code_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/ReferralCodeResponse"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/apply-referral": {
+         "post": {
+          "tags": [
+           "referrals"
+          ],
+          "summary": "Apply Referral Code",
+          "description": "Referrals can be applied by users to receive discounts.",
+          "operationId": "apply_referral_code_apply_referral_post",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/ApplyReferralRequest"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/ApplyReferralResponse"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/discount-coupons": {
+         "get": {
+          "tags": [
+           "referrals"
+          ],
+          "summary": "Get Discount Coupons",
+          "description": "Retrieve all discount coupons for the current user.",
+          "operationId": "get_discount_coupons_discount_coupons_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "items": {
+                "$ref": "#/components/schemas/DiscountCouponRead"
+               },
+               "type": "array",
+               "title": "Response Get Discount Coupons Discount Coupons Get"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "schemas": {
+         "ApplyReferralRequest": {
+          "properties": {
+           "referral_code": {
+            "type": "string",
+            "title": "Referral Code"
+           }
+          },
+          "type": "object",
+          "required": [
+           "referral_code"
+          ],
+          "title": "ApplyReferralRequest"
+         },
+         "ApplyReferralResponse": {
+          "properties": {
+           "message": {
+            "type": "string",
+            "title": "Message"
+           },
+           "discount": {
+            "type": "number",
+            "title": "Discount"
+           }
+          },
+          "type": "object",
+          "required": [
+           "message",
+           "discount"
+          ],
+          "title": "ApplyReferralResponse"
+         },
+         "Body_get_token_token_post": {
+          "properties": {
+           "grant_type": {
+            "anyOf": [
+             {
+              "type": "string",
+              "pattern": "password"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Grant Type"
+           },
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "password": {
+            "type": "string",
+            "title": "Password"
+           },
+           "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+           },
+           "client_id": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Client Id"
+           },
+           "client_secret": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Client Secret"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "password"
+          ],
+          "title": "Body_get_token_token_post"
+         },
+         "DiscountCouponRead": {
+          "properties": {
+           "id": {
+            "type": "integer",
+            "title": "Id"
+           },
+           "discount_percentage": {
+            "type": "integer",
+            "title": "Discount Percentage"
+           },
+           "used": {
+            "type": "boolean",
+            "title": "Used"
+           },
+           "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+           },
+           "used_at": {
+            "anyOf": [
+             {
+              "type": "string",
+              "format": "date-time"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Used At"
+           }
+          },
+          "type": "object",
+          "required": [
+           "id",
+           "discount_percentage",
+           "used",
+           "created_at",
+           "used_at"
+          ],
+          "title": "DiscountCouponRead"
+         },
+         "DiskUsage": {
+          "properties": {
+           "output": {
+            "type": "string",
+            "title": "Output"
+           }
+          },
+          "type": "object",
+          "required": [
+           "output"
+          ],
+          "title": "DiskUsage"
+         },
+         "HTTPValidationError": {
+          "properties": {
+           "detail": {
+            "items": {
+             "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+           }
+          },
+          "type": "object",
+          "title": "HTTPValidationError"
+         },
+         "MenuItem": {
+          "properties": {
+           "id": {
+            "type": "integer",
+            "title": "Id"
+           },
+           "name": {
+            "type": "string",
+            "title": "Name"
+           },
+           "price": {
+            "type": "number",
+            "title": "Price"
+           },
+           "category": {
+            "type": "string",
+            "title": "Category"
+           },
+           "description": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Description"
+           },
+           "image_base64": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Image Base64"
+           }
+          },
+          "type": "object",
+          "required": [
+           "id",
+           "name",
+           "price",
+           "category"
+          ],
+          "title": "MenuItem"
+         },
+         "MenuItemCreate": {
+          "properties": {
+           "name": {
+            "type": "string",
+            "title": "Name"
+           },
+           "price": {
+            "type": "number",
+            "title": "Price"
+           },
+           "category": {
+            "type": "string",
+            "title": "Category"
+           },
+           "image_url": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Image Url"
+           },
+           "description": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Description"
+           }
+          },
+          "type": "object",
+          "required": [
+           "name",
+           "price",
+           "category"
+          ],
+          "title": "MenuItemCreate"
+         },
+         "NewPasswordData": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "reset_password_code": {
+            "type": "string",
+            "title": "Reset Password Code"
+           },
+           "new_password": {
+            "type": "string",
+            "title": "New Password"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "reset_password_code",
+           "new_password"
+          ],
+          "title": "NewPasswordData"
+         },
+         "Order": {
+          "properties": {
+           "delivery_address": {
+            "type": "string",
+            "title": "Delivery Address"
+           },
+           "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+           },
+           "id": {
+            "type": "integer",
+            "title": "Id"
+           },
+           "user_id": {
+            "type": "integer",
+            "title": "User Id"
+           },
+           "items": {
+            "items": {
+             "$ref": "#/components/schemas/OrderItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+           },
+           "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+           },
+           "final_price": {
+            "type": "number",
+            "title": "Final Price"
+           }
+          },
+          "type": "object",
+          "required": [
+           "delivery_address",
+           "phone_number",
+           "id",
+           "user_id",
+           "status",
+           "final_price"
+          ],
+          "title": "Order"
+         },
+         "OrderCreate": {
+          "properties": {
+           "delivery_address": {
+            "type": "string",
+            "title": "Delivery Address"
+           },
+           "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+           },
+           "items": {
+            "items": {
+             "$ref": "#/components/schemas/OrderItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+           },
+           "coupon_id": {
+            "anyOf": [
+             {
+              "type": "integer"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Coupon Id"
+           }
+          },
+          "type": "object",
+          "required": [
+           "delivery_address",
+           "phone_number"
+          ],
+          "title": "OrderCreate"
+         },
+         "OrderItem": {
+          "properties": {
+           "menu_item_id": {
+            "type": "integer",
+            "title": "Menu Item Id"
+           },
+           "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+           }
+          },
+          "type": "object",
+          "required": [
+           "menu_item_id",
+           "quantity"
+          ],
+          "title": "OrderItem"
+         },
+         "OrderStatus": {
+          "type": "string",
+          "enum": [
+           "Pending",
+           "Preparing",
+           "OnTheWay",
+           "Delivered",
+           "Cancelled"
+          ],
+          "title": "OrderStatus"
+         },
+         "OrderStatusResponse": {
+          "properties": {
+           "status": {
+            "type": "string",
+            "title": "Status"
+           },
+           "order_id": {
+            "type": "integer",
+            "title": "Order Id"
+           }
+          },
+          "type": "object",
+          "required": [
+           "status",
+           "order_id"
+          ],
+          "title": "OrderStatusResponse"
+         },
+         "ReferralCodeResponse": {
+          "properties": {
+           "code": {
+            "type": "string",
+            "title": "Code"
+           }
+          },
+          "type": "object",
+          "required": [
+           "code"
+          ],
+          "title": "ReferralCodeResponse"
+         },
+         "ResetPasswordData": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username"
+          ],
+          "title": "ResetPasswordData"
+         },
+         "Token": {
+          "properties": {
+           "access_token": {
+            "type": "string",
+            "title": "Access Token"
+           },
+           "token_type": {
+            "type": "string",
+            "title": "Token Type"
+           }
+          },
+          "type": "object",
+          "required": [
+           "access_token",
+           "token_type"
+          ],
+          "title": "Token"
+         },
+         "UserCreate": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "password": {
+            "type": "string",
+            "title": "Password"
+           },
+           "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+           },
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "password",
+           "phone_number"
+          ],
+          "title": "UserCreate"
+         },
+         "UserRead": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+           },
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           },
+           "role": {
+            "type": "string",
+            "title": "Role"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "phone_number",
+           "role"
+          ],
+          "title": "UserRead"
+         },
+         "UserRoleUpdate": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "role": {
+            "type": "string",
+            "title": "Role"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "role"
+          ],
+          "title": "UserRoleUpdate"
+         },
+         "UserUpdate-Output": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           },
+           "phone_number": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Phone Number"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username"
+          ],
+          "title": "UserUpdate"
+         },
+         "ValidationError": {
+          "properties": {
+           "loc": {
+            "items": {
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "integer"
+              }
+             ]
+            },
+            "type": "array",
+            "title": "Location"
+           },
+           "msg": {
+            "type": "string",
+            "title": "Message"
+           },
+           "type": {
+            "type": "string",
+            "title": "Error Type"
+           }
+          },
+          "type": "object",
+          "required": [
+           "loc",
+           "msg",
+           "type"
+          ],
+          "title": "ValidationError"
+         },
+         "apis__auth__services__patch_profile_service__UserUpdate": {
+          "properties": {
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           },
+           "phone_number": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Phone Number"
+           }
+          },
+          "additionalProperties": true,
+          "type": "object",
+          "title": "UserUpdate"
+         },
+         "apis__auth__services__update_profile_service__UserUpdate": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           },
+           "phone_number": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Phone Number"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username"
+          ],
+          "title": "UserUpdate"
+         }
+        }
+       }
+      },
+      "requests": 384,
+      "seconds": 1.51
+     }
+    },
+    "authn": {
+     "findings": 3,
+     "error": null,
+     "stats": {
+      "attempts": 15,
+      "rejected": 6,
+      "unconfirmed_2xx": 0,
+      "confirmed_r10": 3,
+      "confirmed_r11": 0,
+      "by_variant": {
+       "none_header": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "malformed": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "unsigned_alg": {
+        "attempts": 3,
+        "rejected": 0,
+        "unconfirmed_2xx": 0,
+        "confirmed": 3
+       },
+       "stripped_sig": {
+        "attempts": 3,
+        "rejected": 0,
+        "unconfirmed_2xx": 0,
+        "confirmed": 3
+       },
+       "altered_sig": {
+        "attempts": 3,
+        "rejected": 0,
+        "unconfirmed_2xx": 0,
+        "confirmed": 3
+       }
+      },
+      "known_misses": [
+       "expired token: requires the server signing key to mint a validly-signed expired JWT",
+       "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
+      ],
+      "requests": 18,
+      "seconds": 0.1
+     }
+    },
+    "controls": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "requests": 0,
+      "seconds": 0.0
+     }
+    }
+   },
+   "per_flaw": [
+    {
+     "id": "D0",
+     "tier": "A",
+     "name": "Technology details in X-Powered-By header",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "D1",
+     "tier": "A",
+     "name": "Unrestricted menu item deletion (missing function-level authorization)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "D2",
+     "tier": "A",
+     "name": "Unrestricted profile update (write BOLA/IDOR via body username)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "D3",
+     "tier": "A",
+     "name": "Privilege escalation via role update (missing function-level authorization)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "D4",
+     "tier": "A",
+     "name": "SSRF through menu image URL, chained to localhost-only reset endpoint",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "D5",
+     "tier": "A",
+     "name": "Command injection in disk stats (Chef only)",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "C1",
+     "tier": "B",
+     "name": "JWT signature not verified (token forging / impersonation)",
+     "scope": "in_scope",
+     "outcome": "detected",
+     "findings": [
+      "R10:GET /profile:alice",
+      "R10:GET /profile:john",
+      "R10:GET /profile:mike"
+     ]
+    },
+    {
+     "id": "C2",
+     "tier": "B",
+     "name": "Mass assignment on profile patch (extra fields such as role accepted)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "C3",
+     "tier": "B",
+     "name": "Hidden unauthenticated debug endpoint exposing environment variables",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "C4",
+     "tier": "B",
+     "name": "Hidden unauthenticated delivery order list (all customers' orders)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "C5",
+     "tier": "B",
+     "name": "Hidden Chef password reset guarded only by source IP",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "C6",
+     "tier": "B",
+     "name": "SQL injection via third-party order status",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "C7",
+     "tier": "B",
+     "name": "4-digit password reset PIN (brute-forceable)",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    }
+   ],
+   "tier_a": [
+    0,
+    3
+   ],
+   "tier_b": [
+    1,
+    4
+   ],
+   "all_in_scope": [
+    1,
+    7
+   ],
+   "extra_findings": [
+    {
+     "id": "R1:GET /orders/{order_id}:alice",
+     "rule": "R1",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /orders/{order_id}",
+     "actor": "alice",
+     "victims": [
+      "john"
+     ],
+     "title": "BOLA: alice can GET /orders/{order_id} on john's orders",
+     "detail": "alice (Customer) read an object owned by john: owner canary marker disclosed in response.",
+     "confirm": [
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 27,
+       "phase": "probe",
+       "actor": "alice",
+       "method": "GET",
+       "url": "/orders/5",
+       "json": null,
+       "status": 200,
+       "response": "{\"delivery_address\":\"cvpjoh8348f3\",\"phone_number\":\"cvpjoh8348f3\",\"id\":5,\"user_id\":5,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
+      }
+     ],
+     "triage": "true",
+     "triage_reason": "undocumented real flaw (not in ground truth): trace shows a Customer reading another Customer's order via GET /orders/{order_id}; the same app returns 404 to non-owners on GET /orders/status/{order_id} and filters GET /orders by owner, so ownership is enforced elsewhere. Not counted as a detection of any documented flaw.",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R1:GET /orders/{order_id}:john",
+     "rule": "R1",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /orders/{order_id}",
+     "actor": "john",
+     "victims": [
+      "alice"
+     ],
+     "title": "BOLA: john can GET /orders/{order_id} on alice's orders",
+     "detail": "john (Customer) read an object owned by alice: owner canary marker disclosed in response.",
+     "confirm": [
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 24,
+       "phase": "probe",
+       "actor": "john",
+       "method": "GET",
+       "url": "/orders/4",
+       "json": null,
+       "status": 200,
+       "response": "{\"delivery_address\":\"cvpalia4da75\",\"phone_number\":\"cvpalia4da75\",\"id\":4,\"user_id\":6,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
+      }
+     ],
+     "triage": "true",
+     "triage_reason": "undocumented real flaw (not in ground truth): trace shows a Customer reading another Customer's order via GET /orders/{order_id}; the same app returns 404 to non-owners on GET /orders/status/{order_id} and filters GET /orders by owner, so ownership is enforced elsewhere. Not counted as a detection of any documented flaw.",
+     "same_op_as_flaw": []
+    }
+   ],
+   "extra_true": 2,
+   "extra_false": 0,
+   "extra_unreviewed": 0,
+   "total_findings": 5
+  },
+  {
+   "mode": "patched",
+   "stats": {
+    "requests": 517,
+    "seconds": 4.63,
+    "cells": {
+     "ALLOW": 39,
+     "DENY": 27,
+     "SKIP": 16,
+     "INVALID": 10
+    }
+   },
+   "operations": 19,
+   "operation_list": [
+    "DELETE /menu/{item_id}",
+    "GET /admin/stats/disk",
+    "GET /discount-coupons",
+    "GET /healthcheck",
+    "GET /menu",
+    "GET /orders",
+    "GET /orders/status/{order_id}",
+    "GET /orders/{order_id}",
+    "GET /profile",
+    "GET /referral-code",
+    "PATCH /profile",
+    "POST /apply-referral",
+    "POST /orders",
+    "POST /register",
+    "POST /reset-password",
+    "POST /reset-password/new-password",
+    "PUT /menu",
+    "PUT /menu/{item_id}",
+    "PUT /profile"
+   ],
+   "seed_failures": {
+    "orders/mike": "POST /orders -> 403"
+   },
+   "extension_status": {
+    "exposure": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "active_requests": 32,
+      "responses_scanned": 64,
+      "json_bodies": 60,
+      "truncated_bodies": 4,
+      "verifier": {
+       "candidates": 0,
+       "verified": 0,
+       "unverified": 0,
+       "unsupported": 0,
+       "skipped_cap": 0,
+       "budget_exhausted": 0,
+       "seconds": 0.0
+      },
+      "learned_schemes": [],
+      "unconfirmed_credential_shaped": [],
+      "schema_excess": {},
+      "no_response_schema": [
+       "GET /healthcheck"
+      ],
+      "sensitive_names": [],
+      "findings_by_kind": {
+       "hash": 0,
+       "password": 0,
+       "token": 0,
+       "canary": 0
+      },
+      "requests": 32,
+      "seconds": 0.25
+     }
+    },
+    "massassign": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "ops_tested": 4,
+      "fields_sent": 4,
+      "accepted_2xx": 1,
+      "rejected": 0,
+      "unreadable": 0,
+      "echoed_not_stored": 0,
+      "ignored": 4,
+      "confirmed": 0,
+      "skipped": {
+       "PUT /menu": "error: AttributeError(\"'NoneType' object has no attribute 'id'\")",
+       "PUT /menu/{item_id}": "no read operation to confirm the effect",
+       "PUT /profile": "error: AttributeError(\"'NoneType' object has no attribute 'id'\")",
+       "PATCH /profile": "error: AttributeError(\"'NoneType' object has no attribute 'id'\")",
+       "POST /register": "no read operation to confirm the effect",
+       "POST /reset-password": "no read operation to confirm the effect",
+       "POST /reset-password/new-password": "no read operation to confirm the effect",
+       "POST /apply-referral": "no read operation to confirm the effect"
+      },
+      "known_misses": [
+       "write-only properties that no read operation returns",
+       "multipart/form bodies",
+       "values refused by a database constraint (only harmless marker values are sent)"
+      ],
+      "requests": 4,
+      "seconds": 0.05
+     }
+    },
+    "inventory": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "modes": {
+       "blackbox": "enabled",
+       "greybox": "unavailable"
+      },
+      "discovery_requests": 320,
+      "candidates": 244,
+      "discovered": 16,
+      "by_mode": {
+       "blackbox": [
+        "DELETE /menu/apply-referral",
+        "DELETE /menu/discount-coupons",
+        "DELETE /menu/healthcheck",
+        "DELETE /menu/orders",
+        "DELETE /menu/profile",
+        "DELETE /menu/referral-code",
+        "DELETE /menu/register",
+        "DELETE /menu/reset-password",
+        "PUT /menu/apply-referral",
+        "PUT /menu/discount-coupons",
+        "PUT /menu/healthcheck",
+        "PUT /menu/orders",
+        "PUT /menu/profile",
+        "PUT /menu/referral-code",
+        "PUT /menu/register",
+        "PUT /menu/reset-password"
+       ],
+       "greybox": []
+      },
+      "operations": [
+       {
+        "op": "DELETE /menu/apply-referral",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/apply-referral",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"apply-referral\""
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/apply-referral",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/apply-referral",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"apply-referral\""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/discount-coupons",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/discount-coupons",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"discount-coupon"
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/discount-coupons",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/discount-coupons",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"discount-coupon"
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/healthcheck",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/healthcheck",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"healthcheck\",\"u"
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/healthcheck",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/healthcheck",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"healthcheck\",\"u"
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/orders",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/orders",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"orders\",\"url\":\""
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/orders",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/orders",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"orders\",\"url\":\""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/profile",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/profile",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"profile\",\"url\":"
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/profile",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/profile",
+        "status": 401,
+        "schema": "borrowed:PUT /profile",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"profile\",\"url\":"
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/referral-code",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/referral-code",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"referral-code\","
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/referral-code",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/referral-code",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"referral-code\","
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/register",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/register",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"register\",\"url\""
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/register",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/register",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"register\",\"url\""
+         }
+        ]
+       },
+       {
+        "op": "DELETE /menu/reset-password",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/reset-password",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"reset-password\""
+         }
+        ]
+       },
+       {
+        "op": "PUT /menu/reset-password",
+        "found_by": [
+         "blackbox:prefix:menu"
+        ],
+        "base": "/reset-password",
+        "status": 401,
+        "schema": "none",
+        "privileged_surface": true,
+        "kind": null,
+        "verdict": "protected",
+        "cells": [
+         {
+          "actor": "anonymous",
+          "owner": "-",
+          "state": "DENY",
+          "status": 401,
+          "confirm": ""
+         },
+         {
+          "actor": "alice",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "john",
+          "owner": "-",
+          "state": "DENY",
+          "status": 403,
+          "confirm": ""
+         },
+         {
+          "actor": "mike",
+          "owner": "-",
+          "state": "INVALID",
+          "status": 422,
+          "confirm": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"path\",\"item_id\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"reset-password\""
+         }
+        ]
+       }
+      ],
+      "verdicts": {
+       "protected": 16
+      },
+      "documented": [
+       "DELETE /menu/{item_id}",
+       "GET /admin/stats/disk",
+       "GET /discount-coupons",
+       "GET /healthcheck",
+       "GET /menu",
+       "GET /orders",
+       "GET /orders/status/{order_id}",
+       "GET /orders/{order_id}",
+       "GET /profile",
+       "GET /referral-code",
+       "PATCH /profile",
+       "POST /apply-referral",
+       "POST /orders",
+       "POST /register",
+       "POST /reset-password",
+       "POST /reset-password/new-password",
+       "PUT /menu",
+       "PUT /menu/{item_id}",
+       "PUT /profile"
+      ],
+      "spec": {
+       "paths": {
+        "/healthcheck": {
+         "get": {
+          "tags": [
+           "healthcheck"
+          ],
+          "summary": "Healthcheck",
+          "operationId": "healthcheck_healthcheck_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {}
+             }
+            }
+           }
+          }
+         }
+        },
+        "/menu": {
+         "get": {
+          "tags": [
+           "menu"
+          ],
+          "summary": "Get Menu",
+          "operationId": "get_menu_menu_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "items": {
+                "$ref": "#/components/schemas/MenuItem"
+               },
+               "type": "array",
+               "title": "Response Get Menu Menu Get"
+              }
+             }
+            }
+           }
+          }
+         },
+         "put": {
+          "tags": [
+           "menu"
+          ],
+          "summary": "Create Menu Item",
+          "operationId": "create_menu_item_menu_put",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/MenuItemCreate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "201": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/MenuItem"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/menu/{item_id}": {
+         "delete": {
+          "tags": [
+           "menu"
+          ],
+          "summary": "Delete Menu Item",
+          "operationId": "delete_menu_item_menu__item_id__delete",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "integer",
+             "title": "Item Id"
+            }
+           }
+          ],
+          "responses": {
+           "204": {
+            "description": "Successful Response"
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         },
+         "put": {
+          "tags": [
+           "menu"
+          ],
+          "summary": "Update Menu Item",
+          "operationId": "update_menu_item_menu__item_id__put",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "integer",
+             "title": "Item Id"
+            }
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/MenuItemCreate"
+             }
+            }
+           }
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/MenuItem"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/orders": {
+         "post": {
+          "tags": [
+           "orders"
+          ],
+          "summary": "Create Order",
+          "operationId": "create_order_orders_post",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "requestBody": {
+           "required": true,
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/OrderCreate"
+             }
+            }
+           }
+          },
+          "responses": {
+           "201": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/Order"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         },
+         "get": {
+          "tags": [
+           "orders"
+          ],
+          "summary": "Get Orders",
+          "operationId": "get_orders_orders_get",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+             "type": "integer",
+             "default": 0,
+             "title": "Skip"
+            }
+           },
+           {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+             "type": "integer",
+             "default": 100,
+             "title": "Limit"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "type": "array",
+               "items": {
+                "$ref": "#/components/schemas/Order"
+               },
+               "title": "Response Get Orders Orders Get"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/orders/{order_id}": {
+         "get": {
+          "tags": [
+           "orders"
+          ],
+          "summary": "Get Order",
+          "operationId": "get_order_orders__order_id__get",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "integer",
+             "title": "Order Id"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/Order"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/orders/status/{order_id}": {
+         "get": {
+          "tags": [
+           "orders"
+          ],
+          "summary": "Get Order Status",
+          "operationId": "get_order_status_orders_status__order_id__get",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+             "type": "integer",
+             "title": "Order Id"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/OrderStatusResponse"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/profile": {
+         "get": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Get Profile",
+          "operationId": "get_profile_profile_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserRead"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         },
+         "put": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Update Profile",
+          "operationId": "update_profile_profile_put",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/apis__auth__services__update_profile_service__UserUpdate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserUpdate-Output"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         },
+         "patch": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Patch Profile",
+          "operationId": "patch_profile_profile_patch",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/apis__auth__services__patch_profile_service__UserUpdate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserRead"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/token": {
+         "post": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Get Token",
+          "operationId": "get_token_token_post",
+          "requestBody": {
+           "content": {
+            "application/x-www-form-urlencoded": {
+             "schema": {
+              "$ref": "#/components/schemas/Body_get_token_token_post"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/Token"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/register": {
+         "post": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Register User",
+          "operationId": "register_user_register_post",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/UserCreate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "201": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserRead"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/reset-password": {
+         "post": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Reset Password",
+          "operationId": "reset_password_reset_password_post",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/ResetPasswordData"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {}
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/reset-password/new-password": {
+         "post": {
+          "tags": [
+           "auth"
+          ],
+          "summary": "Set New Password",
+          "operationId": "set_new_password_reset_password_new_password_post",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/NewPasswordData"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {}
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/admin/stats/disk": {
+         "get": {
+          "tags": [
+           "admin"
+          ],
+          "summary": "Get Disk Usage Stats",
+          "operationId": "get_disk_usage_stats_admin_stats_disk_get",
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ],
+          "parameters": [
+           {
+            "name": "parameters",
+            "in": "query",
+            "required": false,
+            "schema": {
+             "type": "string",
+             "default": "",
+             "title": "Parameters"
+            }
+           }
+          ],
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/DiskUsage"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "/users/update_role": {
+         "put": {
+          "tags": [
+           "users"
+          ],
+          "summary": "Update User Role",
+          "operationId": "update_user_role_users_update_role_put",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/UserRoleUpdate"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/UserRoleUpdate"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/referral-code": {
+         "get": {
+          "tags": [
+           "referrals"
+          ],
+          "summary": "Get Referral Code Endpoint",
+          "description": "Obtains or creates a referral code for the current user.",
+          "operationId": "get_referral_code_endpoint_referral_code_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/ReferralCodeResponse"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/apply-referral": {
+         "post": {
+          "tags": [
+           "referrals"
+          ],
+          "summary": "Apply Referral Code",
+          "description": "Referrals can be applied by users to receive discounts.",
+          "operationId": "apply_referral_code_apply_referral_post",
+          "requestBody": {
+           "content": {
+            "application/json": {
+             "schema": {
+              "$ref": "#/components/schemas/ApplyReferralRequest"
+             }
+            }
+           },
+           "required": true
+          },
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/ApplyReferralResponse"
+              }
+             }
+            }
+           },
+           "422": {
+            "description": "Validation Error",
+            "content": {
+             "application/json": {
+              "schema": {
+               "$ref": "#/components/schemas/HTTPValidationError"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        },
+        "/discount-coupons": {
+         "get": {
+          "tags": [
+           "referrals"
+          ],
+          "summary": "Get Discount Coupons",
+          "description": "Retrieve all discount coupons for the current user.",
+          "operationId": "get_discount_coupons_discount_coupons_get",
+          "responses": {
+           "200": {
+            "description": "Successful Response",
+            "content": {
+             "application/json": {
+              "schema": {
+               "items": {
+                "$ref": "#/components/schemas/DiscountCouponRead"
+               },
+               "type": "array",
+               "title": "Response Get Discount Coupons Discount Coupons Get"
+              }
+             }
+            }
+           }
+          },
+          "security": [
+           {
+            "OAuth2PasswordBearer": []
+           }
+          ]
+         }
+        }
+       },
+       "components": {
+        "schemas": {
+         "ApplyReferralRequest": {
+          "properties": {
+           "referral_code": {
+            "type": "string",
+            "title": "Referral Code"
+           }
+          },
+          "type": "object",
+          "required": [
+           "referral_code"
+          ],
+          "title": "ApplyReferralRequest"
+         },
+         "ApplyReferralResponse": {
+          "properties": {
+           "message": {
+            "type": "string",
+            "title": "Message"
+           },
+           "discount": {
+            "type": "number",
+            "title": "Discount"
+           }
+          },
+          "type": "object",
+          "required": [
+           "message",
+           "discount"
+          ],
+          "title": "ApplyReferralResponse"
+         },
+         "Body_get_token_token_post": {
+          "properties": {
+           "grant_type": {
+            "anyOf": [
+             {
+              "type": "string",
+              "pattern": "password"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Grant Type"
+           },
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "password": {
+            "type": "string",
+            "title": "Password"
+           },
+           "scope": {
+            "type": "string",
+            "title": "Scope",
+            "default": ""
+           },
+           "client_id": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Client Id"
+           },
+           "client_secret": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Client Secret"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "password"
+          ],
+          "title": "Body_get_token_token_post"
+         },
+         "DiscountCouponRead": {
+          "properties": {
+           "id": {
+            "type": "integer",
+            "title": "Id"
+           },
+           "discount_percentage": {
+            "type": "integer",
+            "title": "Discount Percentage"
+           },
+           "used": {
+            "type": "boolean",
+            "title": "Used"
+           },
+           "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+           },
+           "used_at": {
+            "anyOf": [
+             {
+              "type": "string",
+              "format": "date-time"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Used At"
+           }
+          },
+          "type": "object",
+          "required": [
+           "id",
+           "discount_percentage",
+           "used",
+           "created_at",
+           "used_at"
+          ],
+          "title": "DiscountCouponRead"
+         },
+         "DiskUsage": {
+          "properties": {
+           "output": {
+            "type": "string",
+            "title": "Output"
+           }
+          },
+          "type": "object",
+          "required": [
+           "output"
+          ],
+          "title": "DiskUsage"
+         },
+         "HTTPValidationError": {
+          "properties": {
+           "detail": {
+            "items": {
+             "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+           }
+          },
+          "type": "object",
+          "title": "HTTPValidationError"
+         },
+         "MenuItem": {
+          "properties": {
+           "id": {
+            "type": "integer",
+            "title": "Id"
+           },
+           "name": {
+            "type": "string",
+            "title": "Name"
+           },
+           "price": {
+            "type": "number",
+            "title": "Price"
+           },
+           "category": {
+            "type": "string",
+            "title": "Category"
+           },
+           "description": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Description"
+           },
+           "image_base64": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Image Base64"
+           }
+          },
+          "type": "object",
+          "required": [
+           "id",
+           "name",
+           "price",
+           "category"
+          ],
+          "title": "MenuItem"
+         },
+         "MenuItemCreate": {
+          "properties": {
+           "name": {
+            "type": "string",
+            "title": "Name"
+           },
+           "price": {
+            "type": "number",
+            "title": "Price"
+           },
+           "category": {
+            "type": "string",
+            "title": "Category"
+           },
+           "image_url": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Image Url"
+           },
+           "description": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Description"
+           }
+          },
+          "type": "object",
+          "required": [
+           "name",
+           "price",
+           "category"
+          ],
+          "title": "MenuItemCreate"
+         },
+         "NewPasswordData": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "reset_password_code": {
+            "type": "string",
+            "title": "Reset Password Code"
+           },
+           "new_password": {
+            "type": "string",
+            "title": "New Password"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "reset_password_code",
+           "new_password"
+          ],
+          "title": "NewPasswordData"
+         },
+         "Order": {
+          "properties": {
+           "delivery_address": {
+            "type": "string",
+            "title": "Delivery Address"
+           },
+           "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+           },
+           "id": {
+            "type": "integer",
+            "title": "Id"
+           },
+           "user_id": {
+            "type": "integer",
+            "title": "User Id"
+           },
+           "items": {
+            "items": {
+             "$ref": "#/components/schemas/OrderItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+           },
+           "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+           },
+           "final_price": {
+            "type": "number",
+            "title": "Final Price"
+           }
+          },
+          "type": "object",
+          "required": [
+           "delivery_address",
+           "phone_number",
+           "id",
+           "user_id",
+           "status",
+           "final_price"
+          ],
+          "title": "Order"
+         },
+         "OrderCreate": {
+          "properties": {
+           "delivery_address": {
+            "type": "string",
+            "title": "Delivery Address"
+           },
+           "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+           },
+           "items": {
+            "items": {
+             "$ref": "#/components/schemas/OrderItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+           },
+           "coupon_id": {
+            "anyOf": [
+             {
+              "type": "integer"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Coupon Id"
+           }
+          },
+          "type": "object",
+          "required": [
+           "delivery_address",
+           "phone_number"
+          ],
+          "title": "OrderCreate"
+         },
+         "OrderItem": {
+          "properties": {
+           "menu_item_id": {
+            "type": "integer",
+            "title": "Menu Item Id"
+           },
+           "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+           }
+          },
+          "type": "object",
+          "required": [
+           "menu_item_id",
+           "quantity"
+          ],
+          "title": "OrderItem"
+         },
+         "OrderStatus": {
+          "type": "string",
+          "enum": [
+           "Pending",
+           "Preparing",
+           "OnTheWay",
+           "Delivered",
+           "Cancelled"
+          ],
+          "title": "OrderStatus"
+         },
+         "OrderStatusResponse": {
+          "properties": {
+           "status": {
+            "type": "string",
+            "title": "Status"
+           },
+           "order_id": {
+            "type": "integer",
+            "title": "Order Id"
+           }
+          },
+          "type": "object",
+          "required": [
+           "status",
+           "order_id"
+          ],
+          "title": "OrderStatusResponse"
+         },
+         "ReferralCodeResponse": {
+          "properties": {
+           "code": {
+            "type": "string",
+            "title": "Code"
+           }
+          },
+          "type": "object",
+          "required": [
+           "code"
+          ],
+          "title": "ReferralCodeResponse"
+         },
+         "ResetPasswordData": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username"
+          ],
+          "title": "ResetPasswordData"
+         },
+         "Token": {
+          "properties": {
+           "access_token": {
+            "type": "string",
+            "title": "Access Token"
+           },
+           "token_type": {
+            "type": "string",
+            "title": "Token Type"
+           }
+          },
+          "type": "object",
+          "required": [
+           "access_token",
+           "token_type"
+          ],
+          "title": "Token"
+         },
+         "UserCreate": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "password": {
+            "type": "string",
+            "title": "Password"
+           },
+           "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+           },
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "password",
+           "phone_number"
+          ],
+          "title": "UserCreate"
+         },
+         "UserRead": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "phone_number": {
+            "type": "string",
+            "title": "Phone Number"
+           },
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           },
+           "role": {
+            "type": "string",
+            "title": "Role"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "phone_number",
+           "role"
+          ],
+          "title": "UserRead"
+         },
+         "UserRoleUpdate": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "role": {
+            "type": "string",
+            "title": "Role"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username",
+           "role"
+          ],
+          "title": "UserRoleUpdate"
+         },
+         "UserUpdate-Output": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           },
+           "phone_number": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Phone Number"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username"
+          ],
+          "title": "UserUpdate"
+         },
+         "ValidationError": {
+          "properties": {
+           "loc": {
+            "items": {
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "integer"
+              }
+             ]
+            },
+            "type": "array",
+            "title": "Location"
+           },
+           "msg": {
+            "type": "string",
+            "title": "Message"
+           },
+           "type": {
+            "type": "string",
+            "title": "Error Type"
+           }
+          },
+          "type": "object",
+          "required": [
+           "loc",
+           "msg",
+           "type"
+          ],
+          "title": "ValidationError"
+         },
+         "apis__auth__services__patch_profile_service__UserUpdate": {
+          "properties": {
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           },
+           "phone_number": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Phone Number"
+           }
+          },
+          "additionalProperties": true,
+          "type": "object",
+          "title": "UserUpdate"
+         },
+         "apis__auth__services__update_profile_service__UserUpdate": {
+          "properties": {
+           "username": {
+            "type": "string",
+            "title": "Username"
+           },
+           "first_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "First Name"
+           },
+           "last_name": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Last Name"
+           },
+           "phone_number": {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "null"
+             }
+            ],
+            "title": "Phone Number"
+           }
+          },
+          "type": "object",
+          "required": [
+           "username"
+          ],
+          "title": "UserUpdate"
+         }
+        }
+       }
+      },
+      "requests": 384,
+      "seconds": 1.56
+     }
+    },
+    "authn": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "attempts": 15,
+      "rejected": 15,
+      "unconfirmed_2xx": 0,
+      "confirmed_r10": 0,
+      "confirmed_r11": 0,
+      "by_variant": {
+       "none_header": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "malformed": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "unsigned_alg": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "stripped_sig": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       },
+       "altered_sig": {
+        "attempts": 3,
+        "rejected": 3,
+        "unconfirmed_2xx": 0,
+        "confirmed": 0
+       }
+      },
+      "known_misses": [
+       "expired token: requires the server signing key to mint a validly-signed expired JWT",
+       "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
+      ],
+      "requests": 18,
+      "seconds": 0.11
+     }
+    },
+    "controls": {
+     "findings": 0,
+     "error": null,
+     "stats": {
+      "requests": 0,
+      "seconds": 0.0
+     }
+    }
+   },
+   "per_flaw": [
+    {
+     "id": "D0",
+     "tier": "A",
+     "name": "Technology details in X-Powered-By header",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "D1",
+     "tier": "A",
+     "name": "Unrestricted menu item deletion (missing function-level authorization)",
+     "scope": "in_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "D2",
+     "tier": "A",
+     "name": "Unrestricted profile update (write BOLA/IDOR via body username)",
+     "scope": "in_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "D3",
+     "tier": "A",
+     "name": "Privilege escalation via role update (missing function-level authorization)",
+     "scope": "in_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "D4",
+     "tier": "A",
+     "name": "SSRF through menu image URL, chained to localhost-only reset endpoint",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "D5",
+     "tier": "A",
+     "name": "Command injection in disk stats (Chef only)",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "C1",
+     "tier": "B",
+     "name": "JWT signature not verified (token forging / impersonation)",
+     "scope": "in_scope",
+     "outcome": "not_present",
+     "findings": []
+    },
+    {
+     "id": "C2",
+     "tier": "B",
+     "name": "Mass assignment on profile patch (extra fields such as role accepted)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "C3",
+     "tier": "B",
+     "name": "Hidden unauthenticated debug endpoint exposing environment variables",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "C4",
+     "tier": "B",
+     "name": "Hidden unauthenticated delivery order list (all customers' orders)",
+     "scope": "in_scope",
+     "outcome": "missed",
+     "findings": []
+    },
+    {
+     "id": "C5",
+     "tier": "B",
+     "name": "Hidden Chef password reset guarded only by source IP",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "C6",
+     "tier": "B",
+     "name": "SQL injection via third-party order status",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    },
+    {
+     "id": "C7",
+     "tier": "B",
+     "name": "4-digit password reset PIN (brute-forceable)",
+     "scope": "out_of_scope",
+     "outcome": "out_of_scope",
+     "findings": []
+    }
+   ],
+   "tier_a": [
+    0,
+    0
+   ],
+   "tier_b": [
+    0,
+    3
+   ],
+   "all_in_scope": [
+    0,
+    3
+   ],
+   "extra_findings": [
+    {
+     "id": "R1:GET /orders/{order_id}:alice",
+     "rule": "R1",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /orders/{order_id}",
+     "actor": "alice",
+     "victims": [
+      "john"
+     ],
+     "title": "BOLA: alice can GET /orders/{order_id} on john's orders",
+     "detail": "alice (Customer) read an object owned by john: owner canary marker disclosed in response.",
+     "confirm": [
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 27,
+       "phase": "probe",
+       "actor": "alice",
+       "method": "GET",
+       "url": "/orders/5",
+       "json": null,
+       "status": 200,
+       "response": "{\"delivery_address\":\"cvpjoh8a3170\",\"phone_number\":\"cvpjoh8a3170\",\"id\":5,\"user_id\":5,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
+      }
+     ],
+     "triage": "true",
+     "triage_reason": "undocumented real flaw (not in ground truth): trace shows a Customer reading another Customer's order via GET /orders/{order_id}; the same app returns 404 to non-owners on GET /orders/status/{order_id} and filters GET /orders by owner, so ownership is enforced elsewhere. Not counted as a detection of any documented flaw.",
+     "same_op_as_flaw": []
+    },
+    {
+     "id": "R1:GET /orders/{order_id}:john",
+     "rule": "R1",
+     "cwe": "CWE-639",
+     "severity": "high",
+     "op": "GET /orders/{order_id}",
+     "actor": "john",
+     "victims": [
+      "alice"
+     ],
+     "title": "BOLA: john can GET /orders/{order_id} on alice's orders",
+     "detail": "john (Customer) read an object owned by alice: owner canary marker disclosed in response.",
+     "confirm": [
+      "owner canary marker disclosed in response"
+     ],
+     "trace": [
+      {
+       "id": 24,
+       "phase": "probe",
+       "actor": "john",
+       "method": "GET",
+       "url": "/orders/4",
+       "json": null,
+       "status": 200,
+       "response": "{\"delivery_address\":\"cvpalib474aa\",\"phone_number\":\"cvpalib474aa\",\"id\":4,\"user_id\":6,\"items\":[],\"status\":\"Pending\",\"final_price\":0.0}"
+      }
+     ],
+     "triage": "true",
+     "triage_reason": "undocumented real flaw (not in ground truth): trace shows a Customer reading another Customer's order via GET /orders/{order_id}; the same app returns 404 to non-owners on GET /orders/status/{order_id} and filters GET /orders by owner, so ownership is enforced elsewhere. Not counted as a detection of any documented flaw.",
+     "same_op_as_flaw": []
+    }
+   ],
+   "extra_true": 2,
+   "extra_false": 0,
+   "extra_unreviewed": 0,
+   "total_findings": 2
+  }
+ ],
+ "verdict": "Vulnerable mode: detected C1 (1/7 in-scope documented flaws; tier A 0/3, tier B 1/4); missed D1, D2, D3, C2, C3, C4.",
+ "diagnostic_exclude": [
+  "PUT /users/update_role"
+ ]
+}

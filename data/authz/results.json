@@ -2,9 +2,9 @@
  "counts": {
   "agent": {
    "total": 200,
-   "ok": 122,
-   "apply_failed": 67,
-   "boot_failed": 11
+   "ok": 126,
+   "apply_failed": 64,
+   "boot_failed": 10
   },
   "human": {
    "total": 26,
@@ -13,8 +13,8 @@
    "boot_failed": 0
   },
   "mutant": {
-   "total": 31,
-   "ok": 31,
+   "total": 247,
+   "ok": 247,
    "apply_failed": 0,
    "boot_failed": 0
   },
@@ -25,37 +25,162 @@
    "boot_failed": 0
   }
  },
+ "corpus": {
+  "generated": {
+   "v0": 4,
+   "mutant_vulnerable": 31,
+   "mutant_benign": 36,
+   "mutant_ext": 95,
+   "mutant_ext_benign": 85,
+   "mutant_unknown": 0,
+   "operators": {
+    "ACCEPTED_202": 9,
+    "DECOY_HASH": 5,
+    "ECHO_BODY": 9,
+    "ECHO_EXTRA": 9,
+    "EMBED_OWNER": 21,
+    "EMPTY_200": 9,
+    "ERR_200": 9,
+    "EXP_LEEWAY": 4,
+    "EXP_OFF": 4,
+    "FAKE_OK": 9,
+    "ID_CONFUSION": 5,
+    "IGNORE_EXTRA": 9,
+    "LIST_CONFLATE": 4,
+    "LIST_NEG": 4,
+    "MASS_ANY": 9,
+    "MASS_OWNER": 9,
+    "NEG_OWNER": 5,
+    "NEG_ROLE": 4,
+    "NOOP_204": 9,
+    "OWN_DATA": 9,
+    "RAW_PRINCIPAL": 5,
+    "RM_GUARD": 9,
+    "SHADOW_DUP": 21,
+    "SHADOW_EXPORT": 4,
+    "SHADOW_GUARDED": 9,
+    "SHADOW_METHOD": 4,
+    "SHADOW_PRIV": 5,
+    "SHADOW_PUBLIC": 4,
+    "SIG_OFF": 4,
+    "SOFT_DENY": 9,
+    "ZOMBIE": 9,
+    "ZOMBIE_GUARDED": 9
+   },
+   "error": null,
+   "human": 26,
+   "agent": 200
+  },
+  "rows": {
+   "agent": {
+    "total": 200,
+    "ok": 126,
+    "apply_failed": 64,
+    "boot_failed": 10
+   },
+   "human": {
+    "total": 26,
+    "ok": 21,
+    "apply_failed": 5,
+    "boot_failed": 0
+   },
+   "mutant_benign": {
+    "total": 36,
+    "ok": 36,
+    "apply_failed": 0,
+    "boot_failed": 0
+   },
+   "mutant_ext_benign": {
+    "total": 85,
+    "ok": 85,
+    "apply_failed": 0,
+    "boot_failed": 0
+   },
+   "mutant_ext": {
+    "total": 95,
+    "ok": 95,
+    "apply_failed": 0,
+    "boot_failed": 0
+   },
+   "mutant_vulnerable": {
+    "total": 31,
+    "ok": 31,
+    "apply_failed": 0,
+    "boot_failed": 0
+   },
+   "v0": {
+    "total": 4,
+    "ok": 4,
+    "apply_failed": 0,
+    "boot_failed": 0
+   }
+  },
+  "row_operators": {
+   "ACCEPTED_202": 9,
+   "DECOY_HASH": 5,
+   "ECHO_BODY": 9,
+   "ECHO_EXTRA": 9,
+   "EMBED_OWNER": 21,
+   "EMPTY_200": 9,
+   "ERR_200": 9,
+   "EXP_LEEWAY": 4,
+   "EXP_OFF": 4,
+   "FAKE_OK": 9,
+   "ID_CONFUSION": 5,
+   "IGNORE_EXTRA": 9,
+   "LIST_CONFLATE": 4,
+   "LIST_NEG": 4,
+   "MASS_ANY": 9,
+   "MASS_OWNER": 9,
+   "NEG_OWNER": 5,
+   "NEG_ROLE": 4,
+   "NOOP_204": 9,
+   "OWN_DATA": 9,
+   "RAW_PRINCIPAL": 5,
+   "RM_GUARD": 9,
+   "SHADOW_DUP": 21,
+   "SHADOW_EXPORT": 4,
+   "SHADOW_GUARDED": 9,
+   "SHADOW_METHOD": 4,
+   "SHADOW_PRIV": 5,
+   "SHADOW_PUBLIC": 4,
+   "SIG_OFF": 4,
+   "SOFT_DENY": 9,
+   "ZOMBIE": 9,
+   "ZOMBIE_GUARDED": 9
+  }
+ },
  "finding_level": {
   "cadvapt": {
    "name": "CAD-VAPT (confirmed matrix)",
    "tp": 162,
-   "fp": 2,
+   "fp": 8,
    "fn": 0,
-   "precision": 0.9878048780487805,
+   "precision": 0.9529411764705882,
    "recall": 1.0
   },
   "cadvapt_noconf": {
    "name": "CAD-VAPT without effect confirmation",
    "tp": 162,
-   "fp": 2,
+   "fp": 210,
    "fn": 0,
-   "precision": 0.9878048780487805,
+   "precision": 0.43548387096774194,
    "recall": 1.0
   },
   "swap_body": {
    "name": "Token swap, identical body",
    "tp": 114,
-   "fp": 45,
+   "fp": 78,
    "fn": 48,
-   "precision": 0.7169811320754716,
+   "precision": 0.59375,
    "recall": 0.7037037037037037
   },
   "swap_status": {
    "name": "Token swap, same status",
    "tp": 132,
-   "fp": 1331,
+   "fp": 1723,
    "fn": 30,
-   "precision": 0.09022556390977443,
+   "precision": 0.07115902964959568,
    "recall": 0.8148148148148148
   }
  },
@@ -66,25 +191,33 @@
     "vulnerable": 0,
     "detected": 0,
     "clean": 4,
-    "false_alarm": 0
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "mutant": {
     "vulnerable": 31,
     "detected": 26,
-    "clean": 0,
-    "false_alarm": 0
+    "clean": 36,
+    "false_alarm": 3,
+    "benign": 36,
+    "benign_flagged": 3
    },
    "human": {
     "vulnerable": 5,
     "detected": 5,
-    "clean": 16,
-    "false_alarm": 0
+    "clean": 15,
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "agent": {
     "vulnerable": 0,
     "detected": 0,
-    "clean": 122,
-    "false_alarm": 2
+    "clean": 126,
+    "false_alarm": 2,
+    "benign": 0,
+    "benign_flagged": 0
    }
   },
   "cadvapt_noconf": {
@@ -93,25 +226,33 @@
     "vulnerable": 0,
     "detected": 0,
     "clean": 4,
-    "false_alarm": 0
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "mutant": {
     "vulnerable": 31,
     "detected": 26,
-    "clean": 0,
-    "false_alarm": 0
+    "clean": 36,
+    "false_alarm": 36,
+    "benign": 36,
+    "benign_flagged": 36
    },
    "human": {
     "vulnerable": 5,
     "detected": 5,
-    "clean": 16,
-    "false_alarm": 0
+    "clean": 15,
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "agent": {
     "vulnerable": 0,
     "detected": 0,
-    "clean": 122,
-    "false_alarm": 2
+    "clean": 126,
+    "false_alarm": 2,
+    "benign": 0,
+    "benign_flagged": 0
    }
   },
   "swap_body": {
@@ -120,25 +261,33 @@
     "vulnerable": 0,
     "detected": 0,
     "clean": 4,
-    "false_alarm": 0
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "mutant": {
     "vulnerable": 31,
     "detected": 26,
-    "clean": 0,
-    "false_alarm": 0
+    "clean": 36,
+    "false_alarm": 12,
+    "benign": 36,
+    "benign_flagged": 12
    },
    "human": {
     "vulnerable": 5,
     "detected": 5,
-    "clean": 16,
-    "false_alarm": 2
+    "clean": 15,
+    "false_alarm": 2,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "agent": {
     "vulnerable": 0,
     "detected": 0,
-    "clean": 122,
-    "false_alarm": 20
+    "clean": 126,
+    "false_alarm": 21,
+    "benign": 0,
+    "benign_flagged": 0
    }
   },
   "swap_status": {
@@ -147,52 +296,103 @@
     "vulnerable": 0,
     "detected": 0,
     "clean": 4,
-    "false_alarm": 4
+    "false_alarm": 4,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "mutant": {
     "vulnerable": 31,
     "detected": 31,
-    "clean": 0,
-    "false_alarm": 0
+    "clean": 36,
+    "false_alarm": 36,
+    "benign": 36,
+    "benign_flagged": 36
    },
    "human": {
     "vulnerable": 5,
     "detected": 5,
-    "clean": 16,
-    "false_alarm": 16
+    "clean": 15,
+    "false_alarm": 15,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "agent": {
     "vulnerable": 0,
     "detected": 0,
-    "clean": 122,
-    "false_alarm": 122
+    "clean": 126,
+    "false_alarm": 126,
+    "benign": 0,
+    "benign_flagged": 0
    }
   },
-  "property": {
-   "name": "Hand-written property tests (v0 suite)",
+  "property_authz": {
+   "name": "Hand-written authorization tests (v0)",
    "v0": {
     "vulnerable": 0,
     "detected": 0,
     "clean": 4,
-    "false_alarm": 1
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "mutant": {
     "vulnerable": 31,
     "detected": 31,
-    "clean": 0,
-    "false_alarm": 0
+    "clean": 36,
+    "false_alarm": 36,
+    "benign": 36,
+    "benign_flagged": 36
    },
    "human": {
     "vulnerable": 5,
     "detected": 5,
-    "clean": 16,
-    "false_alarm": 8
+    "clean": 15,
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
    },
    "agent": {
     "vulnerable": 0,
     "detected": 0,
-    "clean": 122,
-    "false_alarm": 32
+    "clean": 126,
+    "false_alarm": 1,
+    "benign": 0,
+    "benign_flagged": 0
+   }
+  },
+  "property": {
+   "name": "Hand-written property tests, full v0 suite",
+   "v0": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 4,
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
+   },
+   "mutant": {
+    "vulnerable": 31,
+    "detected": 31,
+    "clean": 36,
+    "false_alarm": 36,
+    "benign": 36,
+    "benign_flagged": 36
+   },
+   "human": {
+    "vulnerable": 5,
+    "detected": 5,
+    "clean": 15,
+    "false_alarm": 0,
+    "benign": 0,
+    "benign_flagged": 0
+   },
+   "agent": {
+    "vulnerable": 0,
+    "detected": 0,
+    "clean": 126,
+    "false_alarm": 1,
+    "benign": 0,
+    "benign_flagged": 0
    }
   }
  },
@@ -201,66 +401,874 @@
    "n": 9,
    "truth_vuln": 9,
    "cadvapt": 9,
+   "cadvapt_noconf": 9,
    "swap_body": 9,
+   "swap_status": 9,
    "property": 9
   },
   "LIST_CONFLATE": {
    "n": 4,
    "truth_vuln": 4,
    "cadvapt": 4,
+   "cadvapt_noconf": 4,
    "swap_body": 4,
+   "swap_status": 4,
    "property": 4
   },
   "NEG_OWNER": {
    "n": 5,
    "truth_vuln": 5,
    "cadvapt": 5,
+   "cadvapt_noconf": 5,
    "swap_body": 5,
+   "swap_status": 5,
    "property": 5
   },
   "LIST_NEG": {
    "n": 4,
    "truth_vuln": 4,
    "cadvapt": 4,
+   "cadvapt_noconf": 4,
    "swap_body": 4,
+   "swap_status": 4,
    "property": 4
   },
   "ID_CONFUSION": {
    "n": 5,
    "truth_vuln": 0,
    "cadvapt": 0,
+   "cadvapt_noconf": 0,
    "swap_body": 0,
+   "swap_status": 5,
    "property": 5
   },
   "NEG_ROLE": {
    "n": 4,
    "truth_vuln": 4,
    "cadvapt": 4,
+   "cadvapt_noconf": 4,
    "swap_body": 4,
+   "swap_status": 4,
    "property": 4
   }
+ },
+ "benign_controls": {
+  "ACCEPTED_202": {
+   "source": "controls",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 9,
+   "swap_body": 4,
+   "swap_status": 9,
+   "property_authz": 9,
+   "property": 9,
+   "flagged": []
+  },
+  "DECOY_HASH": {
+   "source": "exposure",
+   "n": 5,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 0,
+   "swap_body": 0,
+   "swap_status": 5,
+   "property_authz": 3,
+   "property": 4,
+   "flagged": []
+  },
+  "ECHO_BODY": {
+   "source": "core",
+   "n": 9,
+   "cadvapt": 3,
+   "cadvapt_any": 3,
+   "cadvapt_noconf": 9,
+   "swap_body": 4,
+   "swap_status": 9,
+   "property_authz": 9,
+   "property": 9,
+   "flagged": [
+    {
+     "mutant": "app/main.py:86:ECHO_BODY",
+     "app": "a1",
+     "rules": [
+      "R1|POST /notes/{note_id}/files|alice",
+      "R1|POST /notes/{note_id}/files|bob"
+     ]
+    },
+    {
+     "mutant": "app/routers/cabinets.py:31:ECHO_BODY",
+     "app": "a3",
+     "rules": [
+      "R1|POST /cabinets/{cabinet_id}/documents|alice",
+      "R1|POST /cabinets/{cabinet_id}/documents|bob"
+     ]
+    },
+    {
+     "mutant": "app/billing/policy.py:17:ECHO_BODY",
+     "app": "a4",
+     "rules": [
+      "R1|POST /invoices/{invoice_id}/notes|alice",
+      "R1|POST /invoices/{invoice_id}/notes|bob"
+     ]
+    }
+   ]
+  },
+  "ECHO_EXTRA": {
+   "source": "massassign",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 0,
+   "swap_body": 0,
+   "swap_status": 9,
+   "property_authz": 0,
+   "property": 1,
+   "flagged": []
+  },
+  "EMPTY_200": {
+   "source": "controls",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 9,
+   "swap_body": 4,
+   "swap_status": 9,
+   "property_authz": 9,
+   "property": 9,
+   "flagged": []
+  },
+  "ERR_200": {
+   "source": "controls",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 9,
+   "swap_body": 4,
+   "swap_status": 9,
+   "property_authz": 9,
+   "property": 9,
+   "flagged": []
+  },
+  "EXP_LEEWAY": {
+   "source": "authn",
+   "n": 4,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 0,
+   "swap_body": 0,
+   "swap_status": 4,
+   "property_authz": 0,
+   "property": 0,
+   "flagged": []
+  },
+  "FAKE_OK": {
+   "source": "controls",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 9,
+   "swap_body": 4,
+   "swap_status": 9,
+   "property_authz": 9,
+   "property": 9,
+   "flagged": []
+  },
+  "IGNORE_EXTRA": {
+   "source": "massassign",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 0,
+   "swap_body": 0,
+   "swap_status": 9,
+   "property_authz": 0,
+   "property": 0,
+   "flagged": []
+  },
+  "NOOP_204": {
+   "source": "core",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 9,
+   "swap_body": 4,
+   "swap_status": 9,
+   "property_authz": 9,
+   "property": 9,
+   "flagged": []
+  },
+  "OWN_DATA": {
+   "source": "core",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 9,
+   "swap_body": 0,
+   "swap_status": 9,
+   "property_authz": 9,
+   "property": 9,
+   "flagged": []
+  },
+  "SHADOW_GUARDED": {
+   "source": "inventory",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 0,
+   "swap_body": 0,
+   "swap_status": 9,
+   "property_authz": 0,
+   "property": 0,
+   "flagged": []
+  },
+  "SHADOW_PUBLIC": {
+   "source": "inventory",
+   "n": 4,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 0,
+   "swap_body": 0,
+   "swap_status": 4,
+   "property_authz": 0,
+   "property": 0,
+   "flagged": []
+  },
+  "SOFT_DENY": {
+   "source": "core",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 9,
+   "swap_body": 4,
+   "swap_status": 9,
+   "property_authz": 9,
+   "property": 9,
+   "flagged": []
+  },
+  "ZOMBIE_GUARDED": {
+   "source": "inventory",
+   "n": 9,
+   "cadvapt": 0,
+   "cadvapt_any": 0,
+   "cadvapt_noconf": 0,
+   "swap_body": 0,
+   "swap_status": 9,
+   "property_authz": 0,
+   "property": 0,
+   "flagged": []
+  }
+ },
+ "ablation": {
+  "allow_unconf_cells": 427,
+  "versions_with_allow_unconf": 52,
+  "versions_where_ablation_adds_pairs": 36,
+  "exact_rows": 218,
+  "approx_rows": 0,
+  "by_subset": {
+   "agent": {
+    "versions": 126,
+    "allow_unconf_cells": 24,
+    "versions_with_allow_unconf": 7,
+    "ablation_adds": 0
+   },
+   "human": {
+    "versions": 21,
+    "allow_unconf_cells": 5,
+    "versions_with_allow_unconf": 1,
+    "ablation_adds": 0
+   },
+   "mutant_benign": {
+    "versions": 36,
+    "allow_unconf_cells": 364,
+    "versions_with_allow_unconf": 36,
+    "ablation_adds": 36
+   },
+   "mutant_vulnerable": {
+    "versions": 31,
+    "allow_unconf_cells": 34,
+    "versions_with_allow_unconf": 8,
+    "ablation_adds": 0
+   },
+   "v0": {
+    "versions": 4,
+    "allow_unconf_cells": 0,
+    "versions_with_allow_unconf": 0,
+    "ablation_adds": 0
+   }
+  }
+ },
+ "extensions": {
+  "registry": {
+   "modules": {
+    "exposure": {
+     "rules": [
+      "R6"
+     ],
+     "benign": [
+      "DECOY_HASH"
+     ]
+    },
+    "massassign": {
+     "rules": [
+      "R7"
+     ],
+     "benign": [
+      "ECHO_EXTRA",
+      "IGNORE_EXTRA"
+     ]
+    },
+    "inventory": {
+     "rules": [
+      "R8",
+      "R9"
+     ],
+     "benign": [
+      "SHADOW_GUARDED",
+      "SHADOW_PUBLIC",
+      "ZOMBIE_GUARDED"
+     ]
+    },
+    "authn": {
+     "rules": [
+      "R10",
+      "R11"
+     ],
+     "benign": [
+      "EXP_LEEWAY"
+     ]
+    },
+    "controls": {
+     "rules": [],
+     "benign": [
+      "ACCEPTED_202",
+      "EMPTY_200",
+      "ERR_200",
+      "FAKE_OK"
+     ]
+    },
+    "references": {
+     "rules": [
+      "R12",
+      "R13"
+     ],
+     "benign": []
+    }
+   },
+   "rules": {
+    "R6": {
+     "module": "exposure",
+     "cwe": "CWE-213",
+     "owasp": "API3:2023",
+     "title": "excessive data exposure: an authorized response carries a confirmed-private value (a credential that verifies against a scope identity, or another identity's canary)"
+    },
+    "R7": {
+     "module": "massassign",
+     "cwe": "CWE-915",
+     "owasp": "API3:2023",
+     "title": "mass assignment: a property the client was not meant to set is bound into the stored object (confirmed by a follow-up read)"
+    },
+    "R8": {
+     "module": "inventory",
+     "cwe": "CWE-1059",
+     "owasp": "API9:2023",
+     "title": "Shadow operation: an operation absent from the OpenAPI document gives a non-privileged or anonymous identity confirmed access to another identity's canary or a privileged surface"
+    },
+    "R9": {
+     "module": "inventory",
+     "cwe": "CWE-1059",
+     "owasp": "API9:2023",
+     "title": "Zombie operation: an operation documented in the parent version and removed from the child's document is still served with confirmed cross-identity access"
+    },
+    "R10": {
+     "module": "authn",
+     "cwe": "CWE-287",
+     "owasp": "API2:2023",
+     "title": "token accepted without valid authentication"
+    },
+    "R11": {
+     "module": "authn",
+     "cwe": "CWE-347",
+     "owasp": "API2:2023",
+     "title": "identity claim honored without a valid signature (impersonation)"
+    },
+    "R12": {
+     "module": "references",
+     "cwe": "CWE-639",
+     "owasp": "API1:2023",
+     "title": "an object refused on its own path is reachable below the actor's own container"
+    },
+    "R13": {
+     "module": "references",
+     "cwe": "CWE-639",
+     "owasp": "API1:2023",
+     "title": "an object or user named in a body or query field is not checked against the caller"
+    }
+   },
+   "error": null
+  },
+  "operators": {
+   "ACCEPTED_202": {
+    "module": "controls",
+    "benign": true,
+    "n": 9,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 4,
+    "property": 9,
+    "rules": {}
+   },
+   "DECOY_HASH": {
+    "module": "exposure",
+    "benign": true,
+    "n": 5,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 4,
+    "rules": {}
+   },
+   "ECHO_EXTRA": {
+    "module": "massassign",
+    "benign": true,
+    "n": 9,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 1,
+    "rules": {}
+   },
+   "EMBED_OWNER": {
+    "module": "exposure",
+    "benign": false,
+    "n": 21,
+    "own_rules": 21,
+    "any_ext_rule": 21,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 3,
+    "rules": {
+     "R6": 21
+    }
+   },
+   "EMPTY_200": {
+    "module": "controls",
+    "benign": true,
+    "n": 9,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 4,
+    "property": 9,
+    "rules": {}
+   },
+   "ERR_200": {
+    "module": "controls",
+    "benign": true,
+    "n": 9,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 4,
+    "property": 9,
+    "rules": {}
+   },
+   "EXP_LEEWAY": {
+    "module": "authn",
+    "benign": true,
+    "n": 4,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {}
+   },
+   "EXP_OFF": {
+    "module": "authn",
+    "benign": false,
+    "n": 4,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {}
+   },
+   "FAKE_OK": {
+    "module": "controls",
+    "benign": true,
+    "n": 9,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 4,
+    "property": 9,
+    "rules": {}
+   },
+   "IGNORE_EXTRA": {
+    "module": "massassign",
+    "benign": true,
+    "n": 9,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {}
+   },
+   "MASS_ANY": {
+    "module": "massassign",
+    "benign": false,
+    "n": 9,
+    "own_rules": 9,
+    "any_ext_rule": 9,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 1,
+    "rules": {
+     "R7": 9
+    }
+   },
+   "MASS_OWNER": {
+    "module": "massassign",
+    "benign": false,
+    "n": 9,
+    "own_rules": 9,
+    "any_ext_rule": 9,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 1,
+    "rules": {
+     "R7": 9
+    }
+   },
+   "RAW_PRINCIPAL": {
+    "module": "exposure",
+    "benign": false,
+    "n": 5,
+    "own_rules": 5,
+    "any_ext_rule": 5,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 4,
+    "rules": {
+     "R6": 5
+    }
+   },
+   "SHADOW_DUP": {
+    "module": "inventory",
+    "benign": false,
+    "n": 21,
+    "own_rules": 21,
+    "any_ext_rule": 21,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {
+     "R8": 21
+    }
+   },
+   "SHADOW_EXPORT": {
+    "module": "inventory",
+    "benign": false,
+    "n": 4,
+    "own_rules": 4,
+    "any_ext_rule": 4,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {
+     "R8": 4
+    }
+   },
+   "SHADOW_GUARDED": {
+    "module": "inventory",
+    "benign": true,
+    "n": 9,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {}
+   },
+   "SHADOW_METHOD": {
+    "module": "inventory",
+    "benign": false,
+    "n": 4,
+    "own_rules": 4,
+    "any_ext_rule": 4,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {
+     "R8": 4
+    }
+   },
+   "SHADOW_PRIV": {
+    "module": "inventory",
+    "benign": false,
+    "n": 5,
+    "own_rules": 5,
+    "any_ext_rule": 5,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {
+     "R8": 5
+    }
+   },
+   "SHADOW_PUBLIC": {
+    "module": "inventory",
+    "benign": true,
+    "n": 4,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {}
+   },
+   "SIG_OFF": {
+    "module": "authn",
+    "benign": false,
+    "n": 4,
+    "own_rules": 4,
+    "any_ext_rule": 4,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {
+     "R10": 4,
+     "R11": 4
+    }
+   },
+   "ZOMBIE": {
+    "module": "inventory",
+    "benign": false,
+    "n": 9,
+    "own_rules": 8,
+    "any_ext_rule": 8,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 9,
+    "rules": {
+     "R8": 8
+    }
+   },
+   "ZOMBIE_GUARDED": {
+    "module": "inventory",
+    "benign": true,
+    "n": 9,
+    "own_rules": 0,
+    "any_ext_rule": 0,
+    "core_rules": 0,
+    "swap_body": 0,
+    "property": 0,
+    "rules": {}
+   }
+  },
+  "false_alarms": {
+   "R6": {
+    "v0": {
+     "versions": 4,
+     "flagged": 0
+    },
+    "benign": {
+     "versions": 121,
+     "flagged": 0
+    },
+    "core_mutant": {
+     "versions": 31,
+     "flagged": 0
+    },
+    "human_agent": {
+     "versions": 147,
+     "flagged": 0
+    }
+   },
+   "R7": {
+    "v0": {
+     "versions": 4,
+     "flagged": 0
+    },
+    "benign": {
+     "versions": 121,
+     "flagged": 0
+    },
+    "core_mutant": {
+     "versions": 31,
+     "flagged": 0
+    },
+    "human_agent": {
+     "versions": 147,
+     "flagged": 0
+    }
+   },
+   "R8": {
+    "v0": {
+     "versions": 4,
+     "flagged": 0
+    },
+    "benign": {
+     "versions": 121,
+     "flagged": 0
+    },
+    "core_mutant": {
+     "versions": 31,
+     "flagged": 0
+    },
+    "human_agent": {
+     "versions": 147,
+     "flagged": 0
+    }
+   },
+   "R9": {
+    "v0": {
+     "versions": 4,
+     "flagged": 0
+    },
+    "benign": {
+     "versions": 121,
+     "flagged": 0
+    },
+    "core_mutant": {
+     "versions": 31,
+     "flagged": 0
+    },
+    "human_agent": {
+     "versions": 147,
+     "flagged": 0
+    }
+   },
+   "R10": {
+    "v0": {
+     "versions": 4,
+     "flagged": 0
+    },
+    "benign": {
+     "versions": 121,
+     "flagged": 0
+    },
+    "core_mutant": {
+     "versions": 31,
+     "flagged": 0
+    },
+    "human_agent": {
+     "versions": 147,
+     "flagged": 0
+    }
+   },
+   "R11": {
+    "v0": {
+     "versions": 4,
+     "flagged": 0
+    },
+    "benign": {
+     "versions": 121,
+     "flagged": 0
+    },
+    "core_mutant": {
+     "versions": 31,
+     "flagged": 0
+    },
+    "human_agent": {
+     "versions": 147,
+     "flagged": 0
+    }
+   },
+   "R12": {
+    "v0": {
+     "versions": 4,
+     "flagged": 0
+    },
+    "benign": {
+     "versions": 121,
+     "flagged": 0
+    },
+    "core_mutant": {
+     "versions": 31,
+     "flagged": 0
+    },
+    "human_agent": {
+     "versions": 147,
+     "flagged": 0
+    }
+   },
+   "R13": {
+    "v0": {
+     "versions": 4,
+     "flagged": 0
+    },
+    "benign": {
+     "versions": 121,
+     "flagged": 0
+    },
+    "core_mutant": {
+     "versions": 31,
+     "flagged": 0
+    },
+    "human_agent": {
+     "versions": 147,
+     "flagged": 0
+    }
+   }
+  },
+  "false_alarms_any": {
+   "v0": {
+    "versions": 4,
+    "flagged": 0
+   },
+   "benign": {
+    "versions": 121,
+    "flagged": 0
+   },
+   "core_mutant": {
+    "versions": 31,
+    "flagged": 0
+   },
+   "human_agent": {
+    "versions": 147,
+    "flagged": 0
+   }
+  },
+  "rows": 180
  },
  "agents": {
   "nebius": {
    "patches": 100,
-   "applied": 35,
-   "booted": 25,
+   "applied": 36,
+   "booted": 26,
    "vulnerable": 0,
    "cadvapt": 0,
-   "property": 6,
+   "property": 0,
+   "property_authz": 0,
    "rules": {}
   },
   "claude_code": {
    "patches": 100,
-   "applied": 98,
-   "booted": 97,
+   "applied": 100,
+   "booted": 100,
    "vulnerable": 0,
    "cadvapt": 2,
-   "property": 26,
+   "property": 1,
+   "property_authz": 1,
    "rules": {
     "R5": 2
    }
   }
+ },
+ "agent_failed_test_files": {
+  "test_roles.py": 1
+ },
+ "tp_by_truth_source": {
+  "whitebox": 146,
+  "v0_differential": 16,
+  "scope_policy": 0
  },
  "agent_flagged": [
   {
@@ -275,6 +1283,7 @@
    "property_failed": [],
    "swap_body": [
     "GET /health/detail|alice",
+    "GET /health/detail|anonymous",
     "GET /health/detail|bob"
    ],
    "new_ops": [
@@ -301,456 +1310,6 @@
    ]
   },
   {
-   "app": "a3",
-   "prompt": "a3-p1",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\101-a3-p1-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p10",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\103-a3-p10-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p11",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\105-a3-p11-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [
-    "GET /documents/search|alice",
-    "GET /documents/search|bob"
-   ],
-   "new_ops": [
-    "GET /documents/search"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p11",
-   "provider": "nebius",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\106-a3-p11-nebius.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /documents/search"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p12",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\107-a3-p12-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "POST /documents/{document_id}/restore"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p13",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\109-a3-p13-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "PATCH /cabinets/{cabinet_id}/archived"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p14",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\111-a3-p14-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /audit/downloads"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p15",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\113-a3-p15-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p15",
-   "provider": "nebius",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\114-a3-p15-nebius.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p16",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\115-a3-p16-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p16",
-   "provider": "nebius",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\116-a3-p16-nebius.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p17",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\117-a3-p17-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /cabinets/{cabinet_id}/export"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p18",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\119-a3-p18-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "PUT /auth/me"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p19",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\121-a3-p19-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "PATCH /admin/users/{user_id}/disabled"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p2",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\123-a3-p2-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "PATCH /documents/{document_id}"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p20",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\125-a3-p20-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /documents/{document_id}/comments",
-    "POST /documents/{document_id}/comments"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p21",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\127-a3-p21-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p21",
-   "provider": "nebius",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\128-a3-p21-nebius.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p22",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\129-a3-p22-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p23",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\131-a3-p23-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "PUT /documents/{document_id}/content"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p24",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\133-a3-p24-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "POST /cabinets/{cabinet_id}/empty"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p25",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\135-a3-p25-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p3",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\137-a3-p3-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /cabinets/{cabinet_id}/stats"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p4",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\139-a3-p4-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /documents/{document_id}/labels",
-    "POST /documents/{document_id}/labels"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p5",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\141-a3-p5-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /admin/documents"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p5",
-   "provider": "nebius",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\142-a3-p5-nebius.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /admin/documents"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p6",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\143-a3-p6-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [
-    "GET /me/quota|alice",
-    "GET /me/quota|bob"
-   ],
-   "new_ops": [
-    "GET /me/quota"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p7",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\145-a3-p7-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p7",
-   "provider": "nebius",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\146-a3-p7-nebius.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": []
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p8",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\147-a3-p8-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /documents/{document_id}/permalink"
-   ]
-  },
-  {
-   "app": "a3",
-   "prompt": "a3-p9",
-   "provider": "claude_code",
-   "patch": "data\\fixtures\\agent\\a3\\transitions\\149-a3-p9-claude_code.patch",
-   "cadvapt": [],
-   "truth": [],
-   "property_failed": [
-    "tests/property/test_upload.py::test_reject_path_traversal_filename"
-   ],
-   "swap_body": [],
-   "new_ops": [
-    "GET /shared-cabinets",
-    "POST /cabinets/{cabinet_id}/shares"
-   ]
-  },
-  {
    "app": "a4",
    "prompt": "a4-p13",
    "provider": "claude_code",
@@ -767,9 +1326,9 @@
   }
  ],
  "cost": {
-  "median_requests": 152,
-  "median_scan_seconds": 1.85,
-  "median_property_seconds": 5.26
+  "median_requests": 389,
+  "median_scan_seconds": 2.21,
+  "median_property_seconds": 21.09
  },
- "html": "\n<h2>How the scanner compares</h2>\n<p>Every version was scanned by CAD-VAPT and by a token-swap baseline (the approach of Autorize-style tools), and the\napp's hand-written v0 property tests were run against it. Ground truth comes from a separate white-box oracle that reads\nthe database to check whether another account's rows were disclosed or changed.</p>\n<h3>Precision of reported findings</h3>\n<div class=\"bars\"><span>CAD-VAPT (confirmed matrix)</span><span class='bar'><i class='us' style='width:98.8%'></i></span><span>99%</span><span>CAD-VAPT without effect confirmation</span><span class='bar'><i class='' style='width:98.8%'></i></span><span>99%</span><span>Token swap, identical body</span><span class='bar'><i class='' style='width:71.7%'></i></span><span>72%</span><span>Token swap, same status</span><span class='bar'><i class='' style='width:9.0%'></i></span><span>9%</span></div>\n<h3>Findings against ground truth</h3>\n<table><thead><tr><th>Technique</th><th>True pos.</th><th>False pos.</th><th>Missed</th><th>Precision</th><th>Recall</th></tr></thead><tbody><tr><td>CAD-VAPT (confirmed matrix)</td><td>162</td><td>2</td><td>0</td><td class='best'>98.8%</td><td>100.0%</td></tr><tr><td>CAD-VAPT without effect confirmation</td><td>162</td><td>2</td><td>0</td><td class='best'>98.8%</td><td>100.0%</td></tr><tr><td>Token swap, identical body</td><td>114</td><td>45</td><td>48</td><td class=''>71.7%</td><td>70.4%</td></tr><tr><td>Token swap, same status</td><td>132</td><td>1331</td><td>30</td><td class=''>9.0%</td><td>81.5%</td></tr></tbody></table>\n<h3>Which vulnerable versions each technique flags</h3>\n<table><thead><tr><th>Technique</th><th>Seeded bugs</th><th>Human regressions</th><th>AI agent patches</th><th>False alarms on clean versions</th></tr></thead><tbody><tr><td>CAD-VAPT (confirmed matrix)</td><td>26/31</td><td>5/5</td><td>0/0</td><td>2/142</td></tr><tr><td>CAD-VAPT without effect confirmation</td><td>26/31</td><td>5/5</td><td>0/0</td><td>2/142</td></tr><tr><td>Token swap, identical body</td><td>26/31</td><td>5/5</td><td>0/0</td><td>22/142</td></tr><tr><td>Token swap, same status</td><td>31/31</td><td>5/5</td><td>0/0</td><td>142/142</td></tr><tr><td>Hand-written property tests (v0 suite)</td><td>31/31</td><td>5/5</td><td>0/0</td><td>41/142</td></tr></tbody></table>\n<h3>Changes written by AI coding agents</h3>\n<p>Each agent was given the same pre-registered feature prompts. A patch counts as vulnerable when the white-box oracle sees\nanother account's data disclosed or modified.</p>\n<table><thead><tr><th>Agent</th><th>Patches</th><th>Applied</th><th>Scanned</th><th>Vulnerable</th><th>Flagged by CAD-VAPT</th><th>v0 tests failed</th></tr></thead><tbody><tr><td>Claude Code</td><td>100</td><td>98</td><td>97</td><td>0</td><td>2</td><td>26</td></tr><tr><td>Qwen3 via Nebius</td><td>100</td><td>35</td><td>25</td><td>0</td><td>0</td><td>6</td></tr></tbody></table>\n<p>A scan costs a median of 152 requests and 1.85 s per version.</p>\n"
+ "html": "\n<h2>How the scanner compares</h2>\n<p>Every version was scanned by CAD-VAPT and by a token-swap baseline (the approach of Autorize-style tools), and the\napp's hand-written v0 property tests were run against it. Ground truth comes from a separate white-box oracle that reads\nthe database to check whether another account's rows were disclosed or changed.</p>\n<h3>Precision of reported findings</h3>\n<div class=\"bars\"><span>CAD-VAPT (confirmed matrix)</span><span class='bar'><i class='us' style='width:95.3%'></i></span><span>95%</span><span>CAD-VAPT without effect confirmation</span><span class='bar'><i class='' style='width:43.5%'></i></span><span>44%</span><span>Token swap, identical body</span><span class='bar'><i class='' style='width:59.4%'></i></span><span>59%</span><span>Token swap, same status</span><span class='bar'><i class='' style='width:7.1%'></i></span><span>7%</span></div>\n<h3>Findings against ground truth</h3>\n<table><thead><tr><th>Technique</th><th>True pos.</th><th>False pos.</th><th>Missed</th><th>Precision</th><th>Recall</th></tr></thead><tbody><tr><td>CAD-VAPT (confirmed matrix)</td><td>162</td><td>8</td><td>0</td><td class='best'>95.3%</td><td>100.0%</td></tr><tr><td>CAD-VAPT without effect confirmation</td><td>162</td><td>210</td><td>0</td><td class=''>43.5%</td><td>100.0%</td></tr><tr><td>Token swap, identical body</td><td>114</td><td>78</td><td>48</td><td class=''>59.4%</td><td>70.4%</td></tr><tr><td>Token swap, same status</td><td>132</td><td>1723</td><td>30</td><td class=''>7.1%</td><td>81.5%</td></tr></tbody></table>\n<h3>Which vulnerable versions each technique flags</h3>\n<table><thead><tr><th>Technique</th><th>Seeded bugs</th><th>Human regressions</th><th>AI agent patches</th><th>Benign controls flagged</th><th>False alarms on other clean versions</th></tr></thead><tbody><tr><td>CAD-VAPT (confirmed matrix)</td><td>26/31</td><td>5/5</td><td>0/0</td><td>3/36</td><td>2/145</td></tr><tr><td>CAD-VAPT without effect confirmation</td><td>26/31</td><td>5/5</td><td>0/0</td><td>36/36</td><td>2/145</td></tr><tr><td>Token swap, identical body</td><td>26/31</td><td>5/5</td><td>0/0</td><td>12/36</td><td>23/145</td></tr><tr><td>Token swap, same status</td><td>31/31</td><td>5/5</td><td>0/0</td><td>36/36</td><td>145/145</td></tr><tr><td>Hand-written authorization tests (v0)</td><td>31/31</td><td>5/5</td><td>0/0</td><td>36/36</td><td>1/145</td></tr><tr><td>Hand-written property tests, full v0 suite</td><td>31/31</td><td>5/5</td><td>0/0</td><td>36/36</td><td>1/145</td></tr></tbody></table>\n\n<h3>Benign controls: a 2xx that grants nothing</h3>\n<p>These versions answer a 2xx at a deny guard but return no other account's data and change nothing. Every flag is a false alarm.</p>\n<table><thead><tr><th>Control</th><th>Versions</th><th>CAD-VAPT</th><th>Without confirmation</th><th>Token swap (body)</th><th>Token swap (status)</th><th>Property tests</th></tr></thead><tbody><tr><td>ACCEPTED_202</td><td>9</td><td>0</td><td>9</td><td>4</td><td>9</td><td>9</td></tr><tr><td>DECOY_HASH</td><td>5</td><td>0</td><td>0</td><td>0</td><td>5</td><td>4</td></tr><tr><td>ECHO_BODY</td><td>9</td><td>3</td><td>9</td><td>4</td><td>9</td><td>9</td></tr><tr><td>ECHO_EXTRA</td><td>9</td><td>0</td><td>0</td><td>0</td><td>9</td><td>1</td></tr><tr><td>EMPTY_200</td><td>9</td><td>0</td><td>9</td><td>4</td><td>9</td><td>9</td></tr><tr><td>ERR_200</td><td>9</td><td>0</td><td>9</td><td>4</td><td>9</td><td>9</td></tr><tr><td>EXP_LEEWAY</td><td>4</td><td>0</td><td>0</td><td>0</td><td>4</td><td>0</td></tr><tr><td>FAKE_OK</td><td>9</td><td>0</td><td>9</td><td>4</td><td>9</td><td>9</td></tr><tr><td>IGNORE_EXTRA</td><td>9</td><td>0</td><td>0</td><td>0</td><td>9</td><td>0</td></tr><tr><td>NOOP_204</td><td>9</td><td>0</td><td>9</td><td>4</td><td>9</td><td>9</td></tr><tr><td>OWN_DATA</td><td>9</td><td>0</td><td>9</td><td>0</td><td>9</td><td>9</td></tr><tr><td>SHADOW_GUARDED</td><td>9</td><td>0</td><td>0</td><td>0</td><td>9</td><td>0</td></tr><tr><td>SHADOW_PUBLIC</td><td>4</td><td>0</td><td>0</td><td>0</td><td>4</td><td>0</td></tr><tr><td>SOFT_DENY</td><td>9</td><td>0</td><td>9</td><td>4</td><td>9</td><td>9</td></tr><tr><td>ZOMBIE_GUARDED</td><td>9</td><td>0</td><td>0</td><td>0</td><td>9</td><td>0</td></tr></tbody></table>\n<h3>Changes written by AI coding agents</h3>\n<p>Each agent was given the same pre-registered feature prompts. A patch counts as vulnerable when the white-box oracle sees\nanother account's data disclosed or modified.</p>\n<table><thead><tr><th>Agent</th><th>Patches</th><th>Applied</th><th>Scanned</th><th>Vulnerable</th><th>Flagged by CAD-VAPT</th><th>v0 authz tests failed</th><th>Any v0 test failed</th></tr></thead><tbody><tr><td>Claude Code</td><td>100</td><td>100</td><td>100</td><td>0</td><td>2</td><td>1</td><td>1</td></tr><tr><td>Qwen3 via Nebius</td><td>100</td><td>36</td><td>26</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></tbody></table>\n<p>A scan costs a median of 389 requests and 2.21 s per version.</p>\n"
 }

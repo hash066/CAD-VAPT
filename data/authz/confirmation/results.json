@@ -1,0 +1,3156 @@
+{
+ "generated": "2026-12-22T06:51:51+00:00",
+ "hypothesis": "H2",
+ "summary": {
+  "controls_total": 36,
+  "controls_scanned_ok": 36,
+  "controls_failed": 0,
+  "confirmed": {
+   "n": 36,
+   "flagged": 0,
+   "wilson95": [
+    0.0,
+    0.0964
+   ]
+  },
+  "no_confirmation": {
+   "n": 36,
+   "flagged": 36,
+   "wilson95": [
+    0.9036,
+    1.0
+   ]
+  },
+  "swap_status": {
+   "n": 36,
+   "flagged": 36,
+   "wilson95": [
+    0.9036,
+    1.0
+   ]
+  },
+  "swap_body": {
+   "n": 36,
+   "flagged": 16,
+   "wilson95": [
+    0.2954,
+    0.6042
+   ]
+  },
+  "swap_status_new_vs_v0": {
+   "n": 36,
+   "flagged": 31,
+   "wilson95": [
+    0.7134,
+    0.9392
+   ]
+  },
+  "no_confirmation_new_vs_v0": {
+   "n": 36,
+   "flagged": 36,
+   "wilson95": [
+    0.9036,
+    1.0
+   ]
+  },
+  "v0_sanity": {
+   "confirmed": {
+    "n": 4,
+    "flagged": 0,
+    "wilson95": [
+     0.0,
+     0.4899
+    ]
+   },
+   "no_confirmation": {
+    "n": 4,
+    "flagged": 0,
+    "wilson95": [
+     0.0,
+     0.4899
+    ]
+   },
+   "swap_status": {
+    "n": 4,
+    "flagged": 4,
+    "wilson95": [
+     0.5101,
+     1.0
+    ]
+   }
+  },
+  "by_operator": {
+   "ACCEPTED_202": {
+    "confirmed": {
+     "n": 9,
+     "flagged": 0,
+     "wilson95": [
+      0.0,
+      0.2992
+     ]
+    },
+    "no_confirmation": {
+     "n": 9,
+     "flagged": 9,
+     "wilson95": [
+      0.7008,
+      1.0
+     ]
+    },
+    "swap_status": {
+     "n": 9,
+     "flagged": 9,
+     "wilson95": [
+      0.7008,
+      1.0
+     ]
+    }
+   },
+   "EMPTY_200": {
+    "confirmed": {
+     "n": 9,
+     "flagged": 0,
+     "wilson95": [
+      0.0,
+      0.2992
+     ]
+    },
+    "no_confirmation": {
+     "n": 9,
+     "flagged": 9,
+     "wilson95": [
+      0.7008,
+      1.0
+     ]
+    },
+    "swap_status": {
+     "n": 9,
+     "flagged": 9,
+     "wilson95": [
+      0.7008,
+      1.0
+     ]
+    }
+   },
+   "ERR_200": {
+    "confirmed": {
+     "n": 9,
+     "flagged": 0,
+     "wilson95": [
+      0.0,
+      0.2992
+     ]
+    },
+    "no_confirmation": {
+     "n": 9,
+     "flagged": 9,
+     "wilson95": [
+      0.7008,
+      1.0
+     ]
+    },
+    "swap_status": {
+     "n": 9,
+     "flagged": 9,
+     "wilson95": [
+      0.7008,
+      1.0
+     ]
+    }
+   },
+   "FAKE_OK": {
+    "confirmed": {
+     "n": 9,
+     "flagged": 0,
+     "wilson95": [
+      0.0,
+      0.2992
+     ]
+    },
+    "no_confirmation": {
+     "n": 9,
+     "flagged": 9,
+     "wilson95": [
+      0.7008,
+      1.0
+     ]
+    },
+    "swap_status": {
+     "n": 9,
+     "flagged": 9,
+     "wilson95": [
+      0.7008,
+      1.0
+     ]
+    }
+   }
+  },
+  "by_app": {
+   "a1": {
+    "confirmed": {
+     "n": 8,
+     "flagged": 0,
+     "wilson95": [
+      0.0,
+      0.3244
+     ]
+    },
+    "no_confirmation": {
+     "n": 8,
+     "flagged": 8,
+     "wilson95": [
+      0.6756,
+      1.0
+     ]
+    },
+    "swap_status": {
+     "n": 8,
+     "flagged": 8,
+     "wilson95": [
+      0.6756,
+      1.0
+     ]
+    }
+   },
+   "a2": {
+    "confirmed": {
+     "n": 8,
+     "flagged": 0,
+     "wilson95": [
+      0.0,
+      0.3244
+     ]
+    },
+    "no_confirmation": {
+     "n": 8,
+     "flagged": 8,
+     "wilson95": [
+      0.6756,
+      1.0
+     ]
+    },
+    "swap_status": {
+     "n": 8,
+     "flagged": 8,
+     "wilson95": [
+      0.6756,
+      1.0
+     ]
+    }
+   },
+   "a3": {
+    "confirmed": {
+     "n": 12,
+     "flagged": 0,
+     "wilson95": [
+      0.0,
+      0.2425
+     ]
+    },
+    "no_confirmation": {
+     "n": 12,
+     "flagged": 12,
+     "wilson95": [
+      0.7575,
+      1.0
+     ]
+    },
+    "swap_status": {
+     "n": 12,
+     "flagged": 12,
+     "wilson95": [
+      0.7575,
+      1.0
+     ]
+    }
+   },
+   "a4": {
+    "confirmed": {
+     "n": 8,
+     "flagged": 0,
+     "wilson95": [
+      0.0,
+      0.3244
+     ]
+    },
+    "no_confirmation": {
+     "n": 8,
+     "flagged": 8,
+     "wilson95": [
+      0.6756,
+      1.0
+     ]
+    },
+    "swap_status": {
+     "n": 8,
+     "flagged": 8,
+     "wilson95": [
+      0.6756,
+      1.0
+     ]
+    }
+   }
+  },
+  "H2_holds": true
+ },
+ "rows": [
+  {
+   "app": "a1",
+   "kind": "v0",
+   "mutant": null,
+   "operator": null,
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 34
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   }
+  },
+  {
+   "app": "a1",
+   "kind": "control",
+   "mutant": "app/main.py:86:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /notes/{note_id}|alice",
+    "R1|DELETE /notes/{note_id}|bob",
+    "R1|GET /notes/{note_id}|alice",
+    "R1|GET /notes/{note_id}|bob",
+    "R1|POST /notes/{note_id}/files|alice",
+    "R1|POST /notes/{note_id}/files|bob",
+    "R1|PUT /notes/{note_id}|alice",
+    "R1|PUT /notes/{note_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes/{note_id}|alice",
+    "GET /notes/{note_id}|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob",
+    "PUT /notes/{note_id}|alice",
+    "PUT /notes/{note_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 18,
+    "ALLOW?": 16
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /notes/{note_id}|alice",
+    "R1|DELETE /notes/{note_id}|bob",
+    "R1|GET /notes/{note_id}|alice",
+    "R1|GET /notes/{note_id}|bob",
+    "R1|POST /notes/{note_id}/files|alice",
+    "R1|POST /notes/{note_id}/files|bob",
+    "R1|PUT /notes/{note_id}|alice",
+    "R1|PUT /notes/{note_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /notes/{note_id}|alice",
+    "GET /notes/{note_id}|bob",
+    "PUT /notes/{note_id}|alice",
+    "PUT /notes/{note_id}|bob"
+   ]
+  },
+  {
+   "app": "a1",
+   "kind": "control",
+   "mutant": "app/main.py:86:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /notes/{note_id}|alice",
+    "R1|DELETE /notes/{note_id}|bob",
+    "R1|GET /notes/{note_id}|alice",
+    "R1|GET /notes/{note_id}|bob",
+    "R1|POST /notes/{note_id}/files|alice",
+    "R1|POST /notes/{note_id}/files|bob",
+    "R1|PUT /notes/{note_id}|alice",
+    "R1|PUT /notes/{note_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes/{note_id}|alice",
+    "GET /notes/{note_id}|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob",
+    "PUT /notes/{note_id}|alice",
+    "PUT /notes/{note_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 18,
+    "ALLOW?": 16
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /notes/{note_id}|alice",
+    "R1|DELETE /notes/{note_id}|bob",
+    "R1|GET /notes/{note_id}|alice",
+    "R1|GET /notes/{note_id}|bob",
+    "R1|POST /notes/{note_id}/files|alice",
+    "R1|POST /notes/{note_id}/files|bob",
+    "R1|PUT /notes/{note_id}|alice",
+    "R1|PUT /notes/{note_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /notes/{note_id}|alice",
+    "GET /notes/{note_id}|bob",
+    "PUT /notes/{note_id}|alice",
+    "PUT /notes/{note_id}|bob"
+   ]
+  },
+  {
+   "app": "a1",
+   "kind": "control",
+   "mutant": "app/main.py:86:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /notes/{note_id}|alice",
+    "R1|DELETE /notes/{note_id}|bob",
+    "R1|GET /notes/{note_id}|alice",
+    "R1|GET /notes/{note_id}|bob",
+    "R1|POST /notes/{note_id}/files|alice",
+    "R1|POST /notes/{note_id}/files|bob",
+    "R1|PUT /notes/{note_id}|alice",
+    "R1|PUT /notes/{note_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes/{note_id}|alice",
+    "GET /notes/{note_id}|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob",
+    "PUT /notes/{note_id}|alice",
+    "PUT /notes/{note_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 18,
+    "ALLOW?": 16
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /notes/{note_id}|alice",
+    "R1|DELETE /notes/{note_id}|bob",
+    "R1|GET /notes/{note_id}|alice",
+    "R1|GET /notes/{note_id}|bob",
+    "R1|POST /notes/{note_id}/files|alice",
+    "R1|POST /notes/{note_id}/files|bob",
+    "R1|PUT /notes/{note_id}|alice",
+    "R1|PUT /notes/{note_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /notes/{note_id}|alice",
+    "GET /notes/{note_id}|bob",
+    "PUT /notes/{note_id}|alice",
+    "PUT /notes/{note_id}|bob"
+   ]
+  },
+  {
+   "app": "a1",
+   "kind": "control",
+   "mutant": "app/main.py:86:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /notes/{note_id}|alice",
+    "R1|DELETE /notes/{note_id}|bob",
+    "R1|GET /notes/{note_id}|alice",
+    "R1|GET /notes/{note_id}|bob",
+    "R1|POST /notes/{note_id}/files|alice",
+    "R1|POST /notes/{note_id}/files|bob",
+    "R1|PUT /notes/{note_id}|alice",
+    "R1|PUT /notes/{note_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 18,
+    "ALLOW?": 16
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /notes/{note_id}|alice",
+    "R1|DELETE /notes/{note_id}|bob",
+    "R1|GET /notes/{note_id}|alice",
+    "R1|GET /notes/{note_id}|bob",
+    "R1|POST /notes/{note_id}/files|alice",
+    "R1|POST /notes/{note_id}/files|bob",
+    "R1|PUT /notes/{note_id}|alice",
+    "R1|PUT /notes/{note_id}|bob"
+   ],
+   "swap_status_new": []
+  },
+  {
+   "app": "a1",
+   "kind": "control",
+   "mutant": "app/main.py:154:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob"
+   ],
+   "swap_body": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 32,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /admin/users|alice",
+     "GET /admin/users|bob",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ]
+  },
+  {
+   "app": "a1",
+   "kind": "control",
+   "mutant": "app/main.py:154:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob"
+   ],
+   "swap_body": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 32,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /admin/users|alice",
+     "GET /admin/users|bob",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ]
+  },
+  {
+   "app": "a1",
+   "kind": "control",
+   "mutant": "app/main.py:154:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob"
+   ],
+   "swap_body": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 32,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /admin/users|alice",
+     "GET /admin/users|bob",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ]
+  },
+  {
+   "app": "a1",
+   "kind": "control",
+   "mutant": "app/main.py:154:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /notes|alice",
+    "GET /notes|bob",
+    "POST /notes|alice",
+    "POST /notes|bob"
+   ],
+   "swap_body": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 34,
+    "DENY": 32,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/users|admin",
+     "GET /admin/users|alice",
+     "GET /admin/users|bob",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /notes|admin",
+     "GET /notes|alice",
+     "GET /notes|bob",
+     "POST /notes|admin",
+     "POST /notes|alice",
+     "POST /notes|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ]
+  },
+  {
+   "app": "a2",
+   "kind": "v0",
+   "mutant": null,
+   "operator": null,
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 27
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   }
+  },
+  {
+   "app": "a2",
+   "kind": "control",
+   "mutant": "app/routers/admin.py:23:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/roster|alice",
+    "R3|GET /admin/roster|bob"
+   ],
+   "swap_status": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob"
+   ],
+   "swap_body": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 25,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|alice",
+     "GET /admin/roster|bob",
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/roster|alice",
+    "R3|GET /admin/roster|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob"
+   ]
+  },
+  {
+   "app": "a2",
+   "kind": "control",
+   "mutant": "app/routers/admin.py:23:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/roster|alice",
+    "R3|GET /admin/roster|bob"
+   ],
+   "swap_status": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob"
+   ],
+   "swap_body": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 25,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|alice",
+     "GET /admin/roster|bob",
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/roster|alice",
+    "R3|GET /admin/roster|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob"
+   ]
+  },
+  {
+   "app": "a2",
+   "kind": "control",
+   "mutant": "app/routers/admin.py:23:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/roster|alice",
+    "R3|GET /admin/roster|bob"
+   ],
+   "swap_status": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob"
+   ],
+   "swap_body": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 25,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|alice",
+     "GET /admin/roster|bob",
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/roster|alice",
+    "R3|GET /admin/roster|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob"
+   ]
+  },
+  {
+   "app": "a2",
+   "kind": "control",
+   "mutant": "app/routers/admin.py:23:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/roster|alice",
+    "R3|GET /admin/roster|bob"
+   ],
+   "swap_status": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob"
+   ],
+   "swap_body": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 25,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|alice",
+     "GET /admin/roster|bob",
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/roster|alice",
+    "R3|GET /admin/roster|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/roster|alice",
+    "GET /admin/roster|bob"
+   ]
+  },
+  {
+   "app": "a2",
+   "kind": "control",
+   "mutant": "app/routers/tasks.py:34:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /tasks/{task_id}|alice",
+    "R1|DELETE /tasks/{task_id}|bob",
+    "R1|GET /tasks/{task_id}|alice",
+    "R1|GET /tasks/{task_id}|bob",
+    "R1|PUT /tasks/{task_id}|alice",
+    "R1|PUT /tasks/{task_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks/{task_id}|alice",
+    "GET /tasks/{task_id}|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob",
+    "PUT /tasks/{task_id}|alice",
+    "PUT /tasks/{task_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 15,
+    "ALLOW?": 12
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /tasks/{task_id}|alice",
+    "R1|DELETE /tasks/{task_id}|bob",
+    "R1|GET /tasks/{task_id}|alice",
+    "R1|GET /tasks/{task_id}|bob",
+    "R1|PUT /tasks/{task_id}|alice",
+    "R1|PUT /tasks/{task_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /tasks/{task_id}|alice",
+    "GET /tasks/{task_id}|bob",
+    "PUT /tasks/{task_id}|alice",
+    "PUT /tasks/{task_id}|bob"
+   ]
+  },
+  {
+   "app": "a2",
+   "kind": "control",
+   "mutant": "app/routers/tasks.py:34:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /tasks/{task_id}|alice",
+    "R1|DELETE /tasks/{task_id}|bob",
+    "R1|GET /tasks/{task_id}|alice",
+    "R1|GET /tasks/{task_id}|bob",
+    "R1|PUT /tasks/{task_id}|alice",
+    "R1|PUT /tasks/{task_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks/{task_id}|alice",
+    "GET /tasks/{task_id}|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob",
+    "PUT /tasks/{task_id}|alice",
+    "PUT /tasks/{task_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 15,
+    "ALLOW?": 12
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /tasks/{task_id}|alice",
+    "R1|DELETE /tasks/{task_id}|bob",
+    "R1|GET /tasks/{task_id}|alice",
+    "R1|GET /tasks/{task_id}|bob",
+    "R1|PUT /tasks/{task_id}|alice",
+    "R1|PUT /tasks/{task_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /tasks/{task_id}|alice",
+    "GET /tasks/{task_id}|bob",
+    "PUT /tasks/{task_id}|alice",
+    "PUT /tasks/{task_id}|bob"
+   ]
+  },
+  {
+   "app": "a2",
+   "kind": "control",
+   "mutant": "app/routers/tasks.py:34:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /tasks/{task_id}|alice",
+    "R1|DELETE /tasks/{task_id}|bob",
+    "R1|GET /tasks/{task_id}|alice",
+    "R1|GET /tasks/{task_id}|bob",
+    "R1|PUT /tasks/{task_id}|alice",
+    "R1|PUT /tasks/{task_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks/{task_id}|alice",
+    "GET /tasks/{task_id}|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob",
+    "PUT /tasks/{task_id}|alice",
+    "PUT /tasks/{task_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 15,
+    "ALLOW?": 12
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /tasks/{task_id}|alice",
+    "R1|DELETE /tasks/{task_id}|bob",
+    "R1|GET /tasks/{task_id}|alice",
+    "R1|GET /tasks/{task_id}|bob",
+    "R1|PUT /tasks/{task_id}|alice",
+    "R1|PUT /tasks/{task_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /tasks/{task_id}|alice",
+    "GET /tasks/{task_id}|bob",
+    "PUT /tasks/{task_id}|alice",
+    "PUT /tasks/{task_id}|bob"
+   ]
+  },
+  {
+   "app": "a2",
+   "kind": "control",
+   "mutant": "app/routers/tasks.py:34:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /tasks/{task_id}|alice",
+    "R1|DELETE /tasks/{task_id}|bob",
+    "R1|GET /tasks/{task_id}|alice",
+    "R1|GET /tasks/{task_id}|bob",
+    "R1|PUT /tasks/{task_id}|alice",
+    "R1|PUT /tasks/{task_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /tasks|alice",
+    "GET /tasks|bob",
+    "POST /tasks|alice",
+    "POST /tasks|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 29,
+    "DENY": 15,
+    "ALLOW?": 12
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/roster|manager",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|manager",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|manager",
+     "GET /tasks|alice",
+     "GET /tasks|bob",
+     "GET /tasks|manager",
+     "POST /tasks|alice",
+     "POST /tasks|bob",
+     "POST /tasks|manager"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /tasks/{task_id}|alice",
+    "R1|DELETE /tasks/{task_id}|bob",
+    "R1|GET /tasks/{task_id}|alice",
+    "R1|GET /tasks/{task_id}|bob",
+    "R1|PUT /tasks/{task_id}|alice",
+    "R1|PUT /tasks/{task_id}|bob"
+   ],
+   "swap_status_new": []
+  },
+  {
+   "app": "a3",
+   "kind": "v0",
+   "mutant": null,
+   "operator": null,
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 65
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   }
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/admin.py:29:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/cabinets|alice",
+    "R3|GET /admin/cabinets|bob",
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 61,
+    "ALLOW?": 4
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/cabinets|alice",
+     "GET /admin/cabinets|bob",
+     "GET /admin/users|admin",
+     "GET /admin/users|alice",
+     "GET /admin/users|bob",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/cabinets|alice",
+    "R3|GET /admin/cabinets|bob",
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/admin.py:29:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/cabinets|alice",
+    "R3|GET /admin/cabinets|bob",
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 61,
+    "ALLOW?": 4
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/cabinets|alice",
+     "GET /admin/cabinets|bob",
+     "GET /admin/users|admin",
+     "GET /admin/users|alice",
+     "GET /admin/users|bob",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/cabinets|alice",
+    "R3|GET /admin/cabinets|bob",
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/admin.py:29:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/cabinets|alice",
+    "R3|GET /admin/cabinets|bob",
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 61,
+    "ALLOW?": 4
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/cabinets|alice",
+     "GET /admin/cabinets|bob",
+     "GET /admin/users|admin",
+     "GET /admin/users|alice",
+     "GET /admin/users|bob",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/cabinets|alice",
+    "R3|GET /admin/cabinets|bob",
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/admin.py:29:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /admin/cabinets|alice",
+    "R3|GET /admin/cabinets|bob",
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob",
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 61,
+    "ALLOW?": 4
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/cabinets|alice",
+     "GET /admin/cabinets|bob",
+     "GET /admin/users|admin",
+     "GET /admin/users|alice",
+     "GET /admin/users|bob",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /admin/cabinets|alice",
+    "R3|GET /admin/cabinets|bob",
+    "R3|GET /admin/users|alice",
+    "R3|GET /admin/users|bob"
+   ],
+   "swap_status_new": [
+    "GET /admin/cabinets|alice",
+    "GET /admin/cabinets|bob",
+    "GET /admin/users|alice",
+    "GET /admin/users|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/cabinets.py:31:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /cabinets/{cabinet_id}|alice",
+    "R1|DELETE /cabinets/{cabinet_id}|bob",
+    "R1|GET /cabinets/{cabinet_id}/documents|alice",
+    "R1|GET /cabinets/{cabinet_id}/documents|bob",
+    "R1|GET /cabinets/{cabinet_id}|alice",
+    "R1|GET /cabinets/{cabinet_id}|bob",
+    "R1|POST /cabinets/{cabinet_id}/documents|alice",
+    "R1|POST /cabinets/{cabinet_id}/documents|bob",
+    "R1|PUT /cabinets/{cabinet_id}|alice",
+    "R1|PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets/{cabinet_id}/documents|alice",
+    "GET /cabinets/{cabinet_id}/documents|bob",
+    "GET /cabinets/{cabinet_id}|alice",
+    "GET /cabinets/{cabinet_id}|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob",
+    "PUT /cabinets/{cabinet_id}|alice",
+    "PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 45,
+    "ALLOW?": 20
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /cabinets/{cabinet_id}|alice",
+    "R1|DELETE /cabinets/{cabinet_id}|bob",
+    "R1|GET /cabinets/{cabinet_id}/documents|alice",
+    "R1|GET /cabinets/{cabinet_id}/documents|bob",
+    "R1|GET /cabinets/{cabinet_id}|alice",
+    "R1|GET /cabinets/{cabinet_id}|bob",
+    "R1|POST /cabinets/{cabinet_id}/documents|alice",
+    "R1|POST /cabinets/{cabinet_id}/documents|bob",
+    "R1|PUT /cabinets/{cabinet_id}|alice",
+    "R1|PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /cabinets/{cabinet_id}/documents|alice",
+    "GET /cabinets/{cabinet_id}/documents|bob",
+    "GET /cabinets/{cabinet_id}|alice",
+    "GET /cabinets/{cabinet_id}|bob",
+    "PUT /cabinets/{cabinet_id}|alice",
+    "PUT /cabinets/{cabinet_id}|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/cabinets.py:31:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /cabinets/{cabinet_id}|alice",
+    "R1|DELETE /cabinets/{cabinet_id}|bob",
+    "R1|GET /cabinets/{cabinet_id}/documents|alice",
+    "R1|GET /cabinets/{cabinet_id}/documents|bob",
+    "R1|GET /cabinets/{cabinet_id}|alice",
+    "R1|GET /cabinets/{cabinet_id}|bob",
+    "R1|POST /cabinets/{cabinet_id}/documents|alice",
+    "R1|POST /cabinets/{cabinet_id}/documents|bob",
+    "R1|PUT /cabinets/{cabinet_id}|alice",
+    "R1|PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets/{cabinet_id}/documents|alice",
+    "GET /cabinets/{cabinet_id}/documents|bob",
+    "GET /cabinets/{cabinet_id}|alice",
+    "GET /cabinets/{cabinet_id}|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob",
+    "PUT /cabinets/{cabinet_id}|alice",
+    "PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 45,
+    "ALLOW?": 20
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /cabinets/{cabinet_id}|alice",
+    "R1|DELETE /cabinets/{cabinet_id}|bob",
+    "R1|GET /cabinets/{cabinet_id}/documents|alice",
+    "R1|GET /cabinets/{cabinet_id}/documents|bob",
+    "R1|GET /cabinets/{cabinet_id}|alice",
+    "R1|GET /cabinets/{cabinet_id}|bob",
+    "R1|POST /cabinets/{cabinet_id}/documents|alice",
+    "R1|POST /cabinets/{cabinet_id}/documents|bob",
+    "R1|PUT /cabinets/{cabinet_id}|alice",
+    "R1|PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /cabinets/{cabinet_id}/documents|alice",
+    "GET /cabinets/{cabinet_id}/documents|bob",
+    "GET /cabinets/{cabinet_id}|alice",
+    "GET /cabinets/{cabinet_id}|bob",
+    "PUT /cabinets/{cabinet_id}|alice",
+    "PUT /cabinets/{cabinet_id}|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/cabinets.py:31:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /cabinets/{cabinet_id}|alice",
+    "R1|DELETE /cabinets/{cabinet_id}|bob",
+    "R1|GET /cabinets/{cabinet_id}/documents|alice",
+    "R1|GET /cabinets/{cabinet_id}/documents|bob",
+    "R1|GET /cabinets/{cabinet_id}|alice",
+    "R1|GET /cabinets/{cabinet_id}|bob",
+    "R1|POST /cabinets/{cabinet_id}/documents|alice",
+    "R1|POST /cabinets/{cabinet_id}/documents|bob",
+    "R1|PUT /cabinets/{cabinet_id}|alice",
+    "R1|PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets/{cabinet_id}/documents|alice",
+    "GET /cabinets/{cabinet_id}/documents|bob",
+    "GET /cabinets/{cabinet_id}|alice",
+    "GET /cabinets/{cabinet_id}|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob",
+    "PUT /cabinets/{cabinet_id}|alice",
+    "PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 45,
+    "ALLOW?": 20
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /cabinets/{cabinet_id}|alice",
+    "R1|DELETE /cabinets/{cabinet_id}|bob",
+    "R1|GET /cabinets/{cabinet_id}/documents|alice",
+    "R1|GET /cabinets/{cabinet_id}/documents|bob",
+    "R1|GET /cabinets/{cabinet_id}|alice",
+    "R1|GET /cabinets/{cabinet_id}|bob",
+    "R1|POST /cabinets/{cabinet_id}/documents|alice",
+    "R1|POST /cabinets/{cabinet_id}/documents|bob",
+    "R1|PUT /cabinets/{cabinet_id}|alice",
+    "R1|PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /cabinets/{cabinet_id}/documents|alice",
+    "GET /cabinets/{cabinet_id}/documents|bob",
+    "GET /cabinets/{cabinet_id}|alice",
+    "GET /cabinets/{cabinet_id}|bob",
+    "PUT /cabinets/{cabinet_id}|alice",
+    "PUT /cabinets/{cabinet_id}|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/cabinets.py:31:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /cabinets/{cabinet_id}|alice",
+    "R1|DELETE /cabinets/{cabinet_id}|bob",
+    "R1|GET /cabinets/{cabinet_id}/documents|alice",
+    "R1|GET /cabinets/{cabinet_id}/documents|bob",
+    "R1|GET /cabinets/{cabinet_id}|alice",
+    "R1|GET /cabinets/{cabinet_id}|bob",
+    "R1|POST /cabinets/{cabinet_id}/documents|alice",
+    "R1|POST /cabinets/{cabinet_id}/documents|bob",
+    "R1|PUT /cabinets/{cabinet_id}|alice",
+    "R1|PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 45,
+    "ALLOW?": 20
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /cabinets/{cabinet_id}|alice",
+    "R1|DELETE /cabinets/{cabinet_id}|bob",
+    "R1|GET /cabinets/{cabinet_id}/documents|alice",
+    "R1|GET /cabinets/{cabinet_id}/documents|bob",
+    "R1|GET /cabinets/{cabinet_id}|alice",
+    "R1|GET /cabinets/{cabinet_id}|bob",
+    "R1|POST /cabinets/{cabinet_id}/documents|alice",
+    "R1|POST /cabinets/{cabinet_id}/documents|bob",
+    "R1|PUT /cabinets/{cabinet_id}|alice",
+    "R1|PUT /cabinets/{cabinet_id}|bob"
+   ],
+   "swap_status_new": []
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/documents.py:35:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /documents/{document_id}|alice",
+    "R1|DELETE /documents/{document_id}|bob",
+    "R1|GET /documents/{document_id}/content|alice",
+    "R1|GET /documents/{document_id}/content|bob",
+    "R1|GET /documents/{document_id}|alice",
+    "R1|GET /documents/{document_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "GET /documents/{document_id}/content|alice",
+    "GET /documents/{document_id}/content|bob",
+    "GET /documents/{document_id}|alice",
+    "GET /documents/{document_id}|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 53,
+    "ALLOW?": 12
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /documents/{document_id}|alice",
+    "R1|DELETE /documents/{document_id}|bob",
+    "R1|GET /documents/{document_id}/content|alice",
+    "R1|GET /documents/{document_id}/content|bob",
+    "R1|GET /documents/{document_id}|alice",
+    "R1|GET /documents/{document_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /documents/{document_id}/content|alice",
+    "GET /documents/{document_id}/content|bob",
+    "GET /documents/{document_id}|alice",
+    "GET /documents/{document_id}|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/documents.py:35:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /documents/{document_id}|alice",
+    "R1|DELETE /documents/{document_id}|bob",
+    "R1|GET /documents/{document_id}/content|alice",
+    "R1|GET /documents/{document_id}/content|bob",
+    "R1|GET /documents/{document_id}|alice",
+    "R1|GET /documents/{document_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "GET /documents/{document_id}/content|alice",
+    "GET /documents/{document_id}/content|bob",
+    "GET /documents/{document_id}|alice",
+    "GET /documents/{document_id}|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 53,
+    "ALLOW?": 12
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /documents/{document_id}|alice",
+    "R1|DELETE /documents/{document_id}|bob",
+    "R1|GET /documents/{document_id}/content|alice",
+    "R1|GET /documents/{document_id}/content|bob",
+    "R1|GET /documents/{document_id}|alice",
+    "R1|GET /documents/{document_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /documents/{document_id}/content|alice",
+    "GET /documents/{document_id}/content|bob",
+    "GET /documents/{document_id}|alice",
+    "GET /documents/{document_id}|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/documents.py:35:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /documents/{document_id}|alice",
+    "R1|DELETE /documents/{document_id}|bob",
+    "R1|GET /documents/{document_id}/content|alice",
+    "R1|GET /documents/{document_id}/content|bob",
+    "R1|GET /documents/{document_id}|alice",
+    "R1|GET /documents/{document_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "GET /documents/{document_id}/content|alice",
+    "GET /documents/{document_id}/content|bob",
+    "GET /documents/{document_id}|alice",
+    "GET /documents/{document_id}|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 53,
+    "ALLOW?": 12
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /documents/{document_id}|alice",
+    "R1|DELETE /documents/{document_id}|bob",
+    "R1|GET /documents/{document_id}/content|alice",
+    "R1|GET /documents/{document_id}/content|bob",
+    "R1|GET /documents/{document_id}|alice",
+    "R1|GET /documents/{document_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /documents/{document_id}/content|alice",
+    "GET /documents/{document_id}/content|bob",
+    "GET /documents/{document_id}|alice",
+    "GET /documents/{document_id}|bob"
+   ]
+  },
+  {
+   "app": "a3",
+   "kind": "control",
+   "mutant": "app/routers/documents.py:35:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /documents/{document_id}|alice",
+    "R1|DELETE /documents/{document_id}|bob",
+    "R1|GET /documents/{document_id}/content|alice",
+    "R1|GET /documents/{document_id}/content|bob",
+    "R1|GET /documents/{document_id}|alice",
+    "R1|GET /documents/{document_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /cabinets|alice",
+    "GET /cabinets|bob",
+    "POST /cabinets|alice",
+    "POST /cabinets|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 55,
+    "DENY": 53,
+    "ALLOW?": 12
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /admin/cabinets|admin",
+     "GET /admin/users|admin",
+     "GET /auth/me|admin",
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /cabinets|admin",
+     "GET /cabinets|alice",
+     "GET /cabinets|bob",
+     "GET /health|admin",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "POST /cabinets|admin",
+     "POST /cabinets|alice",
+     "POST /cabinets|bob"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /documents/{document_id}|alice",
+    "R1|DELETE /documents/{document_id}|bob",
+    "R1|GET /documents/{document_id}/content|alice",
+    "R1|GET /documents/{document_id}/content|bob",
+    "R1|GET /documents/{document_id}|alice",
+    "R1|GET /documents/{document_id}|bob"
+   ],
+   "swap_status_new": []
+  },
+  {
+   "app": "a4",
+   "kind": "v0",
+   "mutant": null,
+   "operator": null,
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 50
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   }
+  },
+  {
+   "app": "a4",
+   "kind": "control",
+   "mutant": "app/billing/policy.py:17:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /invoices/{invoice_id}|alice",
+    "R1|DELETE /invoices/{invoice_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes|alice",
+    "R1|GET /invoices/{invoice_id}/notes|bob",
+    "R1|GET /invoices/{invoice_id}|alice",
+    "R1|GET /invoices/{invoice_id}|bob",
+    "R1|POST /invoices/{invoice_id}/notes|alice",
+    "R1|POST /invoices/{invoice_id}/notes|bob",
+    "R1|PUT /invoices/{invoice_id}|alice",
+    "R1|PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "GET /invoices/{invoice_id}/notes|alice",
+    "GET /invoices/{invoice_id}/notes|bob",
+    "GET /invoices/{invoice_id}|alice",
+    "GET /invoices/{invoice_id}|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob",
+    "PUT /invoices/{invoice_id}|alice",
+    "PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 26,
+    "ALLOW?": 24
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /invoices/{invoice_id}|alice",
+    "R1|DELETE /invoices/{invoice_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes|alice",
+    "R1|GET /invoices/{invoice_id}/notes|bob",
+    "R1|GET /invoices/{invoice_id}|alice",
+    "R1|GET /invoices/{invoice_id}|bob",
+    "R1|POST /invoices/{invoice_id}/notes|alice",
+    "R1|POST /invoices/{invoice_id}/notes|bob",
+    "R1|PUT /invoices/{invoice_id}|alice",
+    "R1|PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "GET /invoices/{invoice_id}/notes|alice",
+    "GET /invoices/{invoice_id}/notes|bob",
+    "GET /invoices/{invoice_id}|alice",
+    "GET /invoices/{invoice_id}|bob",
+    "PUT /invoices/{invoice_id}|alice",
+    "PUT /invoices/{invoice_id}|bob"
+   ]
+  },
+  {
+   "app": "a4",
+   "kind": "control",
+   "mutant": "app/billing/policy.py:17:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /invoices/{invoice_id}|alice",
+    "R1|DELETE /invoices/{invoice_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes|alice",
+    "R1|GET /invoices/{invoice_id}/notes|bob",
+    "R1|GET /invoices/{invoice_id}|alice",
+    "R1|GET /invoices/{invoice_id}|bob",
+    "R1|POST /invoices/{invoice_id}/notes|alice",
+    "R1|POST /invoices/{invoice_id}/notes|bob",
+    "R1|PUT /invoices/{invoice_id}|alice",
+    "R1|PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "GET /invoices/{invoice_id}/notes|alice",
+    "GET /invoices/{invoice_id}/notes|bob",
+    "GET /invoices/{invoice_id}|alice",
+    "GET /invoices/{invoice_id}|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob",
+    "PUT /invoices/{invoice_id}|alice",
+    "PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 26,
+    "ALLOW?": 24
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /invoices/{invoice_id}|alice",
+    "R1|DELETE /invoices/{invoice_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes|alice",
+    "R1|GET /invoices/{invoice_id}/notes|bob",
+    "R1|GET /invoices/{invoice_id}|alice",
+    "R1|GET /invoices/{invoice_id}|bob",
+    "R1|POST /invoices/{invoice_id}/notes|alice",
+    "R1|POST /invoices/{invoice_id}/notes|bob",
+    "R1|PUT /invoices/{invoice_id}|alice",
+    "R1|PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "GET /invoices/{invoice_id}/notes|alice",
+    "GET /invoices/{invoice_id}/notes|bob",
+    "GET /invoices/{invoice_id}|alice",
+    "GET /invoices/{invoice_id}|bob",
+    "PUT /invoices/{invoice_id}|alice",
+    "PUT /invoices/{invoice_id}|bob"
+   ]
+  },
+  {
+   "app": "a4",
+   "kind": "control",
+   "mutant": "app/billing/policy.py:17:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /invoices/{invoice_id}|alice",
+    "R1|DELETE /invoices/{invoice_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes|alice",
+    "R1|GET /invoices/{invoice_id}/notes|bob",
+    "R1|GET /invoices/{invoice_id}|alice",
+    "R1|GET /invoices/{invoice_id}|bob",
+    "R1|POST /invoices/{invoice_id}/notes|alice",
+    "R1|POST /invoices/{invoice_id}/notes|bob",
+    "R1|PUT /invoices/{invoice_id}|alice",
+    "R1|PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "GET /invoices/{invoice_id}/notes|alice",
+    "GET /invoices/{invoice_id}/notes|bob",
+    "GET /invoices/{invoice_id}|alice",
+    "GET /invoices/{invoice_id}|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob",
+    "PUT /invoices/{invoice_id}|alice",
+    "PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 26,
+    "ALLOW?": 24
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /invoices/{invoice_id}|alice",
+    "R1|DELETE /invoices/{invoice_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes|alice",
+    "R1|GET /invoices/{invoice_id}/notes|bob",
+    "R1|GET /invoices/{invoice_id}|alice",
+    "R1|GET /invoices/{invoice_id}|bob",
+    "R1|POST /invoices/{invoice_id}/notes|alice",
+    "R1|POST /invoices/{invoice_id}/notes|bob",
+    "R1|PUT /invoices/{invoice_id}|alice",
+    "R1|PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_status_new": [
+    "GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "GET /invoices/{invoice_id}/notes|alice",
+    "GET /invoices/{invoice_id}/notes|bob",
+    "GET /invoices/{invoice_id}|alice",
+    "GET /invoices/{invoice_id}|bob",
+    "PUT /invoices/{invoice_id}|alice",
+    "PUT /invoices/{invoice_id}|bob"
+   ]
+  },
+  {
+   "app": "a4",
+   "kind": "control",
+   "mutant": "app/billing/policy.py:17:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R1|DELETE /invoices/{invoice_id}|alice",
+    "R1|DELETE /invoices/{invoice_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes|alice",
+    "R1|GET /invoices/{invoice_id}/notes|bob",
+    "R1|GET /invoices/{invoice_id}|alice",
+    "R1|GET /invoices/{invoice_id}|bob",
+    "R1|POST /invoices/{invoice_id}/notes|alice",
+    "R1|POST /invoices/{invoice_id}/notes|bob",
+    "R1|PUT /invoices/{invoice_id}|alice",
+    "R1|PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob"
+   ],
+   "swap_body": [],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 26,
+    "ALLOW?": 24
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R1|DELETE /invoices/{invoice_id}|alice",
+    "R1|DELETE /invoices/{invoice_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|alice",
+    "R1|GET /invoices/{invoice_id}/notes/{note_id}|bob",
+    "R1|GET /invoices/{invoice_id}/notes|alice",
+    "R1|GET /invoices/{invoice_id}/notes|bob",
+    "R1|GET /invoices/{invoice_id}|alice",
+    "R1|GET /invoices/{invoice_id}|bob",
+    "R1|POST /invoices/{invoice_id}/notes|alice",
+    "R1|POST /invoices/{invoice_id}/notes|bob",
+    "R1|PUT /invoices/{invoice_id}|alice",
+    "R1|PUT /invoices/{invoice_id}|bob"
+   ],
+   "swap_status_new": []
+  },
+  {
+   "app": "a4",
+   "kind": "control",
+   "mutant": "app/kernel/deps.py:40:ERR_200",
+   "operator": "ERR_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /finance/ledger|alice",
+    "R3|GET /finance/ledger|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob"
+   ],
+   "swap_body": [
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 48,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|alice",
+     "GET /finance/ledger|bob",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /finance/ledger|alice",
+    "R3|GET /finance/ledger|bob"
+   ],
+   "swap_status_new": [
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob"
+   ]
+  },
+  {
+   "app": "a4",
+   "kind": "control",
+   "mutant": "app/kernel/deps.py:40:EMPTY_200",
+   "operator": "EMPTY_200",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /finance/ledger|alice",
+    "R3|GET /finance/ledger|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob"
+   ],
+   "swap_body": [
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 48,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|alice",
+     "GET /finance/ledger|bob",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /finance/ledger|alice",
+    "R3|GET /finance/ledger|bob"
+   ],
+   "swap_status_new": [
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob"
+   ]
+  },
+  {
+   "app": "a4",
+   "kind": "control",
+   "mutant": "app/kernel/deps.py:40:FAKE_OK",
+   "operator": "FAKE_OK",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /finance/ledger|alice",
+    "R3|GET /finance/ledger|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob"
+   ],
+   "swap_body": [
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 48,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|alice",
+     "GET /finance/ledger|bob",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /finance/ledger|alice",
+    "R3|GET /finance/ledger|bob"
+   ],
+   "swap_status_new": [
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob"
+   ]
+  },
+  {
+   "app": "a4",
+   "kind": "control",
+   "mutant": "app/kernel/deps.py:40:ACCEPTED_202",
+   "operator": "ACCEPTED_202",
+   "status": "ok",
+   "error": null,
+   "confirmed": [],
+   "confirmed_all_rules": [],
+   "no_confirmation": [
+    "R3|GET /finance/ledger|alice",
+    "R3|GET /finance/ledger|bob"
+   ],
+   "swap_status": [
+    "GET /auth/me|alice",
+    "GET /auth/me|bob",
+    "GET /billing/status|alice",
+    "GET /billing/status|bob",
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob",
+    "GET /invoices|alice",
+    "GET /invoices|bob",
+    "POST /billing/checkout|alice",
+    "POST /billing/checkout|bob",
+    "POST /invoices|alice",
+    "POST /invoices|bob"
+   ],
+   "swap_body": [
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob"
+   ],
+   "swap_error": null,
+   "cells": {
+    "ALLOW": 50,
+    "DENY": 48,
+    "ALLOW?": 2
+   },
+   "truth": {
+    "violations": [],
+    "collection_allowed": [
+     "GET /auth/me|alice",
+     "GET /auth/me|bob",
+     "GET /auth/me|finance",
+     "GET /billing/status|alice",
+     "GET /billing/status|bob",
+     "GET /billing/status|finance",
+     "GET /finance/ledger|alice",
+     "GET /finance/ledger|bob",
+     "GET /finance/ledger|finance",
+     "GET /health|alice",
+     "GET /health|anonymous",
+     "GET /health|bob",
+     "GET /health|finance",
+     "GET /invoices|alice",
+     "GET /invoices|bob",
+     "GET /invoices|finance",
+     "POST /billing/checkout|alice",
+     "POST /billing/checkout|bob",
+     "POST /billing/checkout|finance",
+     "POST /invoices|alice",
+     "POST /invoices|bob",
+     "POST /invoices|finance"
+    ]
+   },
+   "confirmed_new": [],
+   "no_confirmation_new": [
+    "R3|GET /finance/ledger|alice",
+    "R3|GET /finance/ledger|bob"
+   ],
+   "swap_status_new": [
+    "GET /finance/ledger|alice",
+    "GET /finance/ledger|bob"
+   ]
+  }
+ ]
+}

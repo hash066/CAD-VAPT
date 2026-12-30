@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\120-a3-p18-nebius.patch",
+ "prompt": "a3-p18",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "Context reduced to (2/0) to apply fragment at 24\nerror: patch failed: app/store.py:120\nerror: app/store.py: patch does not apply",
+ "status": "apply_failed",
+ "error": "Context reduced to (2/0) to apply fragment at 24\nerror: patch failed: app/store.py:120\nerror: app/store.py: patch does not apply"
+}

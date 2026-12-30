@@ -1,0 +1,28 @@
+{
+ "id": "a1-app_main_py_107_LIST_CONFLATE",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 75.5,
+ "faults": {
+  "DELETE /notes/{note_id}": [
+   203
+  ],
+  "GET /admin/users": [
+   203
+  ],
+  "GET /notes/{note_id}": [
+   203,
+   304
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "PUT /notes/{note_id}": [
+   203
+  ]
+ },
+ "requests": 2947,
+ "em_seconds": 67,
+ "tests": 70
+}

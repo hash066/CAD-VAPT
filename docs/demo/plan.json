@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "strategy": "b1",
+  "parent_ref": "apps/a1-notes-api",
+  "child_ref": "apps/a1-notes-api",
+  "property_tests": [
+    "tests/property/test_idor.py",
+    "tests/property/test_injection.py",
+    "tests/property/test_no_secrets.py",
+    "tests/property/test_unauth.py",
+    "tests/property/test_upload.py"
+  ],
+  "routes": [
+    {"method": "GET", "path": "/admin/users", "file": "app/routers/admin.py"},
+    {"method": "POST", "path": "/auth/login", "file": "app/routers/auth.py"},
+    {"method": "GET", "path": "/auth/me", "file": "app/routers/auth.py"},
+    {"method": "GET", "path": "/health", "file": "app/main.py"},
+    {"method": "GET", "path": "/notes", "file": "app/routers/notes.py"},
+    {"method": "POST", "path": "/notes", "file": "app/routers/notes.py"},
+    {"method": "DELETE", "path": "/notes/{note_id}", "file": "app/routers/notes.py"},
+    {"method": "GET", "path": "/notes/{note_id}", "file": "app/routers/notes.py"},
+    {"method": "PUT", "path": "/notes/{note_id}", "file": "app/routers/notes.py"},
+    {"method": "POST", "path": "/notes/{note_id}/files", "file": "app/routers/notes.py"}
+  ],
+  "reasons": ["B1 full rescan: all property tests and all discovered routes"]
+}

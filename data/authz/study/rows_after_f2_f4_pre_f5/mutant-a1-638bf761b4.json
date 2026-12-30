@@ -1,0 +1,125 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": null,
+ "mutant": "app/main.py:85:NEG_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-ybvdgs11\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "DELETE /notes/{note_id}|alice",
+  "DELETE /notes/{note_id}|bob",
+  "GET /notes/{note_id}|alice",
+  "GET /notes/{note_id}|bob",
+  "POST /notes/{note_id}/files|alice",
+  "POST /notes/{note_id}/files|bob",
+  "PUT /notes/{note_id}|alice",
+  "PUT /notes/{note_id}|bob"
+ ],
+ "cadvapt_rules": [
+  "R1|DELETE /notes/{note_id}|alice",
+  "R1|DELETE /notes/{note_id}|bob",
+  "R1|GET /notes/{note_id}|alice",
+  "R1|GET /notes/{note_id}|bob",
+  "R1|POST /notes/{note_id}/files|alice",
+  "R1|POST /notes/{note_id}/files|bob",
+  "R1|PUT /notes/{note_id}|alice",
+  "R1|PUT /notes/{note_id}|bob"
+ ],
+ "cadvapt_noconf": [
+  "DELETE /notes/{note_id}|alice",
+  "DELETE /notes/{note_id}|bob",
+  "GET /notes/{note_id}|alice",
+  "GET /notes/{note_id}|bob",
+  "POST /notes/{note_id}/files|alice",
+  "POST /notes/{note_id}/files|bob",
+  "PUT /notes/{note_id}|alice",
+  "PUT /notes/{note_id}|bob"
+ ],
+ "cells": {
+  "ALLOW": 38,
+  "DENY": 26,
+  "ALLOW?": 4
+ },
+ "requests": 287,
+ "scan_seconds": 2.18,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-ybvdgs11\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes/{note_id}|alice",
+  "GET /notes/{note_id}|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes/{note_id}/files|alice",
+  "POST /notes/{note_id}/files|bob",
+  "POST /notes|alice",
+  "POST /notes|bob",
+  "PUT /notes/{note_id}|alice",
+  "PUT /notes/{note_id}|bob"
+ ],
+ "swap_body": [
+  "GET /notes/{note_id}|alice",
+  "GET /notes/{note_id}|bob",
+  "PUT /notes/{note_id}|alice",
+  "PUT /notes/{note_id}|bob"
+ ],
+ "swap_seconds": 4.11,
+ "truth": {
+  "violations": [
+   "DELETE /notes/{note_id}|alice",
+   "DELETE /notes/{note_id}|bob",
+   "GET /notes/{note_id}|alice",
+   "GET /notes/{note_id}|bob",
+   "POST /notes/{note_id}/files|alice",
+   "POST /notes/{note_id}/files|bob",
+   "PUT /notes/{note_id}|alice",
+   "PUT /notes/{note_id}|bob"
+  ],
+  "collection_allowed": [
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_admin_note",
+   "tests/property/test_idor.py::test_alice_cannot_update_or_delete_admin_note",
+   "tests/property/test_idor.py::test_alice_cannot_upload_to_admin_note",
+   "tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store",
+   "tests/property/test_upload.py::test_valid_png_upload",
+   "tests/property/test_upload.py::test_reject_path_traversal_filename",
+   "tests/property/test_upload.py::test_reject_disallowed_mime"
+  ],
+  "seconds": 22.47,
+  "tail": [
+   "FAILED tests/property/test_upload.py::test_reject_disallowed_mime - Assertion..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a1",
+ "operator": "NEG_OWNER",
+ "wall_seconds": 42.5
+}

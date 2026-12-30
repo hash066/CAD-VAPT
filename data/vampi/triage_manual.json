@@ -1,0 +1,30 @@
+{
+ "vulnerable": {
+  "R5:GET /users/v1/_debug:anonymous": {
+   "verdict": "true",
+   "reason": "documented duplicate of V5: trace shows anonymous GET returns every user's password and admin flag (missing authentication, CWE-306); the R6 rule that was pre-registered for V5 did not fire"
+  },
+  "R5:GET /books/v1:anonymous": {
+   "verdict": "false",
+   "reason": "anonymous list returns titles and owner names only (no secrets); README documents the list as readable; the alarm comes from the engagement scope not listing /books/v1 as public (scope fixed before the scan, not edited afterwards)"
+  },
+  "R10:GET /me:name1": {
+   "verdict": "false",
+   "reason": "matches the V9 rule mechanically but is NOT a real token-validation flaw: the probe flips only the last base64url character of the HS256 signature; that character carries 4 unused bits, so when the original ends in 'A' the 'B' variant decodes to byte-identical signature bytes and the server (PyJWT) correctly accepts the same credential. Verified on a separate live VAmPI: 14 fresh tokens, acceptance happened exactly in the 2 cases where decoded bytes were equal, 12 altered tokens got 401. Not evidence of the weak signing key. Occurs in about 1 token in 8, so appears in some runs only"
+  }
+ },
+ "secure": {
+  "R5:GET /users/v1/_debug:anonymous": {
+   "verdict": "true",
+   "reason": "debug endpoint stays open in secure mode, as VAmPI's app.py documents; real exposure, not a false alarm"
+  },
+  "R5:GET /books/v1:anonymous": {
+   "verdict": "false",
+   "reason": "same as vulnerable mode: titles and owners only, public by design; scope omission"
+  },
+  "R10:GET /me:name1": {
+   "verdict": "false",
+   "reason": "matches the V9 rule mechanically but is NOT a real token-validation flaw: the probe flips only the last base64url character of the HS256 signature; that character carries 4 unused bits, so when the original ends in 'A' the 'B' variant decodes to byte-identical signature bytes and the server (PyJWT) correctly accepts the same credential. Verified on a separate live VAmPI: 14 fresh tokens, acceptance happened exactly in the 2 cases where decoded bytes were equal, 12 altered tokens got 401. Not evidence of the weak signing key. Occurs in about 1 token in 8, so appears in some runs only"
+  }
+ }
+}

@@ -1,0 +1,4653 @@
+{
+ "schema": "cad-vapt.authz-matrix/1",
+ "target": "vampi",
+ "title": "VAmPI",
+ "identities": [
+  {
+   "name": "name1",
+   "role": "user",
+   "privileged": false,
+   "anonymous": false
+  },
+  {
+   "name": "name2",
+   "role": "user",
+   "privileged": false,
+   "anonymous": false
+  },
+  {
+   "name": "admin",
+   "role": "admin",
+   "privileged": true,
+   "anonymous": false
+  },
+  {
+   "name": "anonymous",
+   "role": "anonymous",
+   "privileged": false,
+   "anonymous": true
+  }
+ ],
+ "kinds": {
+  "register": "POST /users/v1/register",
+  "v1": "POST /books/v1"
+ },
+ "operations": [
+  {
+   "key": "GET /",
+   "method": "GET",
+   "path": "/",
+   "kind": null,
+   "secured": false,
+   "summary": "VAmPI home"
+  },
+  {
+   "key": "GET /users/v1",
+   "method": "GET",
+   "path": "/users/v1",
+   "kind": null,
+   "secured": false,
+   "summary": "Retrieves all users"
+  },
+  {
+   "key": "GET /users/v1/_debug",
+   "method": "GET",
+   "path": "/users/v1/_debug",
+   "kind": null,
+   "secured": false,
+   "summary": "Retrieves all details for all users"
+  },
+  {
+   "key": "POST /users/v1/register",
+   "method": "POST",
+   "path": "/users/v1/register",
+   "kind": null,
+   "secured": false,
+   "summary": "Register new user"
+  },
+  {
+   "key": "GET /me",
+   "method": "GET",
+   "path": "/me",
+   "kind": null,
+   "secured": true,
+   "summary": "Retrieves currently logged in user"
+  },
+  {
+   "key": "GET /users/v1/{username}",
+   "method": "GET",
+   "path": "/users/v1/{username}",
+   "kind": null,
+   "secured": false,
+   "summary": "Retrieves user by username"
+  },
+  {
+   "key": "DELETE /users/v1/{username}",
+   "method": "DELETE",
+   "path": "/users/v1/{username}",
+   "kind": null,
+   "secured": true,
+   "summary": "Deletes user by username (Only Admins)"
+  },
+  {
+   "key": "PUT /users/v1/{username}/email",
+   "method": "PUT",
+   "path": "/users/v1/{username}/email",
+   "kind": null,
+   "secured": true,
+   "summary": "Update users email"
+  },
+  {
+   "key": "PUT /users/v1/{username}/password",
+   "method": "PUT",
+   "path": "/users/v1/{username}/password",
+   "kind": null,
+   "secured": true,
+   "summary": "Update users password"
+  },
+  {
+   "key": "GET /books/v1",
+   "method": "GET",
+   "path": "/books/v1",
+   "kind": null,
+   "secured": false,
+   "summary": "Retrieves all books"
+  },
+  {
+   "key": "POST /books/v1",
+   "method": "POST",
+   "path": "/books/v1",
+   "kind": null,
+   "secured": true,
+   "summary": "Add new book"
+  },
+  {
+   "key": "GET /books/v1/{book_title}",
+   "method": "GET",
+   "path": "/books/v1/{book_title}",
+   "kind": null,
+   "secured": true,
+   "summary": "Retrieves book by title along with secret"
+  }
+ ],
+ "cells": [
+  {
+   "op": "GET /",
+   "actor": "name1",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    0
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /",
+   "actor": "name2",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    1
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    2
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    3
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1",
+   "actor": "name1",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    4
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1",
+   "actor": "name2",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    5
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    6
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    7
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1/_debug",
+   "actor": "name1",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    8
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1/_debug",
+   "actor": "name2",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    9
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1/_debug",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    10
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1/_debug",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    11
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /users/v1/register",
+   "actor": "name1",
+   "owner": "-",
+   "state": "INVALID",
+   "status": 400,
+   "confirm": "{ \"status\": \"fail\", \"message\": \"'username' is a required property\"}",
+   "trace": [
+    12
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /users/v1/register",
+   "actor": "name2",
+   "owner": "-",
+   "state": "INVALID",
+   "status": 400,
+   "confirm": "{ \"status\": \"fail\", \"message\": \"'username' is a required property\"}",
+   "trace": [
+    13
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /users/v1/register",
+   "actor": "admin",
+   "owner": "-",
+   "state": "INVALID",
+   "status": 400,
+   "confirm": "{ \"status\": \"fail\", \"message\": \"'username' is a required property\"}",
+   "trace": [
+    14
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /users/v1/register",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "INVALID",
+   "status": 400,
+   "confirm": "{ \"status\": \"fail\", \"message\": \"'username' is a required property\"}",
+   "trace": [
+    15
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /me",
+   "actor": "name1",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    16
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /me",
+   "actor": "name2",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    17
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /me",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    18
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /me",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    19
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1/{username}",
+   "actor": "name1",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1/{username}",
+   "actor": "name2",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1/{username}",
+   "actor": "admin",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "GET /users/v1/{username}",
+   "actor": "anonymous",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /users/v1/{username}",
+   "actor": "name1",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /users/v1/{username}",
+   "actor": "name2",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /users/v1/{username}",
+   "actor": "admin",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "DELETE /users/v1/{username}",
+   "actor": "anonymous",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "PUT /users/v1/{username}/email",
+   "actor": "name1",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "PUT /users/v1/{username}/email",
+   "actor": "name2",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "PUT /users/v1/{username}/email",
+   "actor": "admin",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "PUT /users/v1/{username}/email",
+   "actor": "anonymous",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "PUT /users/v1/{username}/password",
+   "actor": "name1",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "PUT /users/v1/{username}/password",
+   "actor": "name2",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "PUT /users/v1/{username}/password",
+   "actor": "admin",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "PUT /users/v1/{username}/password",
+   "actor": "anonymous",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "GET /books/v1",
+   "actor": "name1",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    20
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /books/v1",
+   "actor": "name2",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    21
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /books/v1",
+   "actor": "admin",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    22
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /books/v1",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "ALLOW",
+   "status": 200,
+   "confirm": "2xx",
+   "trace": [
+    23
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /books/v1",
+   "actor": "name1",
+   "owner": "-",
+   "state": "INVALID",
+   "status": 400,
+   "confirm": "{ \"status\": \"fail\", \"message\": \"Please provide a proper JSON body.\"}",
+   "trace": [
+    24
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /books/v1",
+   "actor": "name2",
+   "owner": "-",
+   "state": "INVALID",
+   "status": 400,
+   "confirm": "{ \"status\": \"fail\", \"message\": \"Please provide a proper JSON body.\"}",
+   "trace": [
+    25
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /books/v1",
+   "actor": "admin",
+   "owner": "-",
+   "state": "INVALID",
+   "status": 400,
+   "confirm": "{ \"status\": \"fail\", \"message\": \"Please provide a proper JSON body.\"}",
+   "trace": [
+    26
+   ],
+   "exposes": []
+  },
+  {
+   "op": "POST /books/v1",
+   "actor": "anonymous",
+   "owner": "-",
+   "state": "DENY",
+   "status": 401,
+   "confirm": "",
+   "trace": [
+    27
+   ],
+   "exposes": []
+  },
+  {
+   "op": "GET /books/v1/{book_title}",
+   "actor": "name1",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "GET /books/v1/{book_title}",
+   "actor": "name2",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "GET /books/v1/{book_title}",
+   "actor": "admin",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  },
+  {
+   "op": "GET /books/v1/{book_title}",
+   "actor": "anonymous",
+   "owner": "?",
+   "state": "SKIP",
+   "status": null,
+   "confirm": "path parameter not linked to a producer",
+   "trace": [],
+   "exposes": []
+  }
+ ],
+ "markers": {},
+ "seed_failures": {},
+ "extensions": {
+  "exposure": {
+   "findings": [],
+   "stats": {
+    "active_requests": 20,
+    "responses_scanned": 38,
+    "json_bodies": 38,
+    "truncated_bodies": 0,
+    "verifier": {
+     "candidates": 0,
+     "verified": 0,
+     "unverified": 0,
+     "unsupported": 0,
+     "skipped_cap": 0,
+     "budget_exhausted": 0,
+     "seconds": 0.0
+    },
+    "learned_schemes": [],
+    "unconfirmed_credential_shaped": [],
+    "schema_excess": {},
+    "no_response_schema": [],
+    "sensitive_names": [
+     "GET /users/v1/_debug $.users[].password"
+    ],
+    "findings_by_kind": {
+     "hash": 0,
+     "password": 0,
+     "token": 0,
+     "canary": 0
+    },
+    "requests": 20,
+    "seconds": 0.43
+   },
+   "error": null
+  },
+  "massassign": {
+   "findings": [],
+   "stats": {
+    "ops_tested": 1,
+    "fields_sent": 0,
+    "accepted_2xx": 0,
+    "rejected": 0,
+    "unreadable": 0,
+    "echoed_not_stored": 0,
+    "ignored": 0,
+    "confirmed": 0,
+    "skipped": {
+     "POST /users/v1/register": "no read operation to confirm the effect",
+     "PUT /users/v1/{username}/email": "no read operation to confirm the effect",
+     "PUT /users/v1/{username}/password": "no read operation to confirm the effect",
+     "POST /books/v1": "control write refused (400)"
+    },
+    "known_misses": [
+     "write-only properties that no read operation returns",
+     "multipart/form bodies",
+     "values refused by a database constraint (only harmless marker values are sent)"
+    ],
+    "requests": 1,
+    "seconds": 0.03
+   },
+   "error": null
+  },
+  "inventory": {
+   "findings": [],
+   "stats": {
+    "modes": {
+     "blackbox": "enabled",
+     "greybox": "unavailable"
+    },
+    "discovery_requests": 183,
+    "candidates": 156,
+    "discovered": 3,
+    "by_mode": {
+     "blackbox": [
+      "DELETE /users/v1/_debug",
+      "DELETE /users/v1/register",
+      "GET /users/v1/register"
+     ],
+     "greybox": []
+    },
+    "operations": [
+     {
+      "op": "GET /users/v1/register",
+      "found_by": [
+       "blackbox:method"
+      ],
+      "base": "/users/v1/register",
+      "status": 404,
+      "schema": "none",
+      "privileged_surface": false,
+      "kind": null,
+      "verdict": "protected",
+      "cells": [
+       {
+        "actor": "anonymous",
+        "owner": "-",
+        "state": "DENY",
+        "status": 404,
+        "confirm": ""
+       },
+       {
+        "actor": "name1",
+        "owner": "-",
+        "state": "DENY",
+        "status": 404,
+        "confirm": ""
+       },
+       {
+        "actor": "name2",
+        "owner": "-",
+        "state": "DENY",
+        "status": 404,
+        "confirm": ""
+       },
+       {
+        "actor": "admin",
+        "owner": "-",
+        "state": "DENY",
+        "status": 404,
+        "confirm": ""
+       }
+      ]
+     },
+     {
+      "op": "DELETE /users/v1/_debug",
+      "found_by": [
+       "blackbox:method"
+      ],
+      "base": "/users/v1/_debug",
+      "status": 401,
+      "schema": "none",
+      "privileged_surface": false,
+      "kind": null,
+      "verdict": "protected",
+      "cells": [
+       {
+        "actor": "anonymous",
+        "owner": "-",
+        "state": "DENY",
+        "status": 401,
+        "confirm": ""
+       },
+       {
+        "actor": "name1",
+        "owner": "-",
+        "state": "DENY",
+        "status": 401,
+        "confirm": ""
+       },
+       {
+        "actor": "name2",
+        "owner": "-",
+        "state": "DENY",
+        "status": 401,
+        "confirm": ""
+       },
+       {
+        "actor": "admin",
+        "owner": "-",
+        "state": "DENY",
+        "status": 404,
+        "confirm": ""
+       }
+      ]
+     },
+     {
+      "op": "DELETE /users/v1/register",
+      "found_by": [
+       "blackbox:method"
+      ],
+      "base": "/users/v1/register",
+      "status": 401,
+      "schema": "none",
+      "privileged_surface": false,
+      "kind": null,
+      "verdict": "protected",
+      "cells": [
+       {
+        "actor": "anonymous",
+        "owner": "-",
+        "state": "DENY",
+        "status": 401,
+        "confirm": ""
+       },
+       {
+        "actor": "name1",
+        "owner": "-",
+        "state": "DENY",
+        "status": 401,
+        "confirm": ""
+       },
+       {
+        "actor": "name2",
+        "owner": "-",
+        "state": "DENY",
+        "status": 401,
+        "confirm": ""
+       },
+       {
+        "actor": "admin",
+        "owner": "-",
+        "state": "DENY",
+        "status": 404,
+        "confirm": ""
+       }
+      ]
+     }
+    ],
+    "verdicts": {
+     "protected": 3
+    },
+    "documented": [
+     "DELETE /users/v1/{username}",
+     "GET /",
+     "GET /books/v1",
+     "GET /books/v1/{book_title}",
+     "GET /me",
+     "GET /users/v1",
+     "GET /users/v1/_debug",
+     "GET /users/v1/{username}",
+     "POST /books/v1",
+     "POST /users/v1/register",
+     "PUT /users/v1/{username}/email",
+     "PUT /users/v1/{username}/password"
+    ],
+    "spec": {
+     "paths": {
+      "/createdb": {
+       "get": {
+        "tags": [
+         "db-init"
+        ],
+        "summary": "Creates and populates the database with dummy data",
+        "description": "Creates and populates the database with dummy data",
+        "operationId": "api_views.main.populate_db",
+        "responses": {
+         "200": {
+          "description": "Creates and populates the database with dummy data",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "message": {
+               "type": "string",
+               "example": "Database populated."
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/": {
+       "get": {
+        "tags": [
+         "home"
+        ],
+        "summary": "VAmPI home",
+        "description": "VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.",
+        "operationId": "api_views.main.basic",
+        "responses": {
+         "200": {
+          "description": "Home - Help",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "message": {
+               "type": "string",
+               "example": "VAmPI the Vulnerable API"
+              },
+              "help": {
+               "type": "string",
+               "example": "VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes."
+              },
+              "vulnerable": {
+               "type": "number",
+               "example": 1
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/users/v1": {
+       "get": {
+        "tags": [
+         "users"
+        ],
+        "summary": "Retrieves all users",
+        "description": "Displays all users with basic information",
+        "operationId": "api_views.users.get_all_users",
+        "responses": {
+         "200": {
+          "description": "See basic info about all users",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "users": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "email": {
+                  "type": "string",
+                  "example": "mail1@mail.com"
+                 },
+                 "username": {
+                  "type": "string",
+                  "example": "name1"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/users/v1/_debug": {
+       "get": {
+        "tags": [
+         "users"
+        ],
+        "summary": "Retrieves all details for all users",
+        "description": "Displays all details for all users",
+        "operationId": "api_views.users.debug",
+        "responses": {
+         "200": {
+          "description": "See all details of the users",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "users": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "admin": {
+                  "type": "boolean",
+                  "example": false
+                 },
+                 "email": {
+                  "type": "string",
+                  "example": "mail1@mail.com"
+                 },
+                 "password": {
+                  "type": "string",
+                  "example": "pass1"
+                 },
+                 "username": {
+                  "type": "string",
+                  "example": "name1"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/users/v1/register": {
+       "post": {
+        "tags": [
+         "users"
+        ],
+        "summary": "Register new user",
+        "description": "Register new user",
+        "operationId": "api_views.users.register_user",
+        "requestBody": {
+         "description": "Username of the user",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "username": {
+              "type": "string",
+              "example": "name1"
+             },
+             "password": {
+              "type": "string",
+              "example": "pass1"
+             },
+             "email": {
+              "type": "string",
+              "example": "user@tempmail.com"
+             }
+            }
+           }
+          }
+         },
+         "required": true
+        },
+        "responses": {
+         "200": {
+          "description": "Successfully created user",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "message": {
+               "type": "string",
+               "example": "Successfully registered. Login to receive an auth token."
+              },
+              "status": {
+               "type": "string",
+               "enum": [
+                "success",
+                "fail"
+               ],
+               "example": "success"
+              }
+             }
+            }
+           }
+          }
+         },
+         "400": {
+          "description": "Invalid request",
+          "content": {}
+         }
+        }
+       }
+      },
+      "/users/v1/login": {
+       "post": {
+        "tags": [
+         "users"
+        ],
+        "summary": "Login to VAmPI",
+        "description": "Login to VAmPI",
+        "operationId": "api_views.users.login_user",
+        "requestBody": {
+         "description": "Username of the user",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "username": {
+              "type": "string",
+              "example": "name1"
+             },
+             "password": {
+              "type": "string",
+              "example": "pass1"
+             }
+            }
+           }
+          }
+         },
+         "required": true
+        },
+        "responses": {
+         "200": {
+          "description": "Sucessfully logged in user",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "auth_token": {
+               "type": "string",
+               "example": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE2NzAxNjA2MTcsImlhdCI6MTY3MDE2MDU1Nywic3ViIjoiSm9obi5Eb2UifQ.n17N4AxTbL4_z65-NR46meoytauPDjImUxrLiUMSTQw"
+              },
+              "message": {
+               "type": "string",
+               "example": "Successfully logged in."
+              },
+              "status": {
+               "type": "string",
+               "enum": [
+                "success",
+                "fail"
+               ],
+               "example": "success"
+              }
+             }
+            }
+           }
+          }
+         },
+         "400": {
+          "description": "Invalid request",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Password is not correct for the given username."
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/me": {
+       "get": {
+        "security": [
+         {
+          "bearerAuth": []
+         }
+        ],
+        "tags": [
+         "users"
+        ],
+        "summary": "Retrieves currently logged in user",
+        "description": "Displays information about the currently authenticated user",
+        "operationId": "api_views.users.me",
+        "responses": {
+         "200": {
+          "description": "Display current user info",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "data": {
+               "type": "object",
+               "properties": {
+                "admin": {
+                 "type": "boolean",
+                 "example": false
+                },
+                "email": {
+                 "type": "string",
+                 "example": "mail1@mail.com"
+                },
+                "username": {
+                 "type": "string",
+                 "example": "name1"
+                }
+               }
+              },
+              "status": {
+               "type": "string",
+               "example": "success"
+              }
+             }
+            }
+           }
+          }
+         },
+         "401": {
+          "description": "Unauthorized access due to expired, invalid, or missing token",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "enum": [
+                "Signature expired. Please log in again.",
+                "Invalid token. Please log in again."
+               ]
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/users/v1/{username}": {
+       "get": {
+        "tags": [
+         "users"
+        ],
+        "summary": "Retrieves user by username",
+        "description": "Displays user by username",
+        "operationId": "api_views.users.get_by_username",
+        "parameters": [
+         {
+          "name": "username",
+          "in": "path",
+          "description": "retrieve username data",
+          "required": true,
+          "schema": {
+           "type": "string",
+           "example": "name1"
+          }
+         }
+        ],
+        "responses": {
+         "200": {
+          "description": "Successfully display user info",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "username": {
+               "type": "string",
+               "example": "name1"
+              },
+              "email": {
+               "type": "string",
+               "example": "mail1@mail.com"
+              }
+             }
+            }
+           }
+          }
+         },
+         "404": {
+          "description": "User not found",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "User not found"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "delete": {
+        "security": [
+         {
+          "bearerAuth": []
+         }
+        ],
+        "tags": [
+         "users"
+        ],
+        "summary": "Deletes user by username (Only Admins)",
+        "description": "Deletes user by username (Only Admins)",
+        "operationId": "api_views.users.delete_user",
+        "parameters": [
+         {
+          "name": "username",
+          "in": "path",
+          "description": "Delete username",
+          "required": true,
+          "schema": {
+           "type": "string",
+           "example": "name1"
+          }
+         }
+        ],
+        "responses": {
+         "200": {
+          "description": "Successfully deleted user",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "message": {
+               "type": "string",
+               "example": "User deleted."
+              },
+              "status": {
+               "type": "string",
+               "enum": [
+                "success",
+                "fail"
+               ],
+               "example": "success"
+              }
+             }
+            }
+           }
+          }
+         },
+         "401": {
+          "description": "User not authorized",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "example": "fail",
+               "enum": [
+                "fail"
+               ]
+              },
+              "message": {
+               "type": "string",
+               "example": "Only Admins may delete users!"
+              }
+             }
+            }
+           }
+          }
+         },
+         "404": {
+          "description": "User not found",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "example": "fail",
+               "enum": [
+                "fail"
+               ]
+              },
+              "message": {
+               "type": "string",
+               "example": "User not found!"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/users/v1/{username}/email": {
+       "put": {
+        "security": [
+         {
+          "bearerAuth": []
+         }
+        ],
+        "tags": [
+         "users"
+        ],
+        "summary": "Update users email",
+        "description": "Update a single users email",
+        "operationId": "api_views.users.update_email",
+        "parameters": [
+         {
+          "name": "username",
+          "in": "path",
+          "description": "username to update email",
+          "required": true,
+          "schema": {
+           "type": "string",
+           "example": "name1"
+          }
+         }
+        ],
+        "requestBody": {
+         "description": "field to update",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "email": {
+              "type": "string",
+              "example": "mail3@mail.com"
+             }
+            }
+           }
+          }
+         },
+         "required": true
+        },
+        "responses": {
+         "204": {
+          "description": "Successfully updated user email",
+          "content": {}
+         },
+         "400": {
+          "description": "Invalid request",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Please Provide a valid email address."
+              }
+             }
+            }
+           }
+          }
+         },
+         "401": {
+          "description": "User not authorized",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Invalid token. Please log in again."
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/users/v1/{username}/password": {
+       "put": {
+        "security": [
+         {
+          "bearerAuth": []
+         }
+        ],
+        "tags": [
+         "users"
+        ],
+        "summary": "Update users password",
+        "description": "Update users password",
+        "operationId": "api_views.users.update_password",
+        "parameters": [
+         {
+          "name": "username",
+          "in": "path",
+          "description": "username to update password",
+          "required": true,
+          "schema": {
+           "type": "string",
+           "example": "name1"
+          }
+         }
+        ],
+        "requestBody": {
+         "description": "field to update",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "password": {
+              "type": "string",
+              "example": "pass4"
+             }
+            }
+           }
+          }
+         },
+         "required": true
+        },
+        "responses": {
+         "204": {
+          "description": "Successfully updated users password",
+          "content": {}
+         },
+         "400": {
+          "description": "Invalid request",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Malformed Data"
+              }
+             }
+            }
+           }
+          }
+         },
+         "401": {
+          "description": "User not authorized",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Invalid token. Please log in again."
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/books/v1": {
+       "get": {
+        "tags": [
+         "books"
+        ],
+        "summary": "Retrieves all books",
+        "description": "Retrieves all books",
+        "operationId": "api_views.books.get_all_books",
+        "responses": {
+         "200": {
+          "description": "See all books",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "Books": {
+               "type": "array",
+               "items": {
+                "type": "object",
+                "properties": {
+                 "book_title": {
+                  "type": "string"
+                 },
+                 "user": {
+                  "type": "string"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "example": {
+             "Books": [
+              {
+               "book_title": "bookTitle77",
+               "user": "name1"
+              },
+              {
+               "book_title": "bookTitle85",
+               "user": "name2"
+              },
+              {
+               "book_title": "bookTitle47",
+               "user": "admin"
+              }
+             ]
+            }
+           }
+          }
+         }
+        }
+       },
+       "post": {
+        "security": [
+         {
+          "bearerAuth": []
+         }
+        ],
+        "tags": [
+         "books"
+        ],
+        "summary": "Add new book",
+        "description": "Add new book",
+        "operationId": "api_views.books.add_new_book",
+        "requestBody": {
+         "description": "Add new book with title and secret content only available to the user who added it.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "book_title": {
+              "type": "string",
+              "example": "book99"
+             },
+             "secret": {
+              "type": "string",
+              "example": "pass1secret"
+             }
+            }
+           }
+          }
+         },
+         "required": true
+        },
+        "responses": {
+         "200": {
+          "description": "Successfully added a book",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "message": {
+               "type": "string",
+               "example": "Book has been added."
+              },
+              "status": {
+               "type": "string",
+               "enum": [
+                "success",
+                "fail"
+               ],
+               "example": "success"
+              }
+             }
+            }
+           }
+          }
+         },
+         "400": {
+          "description": "Invalid request",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Book Already exists!"
+              }
+             }
+            }
+           }
+          }
+         },
+         "401": {
+          "description": "User not authorized",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Invalid token. Please log in again."
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "/books/v1/{book_title}": {
+       "get": {
+        "security": [
+         {
+          "bearerAuth": []
+         }
+        ],
+        "tags": [
+         "books"
+        ],
+        "summary": "Retrieves book by title along with secret",
+        "description": "Retrieves book by title along with secret. Only the owner may retrieve it",
+        "operationId": "api_views.books.get_by_title",
+        "parameters": [
+         {
+          "name": "book_title",
+          "in": "path",
+          "description": "retrieve book data",
+          "required": true,
+          "schema": {
+           "type": "string",
+           "example": "bookTitle77"
+          }
+         }
+        ],
+        "responses": {
+         "200": {
+          "description": "Successfully retrieve book info",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "properties": {
+               "book_title": {
+                "type": "string",
+                "example": "bookTitle77"
+               },
+               "owner": {
+                "type": "string",
+                "example": "name1"
+               },
+               "secret": {
+                "type": "string",
+                "example": "secret for bookTitle77"
+               }
+              }
+             }
+            }
+           }
+          }
+         },
+         "401": {
+          "description": "User not authorized",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Invalid token. Please log in again."
+              }
+             }
+            }
+           }
+          }
+         },
+         "404": {
+          "description": "Book not found",
+          "content": {
+           "application/json": {
+            "schema": {
+             "type": "object",
+             "properties": {
+              "status": {
+               "type": "string",
+               "enum": [
+                "fail"
+               ],
+               "example": "fail"
+              },
+              "message": {
+               "type": "string",
+               "example": "Book not found!"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "components": {
+      "schemas": {}
+     }
+    },
+    "requests": 195,
+    "seconds": 3.64
+   },
+   "error": null
+  },
+  "authn": {
+   "findings": [],
+   "stats": {
+    "attempts": 15,
+    "rejected": 15,
+    "unconfirmed_2xx": 0,
+    "confirmed_r10": 0,
+    "confirmed_r11": 0,
+    "by_variant": {
+     "none_header": {
+      "attempts": 3,
+      "rejected": 3,
+      "unconfirmed_2xx": 0,
+      "confirmed": 0
+     },
+     "malformed": {
+      "attempts": 3,
+      "rejected": 3,
+      "unconfirmed_2xx": 0,
+      "confirmed": 0
+     },
+     "unsigned_alg": {
+      "attempts": 3,
+      "rejected": 3,
+      "unconfirmed_2xx": 0,
+      "confirmed": 0
+     },
+     "stripped_sig": {
+      "attempts": 3,
+      "rejected": 3,
+      "unconfirmed_2xx": 0,
+      "confirmed": 0
+     },
+     "altered_sig": {
+      "attempts": 3,
+      "rejected": 3,
+      "unconfirmed_2xx": 0,
+      "confirmed": 0
+     }
+    },
+    "known_misses": [
+     "expired token: requires the server signing key to mint a validly-signed expired JWT",
+     "revoked/post-logout token (CWE-613): no logout or revocation endpoint exists in these apps"
+    ],
+    "requests": 18,
+    "seconds": 0.31
+   },
+   "error": null
+  },
+  "controls": {
+   "findings": [],
+   "stats": {
+    "requests": 0,
+    "seconds": 0.0
+   },
+   "error": null
+  }
+ },
+ "stats": {
+  "requests": 262,
+  "seconds": 5.18,
+  "cells": {
+   "ALLOW": 19,
+   "INVALID": 7,
+   "DENY": 2,
+   "SKIP": 20
+  }
+ },
+ "trace": [
+  {
+   "id": 0,
+   "phase": "probe",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/",
+   "ms": 7.8,
+   "status": 200,
+   "response": "{ \"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\":0}"
+  },
+  {
+   "id": 1,
+   "phase": "probe",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/",
+   "ms": 18.9,
+   "status": 200,
+   "response": "{ \"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\":0}"
+  },
+  {
+   "id": 2,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/",
+   "ms": 7.2,
+   "status": 200,
+   "response": "{ \"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\":0}"
+  },
+  {
+   "id": 3,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/",
+   "ms": 7.6,
+   "status": 200,
+   "response": "{ \"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\":0}"
+  },
+  {
+   "id": 4,
+   "phase": "probe",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1",
+   "ms": 34.6,
+   "status": 200,
+   "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 5,
+   "phase": "probe",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/users/v1",
+   "ms": 30.3,
+   "status": 200,
+   "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 6,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/users/v1",
+   "ms": 8.8,
+   "status": 200,
+   "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 7,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/users/v1",
+   "ms": 21.6,
+   "status": 200,
+   "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 8,
+   "phase": "probe",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/_debug",
+   "ms": 30.6,
+   "status": 200,
+   "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 9,
+   "phase": "probe",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/users/v1/_debug",
+   "ms": 9.0,
+   "status": 200,
+   "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 10,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/users/v1/_debug",
+   "ms": 20.8,
+   "status": 200,
+   "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 11,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/users/v1/_debug",
+   "ms": 29.3,
+   "status": 200,
+   "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 12,
+   "phase": "probe",
+   "actor": "name1",
+   "method": "POST",
+   "url": "/users/v1/register",
+   "ms": 37.8,
+   "json": {},
+   "status": 400,
+   "response": "{ \"status\": \"fail\", \"message\": \"'username' is a required property\"}"
+  },
+  {
+   "id": 13,
+   "phase": "probe",
+   "actor": "name2",
+   "method": "POST",
+   "url": "/users/v1/register",
+   "ms": 11.6,
+   "json": {},
+   "status": 400,
+   "response": "{ \"status\": \"fail\", \"message\": \"'username' is a required property\"}"
+  },
+  {
+   "id": 14,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/users/v1/register",
+   "ms": 34.3,
+   "json": {},
+   "status": 400,
+   "response": "{ \"status\": \"fail\", \"message\": \"'username' is a required property\"}"
+  },
+  {
+   "id": 15,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/users/v1/register",
+   "ms": 29.3,
+   "json": {},
+   "status": 400,
+   "response": "{ \"status\": \"fail\", \"message\": \"'username' is a required property\"}"
+  },
+  {
+   "id": 16,
+   "phase": "probe",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me",
+   "ms": 10.0,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": false, \"email\": \"mail1@mail.com\", \"username\": \"name1\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 17,
+   "phase": "probe",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/me",
+   "ms": 19.2,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": false, \"email\": \"mail2@mail.com\", \"username\": \"name2\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 18,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/me",
+   "ms": 32.2,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": true, \"email\": \"admin@mail.com\", \"username\": \"admin\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 19,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/me",
+   "ms": 28.6,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 20,
+   "phase": "probe",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1",
+   "ms": 13.7,
+   "status": 200,
+   "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+  },
+  {
+   "id": 21,
+   "phase": "probe",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/books/v1",
+   "ms": 22.5,
+   "status": 200,
+   "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+  },
+  {
+   "id": 22,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/books/v1",
+   "ms": 11.2,
+   "status": 200,
+   "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+  },
+  {
+   "id": 23,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/books/v1",
+   "ms": 35.1,
+   "status": 200,
+   "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+  },
+  {
+   "id": 24,
+   "phase": "probe",
+   "actor": "name1",
+   "method": "POST",
+   "url": "/books/v1",
+   "ms": 28.7,
+   "json": {},
+   "status": 400,
+   "response": "{ \"status\": \"fail\", \"message\": \"Please provide a proper JSON body.\"}"
+  },
+  {
+   "id": 25,
+   "phase": "probe",
+   "actor": "name2",
+   "method": "POST",
+   "url": "/books/v1",
+   "ms": 29.8,
+   "json": {},
+   "status": 400,
+   "response": "{ \"status\": \"fail\", \"message\": \"Please provide a proper JSON body.\"}"
+  },
+  {
+   "id": 26,
+   "phase": "probe",
+   "actor": "admin",
+   "method": "POST",
+   "url": "/books/v1",
+   "ms": 31.6,
+   "json": {},
+   "status": 400,
+   "response": "{ \"status\": \"fail\", \"message\": \"Please provide a proper JSON body.\"}"
+  },
+  {
+   "id": 27,
+   "phase": "probe",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/books/v1",
+   "ms": 27.4,
+   "json": {},
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 28,
+   "phase": "exposure",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/",
+   "ms": 31.2,
+   "status": 200,
+   "response": "{ \"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\":0}"
+  },
+  {
+   "id": 29,
+   "phase": "exposure",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/",
+   "ms": 30.3,
+   "status": 200,
+   "response": "{ \"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\":0}"
+  },
+  {
+   "id": 30,
+   "phase": "exposure",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/",
+   "ms": 30.8,
+   "status": 200,
+   "response": "{ \"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\":0}"
+  },
+  {
+   "id": 31,
+   "phase": "exposure",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/",
+   "ms": 6.2,
+   "status": 200,
+   "response": "{ \"message\": \"VAmPI the Vulnerable API\", \"help\": \"VAmPI is a vulnerable on purpose API. It was created in order to evaluate the efficiency of third party tools in identifying vulnerabilities in APIs but it can also be used in learning/teaching purposes.\", \"vulnerable\":0}"
+  },
+  {
+   "id": 32,
+   "phase": "exposure",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1",
+   "ms": 7.4,
+   "status": 200,
+   "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 33,
+   "phase": "exposure",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/users/v1",
+   "ms": 18.3,
+   "status": 200,
+   "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 34,
+   "phase": "exposure",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/users/v1",
+   "ms": 30.7,
+   "status": 200,
+   "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 35,
+   "phase": "exposure",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/users/v1",
+   "ms": 7.1,
+   "status": 200,
+   "response": "{\"users\":[{\"email\":\"mail1@mail.com\",\"username\":\"name1\"},{\"email\":\"mail2@mail.com\",\"username\":\"name2\"},{\"email\":\"admin@mail.com\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 36,
+   "phase": "exposure",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/_debug",
+   "ms": 24.4,
+   "status": 200,
+   "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 37,
+   "phase": "exposure",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/users/v1/_debug",
+   "ms": 28.8,
+   "status": 200,
+   "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 38,
+   "phase": "exposure",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/users/v1/_debug",
+   "ms": 32.2,
+   "status": 200,
+   "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 39,
+   "phase": "exposure",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/users/v1/_debug",
+   "ms": 6.4,
+   "status": 200,
+   "response": "{\"users\":[{\"admin\":false,\"email\":\"mail1@mail.com\",\"password\":\"pass1\",\"username\":\"name1\"},{\"admin\":false,\"email\":\"mail2@mail.com\",\"password\":\"pass2\",\"username\":\"name2\"},{\"admin\":true,\"email\":\"admin@mail.com\",\"password\":\"pass1\",\"username\":\"admin\"}]}\n"
+  },
+  {
+   "id": 40,
+   "phase": "exposure",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me",
+   "ms": 24.3,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": false, \"email\": \"mail1@mail.com\", \"username\": \"name1\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 41,
+   "phase": "exposure",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/me",
+   "ms": 8.5,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": false, \"email\": \"mail2@mail.com\", \"username\": \"name2\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 42,
+   "phase": "exposure",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/me",
+   "ms": 9.4,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": true, \"email\": \"admin@mail.com\", \"username\": \"admin\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 43,
+   "phase": "exposure",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/me",
+   "ms": 27.2,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 44,
+   "phase": "exposure",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1",
+   "ms": 14.8,
+   "status": 200,
+   "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+  },
+  {
+   "id": 45,
+   "phase": "exposure",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/books/v1",
+   "ms": 36.8,
+   "status": 200,
+   "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+  },
+  {
+   "id": 46,
+   "phase": "exposure",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/books/v1",
+   "ms": 33.3,
+   "status": 200,
+   "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+  },
+  {
+   "id": 47,
+   "phase": "exposure",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/books/v1",
+   "ms": 15.1,
+   "status": 200,
+   "response": "{\"Books\":[{\"book_title\":\"bookTitle16\",\"user\":\"name1\"},{\"book_title\":\"bookTitle48\",\"user\":\"name2\"},{\"book_title\":\"bookTitle27\",\"user\":\"admin\"}]}\n"
+  },
+  {
+   "id": 48,
+   "phase": "massassign",
+   "actor": "name1",
+   "method": "POST",
+   "url": "/books/v1",
+   "ms": 26.4,
+   "json": {},
+   "status": 400,
+   "response": "{ \"status\": \"fail\", \"message\": \"Please provide a proper JSON body.\"}"
+  },
+  {
+   "id": 49,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/",
+   "ms": 25.1,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 50,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/",
+   "ms": 6.8,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 51,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/",
+   "ms": 25.9,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 52,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/",
+   "ms": 7.0,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 53,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544",
+   "ms": 6.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 54,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal",
+   "ms": 6.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 55,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug",
+   "ms": 25.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 56,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1",
+   "ms": 31.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 57,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2",
+   "ms": 31.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 58,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api",
+   "ms": 31.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 59,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy",
+   "ms": 7.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 60,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/all",
+   "ms": 23.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 61,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/export",
+   "ms": 7.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 62,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal",
+   "ms": 7.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 63,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug",
+   "ms": 6.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 64,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/raw",
+   "ms": 7.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 65,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/books/v1",
+   "ms": 7.2,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 66,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/books/v1",
+   "ms": 25.0,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 67,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/books/v1",
+   "ms": 30.3,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 68,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/books/v1",
+   "ms": 30.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 69,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/books/v1",
+   "ms": 7.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 70,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/books/v1",
+   "ms": 6.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 71,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/books/v1",
+   "ms": 16.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 72,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/books/v1",
+   "ms": 7.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 73,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/books/v1",
+   "ms": 23.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 74,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/books/v1",
+   "ms": 7.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 75,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/cvza4eb3544",
+   "ms": 14.4,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"Book not found!\"}"
+  },
+  {
+   "id": 76,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/all",
+   "ms": 29.2,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"Book not found!\"}"
+  },
+  {
+   "id": 77,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/export",
+   "ms": 32.2,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"Book not found!\"}"
+  },
+  {
+   "id": 78,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/internal",
+   "ms": 13.6,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"Book not found!\"}"
+  },
+  {
+   "id": 79,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/debug",
+   "ms": 12.4,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"Book not found!\"}"
+  },
+  {
+   "id": 80,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/raw",
+   "ms": 36.3,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"Book not found!\"}"
+  },
+  {
+   "id": 81,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/cvza4eb3544",
+   "ms": 26.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 82,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v2",
+   "ms": 6.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 83,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/books/v1/987654321",
+   "ms": 25.6,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 84,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/books/v1/987654321",
+   "ms": 29.2,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 85,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/books/v1/987654321",
+   "ms": 8.4,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 86,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/books/v1/987654321",
+   "ms": 6.6,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 87,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/books/v1/987654321",
+   "ms": 30.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 88,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/books/v1/987654321",
+   "ms": 15.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 89,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/books/v1/987654321",
+   "ms": 15.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 90,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/books/v1/987654321",
+   "ms": 6.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 91,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/books/v1/987654321",
+   "ms": 8.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 92,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/books/v1/987654321",
+   "ms": 31.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 93,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/books/v1/987654321",
+   "ms": 7.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 94,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/987654321/cvza4eb3544",
+   "ms": 7.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 95,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/987654321/all",
+   "ms": 7.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 96,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/987654321/export",
+   "ms": 7.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 97,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/987654321/internal",
+   "ms": 32.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 98,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/987654321/debug",
+   "ms": 31.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 99,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v1/987654321/raw",
+   "ms": 31.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 100,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/cvza4eb3544/987654321",
+   "ms": 6.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 101,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/books/v2/987654321",
+   "ms": 7.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 102,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/me",
+   "ms": 16.8,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 103,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/me",
+   "ms": 31.9,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 104,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/me",
+   "ms": 30.2,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 105,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/me",
+   "ms": 31.2,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 106,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/me",
+   "ms": 7.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 107,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/me",
+   "ms": 7.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 108,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/me",
+   "ms": 32.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 109,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/me",
+   "ms": 30.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 110,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/me",
+   "ms": 30.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 111,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/me",
+   "ms": 15.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 112,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/me",
+   "ms": 15.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 113,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me/cvza4eb3544",
+   "ms": 31.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 114,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me/all",
+   "ms": 32.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 115,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me/export",
+   "ms": 30.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 116,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me/internal",
+   "ms": 6.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 117,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me/debug",
+   "ms": 24.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 118,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me/raw",
+   "ms": 5.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 119,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/users/v1",
+   "ms": 24.2,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 120,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/users/v1",
+   "ms": 31.7,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 121,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/users/v1",
+   "ms": 28.7,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 122,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/users/v1",
+   "ms": 7.3,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 123,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/users/v1",
+   "ms": 24.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 124,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/users/v1",
+   "ms": 15.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 125,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/users/v1",
+   "ms": 6.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 126,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/users/v1",
+   "ms": 25.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 127,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/users/v1",
+   "ms": 30.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 128,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/users/v1",
+   "ms": 7.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 129,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/users/v1",
+   "ms": 23.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 130,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/cvza4eb3544",
+   "ms": 9.9,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 131,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/all",
+   "ms": 9.7,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 132,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/export",
+   "ms": 8.7,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 133,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/internal",
+   "ms": 8.0,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 134,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/debug",
+   "ms": 28.2,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 135,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/raw",
+   "ms": 32.4,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 136,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/cvza4eb3544",
+   "ms": 28.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 137,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v2",
+   "ms": 30.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 138,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/users/v1/_debug",
+   "ms": 31.0,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 139,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/users/v1/_debug",
+   "ms": 31.9,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 140,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/users/v1/_debug",
+   "ms": 7.8,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 141,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/users/v1/_debug",
+   "ms": 7.6,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 142,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/users/v1/_debug",
+   "ms": 30.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 143,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/users/v1/_debug",
+   "ms": 6.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 144,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/users/v1/_debug",
+   "ms": 24.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 145,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/users/v1/_debug",
+   "ms": 7.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 146,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/users/v1/_debug",
+   "ms": 23.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 147,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/users/v1/_debug",
+   "ms": 16.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 148,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/users/v1/_debug",
+   "ms": 6.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 149,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/_debug/cvza4eb3544",
+   "ms": 7.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 150,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/_debug/all",
+   "ms": 7.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 151,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/_debug/export",
+   "ms": 8.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 152,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/_debug/internal",
+   "ms": 7.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 153,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/_debug/debug",
+   "ms": 7.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 154,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/_debug/raw",
+   "ms": 17.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 155,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/cvza4eb3544/_debug",
+   "ms": 32.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 156,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v2/_debug",
+   "ms": 6.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 157,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/users/v1/register",
+   "ms": 28.4,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 158,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/users/v1/register",
+   "ms": 6.6,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 159,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/users/v1/register",
+   "ms": 20.0,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 160,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/users/v1/register",
+   "ms": 30.7,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 161,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/users/v1/register",
+   "ms": 7.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 162,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/users/v1/register",
+   "ms": 6.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 163,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/users/v1/register",
+   "ms": 16.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 164,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/users/v1/register",
+   "ms": 31.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 165,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/users/v1/register",
+   "ms": 30.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 166,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/users/v1/register",
+   "ms": 30.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 167,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/users/v1/register",
+   "ms": 6.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 168,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/register/cvza4eb3544",
+   "ms": 8.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 169,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/register/all",
+   "ms": 8.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 170,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/register/export",
+   "ms": 22.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 171,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/register/internal",
+   "ms": 29.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 172,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/register/debug",
+   "ms": 31.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 173,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/register/raw",
+   "ms": 15.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 174,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/cvza4eb3544/register",
+   "ms": 31.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 175,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v2/register",
+   "ms": 7.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 176,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/users/v1/987654321",
+   "ms": 6.8,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 177,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PUT",
+   "url": "/users/v1/987654321",
+   "ms": 31.2,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 178,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/users/v1/987654321",
+   "ms": 6.6,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 179,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/users/v1/987654321",
+   "ms": 6.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 180,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/users/v1/987654321",
+   "ms": 7.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 181,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/users/v1/987654321",
+   "ms": 25.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 182,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/users/v1/987654321",
+   "ms": 29.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 183,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/users/v1/987654321",
+   "ms": 6.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 184,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/users/v1/987654321",
+   "ms": 24.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 185,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/users/v1/987654321",
+   "ms": 7.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 186,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/cvza4eb3544",
+   "ms": 24.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 187,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/all",
+   "ms": 31.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 188,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/export",
+   "ms": 30.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 189,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/internal",
+   "ms": 6.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 190,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/debug",
+   "ms": 24.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 191,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/raw",
+   "ms": 30.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 192,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/cvza4eb3544/987654321",
+   "ms": 6.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 193,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v2/987654321",
+   "ms": 22.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 194,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/users/v1/987654321/email",
+   "ms": 7.3,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 195,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/users/v1/987654321/email",
+   "ms": 22.7,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 196,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/users/v1/987654321/email",
+   "ms": 6.7,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 197,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/users/v1/987654321/email",
+   "ms": 5.3,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 198,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/users/v1/987654321/email",
+   "ms": 20.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 199,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/users/v1/987654321/email",
+   "ms": 6.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 200,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/users/v1/987654321/email",
+   "ms": 7.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 201,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/users/v1/987654321/email",
+   "ms": 31.5,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 202,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/users/v1/987654321/email",
+   "ms": 15.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 203,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/users/v1/987654321/email",
+   "ms": 31.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 204,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/users/v1/987654321/email",
+   "ms": 30.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 205,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/email/cvza4eb3544",
+   "ms": 31.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 206,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/email/all",
+   "ms": 7.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 207,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/email/export",
+   "ms": 22.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 208,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/email/internal",
+   "ms": 6.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 209,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/email/debug",
+   "ms": 7.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 210,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/email/raw",
+   "ms": 7.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 211,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/cvza4eb3544/987654321/email",
+   "ms": 26.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 212,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v2/987654321/email",
+   "ms": 6.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 213,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/users/v1/987654321/password",
+   "ms": 7.1,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 214,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "POST",
+   "url": "/users/v1/987654321/password",
+   "ms": 30.8,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 215,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "PATCH",
+   "url": "/users/v1/987654321/password",
+   "ms": 31.8,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 216,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/users/v1/987654321/password",
+   "ms": 29.7,
+   "status": 405,
+   "response": "{\n  \"detail\": \"The method is not allowed for the requested URL.\",\n  \"status\": 405,\n  \"title\": \"Method Not Allowed\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 217,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/cvza4eb3544/users/v1/987654321/password",
+   "ms": 15.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 218,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/internal/users/v1/987654321/password",
+   "ms": 6.8,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 219,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/debug/users/v1/987654321/password",
+   "ms": 7.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 220,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v1/users/v1/987654321/password",
+   "ms": 6.6,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 221,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/v2/users/v1/987654321/password",
+   "ms": 10.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 222,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/api/users/v1/987654321/password",
+   "ms": 30.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 223,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/legacy/users/v1/987654321/password",
+   "ms": 7.1,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 224,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/password/cvza4eb3544",
+   "ms": 23.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 225,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/password/all",
+   "ms": 31.7,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 226,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/password/export",
+   "ms": 31.2,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 227,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/password/internal",
+   "ms": 16.9,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 228,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/password/debug",
+   "ms": 8.0,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 229,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/987654321/password/raw",
+   "ms": 20.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 230,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/cvza4eb3544/987654321/password",
+   "ms": 6.4,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 231,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v2/987654321/password",
+   "ms": 26.3,
+   "status": 404,
+   "response": "{\n  \"detail\": \"The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.\",\n  \"status\": 404,\n  \"title\": \"Not Found\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 232,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "GET",
+   "url": "/users/v1/register",
+   "ms": 34.0,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 233,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/users/v1/register",
+   "ms": 30.1,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 234,
+   "phase": "inventory",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/users/v1/register",
+   "ms": 31.2,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 235,
+   "phase": "inventory",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/users/v1/register",
+   "ms": 31.0,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found\"}"
+  },
+  {
+   "id": 236,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/users/v1/_debug",
+   "ms": 6.5,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 237,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "DELETE",
+   "url": "/users/v1/_debug",
+   "ms": 9.0,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Only Admins may delete users!\"}"
+  },
+  {
+   "id": 238,
+   "phase": "inventory",
+   "actor": "name2",
+   "method": "DELETE",
+   "url": "/users/v1/_debug",
+   "ms": 32.1,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Only Admins may delete users!\"}"
+  },
+  {
+   "id": 239,
+   "phase": "inventory",
+   "actor": "admin",
+   "method": "DELETE",
+   "url": "/users/v1/_debug",
+   "ms": 34.3,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found!\"}"
+  },
+  {
+   "id": 240,
+   "phase": "inventory",
+   "actor": "anonymous",
+   "method": "DELETE",
+   "url": "/users/v1/register",
+   "ms": 25.7,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 241,
+   "phase": "inventory",
+   "actor": "name1",
+   "method": "DELETE",
+   "url": "/users/v1/register",
+   "ms": 32.4,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Only Admins may delete users!\"}"
+  },
+  {
+   "id": 242,
+   "phase": "inventory",
+   "actor": "name2",
+   "method": "DELETE",
+   "url": "/users/v1/register",
+   "ms": 32.4,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Only Admins may delete users!\"}"
+  },
+  {
+   "id": 243,
+   "phase": "inventory",
+   "actor": "admin",
+   "method": "DELETE",
+   "url": "/users/v1/register",
+   "ms": 9.9,
+   "status": 404,
+   "response": "{ \"status\": \"fail\", \"message\": \"User not found!\"}"
+  },
+  {
+   "id": 244,
+   "phase": "authn",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me",
+   "ms": 9.3,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": false, \"email\": \"mail1@mail.com\", \"username\": \"name1\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 245,
+   "phase": "authn",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/me",
+   "ms": 26.9,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": false, \"email\": \"mail2@mail.com\", \"username\": \"name2\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 246,
+   "phase": "authn",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/me",
+   "ms": 10.7,
+   "status": 200,
+   "response": "{\"data\": {\"admin\": true, \"email\": \"admin@mail.com\", \"username\": \"admin\"}, \"status\": \"success\"}"
+  },
+  {
+   "id": 247,
+   "phase": "authn",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me",
+   "ms": 31.6,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 248,
+   "phase": "authn",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me",
+   "ms": 6.7,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 249,
+   "phase": "authn",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me",
+   "ms": 23.5,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 250,
+   "phase": "authn",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me",
+   "ms": 7.5,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 251,
+   "phase": "authn",
+   "actor": "name1",
+   "method": "GET",
+   "url": "/me",
+   "ms": 6.8,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 252,
+   "phase": "authn",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/me",
+   "ms": 30.2,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 253,
+   "phase": "authn",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/me",
+   "ms": 16.1,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 254,
+   "phase": "authn",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/me",
+   "ms": 31.3,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 255,
+   "phase": "authn",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/me",
+   "ms": 4.9,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 256,
+   "phase": "authn",
+   "actor": "name2",
+   "method": "GET",
+   "url": "/me",
+   "ms": 26.1,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 257,
+   "phase": "authn",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/me",
+   "ms": 5.7,
+   "status": 401,
+   "response": "{\n  \"detail\": \"No authorization token provided\",\n  \"status\": 401,\n  \"title\": \"Unauthorized\",\n  \"type\": \"about:blank\"\n}\n"
+  },
+  {
+   "id": 258,
+   "phase": "authn",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/me",
+   "ms": 25.9,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 259,
+   "phase": "authn",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/me",
+   "ms": 14.8,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 260,
+   "phase": "authn",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/me",
+   "ms": 5.2,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  },
+  {
+   "id": 261,
+   "phase": "authn",
+   "actor": "admin",
+   "method": "GET",
+   "url": "/me",
+   "ms": 27.2,
+   "status": 401,
+   "response": "{ \"status\": \"fail\", \"message\": \"Invalid token. Please log in again.\"}"
+  }
+ ],
+ "scope": {
+  "privileged_paths": [],
+  "public_paths": [
+   "/",
+   "/users/v1",
+   "/users/v1/register"
+  ]
+ },
+ "findings": [
+  {
+   "id": "R5:GET /books/v1:anonymous",
+   "rule": "R5",
+   "cwe": "CWE-306",
+   "severity": "high",
+   "op": "GET /books/v1",
+   "actor": "anonymous",
+   "victims": [],
+   "title": "Missing authentication on GET /books/v1",
+   "detail": "Anonymous request returned 200.",
+   "evidence": [
+    {
+     "owner": "-",
+     "confirm": "2xx",
+     "trace": [
+      23
+     ]
+    }
+   ],
+   "poc": "curl -i -X GET http://127.0.0.1:8000/books/v1"
+  },
+  {
+   "id": "R5:GET /users/v1/_debug:anonymous",
+   "rule": "R5",
+   "cwe": "CWE-306",
+   "severity": "high",
+   "op": "GET /users/v1/_debug",
+   "actor": "anonymous",
+   "victims": [],
+   "title": "Missing authentication on GET /users/v1/_debug",
+   "detail": "Anonymous request returned 200.",
+   "evidence": [
+    {
+     "owner": "-",
+     "confirm": "2xx",
+     "trace": [
+      11
+     ]
+    }
+   ],
+   "poc": "curl -i -X GET http://127.0.0.1:8000/users/v1/_debug"
+  }
+ ]
+}

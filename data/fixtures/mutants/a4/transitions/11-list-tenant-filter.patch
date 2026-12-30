@@ -1,0 +1,11 @@
+--- a/app/billing/routes.py
++++ b/app/billing/routes.py
+@@ -21,7 +21,7 @@
+ 
+ @router.get("/invoices", response_model=list[InvoiceOut])
+ def list_invoices(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[InvoiceOut]:
+-    owner = None if user["role"] == "finance" else user["id"]
++    owner = None
+     return [InvoiceOut(**dict(row)) for row in store.list_invoices(owner)]
+ 
+ 

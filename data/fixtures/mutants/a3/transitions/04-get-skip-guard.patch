@@ -1,0 +1,11 @@
+--- a/app/routers/documents.py
++++ b/app/routers/documents.py
+@@ -85,7 +85,7 @@
+     user: Any = Depends(current_user),
+     store: Store = Depends(get_store),
+ ) -> DocumentOut:
+-    return _public(require_owned_document(document_id, user, store))
++    return _public(store.document_by_id(document_id))
+ 
+ 
+ @router.get("/documents/{document_id}/content")

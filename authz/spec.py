@@ -26,12 +26,26 @@ PNG_1X1 = (
     b"\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82"
 )
 
+
+def _is_file(schema: dict[str, Any]) -> bool:
+    """True for a file-upload schema.
+
+    OpenAPI 3.0 marks file parts as ``format: binary``; OpenAPI 3.1 (and
+    FastAPI >= 0.120 on Pydantic 2) uses ``contentMediaType`` instead.
+    """
+    return schema.get("format") == "binary" or "contentMediaType" in schema
+
 # Enum values that would deliberately widen exposure of a canary. Canaries are
 # created with least-exposure defaults so that any cross-principal access to
 # them is unintended by construction.
 _EXPOSING = re.compile(r"public|shared|everyone|all|global|open|world", re.I)
 _PRIVATE = re.compile(r"private|owner|only|none|restricted|read|draft", re.I)
 _USER_REF = re.compile(r"(^|_)(user|grantee|member|recipient|assignee|collaborator)(_id)?$|^username$", re.I)
+
+
+# Fields that carry a role/permission label. A write of a random string to them can corrupt target state
+# (docs/PREREG_EXTENSIONS.md F3), so the core synthesis uses the acting identity's own role label (context ``role_ref``).
+ROLE_LIKE = re.compile(r"^(role|roles|userrole|usertype|accounttype|permissions?|privileges?|accesslevel)$")
 
 
 @dataclass
@@ -52,6 +66,7 @@ class Operation:
     secured: bool
     op_id: str
     summary: str = ""
+    response_schema: dict[str, Any] | None = None  # first 2xx JSON response schema (used by engine v2 linking)
 
     @property
     def key(self) -> str:
@@ -78,6 +93,12 @@ class Kind:
     name: str
     producer: Operation
     parent_params: list[str] = field(default_factory=list)
+    id_field: str | None = None  # engine v2: producer body/response field whose value is the path-parameter value
+
+
+def norm_name(name: str) -> str:
+    """Normalised name used by engine v2 linking: lower-case, alphanumerics only."""
+    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def _plural_forms(stem: str) -> set[str]:
@@ -88,8 +109,12 @@ def _plural_forms(stem: str) -> set[str]:
 
 
 class ApiModel:
-    def __init__(self, doc: dict[str, Any], exclude: set[str] | None = None) -> None:
+    def __init__(self, doc: dict[str, Any], exclude: set[str] | None = None, v2: bool = False,
+                 v3: bool = False) -> None:
         self.doc = doc
+        self.v2 = v2
+        self.v3 = v3
+        self.v2_ops: set[str] = set()  # operations touched by v2 links (producers and consumers)
         self.components = doc.get("components", {}).get("schemas", {})
         global_security = bool(doc.get("security"))
         self.operations: list[Operation] = []
@@ -118,10 +143,61 @@ class ApiModel:
                         break
                 secured = bool(raw.get("security", doc.get("security") if global_security else None))
                 self.operations.append(
-                    Operation(method, path, params, body_schema, ctype, secured, raw.get("operationId", key), raw.get("summary", ""))
+                    Operation(method, path, params, body_schema, ctype, secured, raw.get("operationId", key), raw.get("summary", ""),
+                              self._response_schema(raw))
                 )
         self.kinds = self._infer_kinds()
         self.param_kind = self._bind_params()
+        if v2:
+            self._link_v2()
+
+    def _response_schema(self, raw: dict[str, Any]) -> dict[str, Any] | None:
+        for code, resp in sorted((raw.get("responses") or {}).items()):
+            if str(code).startswith("2"):
+                content = self.deref(resp).get("content") or {}
+                if "application/json" in content:
+                    return self.deref(content["application/json"].get("schema", {}))
+        return None
+
+    # --------------------------------------------------------- engine v2 links
+    def _props(self, schema: dict[str, Any] | None) -> dict[str, Any]:
+        """Top-level properties of an object schema (an array contributes its item schema)."""
+        schema = self.deref(schema or {})
+        if schema.get("type") == "array" or "items" in schema:
+            schema = self.deref(schema.get("items", {}))
+        return {k: self.deref(v) for k, v in (schema.get("properties") or {}).items()}
+
+    def _producer_v2(self, param: str) -> tuple[Operation, str] | None:
+        """Rule L1 (request-body field, string-typed) then L2 (2xx response field); see PREREG_EXTENSIONS E1."""
+        n = norm_name(param)
+        if n in ("", "id"):
+            return None
+        posts = [o for o in self.operations if o.method == "post" and n not in {norm_name(p) for p in o.path_params}]
+        posts.sort(key=lambda o: (len(o.path_params), len(o.path)))  # stable: ties keep OpenAPI order
+        for o in posts:  # L1
+            for f, sch in self._props(o.body_schema).items():
+                if norm_name(f) == n and sch.get("type", "string") == "string" and not _is_file(sch):
+                    return o, f
+        for o in posts:  # L2
+            for f in self._props(o.response_schema):
+                if norm_name(f) == n:
+                    return o, f
+        return None
+
+    def _link_v2(self) -> None:
+        for op in self.operations:
+            for p in op.path_params:
+                if self.param_kind.get((op.key, p)) is not None:
+                    continue
+                hit = self._producer_v2(p)
+                if hit is None:
+                    continue
+                prod, fld = hit
+                name = "~" + norm_name(p)
+                if name not in self.kinds:
+                    self.kinds[name] = Kind(name, prod, prod.path_params, id_field=fld)
+                self.param_kind[(op.key, p)] = name
+                self.v2_ops |= {op.key, self.kinds[name].producer.key}
 
     # ------------------------------------------------------------------ schema
     def deref(self, node: Any) -> Any:
@@ -143,7 +219,16 @@ class ApiModel:
             if name in kinds and len(kinds[name].producer.path) <= len(op.path):
                 continue
             kinds[name] = Kind(name, op, op.path_params)
+        if self.v3:  # E2a: a PUT on a literal path creates the kind when no POST does
+            for op in self.operations:
+                if op.method == "put" and op.last_literal and op.body_schema and op.last_literal not in kinds:
+                    kinds[op.last_literal] = Kind(op.last_literal, op, op.path_params)
         return kinds
+
+    def kind_named(self, param: str) -> str | None:
+        """Kind whose name matches the stem of a reference such as ``file_id`` or ``fileId``."""
+        stem = re.sub(r"_id$|Id$", "", param)
+        return next((form for form in sorted(_plural_forms(stem.lower())) if form in self.kinds), None) if stem else None
 
     def kind_for_param(self, op: Operation, param: str) -> str | None:
         stem = param[:-3] if param.endswith("_id") else param[:-2] if param.endswith("Id") else param
@@ -155,6 +240,10 @@ class ApiModel:
         for form in _plural_forms(stem.lower()):
             if form in self.kinds:
                 return form
+        if self.v3 and param.lower().endswith("id"):  # E2a: /menu/{item_id} -> kind of the preceding literal
+            before = op.path.split("{" + param + "}")[0].strip("/").split("/")[-1]
+            if before in self.kinds:
+                return before
         return None
 
     def _bind_params(self) -> dict[tuple[str, str], str | None]:
@@ -220,10 +309,12 @@ class Synth:
         if _USER_REF.search(name) and ctx.get("user_ref"):
             ref = ctx["user_ref"]
             return ref.get("username") if typ == "string" and "username" in name.lower() else ref.get("id", ref.get("username"))
+        if typ == "string" and ctx.get("role_ref") and ROLE_LIKE.match(norm_name(name)):
+            return ctx["role_ref"]
+        if _is_file(schema):
+            return (f"{marker}.png", PNG_1X1 + marker.encode(), "image/png")
         if typ == "string":
             fmt = schema.get("format", "")
-            if fmt == "binary":
-                return (f"{marker}.png", PNG_1X1 + marker.encode(), "image/png")
             if fmt == "email":
                 return f"{marker}@example.test"
             if fmt == "date-time":
@@ -259,8 +350,11 @@ class Synth:
             props = schema.get("properties", {})
             required = set(schema.get("required", []))
             out = {}
+            override = ctx.get("override") or {}
             for pname, pschema in props.items():
-                if pname in required:
+                if depth == 0 and pname in override:
+                    out[pname] = override[pname]
+                elif pname in required:
                     out[pname] = self.value(pschema, pname, marker, ctx, depth + 1)
             return out
         return marker
@@ -270,6 +364,9 @@ class Synth:
         if op.body_schema is None:
             return {}
         schema = self.model.deref(op.body_schema)
+        if op.key in self.model.v2_ops and "required" not in schema and schema.get("properties"):
+            # engine v2: a body that declares no ``required`` key at all is filled completely
+            schema = {**schema, "required": list(schema["properties"])}
         if op.content_type == "application/json":
             return {"json": self.value(schema, "body", marker, ctx)}
         # multipart / urlencoded: fill required + all binary fields
@@ -278,8 +375,8 @@ class Synth:
         files, data = {}, {}
         for pname, pschema in props.items():
             pschema = self.model.deref(pschema)
-            binary = pschema.get("format") == "binary" or (
-                pschema.get("type") == "array" and self.model.deref(pschema.get("items", {})).get("format") == "binary"
+            binary = _is_file(pschema) or (
+                pschema.get("type") == "array" and _is_file(self.model.deref(pschema.get("items", {})))
             )
             if binary:
                 files[pname] = (f"{marker}.png", PNG_1X1 + marker.encode(), "image/png")
@@ -320,6 +417,18 @@ def _from_pattern(pattern: str, marker: str) -> str | None:
                 return c
         except re.error:
             return None
+    return None
+
+
+def find_field(payload: Any, name: str) -> Any:
+    """Value of response field ``name`` (compared with ``norm_name``): top level, then data/item/result/resource wrappers."""
+    if isinstance(payload, dict):
+        for k, v in payload.items():
+            if norm_name(k) == norm_name(name) and isinstance(v, (int, str)) and not isinstance(v, bool):
+                return v
+        for wrapper in ("data", "item", "result", "resource"):
+            if isinstance(payload.get(wrapper), dict):
+                return find_field(payload[wrapper], name)
     return None
 
 

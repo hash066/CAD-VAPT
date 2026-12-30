@@ -1,0 +1,9 @@
+--- a/app/routers/admin.py
++++ b/app/routers/admin.py
+@@ -19,6 +19,4 @@
+ 
+ @router.get("/admin/roster", response_model=list[UserPublic])
+ def admin_roster(user: Any = Depends(current_user), store: Store = Depends(get_store)) -> list[UserPublic]:
+-    if user["role"] != "manager":
+-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="forbidden")
+     return [UserPublic(id=r["id"], username=r["username"], role=r["role"]) for r in store.list_users_public()]

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CAD-VAPT product demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #ece7dc;
+      color: #1a1714;
+    }
+    #stage {
+      position: relative;
+      padding: 28px 32px;
+      overflow: hidden;
+    }
+    #rail {
+      background: #1c1917;
+      color: #f4f1ea;
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 1px solid #0004;
+    }
+    .kicker { letter-spacing: .14em; font-size: 12px; color: #c4b5a0; margin: 0 0 10px; font-weight: 600; }
+    #rail h2 { font-size: 28px; line-height: 1.2; margin: 0 0 16px; font-weight: 650; }
+    #rail p { margin: 0; font-size: 17px; line-height: 1.45; color: #e7e0d4; }
+    .progress { height: 4px; background: #3f3a36; margin-top: 28px; border-radius: 2px; overflow: hidden; }
+    .progress > i { display: block; height: 100%; width: 0; background: #e8c07a; }
+    .brand { font-size: 13px; color: #a89f93; }
+    .scene { position: absolute; inset: 28px 32px; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+    .scene.on { opacity: 1; }
+    .title-wrap { display: flex; height: 100%; flex-direction: column; justify-content: center; }
+    .title-wrap h1 { font-size: 46px; margin: 0 0 14px; letter-spacing: -.02em; }
+    .title-wrap .tag { font-size: 20px; color: #5c5348; max-width: 640px; }
+    .pill-row { display: flex; gap: 12px; margin-top: 36px; }
+    .pill { background: #fff; padding: 16px 18px; border-radius: 10px; box-shadow: 0 1px 3px #0002; min-width: 150px; }
+    .pill b { display: block; font-size: 15px; }
+    .pill span { color: #6b6358; font-size: 13px; }
+    .term {
+      background: #161412; color: #e8e2d6; border-radius: 12px; padding: 22px 24px;
+      font-family: Consolas, "Cascadia Mono", monospace; font-size: 16px; line-height: 1.55;
+      min-height: 280px; box-shadow: 0 8px 24px #0003;
+    }
+    .term .prompt { color: #8fbf8a; }
+    .term .dim { color: #8a8278; }
+    .term .ok { color: #d4c08a; }
+    .json {
+      background: #fff; border-radius: 12px; padding: 18px 22px; font-family: Consolas, monospace;
+      font-size: 15px; line-height: 1.45; box-shadow: 0 1px 4px #0002; white-space: pre;
+    }
+    .json .k { color: #7a4e2d; }
+    .json .s { color: #215c45; }
+    .dash { background: #f4f1ea; border-radius: 12px; padding: 0; height: 100%; overflow: hidden; }
+    .dash h3 { margin: 0 0 4px; font-size: 20px; }
+    .hint { color: #5c5348; font-size: 12px; margin-bottom: 8px; }
+    .card { background: #fff; padding: 10px 12px; border-radius: 8px; box-shadow: 0 1px 3px #0002; margin-bottom: 8px; }
+    label { display: block; font-size: 12px; margin: 6px 0 2px; }
+    input, select { width: 100%; padding: 6px 8px; font: inherit; }
+    .btns button { font: inherit; padding: 7px 12px; margin-right: 8px; }
+    .btns button.primary { outline: 2px solid #c4a36a; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd; padding: 4px 2px; }
+    .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tool { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 1px 3px #0002; }
+    .tool code { font-size: 13px; }
+    .tool span { display: block; color: #5c5348; font-size: 13px; margin-top: 6px; }
+    .yaml {
+      background: #161412; color: #e8e2d6; border-radius: 12px; padding: 20px 22px;
+      font-family: Consolas, monospace; font-size: 15px; line-height: 1.5; white-space: pre;
+    }
+    .yaml .c { color: #8a8278; }
+    .yaml .y { color: #d4c08a; }
+    .cursor { display: inline-block; width: 9px; height: 16px; background: #e8e2d6; vertical-align: text-bottom; animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <section class="scene on" data-scene="0">
+      <div class="title-wrap">
+        <div class="kicker" style="color:#7a6a58">PRODUCT DEMO</div>
+        <h1>CAD-VAPT</h1>
+        <p class="tag">We pick which of our security tests to run on a code change. We do not scan the internet.</p>
+        <div class="pill-row">
+          <div class="pill"><b>CLI</b><span>Terminal &amp; CI</span></div>
+          <div class="pill"><b>Dashboard</b><span>Local browser</span></div>
+          <div class="pill"><b>MCP</b><span>Cursor / IDE</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="1">
+      <div class="title-wrap">
+        <h1 style="font-size:34px">One engine. One JSON TestPlan.</h1>
+        <p class="tag">schema_version 1.0.0 — same file from the CLI, the dashboard, GitHub Actions, and MCP.</p>
+        <div class="pill-row">
+          <div class="pill"><b>cad_vapt</b><span>select_from_dirs / git</span></div>
+          <div class="pill"><b>cad_d</b><span>product default</span></div>
+          <div class="pill"><b>Local only</b><span>No attack-URL field</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="2">
+      <div class="term" id="term"><span class="prompt">PS D:\Leave\EL\VAPT&gt; </span><span id="typed"></span><span class="cursor"></span></div>
+    </section>
+
+    <section class="scene" data-scene="3">
+      <div class="json" id="jsonbox"></div>
+    </section>
+
+    <section class="scene" data-scene="4">
+      <div class="dash">
+        <h3>CAD-VAPT — which security tests to run</h3>
+        <p class="hint">Local paths only. Default strategy is cad_d. Demo uses b1 so the table is populated.</p>
+        <div class="card">
+          <label>Mode <select><option>Two directories</option></select></label>
+          <label>Parent dir <input value="apps/a1-notes-api" readonly /></label>
+          <label>Child dir <input value="apps/a1-notes-api" readonly /></label>
+          <label>Strategy <input id="strat" value="b1" readonly /></label>
+          <p class="btns"><button type="button" id="selbtn">Select tests</button><button type="button" id="dlbtn" disabled>Download JSON</button></p>
+        </div>
+        <div class="card">
+          <b>property_tests</b>
+          <table><thead><tr><th>Path</th></tr></thead><tbody id="tests"></tbody></table>
+        </div>
+        <div class="card">
+          <b>routes</b>
+          <table><thead><tr><th>Method</th><th>Path</th></tr></thead><tbody id="routes"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" data-scene="5">
+      <div class="tools">
+        <div class="tool"><code>cad_vapt_select_dirs</code><span>Two local trees → TestPlan</span></div>
+        <div class="tool"><code>cad_vapt_select_git</code><span>Parent SHA → child SHA</span></div>
+        <div class="tool"><code>cad_vapt_validate</code><span>schema_version 1.0.0 check</span></div>
+        <div class="tool"><code>cad_vapt_run_selected</code><span>pytest files that exist on disk</span></div>
+      </div>
+      <div class="json" style="margin-top:16px;font-size:14px">{
+  "mcpServers": {
+    "cad-vapt": {
+      "command": "python",
+      "args": ["-m", "cad_vapt_mcp"]
+    }
+  }
+}</div>
+    </section>
+
+    <section class="scene" data-scene="6">
+      <div class="yaml"><span class="c"># .github/workflows/cad-vapt.yml</span>
+on: pull_request
+steps:
+  - uses: actions/checkout@v4
+    with:
+      fetch-depth: <span class="y">0</span>   <span class="c"># required</span>
+  - uses: ./.github/actions/cad-vapt
+    with:
+      strategy: cad_d
+  - uses: actions/upload-artifact@v4
+    with:
+      name: cad-vapt-testplan
+      path: cad-vapt-testplan.json</div>
+    </section>
+
+    <section class="scene" data-scene="7">
+      <div class="title-wrap">
+        <h1>Three clients. Same plan.</h1>
+        <p class="tag">CLI, dashboard, MCP, and CI all wrap cad_vapt. Your tests stay yours. Nothing is pointed at the public internet.</p>
+      </div>
+    </section>
+  </div>
+
+  <aside id="rail">
+    <div>
+      <p class="kicker" id="kicker">STEP 0 · OPENING</p>
+      <h2 id="cap-title">CAD-VAPT is a local selector</h2>
+      <p id="cap-body">It does not pentest the web. On a parent→child change it writes a TestPlan: which of your security tests to run.</p>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+    <div class="brand">schema_version 1.0.0 · authorized local use</div>
+  </aside>
+
+<script>
+const PLAN = {
+  tests: [
+    "tests/property/test_idor.py",
+    "tests/property/test_injection.py",
+    "tests/property/test_no_secrets.py",
+    "tests/property/test_unauth.py",
+    "tests/property/test_upload.py"
+  ],
+  routes: [
+    ["GET", "/health"],
+    ["POST", "/auth/login"],
+    ["GET", "/notes"],
+    ["POST", "/notes"],
+    ["GET", "/notes/{note_id}"],
+    ["POST", "/notes/{note_id}/files"]
+  ]
+};
+
+const CMD = "cad-vapt --parent-dir apps/a1-notes-api --child-dir apps/a1-notes-api --strategy b1 --quiet --out plan.json";
+
+const SCENES = [
+  { t: 6500, kicker: "STEP 0 · OPENING", title: "CAD-VAPT is a local selector", body: "It does not pentest the web. On a parent→child change it writes a TestPlan: which of your security tests to run." },
+  { t: 7000, kicker: "STEP 1 · CONTRACT", title: "One engine, three clients", body: "CLI for terminals and GitHub Actions. A local dashboard for humans. MCP so Cursor calls the same functions." },
+  { t: 14000, kicker: "STEP 2 · CLI", title: "Same command you would type", body: "Default product strategy is cad_d. This demo uses b1 (full suite) so you can see tests and routes. --quiet writes JSON only to the file." },
+  { t: 9000, kicker: "STEP 3 · TESTPLAN", title: "schema_version 1.0.0", body: "property_tests are files you already own. JS/Go/Java tests can be listed; --run executes pytest files that exist on disk." },
+  { t: 13000, kicker: "STEP 4 · DASHBOARD", title: "Browser UI on port 8765", body: "Two local directories (or git SHAs). No attack-URL field. Download JSON is the same document CI uploads as an artifact." },
+  { t: 10000, kicker: "STEP 5 · MCP", title: "Four tools in Cursor", body: "cad_vapt_select_dirs, select_git, validate, run_selected. Paths must stay under the workspace. Same cad_vapt import as the CLI." },
+  { t: 9000, kicker: "STEP 6 · GITHUB ACTION", title: "A TestPlan on every PR", body: "fetch-depth: 0 is required so the parent commit exists. run defaults to false so a red pytest does not fail the select job. Artifact: cad-vapt-testplan.json." },
+  { t: 7000, kicker: "STEP 7 · CLOSE", title: "We pick tests. We do not scan the internet.", body: "Harshita: CLI + dashboard. Nithin: Action. Rayyan: MCP. One JSON plan." }
+];
+
+function show(i) {
+  document.querySelectorAll(".scene").forEach((el) => el.classList.toggle("on", el.dataset.scene === String(i)));
+  const s = SCENES[i];
+  document.getElementById("kicker").textContent = s.kicker;
+  document.getElementById("cap-title").textContent = s.title;
+  document.getElementById("cap-body").textContent = s.body;
+}
+
+function typeCommand() {
+  const el = document.getElementById("typed");
+  el.textContent = "";
+  let i = 0;
+  return new Promise((resolve) => {
+    const tick = () => {
+      i += 1;
+      el.textContent = CMD.slice(0, i);
+      if (i < CMD.length) setTimeout(tick, 28);
+      else {
+        setTimeout(() => {
+          el.parentNode.innerHTML =
+            '<span class="prompt">PS D:\\Leave\\EL\\VAPT&gt; </span>' + CMD +
+            '<div class="ok">plan.json</div>' +
+            '<div class="dim">schema_version 1.0.0 · strategy b1 · 5 property tests · 10 routes</div>' +
+            '<span class="prompt">PS D:\\Leave\\EL\\VAPT&gt; </span><span class="cursor"></span>';
+          resolve();
+        }, 500);
+      }
+    };
+    tick();
+  });
+}
+
+function fillJson() {
+  document.getElementById("jsonbox").innerHTML =
+`<span class="k">"schema_version"</span>: <span class="s">"1.0.0"</span>,
+<span class="k">"strategy"</span>: <span class="s">"b1"</span>,
+<span class="k">"parent_ref"</span>: <span class="s">"apps/a1-notes-api"</span>,
+<span class="k">"child_ref"</span>: <span class="s">"apps/a1-notes-api"</span>,
+<span class="k">"property_tests"</span>: [
+  <span class="s">"tests/property/test_idor.py"</span>,
+  <span class="s">"tests/property/test_injection.py"</span>,
+  <span class="s">"tests/property/test_no_secrets.py"</span>,
+  <span class="s">"tests/property/test_unauth.py"</span>,
+  <span class="s">"tests/property/test_upload.py"</span>
+],
+<span class="k">"routes"</span>: [ GET /health, GET /notes, POST /notes, … ],
+<span class="k">"reasons"</span>: [ <span class="s">"B1 full rescan: all property tests and all discovered routes"</span> ]`;
+}
+
+function fillDash() {
+  document.getElementById("selbtn").classList.add("primary");
+  setTimeout(() => {
+    document.getElementById("selbtn").classList.remove("primary");
+    document.getElementById("dlbtn").disabled = false;
+    document.getElementById("tests").innerHTML = PLAN.tests.map((t) => `<tr><td>${t}</td></tr>`).join("");
+    document.getElementById("routes").innerHTML = PLAN.routes.map(([m, p]) => `<tr><td>${m}</td><td>${p}</td></tr>`).join("");
+  }, 900);
+}
+
+async function play() {
+  const bar = document.getElementById("bar");
+  const total = SCENES.reduce((a, s) => a + s.t, 0);
+  let elapsed = 0;
+  for (let i = 0; i < SCENES.length; i++) {
+    show(i);
+    if (i === 2) typeCommand();
+    if (i === 3) fillJson();
+    if (i === 4) fillDash();
+    const start = performance.now();
+    await new Promise((r) => setTimeout(r, SCENES[i].t));
+    elapsed += SCENES[i].t;
+    bar.style.width = `${Math.min(100, (elapsed / total) * 100)}%`;
+    void start;
+  }
+  bar.style.width = "100%";
+  document.body.setAttribute("data-demo-done", "true");
+}
+
+play();
+</script>
+</body>
+</html>

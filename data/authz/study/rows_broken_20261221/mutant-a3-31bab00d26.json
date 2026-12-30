@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "mutant": "app/routers/cabinets.py:37:LIST_NEG",
+ "operator": "LIST_NEG",
+ "wall_seconds": 0.0
+}

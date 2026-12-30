@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a1.yaml",
+ "app": "a1",
+ "patch": "data\\fixtures\\agent\\a1\\transitions\\46-a1-p7-nebius.patch",
+ "prompt": "a1-p7",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/db.py:14\nerror: app/db.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 11\nContext reduced to (1/1) to apply fragment at 162",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/db.py:14\nerror: app/db.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 11\nContext reduced to (1/1) to apply fragment at 162"
+}

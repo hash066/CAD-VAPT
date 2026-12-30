@@ -1,0 +1,13 @@
+{
+ "set": "human",
+ "target": "configs/targets/a4.yaml",
+ "app": "a4",
+ "patch": "data\\fixtures\\a4\\transitions\\05-a4-p5-tags.patch",
+ "label": null,
+ "category": "authz",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "error: patch failed: app/kernel/store.py:42\nerror: app/kernel/store.py: patch does not apply\nerror: patch failed: app/billing/routes.py:14\nerror: app/billing/routes.py: patch does not apply\nerror: pat",
+ "status": "apply_failed",
+ "error": "error: patch failed: app/kernel/store.py:42\nerror: app/kernel/store.py: patch does not apply\nerror: patch failed: app/billing/routes.py:14\nerror: app/billing/routes.py: patch does not apply\nerror: pat"
+}

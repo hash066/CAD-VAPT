@@ -1,0 +1,73 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": null,
+ "mutant": "app/routers/tasks.py:33:ID_CONFUSION",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-pdi6pv09\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 22,
+  "DENY": 32,
+  "ALLOW?": 2
+ },
+ "requests": 240,
+ "scan_seconds": 1.52,
+ "operations": [
+  "GET /auth/me",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/roster",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-pdi6pv09\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.74,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/roster|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_manager_task",
+   "tests/property/test_idor.py::test_alice_cannot_update_or_delete_manager_task",
+   "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
+  ],
+  "seconds": 18.14,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a2",
+ "operator": "ID_CONFUSION",
+ "wall_seconds": 34.9
+}

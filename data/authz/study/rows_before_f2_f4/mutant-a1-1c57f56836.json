@@ -1,0 +1,83 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": null,
+ "mutant": "app/main.py:105:EMBED_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-s5nuivar\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "GET /notes|admin",
+  "GET /notes|alice",
+  "GET /notes|bob"
+ ],
+ "cadvapt_rules": [
+  "R6|GET /notes|admin",
+  "R6|GET /notes|alice",
+  "R6|GET /notes|bob"
+ ],
+ "cadvapt_noconf": [
+  "GET /notes|admin",
+  "GET /notes|alice",
+  "GET /notes|bob"
+ ],
+ "cells": {
+  "ALLOW": 34,
+  "DENY": 34
+ },
+ "requests": 272,
+ "scan_seconds": 2.34,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-s5nuivar\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes|alice",
+  "POST /notes|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.81,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_no_secrets.py::test_notes_and_errors_have_no_secrets"
+  ],
+  "seconds": 24.4,
+  "tail": [
+   "FAILED tests/property/test_no_secrets.py::test_notes_and_errors_have_no_secrets"
+  ]
+ },
+ "set": "mutant",
+ "app": "a1",
+ "operator": "EMBED_OWNER",
+ "wall_seconds": 42.1
+}

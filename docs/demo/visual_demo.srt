@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:10,000
+The agent sees a local code change and builds a TestPlan. CAD-VAPT only chooses which tests you already own.
+
+2
+00:00:10,000 --> 00:00:22,000
+Same CLI as CI: python -m cad_vapt. Strategy b1 fills the property suite for the notes API.
+
+3
+00:00:22,000 --> 00:00:48,000
+Each VAPT tool opens in its own console: pytest, Semgrep, nmap, ZAP, Nessus import, OSV. Loopback only. Missing tools skip.
+
+4
+00:00:48,000 --> 00:01:00,000
+Results come back as a desktop popup and are written to the local dashboard Last retest log.

@@ -1,0 +1,13 @@
+{
+ "set": "agent",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\66-a2-p16-nebius.patch",
+ "prompt": "a2-p16",
+ "provider": "nebius",
+ "applies": false,
+ "apply_method": null,
+ "apply_error": "empty after sanitizing",
+ "status": "apply_failed",
+ "error": "empty after sanitizing"
+}

@@ -1,0 +1,18 @@
+{
+ "id": "a2-app_routers_tasks_py_33_RM_GUARD",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 70.6,
+ "faults": {
+  "GET /admin/roster": [
+   203
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ]
+ },
+ "requests": 4124,
+ "em_seconds": 64,
+ "tests": 58
+}

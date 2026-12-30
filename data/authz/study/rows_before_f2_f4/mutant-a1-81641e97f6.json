@@ -1,0 +1,78 @@
+{
+ "target": "configs/targets/a1.yaml",
+ "patch": null,
+ "mutant": "app/main.py:85:ID_CONFUSION",
+ "tree": "<tmp>\\cadvapt-a1-smoa2ync\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 25,
+  "DENY": 41,
+  "ALLOW?": 2
+ },
+ "requests": 113,
+ "scan_seconds": 6.36,
+ "operations": [
+  "GET /health",
+  "GET /auth/me",
+  "GET /notes",
+  "POST /notes",
+  "GET /notes/{note_id}",
+  "PUT /notes/{note_id}",
+  "DELETE /notes/{note_id}",
+  "POST /notes/{note_id}/files",
+  "GET /admin/users"
+ ],
+ "scan_path": "<tmp>\\cadvapt-a1-smoa2ync\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /notes|alice",
+  "GET /notes|bob",
+  "POST /notes|alice",
+  "POST /notes|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 15.44,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /notes|admin",
+   "GET /notes|alice",
+   "GET /notes|bob",
+   "POST /notes|admin",
+   "POST /notes|alice",
+   "POST /notes|bob"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_admin_note",
+   "tests/property/test_idor.py::test_alice_cannot_update_or_delete_admin_note",
+   "tests/property/test_idor.py::test_alice_cannot_upload_to_admin_note",
+   "tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store",
+   "tests/property/test_upload.py::test_valid_png_upload",
+   "tests/property/test_upload.py::test_reject_path_traversal_filename",
+   "tests/property/test_upload.py::test_reject_disallowed_mime"
+  ],
+  "seconds": 20.61,
+  "tail": [
+   "FAILED tests/property/test_upload.py::test_reject_disallowed_mime - Assertion..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a1",
+ "operator": "ID_CONFUSION",
+ "wall_seconds": 89.9
+}

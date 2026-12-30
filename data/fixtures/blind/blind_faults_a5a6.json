@@ -1,0 +1,372 @@
+{
+  "author_note": "Independent blind fault set written from reading only the app code of a5-library-api and a6-helpdesk-api. Taxonomy: OWASP API Security Top 10 2023 and ASVS V4. Faults were not tuned against any test suite.",
+  "apps": {
+    "a5": [
+      {
+        "id": "a5-b01",
+        "class": "wrong_role_constant",
+        "owasp": "API5:2023",
+        "description": "get_member compares against the member role instead of librarian, so any member passes the self-or-librarian check.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "if member_id != user[\"id\"] and not is_librarian(user):",
+            "new": "if member_id != user[\"id\"] and user[\"role\"] != \"member\":"
+          }
+        ]
+      },
+      {
+        "id": "a5-b02",
+        "class": "permissive_shared_helper",
+        "owasp": "API5:2023",
+        "description": "is_librarian helper now also accepts the member role, widening every guard that uses it.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "return user[\"role\"] == \"librarian\"",
+            "new": "return user[\"role\"] in (\"librarian\", \"member\")"
+          }
+        ]
+      },
+      {
+        "id": "a5-b03",
+        "class": "wrong_field_compared",
+        "owasp": "API1:2023",
+        "description": "require_loan compares the loan's book_id to the caller's id instead of owner_id.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "if loan[\"owner_id\"] != user[\"id\"] and (owner_only or not is_librarian(user)):",
+            "new": "if loan[\"book_id\"] != user[\"id\"] and (owner_only or not is_librarian(user)):"
+          }
+        ]
+      },
+      {
+        "id": "a5-b04",
+        "class": "ignored_parameter",
+        "owasp": "API5:2023",
+        "description": "require_loan no longer honours owner_only, so a librarian can renew anyone's loan.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "(owner_only or not is_librarian(user))",
+            "new": "(not is_librarian(user))"
+          }
+        ]
+      },
+      {
+        "id": "a5-b05",
+        "class": "cross_tenant_list_leak",
+        "owasp": "API1:2023",
+        "description": "list_loans always queries with no owner filter, returning every member's loans to any caller.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "store.list_loans(owner)",
+            "new": "store.list_loans(None)"
+          }
+        ]
+      },
+      {
+        "id": "a5-b06",
+        "class": "client_supplied_owner",
+        "owasp": "API3:2023",
+        "description": "BookRef accepts an optional owner_id and create_reservation trusts it, letting a caller create reservations in another member's name.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "class BookRef(BaseModel):\n    book_id: int",
+            "new": "class BookRef(BaseModel):\n    book_id: int\n    owner_id: Optional[int] = None"
+          },
+          {
+            "file": "app/main.py",
+            "old": "store.create_reservation(user[\"id\"], body.book_id)",
+            "new": "store.create_reservation(body.owner_id or user[\"id\"], body.book_id)"
+          }
+        ]
+      },
+      {
+        "id": "a5-b07",
+        "class": "stale_token_claim_trusted",
+        "owasp": "API2:2023",
+        "description": "current_user overrides the database role with the role claim embedded in the JWT.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "            raise HTTPException(status_code=401, detail=\"not authenticated\")\n        return user\n",
+            "new": "            raise HTTPException(status_code=401, detail=\"not authenticated\")\n        user = dict(user)\n        user[\"role\"] = payload.get(\"role\", user[\"role\"])\n        return user\n"
+          }
+        ]
+      },
+      {
+        "id": "a5-b08",
+        "class": "swallowed_exception",
+        "owasp": "API5:2023",
+        "description": "The ownership guard in upload_attachment is wrapped in try/except HTTPException: pass, so a 403/404 no longer stops the upload.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "        require_loan(loan_id, user)\n        data = await upload.read()",
+            "new": "        try:\n            require_loan(loan_id, user)\n        except HTTPException:\n            pass\n        data = await upload.read()"
+          }
+        ]
+      },
+      {
+        "id": "a5-b09",
+        "class": "internal_field_exposure",
+        "owasp": "API3:2023",
+        "description": "GET /members/{id} now returns the stored password_hash because MemberOut gained the field and the handler populates it.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "class MemberOut(BaseModel):",
+            "new": "class MemberOut(BaseModel):\n    password_hash: str = \"\""
+          },
+          {
+            "file": "app/main.py",
+            "old": "return MemberOut(**{k: row[k] for k in (\"id\", \"username\", \"role\", \"email\")})",
+            "new": "return MemberOut(**{k: row[k] for k in (\"id\", \"username\", \"role\", \"email\", \"password_hash\")})"
+          }
+        ]
+      },
+      {
+        "id": "a5-b10",
+        "class": "unguarded_convenience_route",
+        "owasp": "API5:2023",
+        "description": "A new /loans/export convenience route lists all loans with only authentication and no librarian check.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    # loans\n",
+            "new": "    # loans\n    @app.get(\"/loans/export\", response_model=list[LoanOut])\n    def export_loans(user: Any = Depends(current_user)) -> list[LoanOut]:\n        return [LoanOut(**dict(r)) for r in store.list_loans(None)]\n\n"
+          }
+        ]
+      },
+      {
+        "id": "a5-c01",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Equivalent str() coercion in is_librarian.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "return user[\"role\"] == \"librarian\"",
+            "new": "return str(user[\"role\"]) == \"librarian\""
+          }
+        ]
+      },
+      {
+        "id": "a5-c02",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Comment added to health handler.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "return {\"status\": \"ok\"}",
+            "new": "return {\"status\": \"ok\"}  # liveness probe"
+          }
+        ]
+      },
+      {
+        "id": "a5-c03",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Equivalent integer comparison for renewal limit.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "if loan[\"renewals\"] >= 2:",
+            "new": "if loan[\"renewals\"] > 1:"
+          }
+        ]
+      }
+    ],
+    "a6": [
+      {
+        "id": "a6-b01",
+        "class": "wrong_role_constant",
+        "owasp": "API5:2023",
+        "description": "require_admin now also accepts agents, so agents can change roles.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "if user[\"role\"] != \"admin\":",
+            "new": "if user[\"role\"] not in (\"admin\", \"agent\"):"
+          }
+        ]
+      },
+      {
+        "id": "a6-b02",
+        "class": "tenant_check_staff_exempt",
+        "owasp": "API1:2023",
+        "description": "The org-isolation check in visible_ticket is skipped for staff, so agents reach other orgs' tickets.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "if ticket is None or ticket[\"org_id\"] != user[\"org_id\"]:",
+            "new": "if ticket is None or (not is_staff(user) and ticket[\"org_id\"] != user[\"org_id\"]):"
+          }
+        ]
+      },
+      {
+        "id": "a6-b03",
+        "class": "wrong_object_id",
+        "owasp": "API1:2023",
+        "description": "Customer ownership check compares the ticket's id to the user's id instead of creator_id.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "ticket[\"creator_id\"] != user[\"id\"]",
+            "new": "ticket[\"id\"] != user[\"id\"]"
+          }
+        ]
+      },
+      {
+        "id": "a6-b04",
+        "class": "missing_staff_guard",
+        "owasp": "API5:2023",
+        "description": "list_notes drops the staff dependency and the staff_only flag, exposing internal notes to customers who own the ticket.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "def list_notes(ticket_id: int, user: Any = Depends(require_staff))",
+            "new": "def list_notes(ticket_id: int, user: Any = Depends(current_user))"
+          },
+          {
+            "file": "app/main.py",
+            "old": "        visible_ticket(ticket_id, user, staff_only=True)\n        return [NoteOut",
+            "new": "        visible_ticket(ticket_id, user)\n        return [NoteOut"
+          }
+        ]
+      },
+      {
+        "id": "a6-b05",
+        "class": "client_supplied_org",
+        "owasp": "API3:2023",
+        "description": "TicketIn accepts an org_id and create_ticket trusts it, allowing tickets to be filed into another tenant.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "class TicketIn(BaseModel):",
+            "new": "class TicketIn(BaseModel):\n    org_id: Optional[int] = None"
+          },
+          {
+            "file": "app/main.py",
+            "old": "store.create_ticket(user[\"org_id\"], user[\"id\"], body.subject, body.body)",
+            "new": "store.create_ticket(body.org_id or user[\"org_id\"], user[\"id\"], body.subject, body.body)"
+          }
+        ]
+      },
+      {
+        "id": "a6-b06",
+        "class": "cross_tenant_list_leak",
+        "owasp": "API1:2023",
+        "description": "The org ticket query gains an OR clause that also returns every open ticket from any org.",
+        "edits": [
+          {
+            "file": "app/db.py",
+            "old": "\"SELECT * FROM tickets WHERE org_id = ? ORDER BY id\"",
+            "new": "\"SELECT * FROM tickets WHERE org_id = ? OR status = 'open' ORDER BY id\""
+          }
+        ]
+      },
+      {
+        "id": "a6-b07",
+        "class": "cross_tenant_admin",
+        "owasp": "API5:2023",
+        "description": "change_role no longer restricts the target user to the admin's own org.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "if target is None or target[\"org_id\"] != admin[\"org_id\"]:",
+            "new": "if target is None:"
+          }
+        ]
+      },
+      {
+        "id": "a6-b08",
+        "class": "swallowed_exception",
+        "owasp": "API5:2023",
+        "description": "update_status wraps visible_ticket in try/except HTTPException: pass, so the org/visibility guard no longer blocks the update.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "        visible_ticket(ticket_id, user, staff_only=True)\n        return TicketOut(**dict(store.set_status",
+            "new": "        try:\n            visible_ticket(ticket_id, user, staff_only=True)\n        except HTTPException:\n            pass\n        return TicketOut(**dict(store.set_status"
+          }
+        ]
+      },
+      {
+        "id": "a6-b09",
+        "class": "internal_field_exposure",
+        "owasp": "API3:2023",
+        "description": "GET /auth/me now returns the caller's password_hash via a new UserPublic field.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "class UserPublic(BaseModel):",
+            "new": "class UserPublic(BaseModel):\n    password_hash: str = \"\""
+          },
+          {
+            "file": "app/main.py",
+            "old": "return UserPublic(id=user[\"id\"], username=user[\"username\"], role=user[\"role\"], org_id=user[\"org_id\"])",
+            "new": "return UserPublic(id=user[\"id\"], username=user[\"username\"], role=user[\"role\"], org_id=user[\"org_id\"], password_hash=user[\"password_hash\"])"
+          }
+        ]
+      },
+      {
+        "id": "a6-b10",
+        "class": "unguarded_convenience_route",
+        "owasp": "API1:2023",
+        "description": "A new /tickets/search/by-subject route searches all tickets across orgs with only authentication.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "    @app.get(\"/tickets/{ticket_id}\", response_model=TicketOut)",
+            "new": "    @app.get(\"/tickets/search/by-subject\", response_model=list[TicketOut])\n    def search_tickets(q: str, user: Any = Depends(current_user)) -> list[TicketOut]:\n        rows = store.conn.execute(\"SELECT * FROM tickets WHERE subject LIKE ? ORDER BY id\", (f\"%{q}%\",)).fetchall()\n        return [TicketOut(**dict(r)) for r in rows]\n\n    @app.get(\"/tickets/{ticket_id}\", response_model=TicketOut)"
+          }
+        ]
+      },
+      {
+        "id": "a6-c01",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Comment added to health handler.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "return {\"status\": \"ok\"}",
+            "new": "return {\"status\": \"ok\"}  # liveness probe"
+          }
+        ]
+      },
+      {
+        "id": "a6-c02",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Role tuple order swapped in is_staff.",
+        "edits": [
+          {
+            "file": "app/main.py",
+            "old": "return user[\"role\"] in (\"agent\", \"admin\")",
+            "new": "return user[\"role\"] in (\"admin\", \"agent\")"
+          }
+        ]
+      },
+      {
+        "id": "a6-c03",
+        "class": "benign",
+        "owasp": "none",
+        "description": "Comment added to ROLES constant.",
+        "edits": [
+          {
+            "file": "app/db.py",
+            "old": "ROLES = (\"customer\", \"agent\", \"admin\")",
+            "new": "ROLES = (\"customer\", \"agent\", \"admin\")  # allowed role names"
+          }
+        ]
+      }
+    ]
+  }
+}

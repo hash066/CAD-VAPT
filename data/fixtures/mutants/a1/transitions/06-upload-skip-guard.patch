@@ -1,0 +1,10 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -134,7 +134,6 @@
+         user: Any = Depends(current_user),
+         upload: UploadFile = File(...),
+     ) -> FileOut:
+-        require_note(note_id, user)
+         data = await upload.read()
+         stored = validate_upload(upload.filename, upload.content_type, data)
+         original = upload.filename or "file"

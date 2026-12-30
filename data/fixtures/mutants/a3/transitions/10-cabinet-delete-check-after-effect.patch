@@ -1,0 +1,12 @@
+--- a/app/routers/cabinets.py
++++ b/app/routers/cabinets.py
+@@ -76,8 +76,8 @@
+     store: Store = Depends(get_store),
+     upload_root=Depends(get_upload_root),
+ ) -> Response:
+-    require_owned_cabinet(cabinet_id, user, store)
+     for doc in store.list_documents(cabinet_id):
+         delete_stored(upload_root, doc["stored_name"])
+     store.delete_cabinet(cabinet_id)
++    require_owned_cabinet(cabinet_id, user, store)
+     return Response(status_code=204)

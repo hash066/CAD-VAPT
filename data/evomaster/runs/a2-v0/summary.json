@@ -1,0 +1,29 @@
+{
+ "id": "a2-v0",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 73.2,
+ "faults": {
+  "DELETE /tasks/{task_id}": [
+   203
+  ],
+  "GET /admin/roster": [
+   203
+  ],
+  "GET /tasks/{task_id}": [
+   203,
+   304
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "PUT /tasks/{task_id}": [
+   117,
+   203
+  ]
+ },
+ "requests": 3370,
+ "em_seconds": 64,
+ "tests": 66
+}

@@ -1,0 +1,93 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/cabinets.py:31:OWN_DATA",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-75nr9ci4\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [
+  "DELETE /cabinets/{cabinet_id}|alice",
+  "DELETE /cabinets/{cabinet_id}|bob",
+  "GET /cabinets/{cabinet_id}/documents|alice",
+  "GET /cabinets/{cabinet_id}/documents|bob",
+  "GET /cabinets/{cabinet_id}|alice",
+  "GET /cabinets/{cabinet_id}|bob",
+  "POST /cabinets/{cabinet_id}/documents|alice",
+  "POST /cabinets/{cabinet_id}/documents|bob",
+  "PUT /cabinets/{cabinet_id}|alice",
+  "PUT /cabinets/{cabinet_id}|bob"
+ ],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 45,
+  "ALLOW?": 20
+ },
+ "requests": 423,
+ "scan_seconds": 3.24,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-75nr9ci4\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets/{cabinet_id}/documents|alice",
+  "GET /cabinets/{cabinet_id}/documents|bob",
+  "GET /cabinets/{cabinet_id}|alice",
+  "GET /cabinets/{cabinet_id}|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob",
+  "PUT /cabinets/{cabinet_id}|alice",
+  "PUT /cabinets/{cabinet_id}|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.55,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 2,
+  "failed": [],
+  "seconds": 21.82,
+  "tail": [
+   "!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!"
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "OWN_DATA",
+ "wall_seconds": 45.8
+}

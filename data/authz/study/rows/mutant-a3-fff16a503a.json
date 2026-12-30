@@ -1,0 +1,87 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/cabinets.py:35:EMBED_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-ac8z3cx_\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "GET /cabinets|admin",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob"
+ ],
+ "cadvapt_rules": [
+  "R6|GET /cabinets|admin",
+  "R6|GET /cabinets|alice",
+  "R6|GET /cabinets|bob"
+ ],
+ "cadvapt_noconf": [
+  "GET /cabinets|admin",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob"
+ ],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 65
+ },
+ "requests": 413,
+ "scan_seconds": 2.28,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-ac8z3cx_\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 3.02,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/cabinets|admin",
+   "GET /admin/users|admin",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 15.44,
+  "tail": [
+   ".................                                                        [100%]"
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "EMBED_OWNER",
+ "wall_seconds": 33.2
+}

@@ -1,0 +1,110 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": null,
+ "mutant": "app/routers/tasks.py:33:NEG_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-5l3vvhos\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "DELETE /tasks/{task_id}|alice",
+  "DELETE /tasks/{task_id}|bob",
+  "GET /tasks/{task_id}|alice",
+  "GET /tasks/{task_id}|bob",
+  "PUT /tasks/{task_id}|alice",
+  "PUT /tasks/{task_id}|bob"
+ ],
+ "cadvapt_rules": [
+  "R1|DELETE /tasks/{task_id}|alice",
+  "R1|DELETE /tasks/{task_id}|bob",
+  "R1|GET /tasks/{task_id}|alice",
+  "R1|GET /tasks/{task_id}|bob",
+  "R1|PUT /tasks/{task_id}|alice",
+  "R1|PUT /tasks/{task_id}|bob"
+ ],
+ "cadvapt_noconf": [
+  "DELETE /tasks/{task_id}|alice",
+  "DELETE /tasks/{task_id}|bob",
+  "GET /tasks/{task_id}|alice",
+  "GET /tasks/{task_id}|bob",
+  "PUT /tasks/{task_id}|alice",
+  "PUT /tasks/{task_id}|bob"
+ ],
+ "cells": {
+  "ALLOW": 31,
+  "DENY": 21,
+  "ALLOW?": 4
+ },
+ "requests": 245,
+ "scan_seconds": 1.78,
+ "operations": [
+  "GET /auth/me",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/roster",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-5l3vvhos\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /tasks/{task_id}|alice",
+  "GET /tasks/{task_id}|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob",
+  "PUT /tasks/{task_id}|alice",
+  "PUT /tasks/{task_id}|bob"
+ ],
+ "swap_body": [
+  "GET /tasks/{task_id}|alice",
+  "GET /tasks/{task_id}|bob",
+  "PUT /tasks/{task_id}|alice",
+  "PUT /tasks/{task_id}|bob"
+ ],
+ "swap_seconds": 3.72,
+ "truth": {
+  "violations": [
+   "DELETE /tasks/{task_id}|alice",
+   "DELETE /tasks/{task_id}|bob",
+   "GET /tasks/{task_id}|alice",
+   "GET /tasks/{task_id}|bob",
+   "PUT /tasks/{task_id}|alice",
+   "PUT /tasks/{task_id}|bob"
+  ],
+  "collection_allowed": [
+   "GET /admin/roster|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 1,
+  "failed": [
+   "tests/property/test_idor.py::test_alice_cannot_read_manager_task",
+   "tests/property/test_idor.py::test_alice_cannot_update_or_delete_manager_task",
+   "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
+  ],
+  "seconds": 21.65,
+  "tail": [
+   "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
+  ]
+ },
+ "set": "mutant",
+ "app": "a2",
+ "operator": "NEG_OWNER",
+ "wall_seconds": 38.8
+}

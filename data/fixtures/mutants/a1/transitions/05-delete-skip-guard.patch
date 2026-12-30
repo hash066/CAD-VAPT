@@ -1,0 +1,10 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -124,7 +124,6 @@
+ 
+     @app.delete("/notes/{note_id}", status_code=204)
+     def delete_note(note_id: int, user: Any = Depends(current_user)) -> Response:
+-        require_note(note_id, user)
+         store.delete_note(note_id)
+         return Response(status_code=204)
+ 

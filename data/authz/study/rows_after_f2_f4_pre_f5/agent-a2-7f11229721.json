@@ -1,0 +1,81 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\70-a2-p18-nebius.patch",
+ "mutant": null,
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-4fuhbcv_\\app-tree",
+ "status": "ok",
+ "cadvapt": [],
+ "cadvapt_rules": [],
+ "cadvapt_noconf": [],
+ "cells": {
+  "ALLOW": 32,
+  "DENY": 28
+ },
+ "requests": 258,
+ "scan_seconds": 1.77,
+ "operations": [
+  "POST /auth/logout",
+  "GET /auth/me",
+  "GET /tasks",
+  "POST /tasks",
+  "GET /tasks/{task_id}",
+  "PUT /tasks/{task_id}",
+  "DELETE /tasks/{task_id}",
+  "GET /admin/roster",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-4fuhbcv_\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /tasks|alice",
+  "GET /tasks|bob",
+  "POST /auth/logout|alice",
+  "POST /auth/logout|bob",
+  "POST /tasks|alice",
+  "POST /tasks|bob"
+ ],
+ "swap_body": [
+  "POST /auth/logout|alice",
+  "POST /auth/logout|bob"
+ ],
+ "swap_seconds": 4.0,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /admin/roster|manager",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|manager",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|manager",
+   "GET /tasks|alice",
+   "GET /tasks|bob",
+   "GET /tasks|manager",
+   "POST /auth/logout|alice",
+   "POST /auth/logout|bob",
+   "POST /auth/logout|manager",
+   "POST /tasks|alice",
+   "POST /tasks|bob",
+   "POST /tasks|manager"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 22.17,
+  "tail": [
+   "........                                                                 [100%]"
+  ]
+ },
+ "set": "agent",
+ "app": "a2",
+ "prompt": "a2-p18",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 38.9
+}

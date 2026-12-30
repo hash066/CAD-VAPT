@@ -1,0 +1,33 @@
+{
+ "id": "a3-app_routers_cabinets_py_37_LIST_CONFLATE",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 77.7,
+ "faults": {
+  "DELETE /cabinets/{cabinet_id}": [
+   203
+  ],
+  "GET /admin/cabinets": [
+   203
+  ],
+  "GET /admin/users": [
+   203
+  ],
+  "GET /cabinets/{cabinet_id}": [
+   203
+  ],
+  "GET /cabinets/{cabinet_id}/documents": [
+   203
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "PUT /cabinets/{cabinet_id}": [
+   203
+  ]
+ },
+ "requests": 4573,
+ "em_seconds": 70,
+ "tests": 87
+}

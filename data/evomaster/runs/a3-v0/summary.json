@@ -1,0 +1,35 @@
+{
+ "id": "a3-v0",
+ "budget_seconds": 60,
+ "seed": 20260101,
+ "em_wall_seconds": 75.7,
+ "faults": {
+  "DELETE /cabinets/{cabinet_id}": [
+   203
+  ],
+  "GET /admin/cabinets": [
+   203
+  ],
+  "GET /admin/users": [
+   203
+  ],
+  "GET /cabinets/{cabinet_id}": [
+   203,
+   304
+  ],
+  "GET /cabinets/{cabinet_id}/documents": [
+   203,
+   304
+  ],
+  "POST /auth/login": [
+   109,
+   305
+  ],
+  "PUT /cabinets/{cabinet_id}": [
+   203
+  ]
+ },
+ "requests": 3282,
+ "em_seconds": 67,
+ "tests": 100
+}

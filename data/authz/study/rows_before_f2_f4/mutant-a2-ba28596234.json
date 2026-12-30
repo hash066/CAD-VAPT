@@ -1,0 +1,9 @@
+{
+ "status": "worker_failed",
+ "set": "mutant",
+ "target": "configs/targets/a2.yaml",
+ "app": "a2",
+ "mutant": "app/routers/admin.py:23:NOOP_204",
+ "operator": "NOOP_204",
+ "wall_seconds": 0.5
+}

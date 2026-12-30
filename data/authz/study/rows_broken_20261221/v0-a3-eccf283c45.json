@@ -1,0 +1,7 @@
+{
+ "status": "worker_failed",
+ "set": "v0",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "wall_seconds": 0.0
+}

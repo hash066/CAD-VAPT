@@ -1,0 +1,101 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": null,
+ "mutant": "app/routers/admin.py:28:NEG_ROLE",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-7v9qmj31\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "GET /admin/cabinets|alice",
+  "GET /admin/cabinets|bob"
+ ],
+ "cadvapt_rules": [
+  "R3|GET /admin/cabinets|alice",
+  "R3|GET /admin/cabinets|bob"
+ ],
+ "cadvapt_noconf": [
+  "GET /admin/cabinets|alice",
+  "GET /admin/cabinets|bob",
+  "GET /admin/users|alice",
+  "GET /admin/users|bob"
+ ],
+ "cells": {
+  "ALLOW": 55,
+  "DENY": 63,
+  "ALLOW?": 2
+ },
+ "requests": 415,
+ "scan_seconds": 3.17,
+ "operations": [
+  "GET /auth/me",
+  "GET /cabinets",
+  "POST /cabinets",
+  "GET /cabinets/{cabinet_id}",
+  "PUT /cabinets/{cabinet_id}",
+  "DELETE /cabinets/{cabinet_id}",
+  "GET /cabinets/{cabinet_id}/documents",
+  "POST /cabinets/{cabinet_id}/documents",
+  "GET /documents/{document_id}",
+  "DELETE /documents/{document_id}",
+  "GET /documents/{document_id}/content",
+  "GET /admin/users",
+  "GET /admin/cabinets",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a3-7v9qmj31\\scan.json",
+ "swap_status": [
+  "GET /admin/cabinets|alice",
+  "GET /admin/cabinets|bob",
+  "GET /admin/users|alice",
+  "GET /admin/users|bob",
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /cabinets|alice",
+  "GET /cabinets|bob",
+  "POST /cabinets|alice",
+  "POST /cabinets|bob"
+ ],
+ "swap_body": [
+  "GET /admin/cabinets|alice",
+  "GET /admin/cabinets|bob",
+  "GET /admin/users|alice",
+  "GET /admin/users|bob"
+ ],
+ "swap_seconds": 4.35,
+ "truth": {
+  "violations": [
+   "GET /admin/cabinets|alice",
+   "GET /admin/cabinets|bob"
+  ],
+  "collection_allowed": [
+   "GET /admin/cabinets|alice",
+   "GET /admin/cabinets|bob",
+   "GET /admin/users|alice",
+   "GET /admin/users|bob",
+   "GET /auth/me|admin",
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /cabinets|admin",
+   "GET /cabinets|alice",
+   "GET /cabinets|bob",
+   "GET /health|admin",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "POST /cabinets|admin",
+   "POST /cabinets|alice",
+   "POST /cabinets|bob"
+  ]
+ },
+ "property": {
+  "returncode": 2,
+  "failed": [],
+  "seconds": 17.48,
+  "tail": [
+   "!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!"
+  ]
+ },
+ "set": "mutant",
+ "app": "a3",
+ "operator": "NEG_ROLE",
+ "wall_seconds": 40.8
+}

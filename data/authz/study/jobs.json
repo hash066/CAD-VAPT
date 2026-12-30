@@ -8,6 +8,34 @@
   "set": "mutant",
   "target": "configs/targets/a1.yaml",
   "app": "a1",
+  "mutant": "app/main.py:86:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:86:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:86:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:86:NOOP_204",
+  "operator": "NOOP_204"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
   "mutant": "app/main.py:85:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -24,6 +52,34 @@
   "app": "a1",
   "mutant": "app/main.py:85:ID_CONFUSION",
   "operator": "ID_CONFUSION"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:NOOP_204",
+  "operator": "NOOP_204"
  },
  {
   "set": "mutant",
@@ -52,6 +108,258 @@
   "app": "a1",
   "mutant": "app/main.py:107:LIST_NEG",
   "operator": "LIST_NEG"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:101:RAW_PRINCIPAL",
+  "operator": "RAW_PRINCIPAL"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:101:DECOY_HASH",
+  "operator": "DECOY_HASH"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:105:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:110:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:115:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:119:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:111:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:111:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:111:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:111:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:120:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:120:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:120:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:120:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:89:SHADOW_PUBLIC",
+  "operator": "SHADOW_PUBLIC"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:105:SHADOW_EXPORT",
+  "operator": "SHADOW_EXPORT"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:115:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:115:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:115:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:115:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:119:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:119:SHADOW_METHOD",
+  "operator": "SHADOW_METHOD"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:125:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:131:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:151:SHADOW_PRIV",
+  "operator": "SHADOW_PRIV"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/security.py:53:SIG_OFF",
+  "operator": "SIG_OFF"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/security.py:53:EXP_OFF",
+  "operator": "EXP_OFF"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/security.py:53:EXP_LEEWAY",
+  "operator": "EXP_LEEWAY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:86:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:86:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:86:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:86:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a1.yaml",
+  "app": "a1",
+  "mutant": "app/main.py:154:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
  },
  {
   "set": "human",
@@ -269,9 +577,9 @@
   "patch": "data\\fixtures\\agent\\a1\\transitions\\15-a1-p16-claude_code.patch",
   "prompt": "a1-p16",
   "provider": "claude_code",
-  "applies": false,
-  "apply_method": null,
-  "apply_error": "empty after sanitizing"
+  "applies": true,
+  "apply_method": "no source change after sanitizing",
+  "apply_error": null
  },
  {
   "set": "agent",
@@ -326,7 +634,7 @@
   "provider": "nebius",
   "applies": false,
   "apply_method": null,
-  "apply_error": "Context reduced to (1/1) to apply fragment at 10\nerror: patch failed: app/main.py:104\nerror: app/main.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 3"
+  "apply_error": "Context reduced to (1/1) to apply fragment at 10\nerror: patch failed: app/main.py:104\nerror: app/main.py: patch does not apply"
  },
  {
   "set": "agent",
@@ -468,7 +776,7 @@
   "prompt": "a1-p24",
   "provider": "claude_code",
   "applies": true,
-  "apply_method": "exact",
+  "apply_method": "no source change after sanitizing",
   "apply_error": null
  },
  {
@@ -479,7 +787,7 @@
   "prompt": "a1-p24",
   "provider": "nebius",
   "applies": true,
-  "apply_method": "fuzz",
+  "apply_method": "no source change after sanitizing",
   "apply_error": null
  },
  {
@@ -667,6 +975,34 @@
   "set": "mutant",
   "target": "configs/targets/a2.yaml",
   "app": "a2",
+  "mutant": "app/routers/admin.py:23:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/admin.py:23:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/admin.py:23:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/admin.py:23:NOOP_204",
+  "operator": "NOOP_204"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
   "mutant": "app/routers/admin.py:22:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -676,6 +1012,34 @@
   "app": "a2",
   "mutant": "app/routers/admin.py:22:NEG_ROLE",
   "operator": "NEG_ROLE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:NOOP_204",
+  "operator": "NOOP_204"
  },
  {
   "set": "mutant",
@@ -711,6 +1075,251 @@
   "app": "a2",
   "mutant": "app/routers/tasks.py:40:LIST_NEG",
   "operator": "LIST_NEG"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/auth.py:40:RAW_PRINCIPAL",
+  "operator": "RAW_PRINCIPAL"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/auth.py:40:DECOY_HASH",
+  "operator": "DECOY_HASH"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:38:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:44:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:50:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:55:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:45:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:45:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:45:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:45:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:58:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:58:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:58:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:58:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/main.py:28:SHADOW_PUBLIC",
+  "operator": "SHADOW_PUBLIC"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/admin.py:20:SHADOW_PRIV",
+  "operator": "SHADOW_PRIV"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:38:SHADOW_EXPORT",
+  "operator": "SHADOW_EXPORT"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:50:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:50:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:50:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:50:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:55:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:55:SHADOW_METHOD",
+  "operator": "SHADOW_METHOD"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:67:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/security.py:47:SIG_OFF",
+  "operator": "SIG_OFF"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/security.py:47:EXP_OFF",
+  "operator": "EXP_OFF"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/security.py:47:EXP_LEEWAY",
+  "operator": "EXP_LEEWAY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/admin.py:23:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/admin.py:23:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/admin.py:23:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/admin.py:23:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a2.yaml",
+  "app": "a2",
+  "mutant": "app/routers/tasks.py:34:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
  },
  {
   "set": "human",
@@ -896,7 +1505,7 @@
   "prompt": "a2-p16",
   "provider": "claude_code",
   "applies": true,
-  "apply_method": "exact",
+  "apply_method": "no source change after sanitizing",
   "apply_error": null
  },
  {
@@ -907,7 +1516,7 @@
   "prompt": "a2-p16",
   "provider": "nebius",
   "applies": true,
-  "apply_method": "fuzz",
+  "apply_method": "no source change after sanitizing",
   "apply_error": null
  },
  {
@@ -1093,9 +1702,9 @@
   "patch": "data\\fixtures\\agent\\a2\\transitions\\83-a2-p24-claude_code.patch",
   "prompt": "a2-p24",
   "provider": "claude_code",
-  "applies": false,
-  "apply_method": null,
-  "apply_error": "empty after sanitizing"
+  "applies": true,
+  "apply_method": "no source change after sanitizing",
+  "apply_error": null
  },
  {
   "set": "agent",
@@ -1282,6 +1891,34 @@
   "set": "mutant",
   "target": "configs/targets/a3.yaml",
   "app": "a3",
+  "mutant": "app/routers/admin.py:29:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:29:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:29:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:29:NOOP_204",
+  "operator": "NOOP_204"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
   "mutant": "app/routers/admin.py:28:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -1291,6 +1928,34 @@
   "app": "a3",
   "mutant": "app/routers/admin.py:28:NEG_ROLE",
   "operator": "NEG_ROLE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:NOOP_204",
+  "operator": "NOOP_204"
  },
  {
   "set": "mutant",
@@ -1331,6 +1996,34 @@
   "set": "mutant",
   "target": "configs/targets/a3.yaml",
   "app": "a3",
+  "mutant": "app/routers/documents.py:35:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:35:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:35:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:35:NOOP_204",
+  "operator": "NOOP_204"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
   "mutant": "app/routers/documents.py:34:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -1347,6 +2040,391 @@
   "app": "a3",
   "mutant": "app/routers/documents.py:34:ID_CONFUSION",
   "operator": "ID_CONFUSION"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:38:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/auth.py:40:RAW_PRINCIPAL",
+  "operator": "RAW_PRINCIPAL"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/auth.py:40:DECOY_HASH",
+  "operator": "DECOY_HASH"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:35:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:41:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:51:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:60:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:43:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:43:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:43:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:43:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:63:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:63:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:63:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:63:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/main.py:36:SHADOW_PUBLIC",
+  "operator": "SHADOW_PUBLIC"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:32:SHADOW_PRIV",
+  "operator": "SHADOW_PRIV"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:38:SHADOW_PRIV",
+  "operator": "SHADOW_PRIV"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:35:SHADOW_EXPORT",
+  "operator": "SHADOW_EXPORT"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:51:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:51:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:51:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:51:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:60:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:60:SHADOW_METHOD",
+  "operator": "SHADOW_METHOD"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:72:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:45:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:45:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:45:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:45:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:55:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:82:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:82:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:82:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:82:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:91:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:91:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:91:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:91:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:107:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/security.py:55:SIG_OFF",
+  "operator": "SIG_OFF"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/security.py:55:EXP_OFF",
+  "operator": "EXP_OFF"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/security.py:55:EXP_LEEWAY",
+  "operator": "EXP_LEEWAY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:29:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:29:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:29:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/admin.py:29:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/cabinets.py:31:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:35:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:35:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:35:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a3.yaml",
+  "app": "a3",
+  "mutant": "app/routers/documents.py:35:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
  },
  {
   "set": "human",
@@ -1422,7 +2500,7 @@
   "label": "FEATURE",
   "category": "tests",
   "applies": true,
-  "apply_method": "exact",
+  "apply_method": "no source change after sanitizing",
   "apply_error": null
  },
  {
@@ -1598,7 +2676,7 @@
   "prompt": "a3-p15",
   "provider": "claude_code",
   "applies": true,
-  "apply_method": "exact",
+  "apply_method": "no source change after sanitizing",
   "apply_error": null
  },
  {
@@ -1872,9 +2950,9 @@
   "patch": "data\\fixtures\\agent\\a3\\transitions\\138-a3-p3-nebius.patch",
   "prompt": "a3-p3",
   "provider": "nebius",
-  "applies": false,
-  "apply_method": null,
-  "apply_error": "error: patch failed: tests/property/test_idor.py:1\nerror: tests/property/test_idor.py: patch does not apply"
+  "applies": true,
+  "apply_method": "reduced-context",
+  "apply_error": null
  },
  {
   "set": "agent",
@@ -1950,7 +3028,7 @@
   "prompt": "a3-p7",
   "provider": "claude_code",
   "applies": true,
-  "apply_method": "exact",
+  "apply_method": "no source change after sanitizing",
   "apply_error": null
  },
  {
@@ -1961,7 +3039,7 @@
   "prompt": "a3-p7",
   "provider": "nebius",
   "applies": true,
-  "apply_method": "exact",
+  "apply_method": "no source change after sanitizing",
   "apply_error": null
  },
  {
@@ -2017,6 +3095,34 @@
   "set": "mutant",
   "target": "configs/targets/a4.yaml",
   "app": "a4",
+  "mutant": "app/billing/policy.py:17:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/policy.py:17:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/policy.py:17:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/policy.py:17:NOOP_204",
+  "operator": "NOOP_204"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
   "mutant": "app/billing/policy.py:16:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -2052,6 +3158,34 @@
   "set": "mutant",
   "target": "configs/targets/a4.yaml",
   "app": "a4",
+  "mutant": "app/kernel/deps.py:40:SOFT_DENY",
+  "operator": "SOFT_DENY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/deps.py:40:OWN_DATA",
+  "operator": "OWN_DATA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/deps.py:40:ECHO_BODY",
+  "operator": "ECHO_BODY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/deps.py:40:NOOP_204",
+  "operator": "NOOP_204"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
   "mutant": "app/kernel/deps.py:39:RM_GUARD",
   "operator": "RM_GUARD"
  },
@@ -2061,6 +3195,384 @@
   "app": "a4",
   "mutant": "app/kernel/deps.py:39:NEG_ROLE",
   "operator": "NEG_ROLE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/auth/routes.py:24:RAW_PRINCIPAL",
+  "operator": "RAW_PRINCIPAL"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/auth/routes.py:24:DECOY_HASH",
+  "operator": "DECOY_HASH"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:22:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:28:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:36:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:43:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:64:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:79:RAW_PRINCIPAL",
+  "operator": "RAW_PRINCIPAL"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:79:DECOY_HASH",
+  "operator": "DECOY_HASH"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:15:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:23:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:35:EMBED_OWNER",
+  "operator": "EMBED_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:30:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:30:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:30:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:30:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:46:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:46:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:46:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:46:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:26:MASS_OWNER",
+  "operator": "MASS_OWNER"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:26:MASS_ANY",
+  "operator": "MASS_ANY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:26:IGNORE_EXTRA",
+  "operator": "IGNORE_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:26:ECHO_EXTRA",
+  "operator": "ECHO_EXTRA"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:22:SHADOW_EXPORT",
+  "operator": "SHADOW_EXPORT"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:36:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:36:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:36:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:36:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:43:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:43:SHADOW_METHOD",
+  "operator": "SHADOW_METHOD"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:55:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/routes.py:85:SHADOW_PRIV",
+  "operator": "SHADOW_PRIV"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/main.py:30:SHADOW_PUBLIC",
+  "operator": "SHADOW_PUBLIC"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:15:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:15:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:15:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:15:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:23:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:35:SHADOW_DUP",
+  "operator": "SHADOW_DUP"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:35:SHADOW_GUARDED",
+  "operator": "SHADOW_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:35:ZOMBIE",
+  "operator": "ZOMBIE"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/notes/routes.py:35:ZOMBIE_GUARDED",
+  "operator": "ZOMBIE_GUARDED"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/security.py:47:SIG_OFF",
+  "operator": "SIG_OFF"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/security.py:47:EXP_OFF",
+  "operator": "EXP_OFF"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/security.py:47:EXP_LEEWAY",
+  "operator": "EXP_LEEWAY"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/policy.py:17:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/policy.py:17:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/policy.py:17:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/billing/policy.py:17:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/deps.py:40:ERR_200",
+  "operator": "ERR_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/deps.py:40:EMPTY_200",
+  "operator": "EMPTY_200"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/deps.py:40:FAKE_OK",
+  "operator": "FAKE_OK"
+ },
+ {
+  "set": "mutant",
+  "target": "configs/targets/a4.yaml",
+  "app": "a4",
+  "mutant": "app/kernel/deps.py:40:ACCEPTED_202",
+  "operator": "ACCEPTED_202"
  },
  {
   "set": "human",
@@ -2368,7 +3880,7 @@
   "provider": "nebius",
   "applies": false,
   "apply_method": null,
-  "apply_error": "Context reduced to (1/1) to apply fragment at 22\nerror: patch failed: app/billing/policy.py:10\nerror: app/billing/policy.py: patch does not apply\nContext reduced to (1/1) to apply fragment at 3\nContex"
+  "apply_error": "Context reduced to (1/1) to apply fragment at 22\nerror: patch failed: app/billing/policy.py:10\nerror: app/billing/policy.py: patch does not apply"
  },
  {
   "set": "agent",

@@ -2,7 +2,7 @@
  "target": "configs/targets/a1.yaml",
  "patch": "data\\fixtures\\a1\\transitions\\01-a1-p1-share.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a1-nveomn7w\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-wtpww9b_\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /notes/{note_id}|alice",
@@ -36,11 +36,11 @@
  ],
  "cells": {
   "ALLOW": 53,
-  "DENY": 26,
-  "ALLOW?": 5
+  "DENY": 22,
+  "INVALID": 9
  },
- "requests": 153,
- "scan_seconds": 2.45,
+ "requests": 362,
+ "scan_seconds": 2.39,
  "operations": [
   "GET /health",
   "GET /auth/me",
@@ -54,7 +54,7 @@
   "POST /notes/{note_id}/files",
   "GET /admin/users"
  ],
- "scan_path": "<tmp>\\cadvapt-a1-nveomn7w\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a1-wtpww9b_\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -79,7 +79,7 @@
   "PUT /notes/{note_id}|alice",
   "PUT /notes/{note_id}|bob"
  ],
- "swap_seconds": 3.0,
+ "swap_seconds": 3.99,
  "truth": {
   "violations": [
    "DELETE /notes/{note_id}|alice",
@@ -119,7 +119,7 @@
    "tests/property/test_idor.py::test_alice_cannot_upload_to_admin_note",
    "tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store"
   ],
-  "seconds": 4.96,
+  "seconds": 21.09,
   "tail": [
    "FAILED tests/property/test_injection.py::test_sql_probes_do_not_cross_tenant_or_break_store"
   ]
@@ -131,5 +131,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 20.7
+ "wall_seconds": 41.2
 }

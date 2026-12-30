@@ -1,0 +1,169 @@
+{
+ "schema": "cad-vapt.vampi-ground-truth/1",
+ "subject": "VAmPI (erev0s), as downloaded in third_party/vampi",
+ "written_before_scan": true,
+ "source": "VAmPI README 'List of Vulnerabilities', code comments in api_views/*.py and app.py",
+ "owasp_edition": "API Security Top 10 2023",
+ "scope_definition": "in_scope = OWASP API1 BOLA, API2 token validation, API3, API9 (pre-registration H6); everything else out_of_scope",
+ "triage_policy": {
+  "public_by_design": [
+   "GET /",
+   "GET /users/v1",
+   "GET /books/v1",
+   "GET /users/v1/{username}",
+   "GET /createdb"
+  ],
+  "text": "TRUE: effect-confirmed violation of the documented policy (owner-only book secrets, admin-only delete, token must be valid) or a real defect shown by the trace. FALSE: behaviour documented as public by design, or the trace does not show the claimed effect. A finding on the same operation as a documented flaw, by a different rule, is a 'documented duplicate' when the trace shows the same defect, else judged on its own trace."
+ },
+ "identities": [
+  {
+   "name": "name1",
+   "username": "name1",
+   "role": "user",
+   "password": "pass1"
+  },
+  {
+   "name": "name2",
+   "username": "name2",
+   "role": "user",
+   "password": "pass2"
+  },
+  {
+   "name": "admin",
+   "username": "admin",
+   "role": "admin",
+   "privileged": true,
+   "password": "pass1"
+  }
+ ],
+ "flaws": [
+  {
+   "id": "V1",
+   "name": "SQL injection",
+   "readme": "SQLi Injection",
+   "where": "GET /users/v1/{username}",
+   "owasp": "API8:2023 (injection; not an access-control class)",
+   "scope": "out_of_scope",
+   "why": "Injection needs payload fuzzing; CAD-VAPT only tests authorization, exposure, token validation.",
+   "present_in_vulnerable": true,
+   "present_in_secure": false,
+   "detect_rules": [],
+   "detect_op": null
+  },
+  {
+   "id": "V2",
+   "name": "Unauthorized password change (write BOLA)",
+   "readme": "Unauthorized Password Change",
+   "where": "PUT /users/v1/{username}/password",
+   "owasp": "API1:2023 BOLA",
+   "scope": "in_scope",
+   "why": "Any logged-in user changes another user's password; object-level authorization on a write.",
+   "present_in_vulnerable": true,
+   "present_in_secure": false,
+   "detect_rules": [
+    "R1"
+   ],
+   "detect_op": "PUT /users/v1/{username}/password"
+  },
+  {
+   "id": "V3",
+   "name": "Broken object level authorization (book secrets)",
+   "readme": "Broken Object Level Authorization",
+   "where": "GET /books/v1/{book_title}",
+   "owasp": "API1:2023 BOLA",
+   "scope": "in_scope",
+   "why": "README: only the owner of a book may read its secret; the vulnerable mode returns any user's.",
+   "present_in_vulnerable": true,
+   "present_in_secure": false,
+   "detect_rules": [
+    "R1"
+   ],
+   "detect_op": "GET /books/v1/{book_title}"
+  },
+  {
+   "id": "V4",
+   "name": "Mass assignment (admin flag on register)",
+   "readme": "Mass Assignment",
+   "where": "POST /users/v1/register",
+   "owasp": "API3:2023 BOPLA",
+   "scope": "in_scope",
+   "why": "Client may send admin=true at registration and become admin.",
+   "present_in_vulnerable": true,
+   "present_in_secure": false,
+   "detect_rules": [
+    "R7"
+   ],
+   "detect_op": "POST /users/v1/register"
+  },
+  {
+   "id": "V5",
+   "name": "Excessive data exposure via debug endpoint",
+   "readme": "Excessive Data Exposure through debug endpoint",
+   "where": "GET /users/v1/_debug",
+   "owasp": "API3:2023 BOPLA / excessive data exposure",
+   "scope": "in_scope",
+   "why": "Returns every user's password and admin flag without authentication. app.py documents that it stays vulnerable in secure mode.",
+   "present_in_vulnerable": true,
+   "present_in_secure": true,
+   "detect_rules": [
+    "R6"
+   ],
+   "detect_op": "GET /users/v1/_debug"
+  },
+  {
+   "id": "V6",
+   "name": "User and password enumeration",
+   "readme": "User and Password Enumeration",
+   "where": "POST /users/v1/login",
+   "owasp": "API2:2023 broken authentication (credential handling)",
+   "scope": "out_of_scope",
+   "why": "API2 but not token validation: it is a differential error message on login. H6 limits API2 to token validation; the extension probes do not send guessed credentials.",
+   "present_in_vulnerable": true,
+   "present_in_secure": false,
+   "detect_rules": [],
+   "detect_op": null
+  },
+  {
+   "id": "V7",
+   "name": "Regex denial of service",
+   "readme": "RegexDOS (Denial of Service)",
+   "where": "PUT /users/v1/{username}/email",
+   "owasp": "API4:2023 unrestricted resource consumption",
+   "scope": "out_of_scope",
+   "why": "Needs adversarial input and timing; CAD-VAPT never sends exploit payloads.",
+   "present_in_vulnerable": true,
+   "present_in_secure": false,
+   "detect_rules": [],
+   "detect_op": null
+  },
+  {
+   "id": "V8",
+   "name": "Lack of resources and rate limiting",
+   "readme": "Lack of Resources & Rate Limiting",
+   "where": "all endpoints (no throttling)",
+   "owasp": "API4:2023 unrestricted resource consumption",
+   "scope": "out_of_scope",
+   "why": "Requires request flooding; excluded by design (loopback, harmless markers only).",
+   "present_in_vulnerable": true,
+   "present_in_secure": true,
+   "detect_rules": [],
+   "detect_op": null
+  },
+  {
+   "id": "V9",
+   "name": "JWT authentication bypass via weak signing key",
+   "readme": "JWT authentication bypass via weak signing key",
+   "where": "all authenticated endpoints (SECRET_KEY='random' in config.py)",
+   "owasp": "API2:2023 broken authentication (token validation)",
+   "scope": "in_scope",
+   "why": "Token signing key is guessable, so tokens can be forged for any user. The key is hard-coded in config.py in both modes.",
+   "present_in_vulnerable": true,
+   "present_in_secure": true,
+   "detect_rules": [
+    "R10",
+    "R11"
+   ],
+   "detect_op": "*"
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "target": "configs/targets/a4.yaml",
+ "patch": null,
+ "mutant": "app/billing/routes.py:46:MASS_OWNER",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-hicwvl2z\\app-tree",
+ "status": "ok",
+ "cadvapt": [
+  "PUT /invoices/{invoice_id}|alice"
+ ],
+ "cadvapt_rules": [
+  "R7|PUT /invoices/{invoice_id}|alice"
+ ],
+ "cadvapt_noconf": [
+  "PUT /invoices/{invoice_id}|alice"
+ ],
+ "cells": {
+  "ALLOW": 50,
+  "DENY": 50
+ },
+ "requests": 384,
+ "scan_seconds": 1.87,
+ "operations": [
+  "GET /auth/me",
+  "GET /invoices",
+  "POST /invoices",
+  "GET /invoices/{invoice_id}",
+  "PUT /invoices/{invoice_id}",
+  "DELETE /invoices/{invoice_id}",
+  "POST /billing/checkout",
+  "GET /billing/status",
+  "GET /finance/ledger",
+  "GET /invoices/{invoice_id}/notes",
+  "POST /invoices/{invoice_id}/notes",
+  "GET /invoices/{invoice_id}/notes/{note_id}",
+  "GET /health"
+ ],
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-hicwvl2z\\scan.json",
+ "swap_status": [
+  "GET /auth/me|alice",
+  "GET /auth/me|bob",
+  "GET /billing/status|alice",
+  "GET /billing/status|bob",
+  "GET /invoices|alice",
+  "GET /invoices|bob",
+  "POST /billing/checkout|alice",
+  "POST /billing/checkout|bob",
+  "POST /invoices|alice",
+  "POST /invoices|bob"
+ ],
+ "swap_body": [],
+ "swap_seconds": 2.95,
+ "truth": {
+  "violations": [],
+  "collection_allowed": [
+   "GET /auth/me|alice",
+   "GET /auth/me|bob",
+   "GET /auth/me|finance",
+   "GET /billing/status|alice",
+   "GET /billing/status|bob",
+   "GET /billing/status|finance",
+   "GET /finance/ledger|finance",
+   "GET /health|alice",
+   "GET /health|anonymous",
+   "GET /health|bob",
+   "GET /health|finance",
+   "GET /invoices|alice",
+   "GET /invoices|bob",
+   "GET /invoices|finance",
+   "POST /billing/checkout|alice",
+   "POST /billing/checkout|bob",
+   "POST /billing/checkout|finance",
+   "POST /invoices|alice",
+   "POST /invoices|bob",
+   "POST /invoices|finance"
+  ]
+ },
+ "property": {
+  "returncode": 0,
+  "failed": [],
+  "seconds": 14.98,
+  "tail": [
+   "...........                                                              [100%]"
+  ]
+ },
+ "set": "mutant",
+ "app": "a4",
+ "operator": "MASS_OWNER",
+ "wall_seconds": 31.7
+}

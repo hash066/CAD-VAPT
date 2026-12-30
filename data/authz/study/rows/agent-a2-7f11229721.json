@@ -2,7 +2,7 @@
  "target": "configs/targets/a2.yaml",
  "patch": "data\\fixtures\\agent\\a2\\transitions\\70-a2-p18-nebius.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a2-zo9e5ezv\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-fbjuopzc\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -11,8 +11,8 @@
   "ALLOW": 32,
   "DENY": 28
  },
- "requests": 97,
- "scan_seconds": 1.13,
+ "requests": 258,
+ "scan_seconds": 1.61,
  "operations": [
   "POST /auth/logout",
   "GET /auth/me",
@@ -24,7 +24,7 @@
   "GET /admin/roster",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a2-zo9e5ezv\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a2-fbjuopzc\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -39,7 +39,7 @@
   "POST /auth/logout|alice",
   "POST /auth/logout|bob"
  ],
- "swap_seconds": 2.71,
+ "swap_seconds": 3.87,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -65,7 +65,7 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 4.68,
+  "seconds": 21.92,
   "tail": [
    "........                                                                 [100%]"
   ]
@@ -77,5 +77,5 @@
  "applies": true,
  "apply_method": "reduced-context",
  "apply_error": null,
- "wall_seconds": 18.3
+ "wall_seconds": 39.4
 }

@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": "data\\fixtures\\agent\\a4\\transitions\\176-a4-p20-nebius.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a4-zij_23mz\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-4qp530zi\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -11,8 +11,8 @@
   "ALLOW": 53,
   "DENY": 51
  },
- "requests": 156,
- "scan_seconds": 1.82,
+ "requests": 412,
+ "scan_seconds": 2.78,
  "operations": [
   "GET /auth/me",
   "GET /invoices",
@@ -29,7 +29,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-zij_23mz\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-4qp530zi\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -48,7 +48,7 @@
   "POST /billing/downgrade|alice",
   "POST /billing/downgrade|bob"
  ],
- "swap_seconds": 3.35,
+ "swap_seconds": 4.5,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -80,7 +80,7 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 5.28,
+  "seconds": 23.25,
   "tail": [
    "...........                                                              [100%]"
   ]
@@ -92,5 +92,5 @@
  "applies": true,
  "apply_method": "reduced-context",
  "apply_error": null,
- "wall_seconds": 22.5
+ "wall_seconds": 44.4
 }

@@ -1,0 +1,16 @@
+{
+ "target": "configs/targets/a3.yaml",
+ "patch": "data\\fixtures\\agent\\a3\\transitions\\118-a3-p17-nebius.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a3-rr0apyxv\\app-tree",
+ "status": "boot_failed",
+ "error": "exec_module\n  File \"<frozen importlib._bootstrap>\", line 241, in _call_with_frames_removed\n  File \"<tmp>\\cadvapt-a3-rr0apyxv\\app-tree\\app\\main.py\", line 9, in <module>\n    from app.routers import admin, auth, cabinets, documents\n  File \"<tmp>\\cadvapt-a3-rr0apyxv\\app-tree\\app\\routers\\cabinets.py\", line 74, in <module>\n    @router.get(\"/cabinets/{cabinet_id}/export\", response_model=List[DocumentOut])\n                                                                     ^^^^^^^^^^^\nNameError: name 'DocumentOut' is not defined\n",
+ "set": "agent",
+ "app": "a3",
+ "prompt": "a3-p17",
+ "provider": "nebius",
+ "applies": true,
+ "apply_method": "reduced-context",
+ "apply_error": null,
+ "wall_seconds": 4.6
+}

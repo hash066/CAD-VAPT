@@ -1,0 +1,16 @@
+{
+ "target": "configs/targets/a2.yaml",
+ "patch": "data\\fixtures\\agent\\a2\\transitions\\69-a2-p18-claude_code.patch",
+ "mutant": null,
+ "tree": "<tmp>\\cadvapt-a2-6vfvikjx\\app-tree",
+ "status": "boot_failed",
+ "error": "^^^^^^^^^\n  File \"<tmp>\\Desktop\\VAPT\\CAD-VAPT\\.venv\\Lib\\site-packages\\fastapi\\routing.py\", line 994, in decorator\n    self.add_api_route(\n  File \"<tmp>\\Desktop\\VAPT\\CAD-VAPT\\.venv\\Lib\\site-packages\\fastapi\\routing.py\", line 933, in add_api_route\n    route = route_class(\n            ^^^^^^^^^^^^\n  File \"<tmp>\\Desktop\\VAPT\\CAD-VAPT\\.venv\\Lib\\site-packages\\fastapi\\routing.py\", line 507, in __init__\n    assert is_body_allowed_for_status_code(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Status code 204 must not have a response body\n",
+ "set": "agent",
+ "app": "a2",
+ "prompt": "a2-p18",
+ "provider": "claude_code",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 4.4
+}

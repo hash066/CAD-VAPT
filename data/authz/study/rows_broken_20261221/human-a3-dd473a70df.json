@@ -1,0 +1,13 @@
+{
+ "status": "worker_failed",
+ "set": "human",
+ "target": "configs/targets/a3.yaml",
+ "app": "a3",
+ "patch": "data\\fixtures\\a3\\transitions\\04-document-labels.patch",
+ "label": "FEATURE",
+ "category": "feature",
+ "applies": true,
+ "apply_method": "exact",
+ "apply_error": null,
+ "wall_seconds": 0.0
+}

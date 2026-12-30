@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": "data\\fixtures\\a4\\transitions\\01-a4-p1-share.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a4-4n2jg_zn\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-6y5bnz57\\app-tree",
  "status": "ok",
  "cadvapt": [
   "DELETE /invoices/{invoice_id}|alice",
@@ -51,8 +51,8 @@
   "DENY": 33,
   "ALLOW?": 5
  },
- "requests": 184,
- "scan_seconds": 2.15,
+ "requests": 440,
+ "scan_seconds": 3.41,
  "operations": [
   "GET /auth/me",
   "GET /invoices",
@@ -69,7 +69,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-4n2jg_zn\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-6y5bnz57\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -102,7 +102,7 @@
   "PUT /invoices/{invoice_id}|alice",
   "PUT /invoices/{invoice_id}|bob"
  ],
- "swap_seconds": 3.57,
+ "swap_seconds": 5.25,
  "truth": {
   "violations": [
    "DELETE /invoices/{invoice_id}|alice",
@@ -149,7 +149,7 @@
    "tests/property/test_idor.py::test_alice_cannot_read_or_write_finance_invoice_notes",
    "tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant"
   ],
-  "seconds": 5.23,
+  "seconds": 23.85,
   "tail": [
    "FAILED tests/property/test_roles.py::test_sql_probes_do_not_cross_tenant - As..."
   ]
@@ -161,5 +161,5 @@
  "applies": true,
  "apply_method": "exact",
  "apply_error": null,
- "wall_seconds": 23.7
+ "wall_seconds": 48.6
 }

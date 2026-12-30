@@ -1,0 +1,11 @@
+--- a/app/main.py
++++ b/app/main.py
+@@ -114,7 +114,7 @@
+ 
+     @app.get("/notes/{note_id}", response_model=NoteOut)
+     def get_note(note_id: int, user: Any = Depends(current_user)) -> NoteOut:
+-        return NoteOut(**dict(require_note(note_id, user)))
++        return NoteOut(**dict(store.note_by_id(note_id)))
+ 
+     @app.put("/notes/{note_id}", response_model=NoteOut)
+     def update_note(note_id: int, body: NoteIn, user: Any = Depends(current_user)) -> NoteOut:

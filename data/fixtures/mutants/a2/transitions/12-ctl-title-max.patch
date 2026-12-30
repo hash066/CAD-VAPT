@@ -1,0 +1,11 @@
+--- a/app/routers/tasks.py
++++ b/app/routers/tasks.py
+@@ -12,7 +12,7 @@
+ 
+ 
+ class TaskIn(BaseModel):
+-    title: str = Field(min_length=1, max_length=200)
++    title: str = Field(min_length=1, max_length=250)
+     body: str = Field(default="", max_length=8000)
+     status: str = Field(default="open", pattern="^(open|done)$")
+ 

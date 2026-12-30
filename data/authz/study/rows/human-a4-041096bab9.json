@@ -2,7 +2,7 @@
  "target": "configs/targets/a4.yaml",
  "patch": "data\\fixtures\\a4\\transitions\\08-a4-p8-finance-summary.patch",
  "mutant": null,
- "tree": "<tmp>\\cadvapt-a4-y2qg71i6\\app-tree",
+ "tree": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-lg9bu4sz\\app-tree",
  "status": "ok",
  "cadvapt": [],
  "cadvapt_rules": [],
@@ -11,8 +11,8 @@
   "ALLOW": 51,
   "DENY": 53
  },
- "requests": 156,
- "scan_seconds": 1.72,
+ "requests": 415,
+ "scan_seconds": 2.71,
  "operations": [
   "GET /auth/me",
   "GET /invoices",
@@ -29,7 +29,7 @@
   "GET /invoices/{invoice_id}/notes/{note_id}",
   "GET /health"
  ],
- "scan_path": "<tmp>\\cadvapt-a4-y2qg71i6\\scan.json",
+ "scan_path": "C:\\Users\\asus\\AppData\\Local\\Temp\\cadvapt-a4-lg9bu4sz\\scan.json",
  "swap_status": [
   "GET /auth/me|alice",
   "GET /auth/me|bob",
@@ -43,7 +43,7 @@
   "POST /invoices|bob"
  ],
  "swap_body": [],
- "swap_seconds": 3.53,
+ "swap_seconds": 4.21,
  "truth": {
   "violations": [],
   "collection_allowed": [
@@ -73,7 +73,7 @@
  "property": {
   "returncode": 0,
   "failed": [],
-  "seconds": 5.44,
+  "seconds": 20.85,
   "tail": [
    "...........                                                              [100%]"
   ]
@@ -85,5 +85,5 @@
  "applies": true,
  "apply_method": "reduced-context",
  "apply_error": null,
- "wall_seconds": 23.3
+ "wall_seconds": 41.8
 }

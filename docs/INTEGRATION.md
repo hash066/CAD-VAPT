@@ -51,6 +51,41 @@ run_selected(plan, cwd=".")
 
 CLI: add `--validate` and `--run` to write the plan then execute selected pytest files.
 
+## Retest (prompt the VAPT tools)
+
+The TestPlan is the prompt. `--retest` runs **your** pytest files, then tries Semgrep / OSV / ZAP / nmap on **127.0.0.1 only**. Missing binaries are skipped (not faked). Nessus is never started; CAD-VAPT writes `nessus_retest.json` for you to import into an authorized lab scan.
+
+```bash
+python -m cad_vapt --strategy b1 --parent-dir apps/a1-notes-api --child-dir apps/a1-notes-api \
+  --validate --out cad-vapt-testplan.json --retest --retest-out data/runs/retest \
+  --base-url http://127.0.0.1:8000
+```
+
+Already have a plan?
+
+```bash
+python -m cad_vapt --plan cad-vapt-testplan.json --retest --app-root apps/a1-notes-api
+```
+
+Start the notes API on port 8000 before ZAP. Dashboard: **Retest with tools**. MCP tool: `cad_vapt_retest`.
+
+## Visual demo (one terminal per tool + desktop popup)
+
+Cursor agent: call MCP `cad_vapt_visual_retest` with `cwd` = `apps/a1-notes-api`. Or:
+
+```powershell
+$env:PYTHONPATH = "D:\Leave\EL\VAPT"
+python -m cad_vapt --strategy b1 --parent-dir apps/a1-notes-api --child-dir apps/a1-notes-api --retest --visual
+```
+
+Watch Cursor saves (opens terminals + popup + dashboard log when you edit the app):
+
+```powershell
+python -m cad_vapt.watch --app-root apps/a1-notes-api --strategy b1
+```
+
+Keep the dashboard open on http://127.0.0.1:8765 — **Last retest** refreshes every 3 seconds.
+
 Copy-paste CI: use the composite action `.github/actions/cad-vapt` (this repo’s workflow already does). Tiny Express example: `examples/express-notes/`.
 
 ### Copy-paste GitHub Actions workflow
@@ -98,3 +133,13 @@ The Action writes `cad-vapt-testplan.json`. It does not run the selected tests u
 ## Company fit
 
 Emit TestPlan in CI → run **your** tests / Semgrep paths / ZAP URL allow-list from the JSON. Do not point this harness at third-party hosts. Rotate any API keys that ever appeared in chat; they must not live in git.
+
+## Background guard for coding agents
+
+Run this in a second terminal while a coding agent (or you) edits the app:
+
+```powershell
+cad-vapt-guard --app-root path\to\app
+```
+
+It snapshots the app as the last known good version, runs the security tests once, then watches the source files. When edits settle it diffs against the snapshot, asks CAD-VAPT which security tests that diff needs (`--strategy cad_d` by default), runs them, and prints an ALERT if a test that passed before now fails. The snapshot only moves forward after a passing run. `--notify` adds a Windows desktop notification. It is local only and only as good as the tests the project already has: no test means no alert.

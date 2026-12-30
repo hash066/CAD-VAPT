@@ -16,12 +16,13 @@ from pathlib import Path
 
 import yaml
 
-from authz.mutate import find_mutants
+from authz.mutate import all_mutants as find_mutants
 from authz.patches import applies_cleanly
 
 ROOT = Path(__file__).resolve().parents[1]
 APPS = {"a1": "a1-notes-api", "a2": "a2-tasks-api", "a3": "a3-docs-api", "a4": "a4-heldout-api"}
 OUT = ROOT / "data" / "authz" / "study"
+WORKER_ATTEMPTS = 2
 
 
 def _sidecar(patch: Path) -> dict:
@@ -61,7 +62,10 @@ def run_job(job: dict) -> dict:
     rows = OUT / "rows"
     path = rows / f"{job_id(job)}.json"
     if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
+        cached = json.loads(path.read_text(encoding="utf-8"))
+        if cached.get("status") != "worker_failed":
+            return cached
+        path.unlink()  # a dead worker is not a result: run it again
     if job["set"] in ("human", "agent") and not job.get("applies"):
         row = {**job, "status": "apply_failed", "error": job.get("apply_error") or "does not apply to v0"}
         path.write_text(json.dumps(row, indent=1), encoding="utf-8")
@@ -72,14 +76,18 @@ def run_job(job: dict) -> dict:
     if job.get("mutant"):
         cmd += ["--mutant", job["mutant"]]
     t0 = time.perf_counter()
-    try:
-        subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600)
-    except subprocess.TimeoutExpired:
-        pass
+    for _ in range(WORKER_ATTEMPTS):
+        try:
+            proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=600)
+            returncode, error = proc.returncode, proc.stderr[-2000:]
+        except subprocess.TimeoutExpired:
+            returncode, error = None, "timed out after 600 s"
+        if path.exists():
+            break
     if path.exists():
         row = json.loads(path.read_text(encoding="utf-8"))
     else:
-        row = {"status": "worker_failed"}
+        row = {"status": "worker_failed", "returncode": returncode, "error": error}
     row.update(job)
     row["wall_seconds"] = round(time.perf_counter() - t0, 1)
     path.write_text(json.dumps(row, indent=1, default=str), encoding="utf-8")
@@ -95,14 +103,18 @@ def main(argv: list[str] | None = None) -> int:
     todo = [j for j in jobs() if j["set"] in a.sets.split(",")]
     (OUT / "jobs.json").write_text(json.dumps(todo, indent=1), encoding="utf-8")
     print(f"{len(todo)} jobs", flush=True)
-    done = 0
+    done = failed = 0
     with ThreadPoolExecutor(max_workers=a.workers) as pool:
         futures = {pool.submit(run_job, j): j for j in todo}
         for fut in as_completed(futures):
             done += 1
             row = fut.result()
+            failed += row.get("status") == "worker_failed"
             if done % 10 == 0 or done == len(todo):
                 print(f"{done}/{len(todo)} last={row.get('set')}/{row.get('app')} {row.get('status')}", flush=True)
+    if failed:
+        print(f"{failed} jobs have no result (worker_failed). Rerun to retry; do not analyze yet.", flush=True)
+        return 1
     return 0
 
 
