@@ -1,0 +1,1170 @@
+{
+ "source": {
+  "nvd": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+  "kev": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+ },
+ "window": [
+  "2026-10-01",
+  "2026-10-31"
+ ],
+ "fetched_at": "2026-11-23T10:53:21",
+ "watch": [
+  "fastapi",
+  "starlette",
+  "pyjwt",
+  "uvicorn",
+  "pydantic",
+  "jinja2",
+  "werkzeug",
+  "flask",
+  "django",
+  "requests",
+  "urllib3",
+  "aiohttp",
+  "cryptography",
+  "sqlalchemy",
+  "python-multipart",
+  "httpx",
+  "gunicorn",
+  "pillow",
+  "lxml",
+  "pyyaml",
+  "h11",
+  "anyio",
+  "setuptools",
+  "pip",
+  "certifi",
+  "idna",
+  "orjson",
+  "itsdangerous",
+  "click"
+ ],
+ "kev_added": [
+  {
+   "id": "CVE-2026-118527",
+   "vendor": "Ivanti",
+   "product": "Connect Secure",
+   "name": "Ivanti Connect Secure Generation of Predictable Numbers or Identifiers Vulnerability",
+   "added": "2026-10-30",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-111357",
+   "vendor": "Ivanti",
+   "product": "Connect Secure",
+   "name": "Ivanti Connect Secure Missing Authentication for Critical Function Vulnerability",
+   "added": "2026-10-30",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-97229",
+   "vendor": "GitLab",
+   "product": "Community Edition and Enterprise Edition",
+   "name": "GitLab Community Edition and Enterprise Edition Integer Overflow or Wraparound Vulnerability",
+   "added": "2026-10-29",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-76418",
+   "vendor": "Cisco",
+   "product": "Secure Firewall ASA Software and Cisco Secure FTD Software",
+   "name": "Cisco Secure Firewall ASA Software and Cisco Secure FTD Software Unchecked Return Value to NULL Pointer Dereference Vulnerability",
+   "added": "2026-10-29",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-41709",
+   "vendor": "Broadcom",
+   "product": "VMware ESX",
+   "name": "Broadcom VMWare ESX Insufficient Logging Vulnerability",
+   "added": "2026-10-28",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-46300",
+   "vendor": "Linux",
+   "product": "Kernel",
+   "name": "Linux Kernel Missing Initialization of a Variable Vulnerability",
+   "added": "2026-10-28",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-48356",
+   "vendor": "Adobe",
+   "product": "Commerce and Magento",
+   "name": "Adobe Commerce and Magento Unrestricted Upload of File with Dangerous Type Vulnerability",
+   "added": "2026-10-27",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-111497",
+   "vendor": "Google",
+   "product": "Brotli",
+   "name": "Google Brotli Unchecked Return Value Vulnerability",
+   "added": "2026-10-27",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-109618",
+   "vendor": "PHP Group",
+   "product": "PHP",
+   "name": "PHP Memory Corruption Vulnerability",
+   "added": "2026-10-26",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-109619",
+   "vendor": "PHP Group",
+   "product": "PHP",
+   "name": "PHP Stale Internal Request-State Vulnerability",
+   "added": "2026-10-26",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-114625",
+   "vendor": "Arista",
+   "product": "VeloCloud Orchestrator",
+   "name": "Arista VeloCloud Orchestrator SQL Injection Vulnerability",
+   "added": "2026-10-23",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-110447",
+   "vendor": "Collabora",
+   "product": "Collabora Online \u2013 Built-in CODE Server",
+   "name": "Collabora Online \u2013 Built-in CODE Server OS Command Injection Vulnerability",
+   "added": "2026-10-23",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-106931",
+   "vendor": "EG Secure Solutions",
+   "product": "SiteGuard Server Edition",
+   "name": "EG Secure Solutions SiteGuard Server Edition OS Command Injection Vulnerability",
+   "added": "2026-10-20",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-96656",
+   "vendor": "Plex",
+   "product": "Media Server",
+   "name": "Plex Media Server External Control of File Name or Path Vulnerability",
+   "added": "2026-10-20",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-96655",
+   "vendor": "Plex",
+   "product": "Media Server",
+   "name": "Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability",
+   "added": "2026-10-20",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-96654",
+   "vendor": "Plex",
+   "product": "Media Server",
+   "name": "Plex Media Server Improper Neutralization of Encoded URI Schemes in a Web Page Vulnerability",
+   "added": "2026-10-20",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-96652",
+   "vendor": "Plex",
+   "product": "Media Server",
+   "name": "Plex Media Server Server-Side Request Forgery (SSRF) Vulnerability",
+   "added": "2026-10-20",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-110936",
+   "vendor": "Siemens",
+   "product": "Software Center",
+   "name": "Siemens Software Center Uncontrolled Search Path Element Vulnerability",
+   "added": "2026-10-20",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-102764",
+   "vendor": "BeyondTrust",
+   "product": "Remote Support",
+   "name": "BeyondTrust Remote Support Authentication Bypass by Spoofing Vulnerability",
+   "added": "2026-10-16",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2025-61624",
+   "vendor": "Fortinet",
+   "product": "Multiple Products",
+   "name": "Fortinet Multiple Products Path Traversal Vulnerability",
+   "added": "2026-10-16",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-21589",
+   "vendor": "Atlassian",
+   "product": "Multiple Products",
+   "name": "Atlassian Multiple Products Files or Directories Accessible to External Parties Vulnerability",
+   "added": "2026-10-15",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-105134",
+   "vendor": "Ahsay",
+   "product": "AhsayCBS",
+   "name": "Ahsay AhsayCBS Command Injection Vulnerability",
+   "added": "2026-10-14",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-76519",
+   "vendor": "Cisco",
+   "product": "Secure Email Gateway",
+   "name": "Cisco Secure Email Gateway Relative Path Traversal Vulnerability",
+   "added": "2026-10-14",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-105133",
+   "vendor": "Ahsay",
+   "product": "AhsayCBS",
+   "name": "Ahsay AhsayCBS Improper Authentication Vulnerability",
+   "added": "2026-10-14",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-0322",
+   "vendor": "Palo Alto Networks",
+   "product": "PAN-OS",
+   "name": "Palo Alto Networks PAN-OS Code Injection Vulnerability",
+   "added": "2026-10-14",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-104935",
+   "vendor": "Ivanti",
+   "product": "Connect Secure",
+   "name": "Ivanti Connect Secure Authentication Bypass by Spoofing Vulnerability",
+   "added": "2026-10-13",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-96951",
+   "vendor": "Microsoft",
+   "product": "Windows",
+   "name": "Microsoft Windows Command Injection Vulnerability",
+   "added": "2026-10-13",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2015-5477",
+   "vendor": "ISC",
+   "product": "BIND",
+   "name": "ISC BIND Data Processing Errors Vulnerability",
+   "added": "2026-10-08",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2016-3081",
+   "vendor": "Apache",
+   "product": "Struts",
+   "name": "Apache Struts Command Injection Vulnerability",
+   "added": "2026-10-08",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2023-22894",
+   "vendor": "Strapi",
+   "product": "Strapi",
+   "name": "Strapi Cleartext Storage of Sensitive Information Vulnerability",
+   "added": "2026-10-08",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2021-3199",
+   "vendor": "ONLYOFFICE",
+   "product": "Docs",
+   "name": "ONLYOFFICE Docs Server Path Traversal Vulnerability",
+   "added": "2026-10-08",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2015-3306",
+   "vendor": "ProFTPD",
+   "product": "ProFTPD",
+   "name": "ProFTPD Improper Access Control Vulnerability",
+   "added": "2026-10-08",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-88779",
+   "vendor": "Citrix",
+   "product": "NetScaler",
+   "name": "Citrix NetScaler Improper Restriction of Operations within the Bounds of a Memory Buffer Vulnerability",
+   "added": "2026-10-04",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-102490",
+   "vendor": "Zammad GmbH",
+   "product": "Zammad",
+   "name": "Zammad GmbH Zammad Improper Privilege Management Vulnerability",
+   "added": "2026-10-02",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-102489",
+   "vendor": "Zammad GmbH",
+   "product": "Zammad",
+   "name": "Zammad GmbH Zammad Session Fixation Vulnerability",
+   "added": "2026-10-02",
+   "ransomware": "Unknown"
+  },
+  {
+   "id": "CVE-2026-104286",
+   "vendor": "Fortinet",
+   "product": "FortiMail",
+   "name": "Fortinet FortiMail Path Traversal Vulnerability",
+   "added": "2026-10-01",
+   "ransomware": "Unknown"
+  }
+ ],
+ "cves": [
+  {
+   "id": "CVE-2026-96639",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 9.8,
+   "severity": "CRITICAL",
+   "summary": "Pillow is a Python imaging library. From 11.0.0 until 13.0.0, multi-frame loaders can retain an ImagingCore allocation created for a narrow frame mode while a later frame of the same dimensions changes the logical mode and decoder tiles to wider RGB or CMYK data. ImageFile.load_prepare() reuses the stale native storage because _im is non-null without verifying that its mode and size still match. C",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "11.0.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96639"
+  },
+  {
+   "id": "CVE-2026-112393",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 9.2,
+   "severity": "CRITICAL",
+   "summary": "Pillow is a Python imaging library. From 2.0.0 until 13.0.0, Pillow has a heap buffer overflow and stale-heap disclosure in _tiffWriteProc when saving compressed TIFF data through libtiff to a target without a usable fileno(), such as BytesIO. The callback sizes its allocation from the prior buffer size instead of the current write position, allowing an attacker-controlled out-of-line TIFF tag or ",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "2.0.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112393"
+  },
+  {
+   "id": "CVE-2026-112398",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 9.2,
+   "severity": "CRITICAL",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, Pillow's FlashPix JPEG-tile decoder can write decoded scanlines beyond the allocated tile buffer. FlashPix (FPX) JPEG decoding selects raw mode LA with two bytes per pixel, while an unrecognized JPEG mode can be decoded as JCS_UNKNOWN with four components, causing ImagingJpegDecode to write four-component scanlines into the two-byte tile buffer.",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112398"
+  },
+  {
+   "id": "CVE-2026-112403",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 9.2,
+   "severity": "CRITICAL",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, Pillow's JPEG decoder can write a full-width scanline into a buffer sized for a requested draft scale. ImagingJpegDecode does not verify libjpeg's actual output width and component count after scaling is requested, and an 8-bit lossless SOF3 JPEG decoded by a build linked to libjpeg-turbo 3.x can ignore the requested downscaling geometry. An att",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112403"
+  },
+  {
+   "id": "CVE-2026-112900",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 9.2,
+   "severity": "CRITICAL",
+   "summary": "Pillow is a Python imaging library. From 2.6.0 until 13.0.0, Pillow is vulnerable to argument injection when invoking Ghostscript for EPS input. EpsImagePlugin.Ghostscript passes a caller-controlled input filename after -f without converting it to a safe absolute path, so a name beginning with a hyphen can be interpreted as a Ghostscript option. An attacker who controls the filename can inject Gho",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "2.6.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112900"
+  },
+  {
+   "id": "CVE-2026-112404",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.8,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 8.1.0 until 13.0.0, Pillow's TIFF tile and RGBA decode paths can read beyond row data produced by libtiff. In _decodeTile and the RGBA unpacker path, when Pillow and libtiff interpret duplicated PhotometricInterpretation or BitsPerSample tags differently, Pillow does not verify that the required input row fits inside the row libtiff produced, while the stri",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "8.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112404"
+  },
+  {
+   "id": "CVE-2026-112896",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.8,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, Pillow's TIFF encoder can read beyond a ColorMap buffer when retained TIFF metadata has a plane size inconsistent with BitsPerSample. A small TIFF can be opened normally and then retain a crafted ColorMap that is reused when the image is saved. An application that re-encodes the attacker's TIFF with libtiff can trigger the out-of-bounds read. Th",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112896"
+  },
+  {
+   "id": "CVE-2026-112397",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, Pillow's ImageMorph.MorphOp.apply() can access memory before a row buffer for a zero-width image. PPM and PGM input can create an image with width zero, and the native morphology routine indexes outrow[width - 1] without rejecting that geometry. An attacker can supply such an image to an application that applies a morphology operation. This can ",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112397"
+  },
+  {
+   "id": "CVE-2026-112399",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 8.1.0 until 13.0.0, Pillow can allocate an APNG disposal background at the full canvas size before applying the decompression-bomb check. A crafted APNG with a small first frame, a very large declared canvas, and background disposal or first-frame OP_PREVIOUS reaches PngImageFile._seek while Image.open() positions frame zero. The full-canvas allocation occu",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "8.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112399"
+  },
+  {
+   "id": "CVE-2026-112400",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 9.2.0 until 13.0.0, Pillow can retain a rejected GIF frame size after a decompression-bomb exception. In GifImageFile._seek, a crafted GIF can leave rejected dimensions stored after Image.DecompressionBombError; if an application catches that exception and continues processing the same image object, later seek or load operations allocate according to those ",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "9.2.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112400"
+  },
+  {
+   "id": "CVE-2026-112402",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, Pillow can double free image memory when ImagingScaleAffine encounters a selective allocation failure. The affected fast path handles Transform.EXTENT or pure scale-and-translate Transform.AFFINE operations with the default NEAREST resampling. The output image allocation must succeed while the additional per-column lookup allocation fails, after",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112402"
+  },
+  {
+   "id": "CVE-2026-112405",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 12.0.0 until 13.0.0, Pillow's Image.merge() can dereference a null image8 plane. Validation skips the first input band, allowing a 32-bit integer or floating-point image backed by image32 storage to be merged as a narrower multiband image. A crafted IPTC file can reach this path when an application opens and loads it, or a caller can invoke Image.merge() di",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "12.0.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112405"
+  },
+  {
+   "id": "CVE-2026-112406",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 5.1.0 until 13.0.0, Pillow can enter an infinite loop while rewriting PDF pages. PdfParser.rewrite_pages() follows Parent relationships without detecting a cycle in the page tree. An attacker can supply a cyclic PDF to an application that appends an image to that PDF. This can hold the worker at full CPU and deny service. This issue is fixed in version 13.0",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "5.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112406"
+  },
+  {
+   "id": "CVE-2026-112892",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 4.1.0 until 13.0.0, Pillow's MSP RLE decoder can expand a small file into an unbounded in-memory buffer. The decoder writes run-length output to BytesIO without limiting expansion to the declared image size. An attacker can supply a crafted MSP image to an application that loads its pixels. This can exhaust memory and deny service even when the declared pix",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "4.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112892"
+  },
+  {
+   "id": "CVE-2026-112894",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 5.1.0 until 13.0.0, Pillow takes quadratic time to reserve PDF object identifiers when saving many frames with save_all enabled. PdfParser.next_object_id() repeatedly rebuilds and scans all previously reserved identifiers for every object. An attacker can supply a multi-frame image, including a small APNG with a large declared frame count, to an application",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "5.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112894"
+  },
+  {
+   "id": "CVE-2026-112895",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 5.1.0 until 13.0.0, Pillow can exhaust resources while parsing an existing PDF during an append operation. PdfParser follows page-tree child references without cycle or duplication tracking and follows previous-trailer chains with only an exact repeated-offset guard, so deep or cyclic page trees and long chains of unique trailer offsets can exhaust the Pyth",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "5.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112895"
+  },
+  {
+   "id": "CVE-2026-112897",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 5.3.0 until 13.0.0, Pillow can return uninitialized memory as pixels when libtiff performs a short decode of JPEG-compressed or Group 4 fax TIFF data. The _decodeStrip and _decodeTile buffers can be larger than the bytes written by libtiff, but Pillow converts the expected rows without clearing the unwritten tail. The tile path is affected from 5.3.0 and th",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "5.3.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112897"
+  },
+  {
+   "id": "CVE-2026-111064",
+   "published": "2026-10-19",
+   "package": "aiohttp",
+   "cvss": 8.2,
+   "severity": "HIGH",
+   "summary": "AIOHTTP is an asynchronous HTTP client/server framework for asyncio and Python. Prior to 3.14.4, keepalive timeout handling is absent during the initial portion of a request. An attacker can keep an idle connection open indefinitely before sending any request data, consuming server connection capacity. This issue is fixed in version 3.14.4.",
+   "ranges": [
+    {
+     "vendor": "aiohttp",
+     "product": "aiohttp",
+     "version": "*",
+     "versionEndExcluding": "3.14.4"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111064"
+  },
+  {
+   "id": "CVE-2026-111066",
+   "published": "2026-10-19",
+   "package": "aiohttp",
+   "cvss": 8.2,
+   "severity": "HIGH",
+   "summary": "AIOHTTP is an asynchronous HTTP client/server framework for asyncio and Python. From 2.0.0 until 3.14.4, multipart request processing can retain an unbounded number of open file descriptors. An unauthenticated attacker can consequently exhaust file descriptors with specially crafted multipart requests when a handler uses Request.post(). This issue is fixed in version 3.14.4.",
+   "ranges": [
+    {
+     "vendor": "aiohttp",
+     "product": "aiohttp",
+     "version": "*",
+     "versionStartIncluding": "2.0.0",
+     "versionEndExcluding": "3.14.4"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111066"
+  },
+  {
+   "id": "CVE-2026-112390",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.2,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 7.2.0 until 13.0.0, Pillow can enter an infinite loop while determining the frame count of a MIC image. MicImageFile inherits TIFF frame traversal, but MicImageFile.tell reports the OLE stream index and its seek() resets TIFF frame state, so an embedded TIFF with at least three IFDs never advances. When an application with olefile installed reads n_frames o",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "7.2.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112390"
+  },
+  {
+   "id": "CVE-2026-112392",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.2,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, Pillow's rank-based filters can dereference invalid image storage for a zero-size image. ImagingExpand() allocates a non-empty output and then faults while replicating edges by reading the first pixel from empty input storage; ImagingRankFilter is never reached. An attacker can supply or cause creation of a zero-size image to an application that",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112392"
+  },
+  {
+   "id": "CVE-2026-112893",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 8.2,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 10.0.0 until 13.0.0, Pillow can free an invalid glyph pointer during FreeType rendering with an active stroker. If FT_Load_Glyph fails, cleanup may call FT_Done_Glyph on an uninitialized or stale glyph variable. An attacker can supply a malformed font as untrusted bytes to an application that draws text with a nonzero stroke width, forcing the glyph-load fa",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "10.0.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112893"
+  },
+  {
+   "id": "CVE-2026-96640",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 8.2,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 5.1.0 until 13.0.0, PdfParser.linearize_page_tree() in src/PIL/PdfParser.py treats a PDF /Pages graph as a tree without tracking duplicate indirect references. When Image.save(..., format=\"PDF\", append=True) processes an attacker-controlled existing PDF whose /Kids arrays repeatedly reference the same child /Pages node, Pillow expands the shared subtree as ",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "5.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96640"
+  },
+  {
+   "id": "CVE-2026-96778",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 7.7,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 9.4.0 until 13.0.0, ImagingJpegEncode() in src/libImaging/JpegEncode.c can call jpeg_write_marker() for a JPEG COM comment when an ICC profile has exactly filled the 65536-byte encoder buffer. libjpeg writes one byte before checking the exhausted free_in_buffer counter, which then wraps and permits the attacker-controlled comment and subsequent compressed i",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "9.4.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96778"
+  },
+  {
+   "id": "CVE-2026-96637",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 7.1,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, SpiderImageFile.seek() in src/PIL/SpiderImagePlugin.py reparses a later SPIDER stack frame and replaces self._size without rerunning Image._decompression_bomb_check(). A tiny file can use a safe first frame to pass Image.open() and then declare very large dimensions in a later mode F frame. Loading that frame allocates approximately four bytes p",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96637"
+  },
+  {
+   "id": "CVE-2026-96642",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 7.1,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, the TarIO initializer in src/PIL/TarIO.py accepts a negative octal member size and computes a backward seek that returns to the same 512-byte header. When the requested member name does not match, the parser repeatedly reads that header, consumes a full CPU core, and never returns. TarIO is reached only when an application directly uses PIL.TarI",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96642"
+  },
+  {
+   "id": "CVE-2026-96643",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 7.1,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. From 11.0.0 until 13.0.0, Exif.load() in src/PIL/Image.py repeatedly slices the remaining EXIF data while it begins with the six-byte Exif header. src/PIL/PngImagePlugin.py accepts an uncapped PNG eXIf chunk, so a file filled with repeated headers causes a new shrinking copy on every iteration and quadratic CPU work. The condition is reachable through Image.gete",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "11.0.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96643"
+  },
+  {
+   "id": "CVE-2026-96644",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 7.1,
+   "severity": "HIGH",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0 on Windows, src/PIL/WmfImagePlugin.py passes unchecked 32-bit WMF or EMF dimensions to the native drawwmf handler in src/display.c. The handler sizes a DIB allocation from 16-bit-truncated bcWidth and bcHeight fields but copies pixel data using the original full dimensions. A crafted wide, short metafile can pass the pixel-count decompression-bom",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96644"
+  },
+  {
+   "id": "CVE-2026-111065",
+   "published": "2026-10-19",
+   "package": "aiohttp",
+   "cvss": 6.9,
+   "severity": "MEDIUM",
+   "summary": "AIOHTTP is an asynchronous HTTP client/server framework for asyncio and Python. Prior to 3.14.4, Max-Age processing can overflow and skip closing a connection. An attacker can consequently exhaust the connection pool temporarily until garbage collection resolves the connections. This issue is fixed in version 3.14.4.",
+   "ranges": [
+    {
+     "vendor": "aiohttp",
+     "product": "aiohttp",
+     "version": "*",
+     "versionEndExcluding": "3.14.4"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111065"
+  },
+  {
+   "id": "CVE-2026-112401",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 6.9,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. From 5.4.0 until 13.0.0, Pillow performs quadratic copying while parsing GIF comments. GifImageFile._seek() repeatedly appends immutable bytes for comment sub-blocks and multiple comment extensions, and frame zero is parsed during Image.open(). An attacker can submit a small-dimension GIF containing many comment extensions to any application that opens the file.",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "5.4.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112401"
+  },
+  {
+   "id": "CVE-2026-112891",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 6.9,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. From 9.2.0 until 13.0.0, Pillow performs quadratic copying when saving a GIF with a long comment. _get_global_header() repeatedly copies portions of comment data while assembling the global header, including comments retained from an untrusted input image. An attacker can supply an image with a large GIF comment to an application that saves it as GIF. This can c",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "9.2.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112891"
+  },
+  {
+   "id": "CVE-2026-112898",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 6.9,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. From 9.1.0 until 13.0.0, Pillow can disclose uninitialized stack memory when Image.quantize() uses an empty palette. ImagingPaletteCacheUpdate() leaves a local cache array uninitialized when the palette has zero entries, and the conversion path emits those bytes as output pixel indices. An attacker who controls the palette image can obtain stack contents from a ",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "9.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112898"
+  },
+  {
+   "id": "CVE-2026-112901",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 6.9,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, Pillow's XBM header parser is vulnerable to regular-expression denial of service. In XbmImageFile._open, when an application calls Image.open() on a small crafted XBM file, XbmImagePlugin applies a backtracking expression to the attacker-controlled header before image dimensions are accepted, stalling a worker for minutes and denying service. Th",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112901"
+  },
+  {
+   "id": "CVE-2026-112395",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 6.5,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. From 8.2.0 until 13.0.0, Pillow's tiled-TIFF decoder can read past the tile buffer while copying four-byte pixels. In _decodeTile, libtiff can return a tile allocation smaller than the required row stride multiplied by the tile length, and Pillow's stride-and-copy loop walks beyond that allocation. An attacker can supply a crafted tiled TIFF to an application th",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "8.2.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112395"
+  },
+  {
+   "id": "CVE-2026-96636",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 6.5,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, MpoImageFile.seek() and DcxImageFile.seek() reparse later MPO or DCX frames and replace self._size without rerunning Image._decompression_bomb_check(). A crafted multi-frame image can use a tiny first frame to pass Image.open() and then declare an over-limit later frame. Normal frame iteration through seek(), load(), or ImageSequence.Iterator ca",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96636"
+  },
+  {
+   "id": "CVE-2026-96638",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 6.5,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. From 9.1.0 until 13.0.0, BmpRleDecoder.decode() in src/PIL/BmpImagePlugin.py permits crafted RLE BMP delta escapes and absolute-mode runs to append beyond the remaining dest_length without a per-branch cap. A delta can add roughly 255 image rows in one iteration, so a kilobyte-sized file with a large but permitted width can expand the data bytearray to hundreds ",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "9.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96638"
+  },
+  {
+   "id": "CVE-2026-96641",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 6.5,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, PILfont text-width accumulation in src/_imaging.c checks positive glyph advances against INT_MAX but does not check negative advances against INT_MIN. Repeating a signed 16-bit advance of -32768 can therefore execute a signed C integer overflow in xsize += dx, producing a large positive width from a negative mathematical result. Applications tha",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96641"
+  },
+  {
+   "id": "CVE-2026-111063",
+   "published": "2026-10-19",
+   "package": "aiohttp",
+   "cvss": 6.3,
+   "severity": "MEDIUM",
+   "summary": "AIOHTTP is an asynchronous HTTP client/server framework for asyncio and Python. Prior to 3.14.4, the Secure attribute for a shared cookie is not enforced. An attacker can consequently cause a shared cookie marked Secure to be sent with an unencrypted request. This issue is fixed in version 3.14.4.",
+   "ranges": [
+    {
+     "vendor": "aiohttp",
+     "product": "aiohttp",
+     "version": "*",
+     "versionEndExcluding": "3.14.4"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111063"
+  },
+  {
+   "id": "CVE-2026-111748",
+   "published": "2026-10-19",
+   "package": "aiohttp",
+   "cvss": 6.3,
+   "severity": "MEDIUM",
+   "summary": "AIOHTTP is an asynchronous HTTP client/server framework for asyncio and Python. Prior to 3.14.4, an attacker can send an absolute-form request that causes Request.scheme to use attacker-controlled request-target scheme data instead of the connection protocol. Applications that use Request.scheme for security decisions can consequently be tricked into treating an unencrypted connection as encrypted",
+   "ranges": [
+    {
+     "vendor": "aiohttp",
+     "product": "aiohttp",
+     "version": "*",
+     "versionEndExcluding": "3.14.4"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111748"
+  },
+  {
+   "id": "CVE-2026-111750",
+   "published": "2026-10-19",
+   "package": "aiohttp",
+   "cvss": 6.3,
+   "severity": "MEDIUM",
+   "summary": "AIOHTTP is an asynchronous HTTP client/server framework for asyncio and Python. Prior to 3.14.4, the pure Python parser accepts ambiguous HTTP request framing. An unauthenticated attacker can consequently smuggle requests when an application uses AIOHTTP_NO_EXTENSIONS or otherwise runs without a standard wheel and an intermediary interprets the framing differently. This issue is fixed in version 3",
+   "ranges": [
+    {
+     "vendor": "aiohttp",
+     "product": "aiohttp",
+     "version": "*",
+     "versionEndExcluding": "3.14.4"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111750"
+  },
+  {
+   "id": "CVE-2026-112391",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 6.3,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. From 5.1.0 until 13.0.0, Pillow's PdfParser.get_value() can recurse without a limit while reading nested PDF objects. The parser follows attacker-controlled arrays and dictionaries when an existing PDF is opened for append. An attacker can provide a deeply nested PDF to an application that saves an image with PDF append enabled. This can raise an uncaught Recurs",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "5.1.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112391"
+  },
+  {
+   "id": "CVE-2026-112394",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 6.3,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. Prior to 13.0.0, Pillow's P;2L and P;4L raw decoders can read past the end of an input buffer. ImagingRawDecode calculates a packed-pixel row size, while the unpackers read separately padded bit planes. A caller can supply a buffer and image dimensions whose accepted size is smaller than the unpacker's actual footprint. This can disclose up to three adjacent hea",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112394"
+  },
+  {
+   "id": "CVE-2026-114501",
+   "published": "2026-10-21",
+   "package": "pillow",
+   "cvss": 6.3,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. From 11.2.1 until 13.0.0, Arrow export assumes that an image's rows are tightly contiguous and exports from im->blocks[0].ptr even when PILLOW_ALIGNMENT makes aligned_linesize include row padding or an aligned offset before the first row. The resulting Arrow buffer can include uninitialized padding, bytes preceding the first row, or stale heap contents from prev",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "11.2.1",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-114501"
+  },
+  {
+   "id": "CVE-2026-112396",
+   "published": "2026-10-19",
+   "package": "pillow",
+   "cvss": 5.9,
+   "severity": "MEDIUM",
+   "summary": "Pillow is a Python imaging library. From 11.3.0 until 13.0.0, Pillow has a heap use-after-free when libtiff rejects a tag while encoding TIFF data to an in-memory buffer. When an application saves attacker-influenced TIFF tags to BytesIO, libtiff can reject a tag during encoding in ImagingLibTiffEncode; the error path then frees the output buffer without closing or clearing the TIFF handle, and la",
+   "ranges": [
+    {
+     "vendor": "python",
+     "product": "pillow",
+     "version": "*",
+     "versionStartIncluding": "11.3.0",
+     "versionEndExcluding": "13.0.0"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-112396"
+  },
+  {
+   "id": "CVE-2026-111749",
+   "published": "2026-10-19",
+   "package": "aiohttp",
+   "cvss": 2.3,
+   "severity": "LOW",
+   "summary": "AIOHTTP is an asynchronous HTTP client/server framework for asyncio and Python. Prior to 3.14.4, Host-Only scope on an existing parent-domain cookie can be removed by a subdomain. A user who accesses an untrusted subdomain can consequently have host-only protections stripped from cookies, although impact is limited when applications do not reflect those cookies to a browser. This issue is fixed in",
+   "ranges": [
+    {
+     "vendor": "aiohttp",
+     "product": "aiohttp",
+     "version": "*",
+     "versionEndExcluding": "3.14.4"
+    }
+   ],
+   "in_kev": false,
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111749"
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>CAD-VAPT</title>
+  <style>
+    :root { font-family: Segoe UI, system-ui, sans-serif; color: #1a1a1a; background: #f4f1ea; }
+    body { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.4rem; }
+    label { display: block; margin: 0.4rem 0 0.2rem; font-size: 0.9rem; }
+    input, select, button, textarea { font: inherit; }
+    input, select { width: 100%; padding: 0.4rem; box-sizing: border-box; }
+    .row { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .card { background: #fff; padding: 1rem; border-radius: 8px; margin: 1rem 0; box-shadow: 0 1px 3px #0002; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; border-bottom: 1px solid #ddd; padding: 0.35rem 0.2rem; }
+    button { margin-right: 0.5rem; padding: 0.45rem 0.8rem; cursor: pointer; }
+    .err { color: #a40000; white-space: pre-wrap; }
+    .hint { color: #555; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>CAD-VAPT — which security tests to run</h1>
+  <p class="hint">Local paths only. We do not scan the internet. Default strategy is <code>cad_d</code>.</p>
+
+  <div class="card">
+    <label>Mode
+      <select id="mode">
+        <option value="dirs">Two directories</option>
+        <option value="git">Git SHAs</option>
+      </select>
+    </label>
+    <div id="dirs-fields">
+      <label>Parent dir <input id="parent_dir" value="apps/a1-notes-api" /></label>
+      <label>Child dir <input id="child_dir" value="apps/a1-notes-api" /></label>
+    </div>
+    <div id="git-fields" hidden>
+      <label>Repo <input id="repo" value="." /></label>
+      <label>Parent SHA <input id="parent" /></label>
+      <label>Child SHA <input id="child" /></label>
+      <label>App root <input id="app_root" value="apps/a1-notes-api" /></label>
+    </div>
+    <label>Strategy <input id="strategy" value="cad_d" /></label>
+    <p>
+      <button type="button" id="select">Select tests</button>
+      <button type="button" id="download" disabled>Download JSON</button>
+      <button type="button" id="retest" disabled>Retest with tools</button>
+      <button type="button" id="visual" disabled>Open tool terminals</button>
+    </p>
+    <p class="err" id="err"></p>
+  </div>
+
+  <div class="card">
+    <h2>Last retest (live log)</h2>
+    <p class="hint" id="retest-at">No retest yet. Save code under the app and run the watcher, or click Open tool terminals.</p>
+    <table><thead><tr><th>Tool</th><th>Status</th><th>Reason</th></tr></thead><tbody id="retest-tools"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>property_tests</h2>
+    <table><thead><tr><th>Path</th></tr></thead><tbody id="tests"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>routes</h2>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>File</th></tr></thead>
+      <tbody id="routes"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let lastPlan = null;
+    $("mode").addEventListener("change", () => {
+      const git = $("mode").value === "git";
+      $("git-fields").hidden = !git;
+      $("dirs-fields").hidden = git;
+    });
+    $("select").addEventListener("click", async () => {
+      $("err").textContent = "";
+      const strategy = $("strategy").value || "cad_d";
+      const git = $("mode").value === "git";
+      const url = git ? "/api/select-git" : "/api/select-dirs";
+      const body = git
+        ? { repo: $("repo").value, parent: $("parent").value, child: $("child").value, app_root: $("app_root").value, strategy }
+        : { parent_dir: $("parent_dir").value, child_dir: $("child_dir").value, strategy };
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) {
+        $("err").textContent = data.detail || JSON.stringify(data);
+        lastPlan = null;
+        $("download").disabled = true;
+        $("retest").disabled = true;
+        $("visual").disabled = true;
+        return;
+      }
+      lastPlan = data;
+      $("download").disabled = false;
+      $("retest").disabled = false;
+      $("visual").disabled = false;
+      $("tests").innerHTML = (data.property_tests || []).map((t) => `<tr><td>${t}</td></tr>`).join("") || "<tr><td>(none)</td></tr>";
+      $("routes").innerHTML = (data.routes || []).map((r) => `<tr><td>${r.method}</td><td>${r.path}</td><td>${r.file || ""}</td></tr>`).join("") || "<tr><td colspan=3>(none)</td></tr>";
+    });
+    $("download").addEventListener("click", () => {
+      if (!lastPlan) return;
+      const blob = new Blob([JSON.stringify(lastPlan, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cad-vapt-testplan.json";
+      a.click();
+    });
+    async function postRetest(visual) {
+      if (!lastPlan) return;
+      $("err").textContent = "";
+      const cwd = $("mode").value === "git" ? $("app_root").value : $("child_dir").value;
+      const res = await fetch("/api/retest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: lastPlan, cwd, base_url: "http://127.0.0.1:8000", visual }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        $("err").textContent = data.detail || JSON.stringify(data);
+        return;
+      }
+      renderLog(data);
+    }
+    $("retest").addEventListener("click", () => postRetest(false));
+    $("visual").addEventListener("click", () => postRetest(true));
+    function renderLog(data) {
+      if (!data || !data.tools) return;
+      $("retest-at").textContent = (data.recorded_at || "") + " strategy=" + (data.strategy || "") + " pytest ok=" + ((data.pytest || {}).ok);
+      $("retest-tools").innerHTML = data.tools.map((t) =>
+        `<tr><td>${t.name}</td><td>${t.skipped ? "skipped" : "ran"}</td><td>${(t.reason || "").replace(/</g, "")}</td></tr>`
+      ).join("");
+    }
+    async function pollLog() {
+      const res = await fetch("/api/retest-log");
+      const data = await res.json();
+      if (data.ok === false) return;
+      renderLog(data);
+    }
+    pollLog();
+    setInterval(pollLog, 3000);
+  </script>
+</body>
+</html>

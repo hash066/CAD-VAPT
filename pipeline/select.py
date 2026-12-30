@@ -1,4 +1,4 @@
-"""CLI: python -m pipeline.select --strategy b1|b2|b3 --parent SHA --child SHA."""
+"""CLI: python -m pipeline.select (re-export of cad-vapt flags)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+from pydantic import ValidationError
 
 _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
@@ -16,6 +18,18 @@ from pipeline.change_extractor import extract, extract_from_directories, snapsho
 from pipeline.history import HistoryStore
 from pipeline.selector import STRATEGIES, select
 from pipeline.test_discovery import discover_property_tests, discover_property_tests_from_map
+
+
+def _work_cwd(args: argparse.Namespace, repo: Path) -> Path:
+    """Directory that owns property_tests paths. Match git-select default app-root."""
+    if args.child_dir is not None:
+        return args.child_dir.resolve()
+    if args.app_root is not None:
+        return args.app_root.resolve()
+    default_app = repo / "apps" / "a1-notes-api"
+    if default_app.is_dir():
+        return default_app.resolve()
+    return repo.resolve()
 
 
 def _filter_app_files(files: dict[str, str], app_prefix: str) -> dict[str, str]:
@@ -34,12 +48,22 @@ def _filter_app_files(files: dict[str, str], app_prefix: str) -> dict[str, str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Select security tests for a parent→child transition (B1/B2/B3/B5/B6/CAD-A–D)."
+        description=(
+            "Select which security tests to run on a code change. "
+            "Writes a schema_version 1.0.0 TestPlan JSON. Does not scan the internet."
+        ),
+        epilog=(
+            "Git range: --repo --parent SHA --child SHA [--app-root]. "
+            "Two directories: --parent-dir --child-dir. "
+            "Default strategy is cad_d."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--strategy",
-        required=True,
+        default="cad_d",
         choices=[*STRATEGIES, *[s.upper() for s in STRATEGIES], "cad-a", "cad-b", "cad-c", "cad-d"],
+        help="Selection strategy (default: cad_d).",
     )
     parser.add_argument("--repo", type=Path, default=_ROOT)
     parser.add_argument("--parent", default=None, help="Parent git SHA.")
@@ -52,7 +76,7 @@ def main() -> None:
         default=None,
         help="App directory (default: <repo>/apps/a1-notes-api, or the dir itself for --*-dir).",
     )
-    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--out", type=Path, default=None, help="Write TestPlan JSON to this file.")
     parser.add_argument("--history", type=Path, default=None, help="JSON HistoryStore for CAD-D.")
     parser.add_argument("--validate", action="store_true", help="Validate TestPlan against schema_version 1.x.")
     parser.add_argument(
@@ -60,7 +84,68 @@ def main() -> None:
         action="store_true",
         help="After writing the plan, run selected pytest files that exist on disk.",
     )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="With --out FILE, do not print the JSON on stdout (empty or a one-line path).",
+    )
+    parser.add_argument(
+        "--retest",
+        action="store_true",
+        help="After the plan, prompt/run local VAPT tools (pytest, Semgrep, ZAP, nmap, Nessus import). Loopback only.",
+    )
+    parser.add_argument(
+        "--plan",
+        type=Path,
+        default=None,
+        help="Existing TestPlan JSON. With --retest, skip select and only retest.",
+    )
+    parser.add_argument(
+        "--base-url",
+        default="http://127.0.0.1:8000",
+        help="Loopback origin for ZAP/nmap/Nessus prompts (default http://127.0.0.1:8000).",
+    )
+    parser.add_argument(
+        "--retest-out",
+        type=Path,
+        default=None,
+        help="Directory for retest_summary.json and tool prompts.",
+    )
+    parser.add_argument(
+        "--visual",
+        action="store_true",
+        help="With --retest: open one terminal per tool and a desktop popup.",
+    )
     args = parser.parse_args()
+
+    if args.retest and args.plan:
+        from cad_vapt.api import retest_from_plan, validate_testplan
+        from pipeline.visual import visual_retest
+
+        try:
+            payload = json.loads(args.plan.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            print(f"invalid TestPlan JSON: {exc}", file=sys.stderr)
+            raise SystemExit(3) from exc
+        try:
+            plan = validate_testplan(payload)
+        except (ValueError, ValidationError) as exc:
+            print(str(exc), file=sys.stderr)
+            raise SystemExit(3) from exc
+        cwd = _work_cwd(args, args.repo.resolve())
+        runner = visual_retest if args.visual else retest_from_plan
+        result = runner(
+            plan,
+            cwd=cwd,
+            repo=args.repo.resolve(),
+            out_dir=args.retest_out,
+            base_url=args.base_url,
+        )
+        if not args.quiet:
+            print(json.dumps(result, indent=2))
+        else:
+            print(result.get("out_path", ""))
+        return
     strategy = args.strategy.lower().replace("-", "_")
     repo = args.repo.resolve()
 
@@ -115,20 +200,48 @@ def main() -> None:
     if args.validate:
         from cad_vapt.api import validate_testplan
 
-        validate_testplan(payload)
+        try:
+            validate_testplan(payload)
+        except (ValueError, ValidationError) as exc:
+            print(str(exc), file=sys.stderr)
+            raise SystemExit(3) from exc
     text = json.dumps(payload, indent=2)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
-    print(text)
+        if args.quiet:
+            print(str(args.out))
+        else:
+            print(text)
+    elif not args.quiet:
+        print(text)
     if args.run:
         from cad_vapt.api import run_selected
 
-        cwd = args.child_dir.resolve() if args.child_dir else (args.app_root or repo)
+        cwd = _work_cwd(args, repo)
         result = run_selected(plan, cwd=cwd)
-        print(json.dumps({"run_selected": {k: result[k] for k in ("ok", "ran", "skipped", "returncode")}}, indent=2))
+        if not args.quiet:
+            print(json.dumps({"run_selected": {k: result[k] for k in ("ok", "ran", "skipped", "returncode")}}, indent=2))
         if not result.get("ok"):
             raise SystemExit(result.get("returncode") or 1)
+    if args.retest:
+        from cad_vapt.api import retest_from_plan
+        from pipeline.visual import visual_retest
+
+        cwd = _work_cwd(args, repo)
+        retest_dir = args.retest_out
+        runner = visual_retest if args.visual else retest_from_plan
+        result = runner(
+            plan,
+            cwd=cwd,
+            repo=repo,
+            out_dir=retest_dir,
+            base_url=args.base_url,
+        )
+        if not args.quiet:
+            print(json.dumps({"retest": {"out_path": result.get("out_path"), "tools": result.get("tools")}}, indent=2))
+        else:
+            print(result.get("out_path", ""))
 
 
 if __name__ == "__main__":

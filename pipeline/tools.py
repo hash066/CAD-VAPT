@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -71,10 +72,23 @@ def _run(
     )
 
 
+_HTTP_URL_RE = re.compile(r"https?://[^\s\"']+", re.IGNORECASE)
+
+
 def _is_loopback_url(url: str) -> bool:
+    if any(ord(ch) < 32 for ch in url):
+        return False
     parsed = urlparse(url)
     host = (parsed.hostname or "").lower()
     return host in LOOPBACK_HOSTS
+
+
+def zap_yaml_targets_ok(yaml_text: str) -> bool:
+    """Every http(s) URL in the automation YAML must be loopback."""
+    urls = _HTTP_URL_RE.findall(yaml_text)
+    if not urls:
+        return False
+    return all(_is_loopback_url(u.rstrip("',")) for u in urls)
 
 
 def a1_is_up(url: str = A1_HEALTH, health_fn: HealthFn | None = None) -> bool:
@@ -279,8 +293,8 @@ def run_zap(
     if not yaml_path.is_file():
         return _skipped(name, f"ZAP yaml missing: {yaml_path}", available=True)
     yaml_text = yaml_path.read_text(encoding="utf-8")
-    if "127.0.0.1:8000" not in yaml_text:
-        return _skipped(name, "ZAP yaml is not pinned to 127.0.0.1:8000", available=True)
+    if not zap_yaml_targets_ok(yaml_text):
+        return _skipped(name, "ZAP yaml is not pinned to 127.0.0.1/localhost", available=True)
     if not _is_loopback_url(ZAP_TARGET):
         return _skipped(name, "refusing non-loopback ZAP target", available=True)
     if not a1_is_up(A1_HEALTH, health_fn=health_fn):
@@ -307,9 +321,16 @@ def run_zap(
         "stderr": (proc.stderr or "")[-4000:],
         "target": ZAP_TARGET,
     }
-    report = repo / "data" / "runs" / "zap-a1-placeholder.json"
+    report = None
+    for candidate in (
+        out_dir / "zap-retest.json",
+        yaml_path.parent / "zap-retest.json",
+    ):
+        if candidate.is_file():
+            report = candidate
+            break
     count = 0
-    if report.is_file():
+    if report is not None and report.is_file():
         try:
             parsed = json.loads(report.read_text(encoding="utf-8"))
             payload["report"] = parsed

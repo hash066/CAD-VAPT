@@ -106,6 +106,26 @@ def load_schema() -> dict:
         return json.loads(path.read_text(encoding="utf-8"))
 
 
+def retest_from_plan(
+    plan: TestPlan,
+    *,
+    cwd: Path | None = None,
+    repo: Path | None = None,
+    out_dir: Path | None = None,
+    base_url: str = "http://127.0.0.1:8000",
+) -> dict:
+    """Prompt/run local VAPT tools from a TestPlan. Loopback only; missing tools skip."""
+    from pipeline.retest import retest_from_plan as _retest
+
+    return _retest(
+        plan,
+        cwd=Path(cwd or "."),
+        repo=repo,
+        out_dir=out_dir,
+        base_url=base_url,
+    )
+
+
 def run_selected(plan: TestPlan, cwd: Path | None = None, extra: list[str] | None = None) -> dict:
     """Run selected pytest files that exist under cwd. Non-Python tests are listed, not executed."""
     root = Path(cwd or ".").resolve()

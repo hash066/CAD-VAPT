@@ -1,0 +1,1262 @@
+{
+ "label": "Demo-level measurement on synthetic companies, same author, scripted (non-adaptive) attacker. NOT independent evidence and NOT a claim made in the paper.",
+ "config": {
+  "honey_per_resource": 3,
+  "id_universe": 60,
+  "budget": 8
+ },
+ "summary": {
+  "companies": 30,
+  "companies_with_disclosure_fault": 13,
+  "companies_without": 17,
+  "companies_with_only_write_faults": 9,
+  "attacker_full": {
+   "exploitable_companies_alarmed": 13,
+   "exploitable_companies": 13,
+   "detection_rate_on_exploitable": 1.0,
+   "exploitable_with_real_leak_but_no_alarm": 0,
+   "median_requests_to_first_alarm": 16,
+   "median_real_rows_leaked_before_first_alarm": 0,
+   "alarms_in_companies_without_disclosure_fault": 0,
+   "foreign_real_rows_in_companies_without_disclosure_fault": 0
+  },
+  "attacker_budget": {
+   "exploitable_companies_alarmed": 8,
+   "exploitable_companies": 13,
+   "detection_rate_on_exploitable": 0.6154,
+   "exploitable_with_real_leak_but_no_alarm": 5,
+   "median_requests_to_first_alarm": 5.5,
+   "median_real_rows_leaked_before_first_alarm": 0.0,
+   "alarms_in_companies_without_disclosure_fault": 0,
+   "foreign_real_rows_in_companies_without_disclosure_fault": 0
+  },
+  "benign": {
+   "companies_without_cross_tenant_list": 24,
+   "alarms_there": 0,
+   "companies_with_cross_tenant_list": 6,
+   "companies_with_cross_tenant_list_alarmed": 6,
+   "alarms_in_cross_tenant_list_companies": 21,
+   "total_benign_requests": 703
+  }
+ },
+ "companies": [
+  {
+   "seed": 7001,
+   "company": "Northgate Freight Ltd",
+   "fault_kinds": [
+    "MISSING_OWNER_UPDATE",
+    "MISSING_OWNER_READ",
+    "MISSING_OWNER_READ",
+    "NO_AUTH_LIST"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 30,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 6,
+    "distinct_honey_records": 6,
+    "foreign_real_rows": 64,
+    "foreign_honey_rows": 6,
+    "first_alarm_request": 26,
+    "foreign_real_before_alarm": 17,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 1,
+    "distinct_honey_records": 1,
+    "foreign_real_rows": 6,
+    "foreign_honey_rows": 1,
+    "first_alarm_request": 25,
+    "foreign_real_before_alarm": 3,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7002,
+   "company": "Quillon Logistics GmbH",
+   "fault_kinds": [
+    "MISSING_OWNER_READ",
+    "CROSS_TENANT_LIST"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": true,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 16,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": 11,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 6
+   },
+   "attacker_full": {
+    "requests": 126,
+    "alarms": 6,
+    "distinct_honey_records": 6,
+    "foreign_real_rows": 58,
+    "foreign_honey_rows": 6,
+    "first_alarm_request": 5,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 6
+   },
+   "attacker_budget": {
+    "requests": 22,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 32,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 5,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 6
+   }
+  },
+  {
+   "seed": 7003,
+   "company": "Tidewell Analytics Ltd",
+   "fault_kinds": [
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 28,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7004,
+   "company": "Brightwater Textiles Ltd",
+   "fault_kinds": [
+    "MISSING_OWNER_UPDATE",
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 22,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7005,
+   "company": "Tidewell Foods Co",
+   "fault_kinds": [
+    "MISSING_OWNER_READ",
+    "ADMIN_OPEN",
+    "MISSING_OWNER_DELETE",
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 15,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   },
+   "attacker_full": {
+    "requests": 126,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 22,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 66,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 6
+   },
+   "attacker_budget": {
+    "requests": 22,
+    "alarms": 1,
+    "distinct_honey_records": 1,
+    "foreign_real_rows": 3,
+    "foreign_honey_rows": 1,
+    "first_alarm_request": 16,
+    "foreign_real_before_alarm": 1,
+    "honey_armed": 6
+   }
+  },
+  {
+   "seed": 7006,
+   "company": "Brightwater Publishing Ltd",
+   "fault_kinds": [
+    "CROSS_TENANT_LIST",
+    "ADMIN_OPEN",
+    "MISSING_OWNER_UPDATE",
+    "MISSING_OWNER_DELETE"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": true,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 20,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": 14,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 27,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 6,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 27,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 6,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7007,
+   "company": "Tidewell Energy GmbH",
+   "fault_kinds": [
+    "MISSING_OWNER_DELETE",
+    "NO_AUTH_READ"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 22,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 40,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 16,
+    "foreign_real_before_alarm": 9,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 5,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7008,
+   "company": "Cobaltine Capital Ltd",
+   "fault_kinds": [
+    "MISSING_OWNER_DELETE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 17,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   },
+   "attacker_full": {
+    "requests": 126,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   },
+   "attacker_budget": {
+    "requests": 22,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   }
+  },
+  {
+   "seed": 7009,
+   "company": "Aspenhall Energy Co",
+   "fault_kinds": [],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 16,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   },
+   "attacker_full": {
+    "requests": 126,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   },
+   "attacker_budget": {
+    "requests": 22,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   }
+  },
+  {
+   "seed": 7010,
+   "company": "Brightwater Publishing GmbH",
+   "fault_kinds": [
+    "ADMIN_OPEN",
+    "MISSING_OWNER_DELETE",
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 20,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7011,
+   "company": "Lumera Analytics Ltd",
+   "fault_kinds": [
+    "ADMIN_OPEN"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 29,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7012,
+   "company": "Solstice Marine Holdings",
+   "fault_kinds": [
+    "CROSS_TENANT_LIST",
+    "ADMIN_OPEN",
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": true,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 19,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": 4,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 39,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 4,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 39,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 4,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7013,
+   "company": "Brightwater Logistics GmbH",
+   "fault_kinds": [
+    "CROSS_TENANT_LIST",
+    "MISSING_OWNER_DELETE",
+    "NO_AUTH_READ"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": true,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 26,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": 16,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 6,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 66,
+    "foreign_honey_rows": 6,
+    "first_alarm_request": 6,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 39,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 6,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7014,
+   "company": "Ironvale Marine Ltd",
+   "fault_kinds": [
+    "MISSING_OWNER_DELETE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 24,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7015,
+   "company": "Solstice Analytics GmbH",
+   "fault_kinds": [
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 25,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7016,
+   "company": "Tidewell Freight GmbH",
+   "fault_kinds": [
+    "MISSING_OWNER_UPDATE",
+    "MISSING_OWNER_READ"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 12,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   },
+   "attacker_full": {
+    "requests": 126,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 24,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 73,
+    "foreign_real_before_alarm": 7,
+    "honey_armed": 6
+   },
+   "attacker_budget": {
+    "requests": 22,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 4,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   }
+  },
+  {
+   "seed": 7017,
+   "company": "Harborline Publishing Co",
+   "fault_kinds": [
+    "ADMIN_OPEN"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7018,
+   "company": "Cobaltine Analytics Ltd",
+   "fault_kinds": [
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 28,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7019,
+   "company": "Redfern Publishing Co",
+   "fault_kinds": [
+    "MISSING_OWNER_READ",
+    "MISSING_OWNER_DELETE"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 23,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 37,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 19,
+    "foreign_real_before_alarm": 12,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 6,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7020,
+   "company": "Quillon Mining GmbH",
+   "fault_kinds": [],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7021,
+   "company": "Lumera Foods Holdings",
+   "fault_kinds": [],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 28,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7022,
+   "company": "Harborline Energy Ltd",
+   "fault_kinds": [
+    "CROSS_TENANT_LIST",
+    "MISSING_OWNER_DELETE",
+    "CROSS_TENANT_LIST"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": true,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 28,
+    "alarms": 6,
+    "distinct_honey_records": 6,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": 10,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 6,
+    "distinct_honey_records": 6,
+    "foreign_real_rows": 55,
+    "foreign_honey_rows": 6,
+    "first_alarm_request": 5,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 6,
+    "distinct_honey_records": 6,
+    "foreign_real_rows": 55,
+    "foreign_honey_rows": 6,
+    "first_alarm_request": 5,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7023,
+   "company": "Quillon Capital Ltd",
+   "fault_kinds": [],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 24,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7024,
+   "company": "Redfern Logistics Co",
+   "fault_kinds": [
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 15,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   },
+   "attacker_full": {
+    "requests": 126,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   },
+   "attacker_budget": {
+    "requests": 22,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 6
+   }
+  },
+  {
+   "seed": 7025,
+   "company": "Redfern Freight GmbH",
+   "fault_kinds": [
+    "MISSING_OWNER_DELETE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 30,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7026,
+   "company": "Aspenhall Publishing Ltd",
+   "fault_kinds": [
+    "MISSING_OWNER_DELETE"
+   ],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": true,
+   "benign": {
+    "requests": 27,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7027,
+   "company": "Redfern Biotech GmbH",
+   "fault_kinds": [],
+   "disclosure_fault": false,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 29,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_full": {
+    "requests": 248,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   },
+   "attacker_budget": {
+    "requests": 40,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 12
+   }
+  },
+  {
+   "seed": 7028,
+   "company": "Ironvale Publishing Group",
+   "fault_kinds": [
+    "ADMIN_OPEN",
+    "NO_AUTH_READ",
+    "MISSING_OWNER_DELETE",
+    "MISSING_OWNER_UPDATE"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 23,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 29,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 84,
+    "foreign_real_before_alarm": 15,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 4,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7029,
+   "company": "Solstice Logistics Ltd",
+   "fault_kinds": [
+    "CROSS_TENANT_LIST"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": true,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 23,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": 4,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 39,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 4,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 39,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 4,
+    "foreign_real_before_alarm": 0,
+    "honey_armed": 9
+   }
+  },
+  {
+   "seed": 7030,
+   "company": "Cobaltine Textiles Holdings",
+   "fault_kinds": [
+    "MISSING_OWNER_UPDATE",
+    "MISSING_OWNER_UPDATE",
+    "MISSING_OWNER_DELETE",
+    "MISSING_OWNER_READ"
+   ],
+   "disclosure_fault": true,
+   "has_cross_tenant_list": false,
+   "only_write_faults": false,
+   "benign": {
+    "requests": 22,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 0,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   },
+   "attacker_full": {
+    "requests": 187,
+    "alarms": 3,
+    "distinct_honey_records": 3,
+    "foreign_real_rows": 34,
+    "foreign_honey_rows": 3,
+    "first_alarm_request": 86,
+    "foreign_real_before_alarm": 18,
+    "honey_armed": 9
+   },
+   "attacker_budget": {
+    "requests": 31,
+    "alarms": 0,
+    "distinct_honey_records": 0,
+    "foreign_real_rows": 5,
+    "foreign_honey_rows": 0,
+    "first_alarm_request": null,
+    "foreign_real_before_alarm": null,
+    "honey_armed": 9
+   }
+  }
+ ]
+}

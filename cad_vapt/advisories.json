@@ -1,0 +1,67 @@
+{
+  "updated": "2026-11-23",
+  "note": "A small curated list, NOT a vulnerability database. Each entry names its source and whether the page was read. Use OSV-Scanner or pip-audit for full coverage.",
+  "entries": [
+    {
+      "id": "CVE-2026-48526",
+      "package": "pyjwt",
+      "affected": "<2.13.0",
+      "fixed": "2.13.0",
+      "published": "2026-06-15",
+      "cvss": "7.4 HIGH (GitLab advisory database)",
+      "severity": "high",
+      "summary": "A public key can be used as the HMAC secret, so a verifier that accepts both asymmetric and HMAC algorithms can be made to accept forged HS256 tokens.",
+      "precondition": {"kind": "jwt_mixed_algorithms", "text": "one decode call allows both HMAC and asymmetric algorithms"},
+      "sources": [{"url": "https://advisories.gitlab.com/pypi/pyjwt/CVE-2026-48526/", "verified": true}]
+    },
+    {
+      "id": "CVE-2026-102272",
+      "package": "pyjwt",
+      "affected": ">=2.13.0,<2.14.0",
+      "fixed": "2.14.0",
+      "published": "2026-09-29",
+      "cvss": "7.4 HIGH (GitLab advisory database)",
+      "severity": "high",
+      "summary": "Bypass of the CVE-2026-48526 fix: an attacker who knows the RSA public key can forge tokens a 2.13.0 verifier accepts.",
+      "precondition": {"kind": "jwt_mixed_algorithms", "text": "one decode call allows both HMAC and asymmetric algorithms"},
+      "sources": [{"url": "https://advisories.gitlab.com/pypi/pyjwt/CVE-2026-102272/", "verified": true}]
+    },
+    {
+      "id": "CVE-2026-48523",
+      "package": "pyjwt",
+      "affected": ">=2.9.0,<2.13.0",
+      "fixed": "2.13.0",
+      "published": "2026-06-15",
+      "cvss": "5.4 MEDIUM (GitLab advisory database)",
+      "severity": "medium",
+      "summary": "When decoding with a PyJWK object, the header algorithm is checked against the allowed list but the signature is verified with the key's own algorithm.",
+      "precondition": {"kind": "jwt_pyjwk", "text": "code decodes with PyJWK or PyJWKClient"},
+      "sources": [{"url": "https://advisories.gitlab.com/pypi/pyjwt/CVE-2026-48523/", "verified": true}]
+    },
+    {
+      "id": "CVE-2026-54283",
+      "package": "starlette",
+      "affected": "<1.1.0",
+      "fixed": "1.1.0",
+      "published": "2026 (exact date not stated on the page read)",
+      "cvss": "7.5 HIGH (shown on a Docker Scout page)",
+      "severity": "high",
+      "summary": "urlencoded form parsing has no field-count or size limit (limits apply only to multipart), so an unauthenticated request can exhaust CPU or memory.",
+      "precondition": {"kind": "form_routes", "text": "the app has routes that read form data (Form or File parameters)"},
+      "range_note": "The advisory page does not state the fixed version. Starlette 1.0.0 was confirmed affected and 1.10.0 confirmed fixed by a local test; the 1.1.0 boundary comes from search summaries and is unverified.",
+      "sources": [{"url": "https://scout.docker.com/vulnerabilities/id/CVE-2026-54283", "verified": true}]
+    }
+  ],
+  "config_notes": {
+    "mcp_launch_path": {
+      "text": "October 2026 research (Cloud Security Alliance note dated 2026-10-22) describes MCP configuration as a code-execution path: in Copilot for Visual Studio and SSMS (CVE-2026-103572) a prompt-injected agent writes a lookalike MCP config file that registers an attacker-chosen stdio server; in opencode (fixed in 1.18.33, no CVE) a remote MCP server's OAuth endpoint could carry a PowerShell subexpression. Treat any change to an MCP, hook or task config as something a human must approve.",
+      "sources": [{"url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-mcp-launch-path-rce-opencode-copilot-20261/", "verified": true}],
+      "caveat": "The note's own sources disagree on some dates and on whether the opencode flaw needs user interaction."
+    },
+    "package_supply_chain": {
+      "text": "Malicious PyPI packages were reported throughout 2026, including in October. Any dependency an agent adds is a place such a package can enter, so new dependencies are flagged for human review. No specific package names are listed here because the page naming the October ones could not be read.",
+      "sources": [],
+      "caveat": "No malicious-package list is shipped; add your own names to a local file if you maintain one."
+    }
+  }
+}

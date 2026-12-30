@@ -1,0 +1,2114 @@
+{
+ "label": "Scale stress test on synthetic subjects, same author as the scanner and the generator. NOT independent evidence; the numbers do not support a claim about real-world applications.",
+ "meta": {
+  "seeds": [
+   7001,
+   7002,
+   7003,
+   7004,
+   7005,
+   7006,
+   7007,
+   7008,
+   7009,
+   7010,
+   7011,
+   7012,
+   7013,
+   7014,
+   7015,
+   7016,
+   7017,
+   7018,
+   7019,
+   7020,
+   7021,
+   7022,
+   7023,
+   7024,
+   7025,
+   7026,
+   7027,
+   7028,
+   7029,
+   7030
+  ],
+  "label": "Scale stress test on synthetic subjects, same author as the scanner and the generator. NOT independent evidence; the numbers do not support a claim about real-world applications.",
+  "generated_by": "python -m enterprise.study --n 30 --base-seed 7001",
+  "engine_sha256": "2b5c9c5bd020084a77c6dadfe0d802731e69b44e163be0295cbf4a9a8ce850ba"
+ },
+ "aggregate": {
+  "companies": 30,
+  "faults_injected": 53,
+  "faults_detected": 53,
+  "recall": 1.0,
+  "distinct_rule_op_findings": 56,
+  "true_positive_pairs": 56,
+  "false_positive_pairs": 0,
+  "precision_all_rules": 1.0,
+  "false_positive_pairs_core_R1_R5": 0,
+  "precision_core_R1_R5": 1.0,
+  "false_positive_detail": [],
+  "recall_by_kind": {
+   "ADMIN_OPEN": {
+    "detected": 7,
+    "injected": 7,
+    "recall": 1.0
+   },
+   "CROSS_TENANT_LIST": {
+    "detected": 7,
+    "injected": 7,
+    "recall": 1.0
+   },
+   "MISSING_OWNER_DELETE": {
+    "detected": 13,
+    "injected": 13,
+    "recall": 1.0
+   },
+   "MISSING_OWNER_READ": {
+    "detected": 7,
+    "injected": 7,
+    "recall": 1.0
+   },
+   "MISSING_OWNER_UPDATE": {
+    "detected": 15,
+    "injected": 15,
+    "recall": 1.0
+   },
+   "NO_AUTH_LIST": {
+    "detected": 1,
+    "injected": 1,
+    "recall": 1.0
+   },
+   "NO_AUTH_READ": {
+    "detected": 3,
+    "injected": 3,
+    "recall": 1.0
+   }
+  },
+  "decoy_ops_total": 44,
+  "decoy_ops_flagged": 0,
+  "clean_companies": 5,
+  "clean_companies_with_any_finding": 0,
+  "companies_with_seed_failures": 0,
+  "companies_with_probe_errors": 0,
+  "total_requests": 18789,
+  "total_scan_seconds": 192.3
+ },
+ "companies": [
+  {
+   "seed": 7001,
+   "company": "Northgate Freight Ltd",
+   "resources": [
+    "documents",
+    "buckets",
+    "invoices",
+    "contracts"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /buckets/{bucket_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_READ",
+     "op": "GET /documents/{document_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_READ",
+     "op": "GET /invoices/{invoice_id}"
+    },
+    {
+     "kind": "NO_AUTH_LIST",
+     "op": "GET /contracts"
+    }
+   ],
+   "decoys": [],
+   "detected": [
+    "MISSING_OWNER_UPDATE PUT /buckets/{bucket_id}",
+    "MISSING_OWNER_READ GET /documents/{document_id}",
+    "MISSING_OWNER_READ GET /invoices/{invoice_id}",
+    "NO_AUTH_LIST GET /contracts"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 GET /documents/{document_id}",
+    "R1 GET /invoices/{invoice_id}",
+    "R1 PUT /buckets/{bucket_id}",
+    "R5 GET /contracts"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R5",
+     "op": "GET /contracts",
+     "actor": "anonymous",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /buckets/{bucket_id}",
+     "actor": "bianca.eastwood",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /buckets/{bucket_id}",
+     "actor": "farah.eastwood",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /documents/{document_id}",
+     "actor": "bianca.eastwood",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /documents/{document_id}",
+     "actor": "farah.eastwood",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /invoices/{invoice_id}",
+     "actor": "bianca.eastwood",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /invoices/{invoice_id}",
+     "actor": "farah.eastwood",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 732,
+   "seconds": 10.18,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7002,
+   "company": "Quillon Logistics GmbH",
+   "resources": [
+    "documents",
+    "expenses"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_READ",
+     "op": "GET /documents/{document_id}"
+    },
+    {
+     "kind": "CROSS_TENANT_LIST",
+     "op": "GET /expenses"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /expenses/{expense_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "PUT /documents/{document_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_READ GET /documents/{document_id}",
+    "CROSS_TENANT_LIST GET /expenses"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 GET /documents/{document_id}",
+    "R4 GET /expenses"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "GET /documents/{document_id}",
+     "actor": "pavel.abara",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /documents/{document_id}",
+     "actor": "soren.ingram",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /expenses",
+     "actor": "pavel.abara",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /expenses",
+     "actor": "soren.ingram",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 426,
+   "seconds": 4.78,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7003,
+   "company": "Tidewell Analytics Ltd",
+   "resources": [
+    "tickets",
+    "documents",
+    "expenses",
+    "contracts"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /expenses/{expense_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /contracts/{contract_id}"
+    },
+    {
+     "kind": "ECHO",
+     "op": "PUT /contracts/{contract_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "PUT /tickets/{ticket_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_UPDATE PUT /expenses/{expense_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 PUT /expenses/{expense_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "jonas.oakes",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "wren.mercer",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 743,
+   "seconds": 9.96,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7004,
+   "company": "Brightwater Textiles Ltd",
+   "resources": [
+    "invoices",
+    "expenses",
+    "documents"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /expenses/{expense_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /documents/{document_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /invoices/{invoice_id}"
+    },
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /invoices/{invoice_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_UPDATE PUT /expenses/{expense_id}",
+    "MISSING_OWNER_UPDATE PUT /documents/{document_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 PUT /documents/{document_id}",
+    "R1 PUT /expenses/{expense_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "PUT /documents/{document_id}",
+     "actor": "farah.oakes",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /documents/{document_id}",
+     "actor": "hana.mercer",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "farah.oakes",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "hana.mercer",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 592,
+   "seconds": 6.3,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7005,
+   "company": "Tidewell Foods Co",
+   "resources": [
+    "buckets",
+    "expenses"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_READ",
+     "op": "GET /expenses/{expense_id}"
+    },
+    {
+     "kind": "ADMIN_OPEN",
+     "op": "GET /admin/payroll"
+    },
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /expenses/{expense_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /expenses/{expense_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "ECHO",
+     "op": "PUT /buckets/{bucket_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_READ GET /expenses/{expense_id}",
+    "ADMIN_OPEN GET /admin/payroll",
+    "MISSING_OWNER_DELETE DELETE /expenses/{expense_id}",
+    "MISSING_OWNER_UPDATE PUT /expenses/{expense_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /expenses/{expense_id}",
+    "R1 GET /expenses/{expense_id}",
+    "R1 PUT /expenses/{expense_id}",
+    "R3 GET /admin/payroll"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /expenses/{expense_id}",
+     "actor": "kira.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /expenses/{expense_id}",
+     "actor": "wren.ellery",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "kira.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "wren.ellery",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "kira.hartigan",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "wren.ellery",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /expenses/{expense_id}",
+     "actor": "kira.hartigan",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /expenses/{expense_id}",
+     "actor": "wren.ellery",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 431,
+   "seconds": 2.81,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7006,
+   "company": "Brightwater Publishing Ltd",
+   "resources": [
+    "contracts",
+    "buckets",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "CROSS_TENANT_LIST",
+     "op": "GET /tickets"
+    },
+    {
+     "kind": "ADMIN_OPEN",
+     "op": "GET /admin/payroll"
+    },
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /buckets/{bucket_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /buckets/{bucket_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "GET /contracts/{contract_id}"
+    }
+   ],
+   "detected": [
+    "CROSS_TENANT_LIST GET /tickets",
+    "ADMIN_OPEN GET /admin/payroll",
+    "MISSING_OWNER_UPDATE PUT /buckets/{bucket_id}",
+    "MISSING_OWNER_DELETE DELETE /buckets/{bucket_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /buckets/{bucket_id}",
+    "R1 PUT /buckets/{bucket_id}",
+    "R3 GET /admin/payroll",
+    "R4 GET /tickets"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /buckets/{bucket_id}",
+     "actor": "bianca.jarrow",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /buckets/{bucket_id}",
+     "actor": "leif.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /buckets/{bucket_id}",
+     "actor": "bianca.jarrow",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /buckets/{bucket_id}",
+     "actor": "leif.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "bianca.jarrow",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "leif.hartigan",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /tickets",
+     "actor": "bianca.jarrow",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /tickets",
+     "actor": "leif.hartigan",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 592,
+   "seconds": 5.05,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7007,
+   "company": "Tidewell Energy GmbH",
+   "resources": [
+    "expenses",
+    "contracts",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /contracts/{contract_id}"
+    },
+    {
+     "kind": "NO_AUTH_READ",
+     "op": "GET /expenses/{expense_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "GET /tickets/{ticket_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_DELETE DELETE /contracts/{contract_id}",
+    "NO_AUTH_READ GET /expenses/{expense_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /contracts/{contract_id}",
+    "R1 GET /expenses/{expense_id}",
+    "R2 GET /expenses/{expense_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "dara.ingram",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "elio.ingram",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R2",
+     "op": "GET /expenses/{expense_id}",
+     "actor": "anonymous",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /expenses/{expense_id}",
+     "actor": "dara.ingram",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /expenses/{expense_id}",
+     "actor": "elio.ingram",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 588,
+   "seconds": 5.3,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7008,
+   "company": "Cobaltine Capital Ltd",
+   "resources": [
+    "expenses",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /tickets/{ticket_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "ECHO",
+     "op": "PUT /tickets/{ticket_id}"
+    },
+    {
+     "kind": "ECHO",
+     "op": "PUT /expenses/{expense_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_DELETE DELETE /tickets/{ticket_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /tickets/{ticket_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /tickets/{ticket_id}",
+     "actor": "farah.eastwood",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /tickets/{ticket_id}",
+     "actor": "pavel.okafor",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 441,
+   "seconds": 2.84,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7009,
+   "company": "Aspenhall Energy Co",
+   "resources": [
+    "expenses",
+    "tickets"
+   ],
+   "faults": [],
+   "decoys": [
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /tickets/{ticket_id}"
+    }
+   ],
+   "detected": [],
+   "missed": [],
+   "finding_pairs_tp": [],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [],
+   "requests": 421,
+   "seconds": 5.43,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7010,
+   "company": "Brightwater Publishing GmbH",
+   "resources": [
+    "invoices",
+    "buckets",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "ADMIN_OPEN",
+     "op": "GET /admin/payroll"
+    },
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /buckets/{bucket_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /buckets/{bucket_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /invoices/{invoice_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "GET /buckets/{bucket_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "GET /tickets/{ticket_id}"
+    }
+   ],
+   "detected": [
+    "ADMIN_OPEN GET /admin/payroll",
+    "MISSING_OWNER_DELETE DELETE /buckets/{bucket_id}",
+    "MISSING_OWNER_UPDATE PUT /buckets/{bucket_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /buckets/{bucket_id}",
+    "R1 PUT /buckets/{bucket_id}",
+    "R3 GET /admin/payroll"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /buckets/{bucket_id}",
+     "actor": "corin.yardley",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /buckets/{bucket_id}",
+     "actor": "leif.oakes",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /buckets/{bucket_id}",
+     "actor": "corin.yardley",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /buckets/{bucket_id}",
+     "actor": "leif.oakes",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "corin.yardley",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "leif.oakes",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 600,
+   "seconds": 5.83,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7011,
+   "company": "Lumera Analytics Ltd",
+   "resources": [
+    "buckets",
+    "expenses",
+    "documents",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "ADMIN_OPEN",
+     "op": "GET /admin/payroll"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "PUT /expenses/{expense_id}"
+    }
+   ],
+   "detected": [
+    "ADMIN_OPEN GET /admin/payroll"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R3 GET /admin/payroll"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "juno.ellery",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "quinn.eastwood",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 730,
+   "seconds": 6.62,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7012,
+   "company": "Solstice Marine Holdings",
+   "resources": [
+    "expenses",
+    "buckets",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "CROSS_TENANT_LIST",
+     "op": "GET /expenses"
+    },
+    {
+     "kind": "ADMIN_OPEN",
+     "op": "GET /admin/payroll"
+    },
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /expenses/{expense_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /tickets/{ticket_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "GET /buckets/{bucket_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /expenses/{expense_id}"
+    }
+   ],
+   "detected": [
+    "CROSS_TENANT_LIST GET /expenses",
+    "ADMIN_OPEN GET /admin/payroll",
+    "MISSING_OWNER_UPDATE PUT /expenses/{expense_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 PUT /expenses/{expense_id}",
+    "R3 GET /admin/payroll",
+    "R4 GET /expenses"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "fenn.calloway",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "orla.vance",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "fenn.calloway",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "orla.vance",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /expenses",
+     "actor": "fenn.calloway",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /expenses",
+     "actor": "orla.vance",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 596,
+   "seconds": 6.64,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7013,
+   "company": "Brightwater Logistics GmbH",
+   "resources": [
+    "invoices",
+    "tickets",
+    "expenses",
+    "documents"
+   ],
+   "faults": [
+    {
+     "kind": "CROSS_TENANT_LIST",
+     "op": "GET /expenses"
+    },
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /invoices/{invoice_id}"
+    },
+    {
+     "kind": "NO_AUTH_READ",
+     "op": "GET /expenses/{expense_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /invoices/{invoice_id}"
+    },
+    {
+     "kind": "ECHO",
+     "op": "PUT /documents/{document_id}"
+    }
+   ],
+   "detected": [
+    "CROSS_TENANT_LIST GET /expenses",
+    "MISSING_OWNER_DELETE DELETE /invoices/{invoice_id}",
+    "NO_AUTH_READ GET /expenses/{expense_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /invoices/{invoice_id}",
+    "R1 GET /expenses/{expense_id}",
+    "R2 GET /expenses/{expense_id}",
+    "R4 GET /expenses"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /invoices/{invoice_id}",
+     "actor": "corin.oakes",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /invoices/{invoice_id}",
+     "actor": "quinn.jessop",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R2",
+     "op": "GET /expenses/{expense_id}",
+     "actor": "anonymous",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /expenses",
+     "actor": "corin.oakes",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /expenses",
+     "actor": "quinn.jessop",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /expenses/{expense_id}",
+     "actor": "corin.oakes",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /expenses/{expense_id}",
+     "actor": "quinn.jessop",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 746,
+   "seconds": 5.09,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7014,
+   "company": "Ironvale Marine Ltd",
+   "resources": [
+    "contracts",
+    "expenses",
+    "invoices",
+    "buckets"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /buckets/{bucket_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "GET /expenses/{expense_id}"
+    },
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /contracts/{contract_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_DELETE DELETE /buckets/{bucket_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /buckets/{bucket_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /buckets/{bucket_id}",
+     "actor": "hugo.norcross",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /buckets/{bucket_id}",
+     "actor": "kira.brook",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 741,
+   "seconds": 5.14,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7015,
+   "company": "Solstice Analytics GmbH",
+   "resources": [
+    "contracts",
+    "invoices",
+    "expenses",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /expenses/{expense_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "ECHO",
+     "op": "PUT /invoices/{invoice_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /tickets/{ticket_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /contracts/{contract_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_UPDATE PUT /expenses/{expense_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 PUT /expenses/{expense_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "wren.lumley",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "zane.norcross",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 746,
+   "seconds": 5.39,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7016,
+   "company": "Tidewell Freight GmbH",
+   "resources": [
+    "invoices",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /tickets/{ticket_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_READ",
+     "op": "GET /tickets/{ticket_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "GET /invoices/{invoice_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /tickets/{ticket_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_UPDATE PUT /tickets/{ticket_id}",
+    "MISSING_OWNER_READ GET /tickets/{ticket_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 GET /tickets/{ticket_id}",
+    "R1 PUT /tickets/{ticket_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "PUT /tickets/{ticket_id}",
+     "actor": "pavel.lumley",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /tickets/{ticket_id}",
+     "actor": "viggo.galloway",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /tickets/{ticket_id}",
+     "actor": "pavel.lumley",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /tickets/{ticket_id}",
+     "actor": "viggo.galloway",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 431,
+   "seconds": 4.86,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7017,
+   "company": "Harborline Publishing Co",
+   "resources": [
+    "contracts",
+    "buckets",
+    "expenses",
+    "invoices"
+   ],
+   "faults": [
+    {
+     "kind": "ADMIN_OPEN",
+     "op": "GET /admin/payroll"
+    }
+   ],
+   "decoys": [],
+   "detected": [
+    "ADMIN_OPEN GET /admin/payroll"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R3 GET /admin/payroll"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "kofi.brook",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "soren.marlow",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 727,
+   "seconds": 6.84,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7018,
+   "company": "Cobaltine Analytics Ltd",
+   "resources": [
+    "expenses",
+    "documents",
+    "tickets",
+    "invoices"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /invoices/{invoice_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "ECHO",
+     "op": "PUT /tickets/{ticket_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "PUT /expenses/{expense_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_UPDATE PUT /invoices/{invoice_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 PUT /invoices/{invoice_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "PUT /invoices/{invoice_id}",
+     "actor": "juno.ellery",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /invoices/{invoice_id}",
+     "actor": "wren.lindqvist",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 737,
+   "seconds": 5.52,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7019,
+   "company": "Redfern Publishing Co",
+   "resources": [
+    "invoices",
+    "contracts",
+    "expenses"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_READ",
+     "op": "GET /invoices/{invoice_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /contracts/{contract_id}"
+    }
+   ],
+   "decoys": [],
+   "detected": [
+    "MISSING_OWNER_READ GET /invoices/{invoice_id}",
+    "MISSING_OWNER_DELETE DELETE /contracts/{contract_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /contracts/{contract_id}",
+    "R1 GET /invoices/{invoice_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "lena.dunmore",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "ulla.kestrel",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /invoices/{invoice_id}",
+     "actor": "lena.dunmore",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /invoices/{invoice_id}",
+     "actor": "ulla.kestrel",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 583,
+   "seconds": 4.85,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7020,
+   "company": "Quillon Mining GmbH",
+   "resources": [
+    "contracts",
+    "tickets",
+    "buckets",
+    "expenses"
+   ],
+   "faults": [],
+   "decoys": [],
+   "detected": [],
+   "missed": [],
+   "finding_pairs_tp": [],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [],
+   "requests": 727,
+   "seconds": 9.03,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7021,
+   "company": "Lumera Foods Holdings",
+   "resources": [
+    "buckets",
+    "contracts",
+    "tickets",
+    "invoices"
+   ],
+   "faults": [],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "GET /contracts/{contract_id}"
+    }
+   ],
+   "detected": [],
+   "missed": [],
+   "finding_pairs_tp": [],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [],
+   "requests": 730,
+   "seconds": 11.97,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7022,
+   "company": "Harborline Energy Ltd",
+   "resources": [
+    "tickets",
+    "contracts",
+    "expenses",
+    "buckets"
+   ],
+   "faults": [
+    {
+     "kind": "CROSS_TENANT_LIST",
+     "op": "GET /contracts"
+    },
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /contracts/{contract_id}"
+    },
+    {
+     "kind": "CROSS_TENANT_LIST",
+     "op": "GET /buckets"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /contracts/{contract_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /buckets/{bucket_id}"
+    }
+   ],
+   "detected": [
+    "CROSS_TENANT_LIST GET /contracts",
+    "MISSING_OWNER_DELETE DELETE /contracts/{contract_id}",
+    "CROSS_TENANT_LIST GET /buckets"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /contracts/{contract_id}",
+    "R4 GET /buckets",
+    "R4 GET /contracts"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "bianca.sandoval",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "rhea.calloway",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /buckets",
+     "actor": "bianca.sandoval",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /buckets",
+     "actor": "rhea.calloway",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /contracts",
+     "actor": "bianca.sandoval",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /contracts",
+     "actor": "rhea.calloway",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 740,
+   "seconds": 7.67,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7023,
+   "company": "Quillon Capital Ltd",
+   "resources": [
+    "invoices",
+    "documents",
+    "tickets"
+   ],
+   "faults": [],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "PUT /documents/{document_id}"
+    }
+   ],
+   "detected": [],
+   "missed": [],
+   "finding_pairs_tp": [],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [],
+   "requests": 582,
+   "seconds": 8.89,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7024,
+   "company": "Redfern Logistics Co",
+   "resources": [
+    "buckets",
+    "contracts"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /contracts/{contract_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /buckets/{bucket_id}"
+    },
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /contracts/{contract_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "PUT /buckets/{bucket_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_UPDATE PUT /contracts/{contract_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 PUT /contracts/{contract_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "PUT /contracts/{contract_id}",
+     "actor": "juno.eastwood",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /contracts/{contract_id}",
+     "actor": "leif.calloway",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 435,
+   "seconds": 6.78,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7025,
+   "company": "Redfern Freight GmbH",
+   "resources": [
+    "buckets",
+    "expenses",
+    "tickets",
+    "contracts"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /buckets/{bucket_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "PUT /buckets/{bucket_id}"
+    },
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /tickets/{ticket_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_DELETE DELETE /buckets/{bucket_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /buckets/{bucket_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /buckets/{bucket_id}",
+     "actor": "bianca.eastwood",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /buckets/{bucket_id}",
+     "actor": "farah.holloway",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 739,
+   "seconds": 8.0,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7026,
+   "company": "Aspenhall Publishing Ltd",
+   "resources": [
+    "documents",
+    "invoices",
+    "tickets",
+    "contracts"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /contracts/{contract_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "SOFT_DENY",
+     "op": "DELETE /tickets/{ticket_id}"
+    },
+    {
+     "kind": "SOFT_DENY",
+     "op": "PUT /contracts/{contract_id}"
+    },
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /documents/{document_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_DELETE DELETE /contracts/{contract_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /contracts/{contract_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "fenn.ingram",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "nils.penhall",
+     "severity": "critical",
+     "source": "core"
+    }
+   ],
+   "requests": 746,
+   "seconds": 10.43,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7027,
+   "company": "Redfern Biotech GmbH",
+   "resources": [
+    "tickets",
+    "buckets",
+    "contracts",
+    "invoices"
+   ],
+   "faults": [],
+   "decoys": [],
+   "detected": [],
+   "missed": [],
+   "finding_pairs_tp": [],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [],
+   "requests": 725,
+   "seconds": 7.82,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7028,
+   "company": "Ironvale Publishing Group",
+   "resources": [
+    "invoices",
+    "contracts",
+    "expenses"
+   ],
+   "faults": [
+    {
+     "kind": "ADMIN_OPEN",
+     "op": "GET /admin/payroll"
+    },
+    {
+     "kind": "NO_AUTH_READ",
+     "op": "GET /contracts/{contract_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /contracts/{contract_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /expenses/{expense_id}"
+    }
+   ],
+   "decoys": [],
+   "detected": [
+    "ADMIN_OPEN GET /admin/payroll",
+    "NO_AUTH_READ GET /contracts/{contract_id}",
+    "MISSING_OWNER_DELETE DELETE /contracts/{contract_id}",
+    "MISSING_OWNER_UPDATE PUT /expenses/{expense_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /contracts/{contract_id}",
+    "R1 GET /contracts/{contract_id}",
+    "R1 PUT /expenses/{expense_id}",
+    "R2 GET /contracts/{contract_id}",
+    "R3 GET /admin/payroll"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "dalia.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /contracts/{contract_id}",
+     "actor": "yara.garrick",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R2",
+     "op": "GET /contracts/{contract_id}",
+     "actor": "anonymous",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "dalia.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /expenses/{expense_id}",
+     "actor": "yara.garrick",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "dalia.hartigan",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R3",
+     "op": "GET /admin/payroll",
+     "actor": "yara.garrick",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /contracts/{contract_id}",
+     "actor": "dalia.hartigan",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /contracts/{contract_id}",
+     "actor": "yara.garrick",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 590,
+   "seconds": 4.46,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7029,
+   "company": "Solstice Logistics Ltd",
+   "resources": [
+    "documents",
+    "tickets",
+    "invoices"
+   ],
+   "faults": [
+    {
+     "kind": "CROSS_TENANT_LIST",
+     "op": "GET /documents"
+    }
+   ],
+   "decoys": [],
+   "detected": [
+    "CROSS_TENANT_LIST GET /documents"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R4 GET /documents"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R4",
+     "op": "GET /documents",
+     "actor": "iris.abara",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R4",
+     "op": "GET /documents",
+     "actor": "orla.drummond",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 576,
+   "seconds": 3.62,
+   "seed_failures": {},
+   "ext_errors": {}
+  },
+  {
+   "seed": 7030,
+   "company": "Cobaltine Textiles Holdings",
+   "resources": [
+    "contracts",
+    "documents",
+    "tickets"
+   ],
+   "faults": [
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /contracts/{contract_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_UPDATE",
+     "op": "PUT /documents/{document_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_DELETE",
+     "op": "DELETE /tickets/{ticket_id}"
+    },
+    {
+     "kind": "MISSING_OWNER_READ",
+     "op": "GET /documents/{document_id}"
+    }
+   ],
+   "decoys": [
+    {
+     "kind": "OWN_DATA",
+     "op": "GET /tickets/{ticket_id}"
+    }
+   ],
+   "detected": [
+    "MISSING_OWNER_UPDATE PUT /contracts/{contract_id}",
+    "MISSING_OWNER_UPDATE PUT /documents/{document_id}",
+    "MISSING_OWNER_DELETE DELETE /tickets/{ticket_id}",
+    "MISSING_OWNER_READ GET /documents/{document_id}"
+   ],
+   "missed": [],
+   "finding_pairs_tp": [
+    "R1 DELETE /tickets/{ticket_id}",
+    "R1 GET /documents/{document_id}",
+    "R1 PUT /contracts/{contract_id}",
+    "R1 PUT /documents/{document_id}"
+   ],
+   "finding_pairs_fp": [],
+   "decoys_flagged": [],
+   "findings": [
+    {
+     "rule": "R1",
+     "op": "DELETE /tickets/{ticket_id}",
+     "actor": "leif.zeller",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "DELETE /tickets/{ticket_id}",
+     "actor": "yara.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /contracts/{contract_id}",
+     "actor": "leif.zeller",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /contracts/{contract_id}",
+     "actor": "yara.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /documents/{document_id}",
+     "actor": "leif.zeller",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "PUT /documents/{document_id}",
+     "actor": "yara.hartigan",
+     "severity": "critical",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /documents/{document_id}",
+     "actor": "leif.zeller",
+     "severity": "high",
+     "source": "core"
+    },
+    {
+     "rule": "R1",
+     "op": "GET /documents/{document_id}",
+     "actor": "yara.hartigan",
+     "severity": "high",
+     "source": "core"
+    }
+   ],
+   "requests": 596,
+   "seconds": 4.2,
+   "seed_failures": {},
+   "ext_errors": {}
+  }
+ ]
+}
