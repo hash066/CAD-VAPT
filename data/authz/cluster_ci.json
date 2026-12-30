@@ -1,0 +1,44 @@
+{
+  "method": "cluster bootstrap over the four study services (A1-A4), percentile 95%",
+  "seed": 20260101,
+  "iterations": 20000,
+  "per_app": {
+    "a1": {
+      "tp": 32,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.9142857142857143
+    },
+    "a2": {
+      "tp": 26,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.9629629629629629
+    },
+    "a3": {
+      "tp": 60,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.967741935483871
+    },
+    "a4": {
+      "tp": 44,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.9565217391304348
+    }
+  },
+  "totals": {
+    "tp": 162,
+    "fp": 8,
+    "fn": 0,
+    "precision": 0.9529411764705882,
+    "recall": 1.0
+  },
+  "precision_ci95": [
+    0.9272,
+    0.9663
+  ],
+  "recall_ci95": "degenerate (FN=0 by canary-scoped construction); not bootstrapped",
+  "caveat": "four clusters is very few; the percentile interval is approximate and tends to under-cover."
+}
