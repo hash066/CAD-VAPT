@@ -1,14 +1,17 @@
-"""Render the manuscript Markdown to an IEEEtran (IEEE Access-style) LaTeX file.
+"""Render the manuscript Markdown to an official IEEE Access LaTeX file.
 
-Produces ``paper/cadvapt-authz.tex``: a two-column IEEE journal document that
-compiles on Overleaf (default pdfLaTeX) with no local LaTeX install. The body is
-converted with pandoc; pandoc longtables are rewritten as full-width ``table*``
-floats; the title, authors, abstract, keywords and bibliography are assembled by
-hand so they follow IEEE conventions.
+Produces ``paper/cadvapt-authz.tex`` using ``\\documentclass{ieeeaccess}`` with
+the IEEE Access front-matter (``\\history``, ``\\doi``, ``\\authorrefmark``,
+``\\address``, ``\\corresp``, ``\\markboth``, the ``keywords`` environment and a
+``\\PARstart`` drop-cap). The body is converted with pandoc; pandoc longtables
+are rewritten as full-width ``table*`` floats; the title, authors, abstract,
+keywords and bibliography are assembled by hand to IEEE Access conventions.
 
-This is the review/formatting build. The camera-ready still uses the official
-IEEE Access template (``ieeeaccess.cls``); this uses the widely-available
-``IEEEtran`` journal class so it compiles anywhere.
+Compilation: IEEE Access needs ``ieeeaccess.cls`` and its companion files
+(``IEEEtran.cls``, ``spotcolor.sty``, ``bullet.png``, ``logo.png``,
+``notaglinelogo.png``), which are NOT in a blank Overleaf project. Start from the
+official "IEEE Access LaTeX Template" on Overleaf (it bundles those files) and
+replace its main ``.tex`` with this one, then compile with pdfLaTeX.
 
 Run: ``python scripts/build_paper_tex.py``
 """
@@ -38,39 +41,52 @@ UNICODE = {
     "\u2013": "--",
 }
 
-PREAMBLE = r"""\documentclass[journal]{IEEEtran}
+PREAMBLE = r"""\documentclass{ieeeaccess}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{textcomp}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{graphicx}
-\usepackage{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
 
 \begin{document}
+
+\history{Preprint, December 2026. Prepared for submission to IEEE Access.}
+\doi{10.1109/ACCESS.XXXX.DOI}
 
 \title{Effect-Confirmed Access-Control Matrices for Differential Authorization
 Testing of Evolving REST APIs}
 
-\author{Harshita~Nagesh, Rayyan~Shaikh, and Nithin~Krishna%
-\thanks{The authors are with the Department of Computer Science and Engineering
-(Cyber Security), [institution name to be confirmed]. Faculty guide: Dr.~Swetha Babu
-Prasad, Department of Computer Science and Engineering. Target venue:
-IEEE~Access. Corresponding-author e-mail to be added on the submission template.}}
+\author{\uppercase{Harshita Nagesh}\authorrefmark{1},
+\uppercase{Rayyan Shaikh}\authorrefmark{1}, and
+\uppercase{Nithin Krishna}\authorrefmark{1}}
+\address[1]{Department of Computer Science and Engineering (Cyber Security),
+R.~V. College of Engineering, Bengaluru 560059, Karnataka, India
+(e-mail: nharshita.cy24@rvce.edu.in; rayyanahmeds.cy24@rvce.edu.in;
+kmnitinkrishna.cy24@rvce.edu.in)}
+\tfootnote{Undergraduate project under the VAPT elective. Faculty guide:
+Dr.~Swetha Babu Prasad, Department of Computer Science and Engineering,
+R.~V. College of Engineering (e-mail: shwetababup@rvce.edu.in).}
 
-\maketitle
+\markboth
+{H. Nagesh \headeretal: Effect-Confirmed Access-Control Matrices for Differential Authorization Testing of Evolving REST APIs}
+{H. Nagesh \headeretal: Effect-Confirmed Access-Control Matrices for Differential Authorization Testing of Evolving REST APIs}
+
+\corresp{Corresponding author: Harshita Nagesh (e-mail: nharshita.cy24@rvce.edu.in).}
 
 \begin{abstract}
 %ABSTRACT%
 \end{abstract}
 
-\begin{IEEEkeywords}
+\begin{keywords}
 %KEYWORDS%
-\end{IEEEkeywords}
+\end{keywords}
 
-\IEEEpeerreviewmaketitle
+\titlepgskip=-15pt
+
+\maketitle
 
 %BODY%
 
@@ -165,6 +181,13 @@ def main() -> None:
     body_md = re.sub(r"^(#{2,3})\s+(?:[IVXLC]+|[A-Z])\.\s+", r"\1 ", body_md, flags=re.M)
 
     body_tex = apply_unicode(rewrite_tables(md_to_latex(body_md, shift=True)))
+    # IEEE Access drop-cap: \PARstart on the first word of the Introduction.
+    body_tex = re.sub(
+        r"(\\section\{Introduction\}(?:\\label\{[^}]*\})?\s*)([A-Z])([A-Za-z]+)",
+        r"\1\\PARstart{\2}{\3}",
+        body_tex,
+        count=1,
+    )
     abstract_tex = apply_unicode(md_to_latex(abstract_md))
     bib_tex = build_bibliography(refs_md)
 

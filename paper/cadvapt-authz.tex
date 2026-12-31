@@ -1,26 +1,37 @@
-\documentclass[journal]{IEEEtran}
+\documentclass{ieeeaccess}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{textcomp}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{graphicx}
-\usepackage{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
 
 \begin{document}
+
+\history{Preprint, December 2026. Prepared for submission to IEEE Access.}
+\doi{10.1109/ACCESS.XXXX.DOI}
 
 \title{Effect-Confirmed Access-Control Matrices for Differential Authorization
 Testing of Evolving REST APIs}
 
-\author{Harshita~Nagesh, Rayyan~Shaikh, and Nithin~Krishna%
-\thanks{The authors are with the Department of Computer Science and Engineering
-(Cyber Security), [institution name to be confirmed]. Faculty guide: Dr.~Swetha Babu
-Prasad, Department of Computer Science and Engineering. Target venue:
-IEEE~Access. Corresponding-author e-mail to be added on the submission template.}}
+\author{\uppercase{Harshita Nagesh}\authorrefmark{1},
+\uppercase{Rayyan Shaikh}\authorrefmark{1}, and
+\uppercase{Nithin Krishna}\authorrefmark{1}}
+\address[1]{Department of Computer Science and Engineering (Cyber Security),
+R.~V. College of Engineering, Bengaluru 560059, Karnataka, India
+(e-mail: nharshita.cy24@rvce.edu.in; rayyanahmeds.cy24@rvce.edu.in;
+kmnitinkrishna.cy24@rvce.edu.in)}
+\tfootnote{Undergraduate project under the VAPT elective. Faculty guide:
+Dr.~Swetha Babu Prasad, Department of Computer Science and Engineering,
+R.~V. College of Engineering (e-mail: shwetababup@rvce.edu.in).}
 
-\maketitle
+\markboth
+{H. Nagesh \headeretal: Effect-Confirmed Access-Control Matrices for Differential Authorization Testing of Evolving REST APIs}
+{H. Nagesh \headeretal: Effect-Confirmed Access-Control Matrices for Differential Authorization Testing of Evolving REST APIs}
+
+\corresp{Corresponding author: Harshita Nagesh (e-mail: nharshita.cy24@rvce.edu.in).}
 
 \begin{abstract}
 Broken object-level and function-level authorization are the first and fifth risks in the OWASP API Security Top 10 (2023). They are hard to test automatically: a success code does not reveal whether access happened, and they regress silently as code changes. We present CAD-VAPT, a black-box tester that builds an \emph{effect-confirmed access-control matrix} from a REST API\textquotesingle s OpenAPI document and a set of test identities. Each identity seeds marked, unshared canary objects; every operation runs as every identity against every owner\textquotesingle s canaries; a cell counts as access only when an effect is observed --- the owner\textquotesingle s marker disclosed, an attacker\textquotesingle s write read back, a 404 after a delete, or a new object. Diffing two versions\textquotesingle{} matrices isolates the privilege escalations a change introduced.
@@ -28,15 +39,17 @@ Broken object-level and function-level authorization are the first and fifth ris
 On four study services, CAD-VAPT reaches 95.3\% precision and 100\% recall (162 TP, 8 FP, 0 FN) against a separate white-box oracle, versus 59.4\%/70.4\% for an Autorize-style token swap; without effect confirmation precision falls to 43.5\%. On a real unmodified PyPI package (praisonai-platform), the v3 reference probes (designed from the public advisory text, so not blind) autonomously reproduce a cross-workspace IDOR family (CVE-2026-47408, CWE-639): 12 endpoints flagged on the vulnerable release and zero on the patched one; a sibling vertical role-escalation advisory outside that scope is correctly left unreported. On two vulnerable-by-design APIs (VAmPI, Damn Vulnerable RESTaurant) the first frozen scan detected none of the in-scope documented flaws. We scope the claim to object-level access control: effect confirmation is a false-alarm filter, with one demonstrated non-blind real-world detection.
 \end{abstract}
 
-\begin{IEEEkeywords}
+\begin{keywords}
 access control, BOLA, IDOR, REST API, security testing, regression testing, AI coding agents
-\end{IEEEkeywords}
+\end{keywords}
 
-\IEEEpeerreviewmaketitle
+\titlepgskip=-15pt
+
+\maketitle
 
 \section{Introduction}\label{introduction}
 
-Authorization in a REST service is mostly a scatter of checks in handler code --- is the caller the owner of this object, does the caller hold the admin role. When one such check goes missing, an authenticated user reads or modifies another user\textquotesingle s data simply by changing an identifier. The OWASP API Security Top 10 ranks this broken object-level authorization (BOLA) first {[}1{]}.
+\PARstart{A}{uthorization} in a REST service is mostly a scatter of checks in handler code --- is the caller the owner of this object, does the caller hold the admin role. When one such check goes missing, an authenticated user reads or modifies another user\textquotesingle s data simply by changing an identifier. The OWASP API Security Top 10 ranks this broken object-level authorization (BOLA) first {[}1{]}.
 
 Three properties make the class hard to test.
 
@@ -774,7 +787,7 @@ Next are cross-identity references in request bodies, producers other than \text
 
 \section{Data availability}\label{data-availability}
 
-The tool (\texttt{authz/}), the four subject services (\texttt{apps/a1-notes-api}, \texttt{apps/a2-tasks-api}, \texttt{apps/a3-docs-api}, \texttt{apps/a4-heldout-api}), the scope files (\texttt{configs/targets/a1.yaml}--\texttt{a4.yaml}), the feature prompts (\texttt{roadmaps/}), the human and agent patches with their sidecar labels (\texttt{data/fixtures/}), the agent trajectories (\texttt{agents/trajectories/}), the per-version study rows (\texttt{data/authz/study/rows/}), the generated tables (\texttt{data/authz/results.md}, \texttt{data/authz/results.json}) and the cluster-bootstrap interval (\texttt{scripts/cluster\_ci.py}, \texttt{data/authz/cluster\_ci.json}) are in the project repository. The additional evaluations are in \texttt{data/authz/confirmation/} (controls evaluation, \texttt{scripts/eval\_confirmation.py}), \texttt{data/dvrestaurant/} (\texttt{scripts/dvr\_eval.py}), \texttt{data/enterprise/} (\texttt{enterprise/}), \texttt{data/vampi/} (ground truth, scope file, raw matrices, triage and results, \texttt{scripts/vampi\_eval.py}; VAmPI itself under \texttt{third\_party/vampi}), \texttt{data/evomaster/} (\texttt{scripts/evomaster\_baseline.py}) and \texttt{data/realcve/} (the PyPI advisory texts \texttt{adv\_*.json}, the frozen \texttt{ground\_truth.json}, and the recorded real-advisory runs \texttt{dynamic\_run.json}, \texttt{scanner\_run.json} and \texttt{scope\_boundary.json}, with \texttt{scripts/realcve\_ground\_truth.py}). The pre-registrations are \texttt{docs/PREREG\_EXTENSIONS.md} (extension probes) and \texttt{docs/PREREG\_REALCVE.md} (engine v3 and the real-advisory benchmark); the engine-v2-vs-v3 real-app comparison and its pending second-rater triage sheet are in \texttt{docs/REALAPP\_V2\_V3\_COMPARISON.md}. The study is rerun with \texttt{python\ -m\ authz.study} and the tables are regenerated with \texttt{python\ -m\ authz.analyze}. A tagged release with an archival DOI is planned {[}PENDING{]}.
+The tool (\texttt{authz/}), the four subject services (\texttt{apps/a1-notes-api}, \texttt{apps/a2-tasks-api}, \texttt{apps/a3-docs-api}, \texttt{apps/a4-heldout-api}), the scope files (\texttt{configs/targets/a1.yaml}--\texttt{a4.yaml}), the feature prompts (\texttt{roadmaps/}), the human and agent patches with their sidecar labels (\texttt{data/fixtures/}), the agent trajectories (\texttt{agents/trajectories/}), the per-version study rows (\texttt{data/authz/study/rows/}), the generated tables (\texttt{data/authz/results.md}, \texttt{data/authz/results.json}) and the cluster-bootstrap interval (\texttt{scripts/cluster\_ci.py}, \texttt{data/authz/cluster\_ci.json}) are in the project repository at \url{https://github.com/hash066/CAD-VAPT}. The additional evaluations are in \texttt{data/authz/confirmation/} (controls evaluation, \texttt{scripts/eval\_confirmation.py}), \texttt{data/dvrestaurant/} (\texttt{scripts/dvr\_eval.py}), \texttt{data/enterprise/} (\texttt{enterprise/}), \texttt{data/vampi/} (ground truth, scope file, raw matrices, triage and results, \texttt{scripts/vampi\_eval.py}; VAmPI itself under \texttt{third\_party/vampi}), \texttt{data/evomaster/} (\texttt{scripts/evomaster\_baseline.py}) and \texttt{data/realcve/} (the PyPI advisory texts \texttt{adv\_*.json}, the frozen \texttt{ground\_truth.json}, and the recorded real-advisory runs \texttt{dynamic\_run.json}, \texttt{scanner\_run.json} and \texttt{scope\_boundary.json}, with \texttt{scripts/realcve\_ground\_truth.py}). The pre-registrations are \texttt{docs/PREREG\_EXTENSIONS.md} (extension probes) and \texttt{docs/PREREG\_REALCVE.md} (engine v3 and the real-advisory benchmark); the engine-v2-vs-v3 real-app comparison and its pending second-rater triage sheet are in \texttt{docs/REALAPP\_V2\_V3\_COMPARISON.md}. The study is rerun with \texttt{python\ -m\ authz.study} and the tables are regenerated with \texttt{python\ -m\ authz.analyze}. A tagged release with an archival DOI is planned {[}PENDING{]}.
 
 \section{AI-use disclosure}\label{ai-use-disclosure}
 
